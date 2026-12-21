@@ -1366,3 +1366,164 @@ html[lang="en"] .pt-seal span{font-size:19px;letter-spacing:.02em}
 @media(max-width:640px){.rail-chip{min-height:176px}.site-header{border-radius:16px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rail-chip:hover .rail-img{transform:none}}
 .quick-contact{z-index:95}
+
+/* v7.7 每日首次开场：画笔描绘 → 官方 logo → 中英文 → 飞回页眉 */
+.intro-daily{pointer-events:auto;cursor:pointer;transition:background .62s ease,opacity .3s ease,visibility .62s}
+.intro-daily.out{opacity:1;visibility:visible;background:transparent}
+.intro-stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;will-change:transform,opacity}
+.intro-logo-wrap{position:relative;width:min(430px,78vw);aspect-ratio:220/48;display:grid;place-items:center}
+.intro-draw{position:absolute;left:50%;top:50%;height:230%;aspect-ratio:40/48;transform:translate(-50%,-50%);overflow:visible;animation:introDrawOut .5s ease 1.02s forwards}
+.intro-arc{fill:none;stroke:#E4C88A;stroke-width:1.15;stroke-linecap:round;stroke-dasharray:60;stroke-dashoffset:60;filter:drop-shadow(0 0 5px rgba(228,200,138,.75));animation:introDraw .62s cubic-bezier(.55,0,.25,1) forwards}
+.intro-pen{fill:#fff;opacity:0;filter:drop-shadow(0 0 6px #E4C88A)}
+@keyframes introDraw{to{stroke-dashoffset:0}}
+@keyframes introDrawOut{to{opacity:0;transform:translate(-50%,-50%) scale(1.06)}}
+.intro-official{width:100%;opacity:0;transform:scale(.94);filter:drop-shadow(0 20px 46px rgba(0,0,0,.45));animation:introOfficial .72s cubic-bezier(.22,.9,.26,1) .88s forwards}
+@keyframes introOfficial{to{opacity:1;transform:scale(1)}}
+.intro-name{margin-top:34px;font-family:var(--serif);font-size:clamp(30px,6vw,52px);font-weight:700;letter-spacing:.16em;text-indent:.16em;color:#fff;line-height:1.25}
+.intro-name span{display:inline-block;opacity:0;transform:translateY(18px);filter:blur(6px);animation:introChar .58s cubic-bezier(.22,.9,.26,1) forwards}
+@keyframes introChar{to{opacity:1;transform:none;filter:none}}
+.intro-en{margin-top:14px;font-size:clamp(10px,1.7vw,14px);font-weight:600;color:rgba(228,200,138,.92);letter-spacing:.08em;text-indent:.08em;opacity:0;animation:introEn .85s ease 1.48s forwards}
+@keyframes introEn{to{opacity:1;letter-spacing:.34em;text-indent:.34em}}
+.intro-line{width:min(360px,68vw);height:3px;margin-top:24px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.intro-line i{display:block;height:100%;background:var(--season-line);transform:scaleX(0);transform-origin:left;animation:introLine .8s cubic-bezier(.22,.9,.26,1) 1.42s forwards}
+.intro-skip{margin-top:26px;font-size:12px;letter-spacing:.3em;text-indent:.3em;color:rgba(255,255,255,.45);opacity:0;animation:introChar .5s ease 1.7s forwards}
+body.intro-reveal #app{animation:introReveal .7s cubic-bezier(.22,.9,.26,1)}
+@keyframes introReveal{from{transform:translateY(16px);opacity:.55}to{transform:none;opacity:1}}
+@media(max-width:640px){.intro-name{margin-top:26px}.intro-en{max-width:88vw;line-height:1.9}}
+@media(prefers-reduced-motion:reduce){.intro-daily{display:none}}
+
+/* 联系悬浮按钮视觉升级 */
+.qc-main{background:linear-gradient(135deg,rgba(18,57,91,.92),rgba(8,30,51,.94));border:1px solid rgba(228,200,138,.55);color:#F6F3EC;letter-spacing:.18em;font-weight:600;box-shadow:0 18px 44px rgba(8,30,51,.45),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
+.qc-main::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,rgba(228,200,138,.28) 50%,transparent 70%);transform:translateX(-120%);animation:qcSheen 5.5s ease-in-out infinite;pointer-events:none}
+.qc-main{position:relative;overflow:hidden}
+@keyframes qcSheen{0%,72%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
+.quick-contact.open .qc-main{background:linear-gradient(135deg,#C8A45C,#A9853F);color:#081E33;border-color:rgba(255,255,255,.5)}
+.qc-item{box-shadow:0 14px 36px rgba(8,30,51,.28);border:1px solid rgba(200,164,92,.35)}
+@media (prefers-reduced-motion:reduce){.qc-main::after{animation:none}}
+
+/* 品牌带文字毛玻璃面板：挡图保清晰 */
+.rail-chip{padding:14px}
+.rail-text{position:relative;z-index:2;display:block;margin-top:auto;padding:16px 18px 15px;border-radius:18px;
+  background:linear-gradient(150deg,rgba(8,30,51,.72),rgba(8,30,51,.58));
+  border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 34px rgba(5,18,32,.32);
+  backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
+.rail-text b{color:#fff}
+.rail-text span{color:var(--gold-light)}
+.rail-text em{color:rgba(255,255,255,.94);line-height:1.55}
+.rail-shade{background:linear-gradient(180deg,rgba(8,30,51,.02) 42%,rgba(8,30,51,.34))}
+@media(max-width:640px){.rail-chip{padding:12px}.rail-text{padding:14px 15px 13px;border-radius:16px}}
+
+/* v7.8 开场 logo 一致性：官方四象限螺旋 20 弧描绘 + 官方原图，宣纸幕布不改 logo 颜色 */
+.intro-daily{background:radial-gradient(900px 560px at 50% 36%,rgba(200,164,92,.16),transparent 62%),linear-gradient(165deg,#FBF8F1,#F1EAD9)}
+.intro-daily.out{background:transparent}
+.intro-logo-wrap{width:min(320px,58vw);aspect-ratio:1140/1215}
+.intro-draw{position:absolute;inset:0;width:100%;height:100%;transform:none;animation:introDrawOut .5s ease 1.12s forwards}
+.intro-arc{stroke-width:26;stroke-dasharray:100;stroke-dashoffset:100;filter:none;animation-duration:.7s}
+@keyframes introDrawOut{to{opacity:0;transform:scale(1.03)}}
+.intro-pen{filter:drop-shadow(0 0 10px rgba(200,164,92,.8))}
+.intro-official{animation-delay:1s;filter:drop-shadow(0 18px 40px rgba(18,57,91,.18))}
+.intro-name{color:#12395B;margin-top:28px}
+.intro-en{color:#A9853F}
+.intro-line{background:rgba(18,57,91,.12)}
+.intro-skip{color:rgba(18,57,91,.45)}
+@media(max-height:760px){.intro-logo-wrap{width:min(240px,52vw)}.intro-name{font-size:clamp(24px,5vw,38px);margin-top:18px}}
+
+/* ============================================================
+ * v7.9 配色+字体升级：呼应官方 logo（红 #B23A5E→#8E2A4E / 蓝 #0A8AC0→#0566A8）
+ * 体系：深蓝基底（logo 蓝同族，集团稳重）+ logo 蓝交互/高亮
+ *      + logo 红印章式情感点缀（小标签/节气/关键数字，绝不大面积）
+ *      + 鎏金降为辅助细线。参考 ui-ux-pro-max color/typography 目录，
+ *      品牌规则优先；无外部字体，系统字体栈（大陆访问）。
+ * ============================================================ */
+:root{
+  --logo-red:#B23A5E; --logo-red-deep:#8E2A4E; --logo-red-light:#E8A0B8;
+  --logo-blue:#0A8AC0; --logo-blue-deep:#0566A8; --logo-blue-light:#7FC4E4;
+  --navy:#0E3355; --navy-deep:#07243E; --navy-light:#0566A8;
+  --gold:#BFA05F; --gold-light:#E4C88A;
+  --ink:#16232E; --ink-soft:#4E6070;
+  --bg:#F7F3EA; --line:#E3DCCB;
+  --spring:#6E8F4E; --summer:#0A8AC0; --autumn:#C08A3E; --winter:#0566A8;
+  --season-line:linear-gradient(90deg,var(--spring),var(--summer),var(--autumn),var(--winter));
+  --brand-line:linear-gradient(90deg,var(--logo-red),var(--gold),var(--logo-blue));
+  --shadow:0 18px 48px rgba(7,36,62,.14);
+  --shadow-sm:0 6px 22px rgba(7,36,62,.10);
+  --serif:"Songti SC","STSongti-SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun","NSimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --latin:Georgia,"Times New Roman","Songti SC",serif;
+}
+body{font-size:16px;line-height:1.8;letter-spacing:.01em}
+::selection{background:var(--logo-red);color:#fff}
+:focus-visible{outline-color:var(--logo-blue)}
+
+/* 页眉/Hero：品牌线（红→金→蓝，logo 螺旋的抽象） */
+.site-header::after{background:var(--brand-line)}
+.nav > .nav-item.active > a{color:var(--logo-blue-light);background:rgba(10,138,192,.16)}
+.submenu::before{background:var(--brand-line)}
+.submenu a:hover,.submenu a.active{color:var(--logo-blue-deep)}
+.hero-eyebrow{font-family:var(--latin);color:var(--gold-light)}
+.hero-eyebrow::before{background:linear-gradient(90deg,var(--logo-red),var(--gold))}
+.hero-dots button.active{background:var(--logo-blue-light)}
+.hero-count{font-family:var(--latin);font-variant-numeric:tabular-nums}
+.hero-trust li:nth-child(1)::before{background:var(--spring)}
+.hero-trust li:nth-child(2)::before{background:var(--logo-blue)}
+.hero-trust li:nth-child(3)::before{background:var(--autumn)}
+.hero-trust li:nth-child(4)::before{background:var(--logo-red)}
+
+/* 章节标题：英文眉题 Georgia、序号红印章下划、标题宋体层级 */
+.sec-head .en{font-family:var(--latin);color:var(--logo-blue-deep);letter-spacing:.38em}
+.section.dark .sec-head .en{color:var(--logo-blue-light)}
+.sec-head .en .idx{font-family:var(--latin);background:linear-gradient(transparent 62%,rgba(178,58,94,.32) 62%)}
+.sec-head h2{letter-spacing:.045em;line-height:1.28}
+.sec-head .bar{background:var(--brand-line)}
+.sec-head p{font-size:16px;line-height:1.85}
+.stat .num{font-family:var(--latin);font-variant-numeric:tabular-nums;color:var(--gold-light)}
+
+/* 按钮：主按钮 logo 蓝（交互色），hover 向深蓝；金色只留细线 */
+.btn{background:linear-gradient(135deg,var(--logo-blue),var(--logo-blue-deep));color:#fff;box-shadow:0 12px 30px rgba(5,102,168,.32)}
+.btn:hover{box-shadow:0 16px 38px rgba(5,102,168,.42)}
+.btn.ghost{background:rgba(255,255,255,.06);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.btn.ghost.dark{color:var(--navy);box-shadow:inset 0 0 0 1.5px rgba(14,51,85,.45);background:transparent}
+.btn.ghost.dark:hover{background:var(--navy);color:#fff}
+.tab.active,.tab[aria-selected="true"]{background:var(--navy);color:#fff}
+
+/* 新闻/列表：日期红印章、hover 蓝 */
+.news-item .date span{color:var(--logo-red-deep);font-family:var(--latin)}
+.news-item:hover .title{color:var(--logo-blue-deep)}
+.news-item .arrow{color:var(--logo-blue-deep)}
+.news-item:hover .arrow{background:var(--logo-blue-deep);color:#fff;border-color:var(--logo-blue-deep)}
+
+/* 品牌带/入口：accent 已在 app.js 与 logo 色系协调；英文小字 Georgia */
+.rail-text span{font-family:var(--latin);letter-spacing:.22em;color:var(--logo-blue-light)}
+.rail-text b{font-family:var(--serif);letter-spacing:.04em}
+.be-name,.brand-hero-txt h1{font-family:var(--serif)}
+
+/* 页脚/节气/分享：红点缀克制，蓝交互 */
+.site-footer{background:linear-gradient(170deg,#0A2C4A,var(--navy-deep) 60%)}
+.footer-giant{-webkit-text-stroke:1.5px rgba(127,196,228,.34);color:rgba(127,196,228,.05)}
+.season-sign{border-color:rgba(232,160,184,.4)}
+.season-share{color:var(--logo-blue-light)}
+.season-share:hover{border-color:var(--logo-blue-light);background:rgba(10,138,192,.12)}
+.scroll-progress{background:var(--brand-line)}
+.nf-season span:nth-child(1){background:var(--spring)}
+.nf-season span:nth-child(2){background:var(--logo-blue)}
+.nf-season span:nth-child(3){background:var(--autumn)}
+.nf-season span:nth-child(4){background:var(--logo-red)}
+
+/* 悬浮联系：深蓝玻璃 + 红绿点保留，展开态 logo 蓝 */
+.qc-main{border-color:rgba(127,196,228,.55)}
+.quick-contact.open .qc-main{background:linear-gradient(135deg,var(--logo-blue),var(--logo-blue-deep));color:#fff}
+.qc-item{border-color:rgba(10,138,192,.3)}
+
+/* 开场幕布衔接：宣纸底不变，英文眉题与线呼应 logo */
+.intro-en{font-family:var(--latin);color:var(--logo-blue-deep)}
+.intro-line i{background:var(--brand-line)}
+.intro-name{color:var(--navy)}
+
+/* 平台预告带：印章红点缀 */
+.pt-seal{border-color:rgba(178,58,94,.55)}
+.pt-seal span{color:var(--logo-red-deep)}
+.pt-eyebrow{font-family:var(--latin)}
+.platform-teaser::before{background:var(--brand-line)}
+
+/* 数字/英文统一 */
+.hero-count,.stat .num,.news-item .date b{font-variant-numeric:tabular-nums}

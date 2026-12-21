@@ -98,22 +98,22 @@
   const BRAND_ENTRANCES = {
     tongye:   { name: '同业服务独立入口', nameEn: 'Travel Wholesale Portal',
                 slogan: '国内 · 轻旅 · 出境', sloganEn: 'Domestic · Light Travel · Outbound',
-                qr: '', link: '', status: 'soon', accent: '#C8A45C' },
+                qr: '', link: '', status: 'soon', accent: '#BFA05F' },
     mudidi:   { name: '目的地接待独立入口', nameEn: 'Destination Services Portal',
                 slogan: '贵州 · 四川 · 浙江 · 入境业务部', sloganEn: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
-                qr: '', link: '', status: 'soon', accent: '#2F7E8C' },
+                qr: '', link: '', status: 'soon', accent: '#0A8AC0' },
     chuangxin:{ name: '四季行迹独立入口', nameEn: 'Sijiyou Trails Portal',
                 slogan: '每一季，都有一个世界', sloganEn: 'Every season holds a world',
-                qr: '', link: '', status: 'soon', accent: '#7A9B57' },
+                qr: '', link: '', status: 'soon', accent: '#6E8F4E' },
     qinzi:    { name: '番小茄独立入口', nameEn: 'Little Tomato Portal',
                 slogan: '带上课本去旅行', sloganEn: 'Travel with the textbook',
-                qr: '', link: '', status: 'soon', accent: '#C96F3B' },
+                qr: '', link: '', status: 'soon', accent: '#C05A3C' },
     qinnian:  { name: '青遇独立入口', nameEn: 'Qingyu Portal',
                 slogan: '好玩，才好遇见', sloganEn: 'Fun is better together',
-                qr: '', link: '', status: 'soon', accent: '#4A6FA5' },
+                qr: '', link: '', status: 'soon', accent: '#0566A8' },
     leling:   { name: '老友记老好玩儿', nameEn: 'Laoyouji · Great Fun with Old Friends',
                 slogan: '老友记，老好玩儿', sloganEn: 'Great fun, with old friends',
-                qr: 'img/qr-laoyouji.jpg', link: '#小程序://老友记好玩/qtzghwVtEjnjT1A', status: 'live', accent: '#B5502A', featured: true },
+                qr: 'img/qr-laoyouji.jpg', link: '#小程序://老友记好玩/qtzghwVtEjnjT1A', status: 'live', accent: '#B23A5E', featured: true },
     tgo:      { name: '四季导行家独立入口', nameEn: 'TGO Tour Companions Portal',
                 slogan: '友善 · 专业 · 陪伴每一段旅程', sloganEn: 'Friendly, professional companions for every journey',
                 qr: '', link: '', status: 'soon', accent: '#8A6D3B' }
@@ -521,7 +521,7 @@
 
     <section class="brand-rail-sec" aria-label="${T('品牌矩阵','Brand Portfolio')}">
       <div class="rail-head"><span>${T('拖动探索 · 品牌矩阵','Drag to explore · Brand Portfolio')}</span><i></i></div>
-      <div class="brand-rail" id="brandRail">${C.business.map(b=>`<a class="rail-chip" style="--accent:${(BRAND_ENTRANCES[b.id]||{}).accent||'#C8A45C'}" href="#brand?id=${b.id}"><img class="rail-img" src="${esc(b.img)}" alt="" loading="lazy" draggable="false"><span class="rail-shade" aria-hidden="true"></span><b>${esc(bizText(b,'name'))}</b><span>${esc(b.en)}</span><em>${esc(bizText(b,'desc'))}</em></a>`).join('')}</div>
+      <div class="brand-rail" id="brandRail">${C.business.map(b=>`<a class="rail-chip" style="--accent:${(BRAND_ENTRANCES[b.id]||{}).accent||'#C8A45C'}" href="#brand?id=${b.id}"><img class="rail-img" src="${esc(b.img)}" alt="" loading="lazy" draggable="false"><span class="rail-shade" aria-hidden="true"></span><span class="rail-text"><b>${esc(bizText(b,'name'))}</b><span>${esc(b.en)}</span><em>${esc(bizText(b,'desc'))}</em></span></a>`).join('')}</div>
     </section>
     <div class="wave-sep" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0,55 C240,95 480,10 720,45 C960,80 1200,15 1440,50 L1440,90 L0,90 Z"/></svg></div>
     <section class="section dark" id="business">
@@ -1176,15 +1176,88 @@
       b.addEventListener('pointerleave', () => { b.style.transform = ''; });
     });
   }
+  /* 每日首次开场：画笔描绘波纹 → 官方 logo → 中英文 → 飞回页眉（≤3s，可跳过） */
   let introDone = false;
   function introSplash() {
     if (introDone || REDUCED()) return; introDone = true;
-    try { if (sessionStorage.getItem('sijiyou-intro')) return; sessionStorage.setItem('sijiyou-intro','1'); } catch (e) {}
-    const d = document.createElement('div'); d.className = 'intro-splash'; d.setAttribute('aria-hidden','true');
-    d.innerHTML = `<div class="intro-mark"><img src="img/logo-white.webp" alt=""><span></span><em>${T('山海之间 · 四季皆游','MOUNTAINS · SEA · FOUR SEASONS')}</em></div>`;
+    let force = /[?&]intro=1\b/.test(location.search);
+    try { force = force || sessionStorage.getItem('sijiyou-intro-force') === '1'; } catch (e) {}
+    const today = new Date(); const key = today.getFullYear() + '-' + (today.getMonth()+1) + '-' + today.getDate();
+    try {
+      if (!force && localStorage.getItem('sijiyou-intro-date') === key) return;
+      localStorage.setItem('sijiyou-intro-date', key);
+    } catch (e) {}
+    /* 官方 logo 几何（实测 upload.png）：四象限螺旋，每象限 5 条同心弧共 20 条；
+       圆心 TL(638,355) TR(903,355) BL(638,976) BR(903,976)，半径 62/146/230/314/397，线宽 26，圆头；
+       左红 #B23A5E 右蓝 #0A7CB4（官方渐变取中值），与官方图叠加验证重合 */
+    const quad = [
+      { cx:638, cy:355, mx:1, my:1, c:'#B23A5E' }, { cx:903, cy:355, mx:-1, my:1, c:'#0A7CB4' },
+      { cx:638, cy:976, mx:1, my:-1, c:'#A23457' }, { cx:903, cy:976, mx:-1, my:-1, c:'#086FA8' }];
+    const radii = [62,146,230,314,397]; const ends = [46,78,88,84,64];
+    let arcIdx = 0; const pathList = [];
+    radii.forEach((r,i) => {
+      const a1 = (-104 - 8.5*i) * Math.PI/180, a2 = ends[i] * Math.PI/180;
+      quad.forEach(q => {
+        const sx = q.cx + q.mx*r*Math.cos(a1), sy = q.cy + q.my*r*Math.sin(a1);
+        const ex = q.cx + q.mx*r*Math.cos(a2), ey = q.cy + q.my*r*Math.sin(a2);
+        const large = (ends[i] - (-104 - 8.5*i)) > 180 ? 0 : 1; /* 跨度=360-(end-start) */
+        const sweep = (q.mx*q.my > 0) ? 0 : 1;
+        const d = `M${sx.toFixed(1)} ${sy.toFixed(1)} A${r} ${r} 0 ${large} ${sweep} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+        const delay = i*110;
+        pathList.push(`<path id="ia${arcIdx}" class="intro-arc" pathLength="100" stroke="${q.c}" style="animation-delay:${delay}ms" d="${d}"/>` +
+          `<circle class="intro-pen" r="15" fill="${q.c}"><animateMotion dur="0.7s" begin="${delay}ms" fill="freeze"><mpath href="#ia${arcIdx}"/></animateMotion>` +
+          `<animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.12;.82;1" dur="0.7s" begin="${delay}ms" fill="freeze"/></circle>`);
+        arcIdx++;
+      });
+    });
+    const paths = pathList.join('');
+    const zh = '四季游文旅集团'.split('').map((c,i) => `<span style="animation-delay:${1080+i*65}ms">${c}</span>`).join('');
+    const d = document.createElement('div');
+    d.className = 'intro-splash intro-daily'; d.setAttribute('aria-hidden','true');
+    d.innerHTML = `<div class="intro-stage">
+        <div class="intro-logo-wrap">
+          <svg class="intro-draw" viewBox="200 60 1140 1215" aria-hidden="true">${paths}</svg>
+          <img class="intro-official" src="img/logo-official.png" alt="">
+        </div>
+        <div class="intro-name">${zh}</div>
+        <div class="intro-en">ZHEJIANG SIJIYOU CULTURE &amp; TOURISM GROUP</div>
+        <div class="intro-line"><i></i></div>
+        <div class="intro-skip">${T('轻触跳过','Tap to skip')}</div>
+      </div>`;
     document.body.appendChild(d);
-    setTimeout(() => d.classList.add('out'), 950);
-    setTimeout(() => d.remove(), 1650);
+    document.body.classList.add('intro-playing');
+    let finished = false; const timers = [];
+    const cleanup = () => {
+      timers.forEach(clearTimeout);
+      document.removeEventListener('pointerdown', skip, true);
+      document.removeEventListener('keydown', skip, true);
+      d.remove(); document.body.classList.remove('intro-playing');
+    };
+    const finish = (fly) => {
+      if (finished) return; finished = true;
+      const stage = d.querySelector('.intro-stage');
+      const target = document.querySelector('.brand-logo');
+      if (fly && target && stage.animate) {
+        const r = stage.getBoundingClientRect(), t = target.getBoundingClientRect();
+        const dx = t.left + t.width/2 - (r.left + r.width/2);
+        const dy = t.top + t.height/2 - (r.top + r.height/2);
+        const sc = Math.max(.12, t.width / r.width);
+        stage.animate([
+          { transform:'translate(0,0) scale(1)', opacity:1 },
+          { transform:`translate(${dx}px,${dy}px) scale(${sc})`, opacity:.15 }
+        ], { duration:620, easing:'cubic-bezier(.6,0,.25,1)', fill:'forwards' });
+        d.classList.add('out');
+        document.body.classList.add('intro-reveal');
+        timers.push(setTimeout(() => { cleanup(); document.body.classList.remove('intro-reveal'); }, 660));
+      } else {
+        d.classList.add('out');
+        timers.push(setTimeout(cleanup, 260));
+      }
+    };
+    const skip = () => finish(false);
+    document.addEventListener('pointerdown', skip, true);
+    document.addEventListener('keydown', skip, true);
+    timers.push(setTimeout(() => finish(true), 2280));
   }
   /* 轻视差：Hero 图与集团图随滚动微移 */
   let parTick = false;
@@ -1238,7 +1311,7 @@
         <a class="qc-item" href="${mailHref()}"><span>${T('发送邮件','Email us')}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></i></a>
       </div>
       <button type="button" class="qc-main" aria-expanded="${open ? 'true' : 'false'}" aria-label="${T('快捷联系：客服、电话、邮箱','Quick contact: service, phone, email')}">
-        <span class="cs-dot" aria-hidden="true"></span>${T('客服','Chat')}
+        <span class="cs-dot" aria-hidden="true"></span>${T('联系','Contact')}
       </button>`;
     qc.classList.toggle('open', !!open);
     qc.querySelector('.qc-main').addEventListener('click', () => {
