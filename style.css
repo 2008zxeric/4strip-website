@@ -560,3 +560,13 @@ ul{list-style:none}
 .book-launch{margin-top:6px}
 .book-launch wx-open-launch-weapp{display:block;width:100%}
 @media(max-width:600px){.book-mask{padding:16px}}
+
+
+/* ---------- 合作伙伴 logo 墙 ---------- */
+.partners-wall{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.partner{margin:0;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 14px;height:96px;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+.partner img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;filter:grayscale(.25);opacity:.92;transition:filter .35s ease,opacity .35s ease}
+.partner:hover{transform:translateY(-4px);box-shadow:var(--shadow-sm);border-color:rgba(200,164,92,.55)}
+.partner:hover img{filter:none;opacity:1}
+@media(max-width:1024px){.partners-wall{grid-template-columns:repeat(4,1fr);gap:12px}.partner{height:84px;padding:12px}}
+@media(max-width:640px){.partners-wall{grid-template-columns:repeat(2,1fr);gap:10px}.partner{height:74px;padding:10px}}
