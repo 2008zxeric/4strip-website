@@ -111,7 +111,7 @@
                 qr: '', link: '', status: 'soon', accent: '#4A6FA5' },
     leling:   { name: '老友记老好玩儿', nameEn: 'Laoyouji · Great Fun with Old Friends',
                 slogan: '老友记，老好玩儿', sloganEn: 'Great fun, with old friends',
-                qr: '', link: '', status: 'soon', accent: '#B5502A', featured: true },
+                qr: 'img/qr-laoyouji.jpg', link: '#小程序://老友记好玩/qtzghwVtEjnjT1A', status: 'live', accent: '#B5502A', featured: true },
     tgo:      { name: '四季导行家独立入口', nameEn: 'TGO Tour Companions Portal',
                 slogan: '友善 · 专业 · 陪伴每一段旅程', sloganEn: 'Friendly, professional companions for every journey',
                 qr: '', link: '', status: 'soon', accent: '#8A6D3B' }
