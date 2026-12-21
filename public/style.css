@@ -956,3 +956,281 @@ a.contact-card{display:block;color:inherit}
 @keyframes foldIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .news-toggle{cursor:pointer;background:none;border:none;font:inherit}
 @media (prefers-reduced-motion:reduce){.news-fold .news-item.fold-in{animation:none}}
+
+/* ============================================================
+ * v7.2 手机 + Pad 响应式专项（Eric：手机兼顾美观，还有 Pad）
+ * 断点：手机 360–430 / Pad 竖屏 641–834 / Pad 横屏 835–1180
+ * Pad 专属：2 列卡、悬浮 Dock、留白节奏；不做放大版手机、不挤桌面
+ * ============================================================ */
+/* 横向溢出总闸 + 网格子项防撑爆 */
+html{overflow-x:clip}
+img,svg,video{max-width:100%}
+:where(.about-grid,.biz-core,.biz-row,.case-grid,.photo-wall,.coop-grid,.contact-grid,
+.culture-grid,.org-grid,.brand-more,.stats-grid,.footer-top,.brand-entrance,.flip-panel)>*{min-width:0}
+.news-item .title,.be-name,.flip-body h3,.brand-hero-txt h2,.contact-card p b{overflow-wrap:break-word}
+.liquid-tabs{scrollbar-width:none}
+.liquid-tabs::-webkit-scrollbar{display:none}
+
+/* ---------- Pad 通用 641–1024 ---------- */
+@media(min-width:641px) and (max-width:1024px){
+  .wrap{padding:0 32px}
+  .section{padding:84px 0}
+  .sec-head{margin-bottom:44px}
+  .site-header{top:12px;left:16px;right:16px}
+  .nav-wrap{height:64px;padding:0 20px;gap:16px}
+  .brand-logo{width:150px}
+  /* 汉堡菜单改为右侧悬浮面板，不再整幅拉满 */
+  .nav{left:auto;right:0;width:min(430px,100%);max-height:calc(100svh - 104px)}
+  .lang-btn{min-height:40px;min-width:46px}
+  /* Hero：玻璃层收窄、信任条四格紧凑 */
+  .hero{min-height:640px}
+  .hero-inner{padding:140px 32px 150px}
+  .hero-glass{max-width:720px;padding:38px 42px}
+  .hero-inner h1{font-size:clamp(46px,7vw,64px)}
+  .hero-trust li{padding:16px 18px;font-size:13.5px;gap:8px}
+  .hero-controls{right:32px;bottom:104px}
+  .scroll-hint{left:32px;bottom:104px}
+  /* 关于：图改 16/10 不再过高，统计 2×2 */
+  .about-grid{gap:40px}
+  .about-visual{aspect-ratio:16/10}
+  .stats-grid{margin-top:56px}
+  /* 业务：核心单列大卡降高，品牌 2 列 */
+  .core-card{min-height:360px}
+  .biz-card{min-height:360px}
+  .unit-card{min-height:320px}
+  .biz-row,.case-grid,.photo-wall,.photo-wall.home,.org-grid,.brand-more{gap:20px}
+  .case-grid{grid-auto-rows:240px}
+  /* 合作 2 列（第三张通栏），不再单列拉长 */
+  .coop-grid{grid-template-columns:1fr 1fr;gap:20px}
+  .coop-card:last-child{grid-column:span 2}
+  .contact-grid{gap:20px}
+  .culture-grid{gap:18px}
+  .culture-item{padding:36px 22px}
+  .culture-item .v{font-size:20px}
+  /* 内页 / 品牌页 */
+  .page-hero{padding:152px 0 76px}
+  .brand-hero{min-height:640px}
+  .brand-crumb{top:108px}
+  .brand-crumb a{display:inline-flex;align-items:center;min-height:44px}
+  .brand-hero-txt{padding:132px 0 56px}
+  .brand-entrance{gap:36px;padding:38px}
+  .be-qr-frame{width:172px}
+  .brand-more-card{min-height:250px}
+  /* 资讯 / 联系 / 页脚 */
+  .news-feature{padding:34px 36px}
+  .news-item{padding:20px 28px}
+  .cs-btn{width:auto;min-width:min(520px,100%)}
+  .footer-top{gap:40px}
+  .rail-head{padding:0 32px}
+  .brand-rail{padding-left:32px;padding-right:32px;scroll-padding-left:32px}
+  .rail-chip{flex-basis:272px}
+  .timeline{max-width:760px}
+  /* 悬浮件：无底部栏时客服与回到顶部错层不打架 */
+  .quick-contact{right:24px;bottom:96px}
+  .to-top{right:24px;bottom:28px;width:52px;height:52px}
+  .mini-toast{bottom:104px}
+}
+
+/* ---------- Pad 竖屏 641–834：悬浮 Dock + FLIP 竖排 ---------- */
+@media(min-width:641px) and (max-width:834px){
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .bottom-bar{
+    display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:100;
+    left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 48px));
+    bottom:calc(14px + env(safe-area-inset-bottom));
+    background:rgba(8,30,51,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.15);border-radius:20px;box-shadow:0 18px 44px rgba(8,30,51,.4);overflow:hidden;
+  }
+  .bottom-bar::before{content:"";position:absolute;left:20px;right:20px;top:-1px;height:2px;background:var(--season-line);border-radius:2px}
+  .bottom-bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:11px 4px 10px;color:rgba(255,255,255,.78);font-size:12px;letter-spacing:.14em;min-height:62px;position:relative}
+  .bottom-bar a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .bottom-bar a.active{color:var(--gold-light)}
+  .bottom-bar a.active::after{content:"";position:absolute;bottom:6px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+  .quick-contact{bottom:calc(168px + env(safe-area-inset-bottom))}
+  .to-top{bottom:calc(100px + env(safe-area-inset-bottom))}
+  .mini-toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+  /* FLIP 改竖排沉浸卡，不再双列挤压 */
+  .flip-overlay{padding:20px}
+  .flip-panel{grid-template-columns:1fr;width:min(680px,100%);max-height:calc(100svh - 40px);border-radius:28px}
+  .flip-media{min-height:0;height:min(38svh,340px)}
+  .flip-body{padding:32px 34px 38px;justify-content:flex-start}
+  .flip-body h3{font-size:34px}
+  .hero-trust li{font-size:13px;padding:15px 14px}
+}
+
+/* ---------- Pad 横屏 / 小笔记本 835–1180 ---------- */
+@media(min-width:835px) and (max-width:1180px){
+  .wrap{padding:0 30px}
+  .section{padding:92px 0}
+  .stats-grid{grid-template-columns:repeat(4,1fr)}
+  .stat:nth-child(3)::before{display:block}
+  .stat:nth-child(n+3){border-top:0}
+  .stat{padding:34px 10px 30px}
+  .coop-grid{grid-template-columns:repeat(3,1fr);gap:20px}
+  .coop-card{padding:32px 26px}
+  .coop-card:last-child{grid-column:auto}
+  .org-grid{grid-template-columns:repeat(4,1fr);gap:18px}
+  .about-visual{aspect-ratio:4/3}
+  .flip-panel{width:min(960px,100%)}
+  .flip-media{min-height:400px}
+  .flip-body{padding:40px 38px}
+}
+@media(min-width:1025px) and (max-width:1180px){
+  /* 桌面导航在 Pad 横屏不挤：收 logo 与导航间距 */
+  .nav-wrap{padding:0 18px;gap:14px}
+  .brand-logo{width:132px}
+  .nav > .nav-item > a{padding:10px 7px;font-size:13px}
+  html[lang="en"] .nav > .nav-item > a{padding:10px 6px;font-size:12.5px}
+  .lang-btn{padding:6px 10px;min-width:42px}
+  .hero-glass{max-width:760px;padding:40px 44px}
+  .about-grid{gap:44px}
+  .biz-row{gap:18px}
+  .biz-card{min-height:370px}
+  .case-grid{gap:18px;grid-auto-rows:212px}
+  .photo-wall,.photo-wall.home{gap:18px}
+  .brand-more{gap:18px}
+}
+
+/* ---------- 手机 ≤640 精修 ---------- */
+@media(max-width:640px){
+  .wrap{padding:0 18px}
+  .section{padding:68px 0}
+  .sec-head{margin-bottom:36px}
+  .sec-head h2{font-size:30px}
+  .sec-head p{font-size:15px}
+  /* 页眉：触控目标补足 */
+  .nav-wrap{gap:10px;padding:0 14px}
+  .nav-toggle{min-width:48px;min-height:48px}
+  .lang-switch{padding:3px}
+  .lang-btn{min-height:42px;min-width:44px;padding:6px 11px}
+  /* Hero：字号回归手机档（v7.1 大字曾覆盖），玻璃层与信任条协调 */
+  .hero{min-height:620px}
+  .hero-inner{padding:122px 18px 188px}
+  .hero-glass{padding:28px 24px;border-radius:26px;max-width:100%}
+  .hero-inner h1{font-size:38px;line-height:1.22}
+  html[lang="en"] .hero-inner h1{font-size:33px}
+  .hero-eyebrow{letter-spacing:2.6px;margin-bottom:18px}
+  .hero-inner p{font-size:15.5px}
+  .hero-cta{display:flex;width:100%}
+  .hero-cta .btn{flex:1;justify-content:center;padding:13px 16px;min-height:52px}
+  .hero-trust li{padding:12px 14px;font-size:12.5px;gap:8px;line-height:1.5}
+  .hero-controls{right:18px;bottom:148px}
+  .hero-dots button{height:6px}
+  .hero-dots button::before{inset:-18px 0}
+  .hero-count b{font-size:19px}
+  /* 卡片节奏 */
+  .core-card{min-height:340px}
+  .biz-card{min-height:320px}
+  .unit-card{min-height:320px}
+  .core-body,.biz-body,.unit-body{padding:22px}
+  .core-body h4,.unit-body h4{font-size:26px}
+  .biz-body h4{font-size:22px}
+  .biz-tier-label span{letter-spacing:.3em}
+  .about-visual{aspect-ratio:4/3}
+  .about-visual .badge{left:14px;bottom:14px;padding:10px 15px;font-size:12.5px}
+  .about-copy h3{font-size:26px}
+  .about-copy p.lead{font-size:18.5px}
+  .stat .num{font-size:34px}
+  .stat .label{font-size:12.5px;letter-spacing:.08em}
+  /* 品牌带：露出下一张暗示可划 */
+  .rail-head{padding:0 18px;letter-spacing:.24em}
+  .brand-rail{padding:18px 18px 26px;scroll-padding-left:18px;gap:14px}
+  .rail-chip{flex-basis:216px;padding:22px 20px 18px}
+  .rail-chip b{font-size:22px}
+  /* 资讯 */
+  .news-feature{padding:26px 22px;border-radius:24px}
+  .news-feature h3{font-size:20px;line-height:1.55}
+  .news-feature::after{font-size:76px}
+  .news-item{padding:16px 18px;gap:14px;min-height:64px}
+  .news-item .date{min-width:48px}
+  .news-item .date b{font-size:22px}
+  .news-item .title{font-size:15px;line-height:1.55}
+  .tabs{margin-bottom:30px}
+  .tab{min-height:46px;padding:10px 18px}
+  /* 案例 / 风采 */
+  .case-grid{grid-auto-rows:238px;gap:16px}
+  .case-card .cap{padding:18px 20px;font-size:17px}
+  .case-card:first-child .cap{font-size:19px}
+  .photo-wall,.photo-wall.home{gap:12px}
+  .photo{border-radius:20px}
+  /* 合作 / 联系 / 文化 */
+  .coop-lead h3{font-size:25px}
+  .coop-card,.contact-card{padding:28px 24px}
+  .culture-item{padding:34px 24px}
+  .culture-item .v{font-size:20px}
+  .cs-btn{font-size:16.5px}
+  /* 内页 / 品牌页 */
+  .page-hero{padding:134px 0 60px}
+  .page-hero h1{font-size:34px}
+  .page-hero p{letter-spacing:.3em}
+  .brand-hero{min-height:520px}
+  .brand-crumb{top:96px}
+  .brand-crumb a{display:inline-flex;align-items:center;min-height:44px}
+  .brand-hero-txt{padding:118px 0 40px}
+  .brand-hero-txt h2{font-size:34px}
+  .brand-hero-txt p{font-size:15px}
+  .brand-entrance{padding:26px 22px;gap:22px;border-radius:24px;margin-bottom:42px}
+  .be-name{font-size:29px}
+  .be-note{font-size:14.5px}
+  .be-qr-frame{width:112px}
+  .brand-lead{font-size:18.5px;line-height:1.85}
+  .brand-actions .btn{flex:1;justify-content:center}
+  .brand-more-card{min-height:210px}
+  /* 页脚触控与大字 */
+  .footer-giant{font-size:16.5vw}
+  .footer-giant span{letter-spacing:.42em;text-indent:.42em}
+  .footer-nav{gap:2px}
+  .footer-nav a{display:flex;align-items:center;min-height:44px}
+  .footer-bottom{line-height:2}
+  .footer-bottom a{display:inline-flex;align-items:center;min-height:40px;padding:0 4px}
+  /* 悬浮件：客服在上、回到顶部在下、底部栏最下，互不遮挡 */
+  .quick-contact{right:14px;bottom:calc(150px + env(safe-area-inset-bottom))}
+  .qc-main{min-height:50px;padding:11px 18px;font-size:15px}
+  .qc-item{min-height:50px}
+  .to-top{right:14px;bottom:calc(90px + env(safe-area-inset-bottom));width:46px;height:46px}
+  .mini-toast{bottom:calc(90px + env(safe-area-inset-bottom));width:calc(100vw - 32px);border-radius:20px}
+  .flip-close{width:50px;height:50px;top:calc(14px + env(safe-area-inset-top));right:14px}
+  .flip-media{min-height:38svh}
+  .flip-body{padding:26px 22px calc(36px + env(safe-area-inset-bottom))}
+  .flip-body h3{font-size:28px}
+  .cta-band{padding:84px 20px}
+  .cta-band h2{font-size:28px}
+}
+
+/* ---------- 小屏手机 ≤380 ---------- */
+@media(max-width:380px){
+  .brand-logo{width:112px}
+  .hero-inner h1{font-size:34px}
+  html[lang="en"] .hero-inner h1{font-size:30px}
+  .hero-glass{padding:24px 20px}
+  .hero-trust li{font-size:12px;padding:11px 12px}
+  .be-name{font-size:26px}
+  .sec-head h2{font-size:27px}
+  .tab{padding:9px 14px;font-size:13.5px}
+  .stat .num{font-size:30px}
+  .bottom-bar a{font-size:11px;letter-spacing:.08em}
+  .news-item .date{min-width:44px}
+}
+
+/* ---------- 横屏手机 / 矮视口 ---------- */
+@media(max-height:520px) and (max-width:960px){
+  .hero{min-height:560px}
+  .hero-inner{padding:108px 24px 124px}
+  .hero-glass{padding:24px 30px;max-width:640px}
+  .hero-inner h1{font-size:36px}
+  .hero-cta{margin-top:24px}
+  .hero-trust{grid-template-columns:repeat(4,1fr)}
+  .hero-trust li{padding:11px 14px;font-size:12.5px;border-top:0!important}
+  .hero-trust li:nth-child(3){border-left:1px solid rgba(255,255,255,.14)}
+  .hero-controls{bottom:76px}
+  .page-hero{padding:122px 0 54px}
+  .brand-hero{min-height:480px}
+  .brand-hero-txt{padding:108px 0 38px}
+  .flip-overlay{padding:0}
+  .flip-panel{grid-template-columns:1.1fr 1fr;width:100%;height:100svh;max-height:none;border-radius:0}
+  .flip-media{min-height:0;height:auto}
+  .flip-body{padding:26px 28px;justify-content:center}
+  .flip-body h3{font-size:28px}
+  .quick-contact{bottom:86px}
+  .to-top{bottom:22px}
+}
