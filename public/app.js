@@ -50,14 +50,18 @@
       });
     });
 
-    document.getElementById('navToggle').onclick = () => {
-      nav.classList.toggle('open');
-      document.getElementById('navToggle').classList.toggle('active');
+    const toggle = document.getElementById('navToggle');
+    toggle.onclick = () => {
+      const open = nav.classList.toggle('open');
+      toggle.classList.toggle('active', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
     };
     nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
       if (!a.classList.contains('sub-toggle')) {
         nav.classList.remove('open');
-        document.getElementById('navToggle').classList.remove('active');
+        const t = document.getElementById('navToggle');
+        t.classList.remove('active'); t.setAttribute('aria-expanded', 'false');
       }
     }));
   }
@@ -93,36 +97,38 @@
   }
 
   /* ---------- 复用片段 ---------- */
-  const secHead = (en, zh, sub) => `<div class="sec-head"><div class="en">${esc(en)}</div><h2>${esc(zh)}</h2><div class="bar"></div>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
+  const secHead = (en, zh, sub, idx) => `<div class="sec-head rv" data-en="${esc(en)}"><div class="en">${idx ? `<span class="idx">${idx}</span>` : ''}${esc(en)}</div><h2>${esc(zh)}</h2><div class="bar"></div>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
 
-  const bizCard = (b) => `<article class="biz-card" id="brand-${b.id}">
-      <div class="biz-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"><span class="biz-en">${esc(b.en)}</span></div>
+  const bizCard = (b) => `<article class="biz-card rv" id="brand-${b.id}">
+      <div class="biz-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
+      <span class="biz-en">${esc(b.en)}</span>
       <div class="biz-body">
         <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
         <div class="desc">${esc(b.desc)}</div>
         <div class="detail">${esc(b.detail)}</div>
-        <a class="brand-enter" href="#brand?id=${b.id}">进入品牌页 →</a>
+        <span class="brand-enter">进入品牌页 <i>→</i></span>
       </div>
     </article>`;
 
-  const coreCard = (b) => `<article class="core-card" id="brand-${b.id}">
-      <div class="core-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"><span class="biz-en">${esc(b.en)}</span></div>
+  const coreCard = (b) => `<article class="core-card rv" id="brand-${b.id}">
+      <div class="core-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
+      <span class="biz-en">${esc(b.en)}</span>
       <div class="core-body">
         <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
         <div class="desc">${esc(b.desc)}</div>
         <p class="detail">${esc(b.detail)}</p>
-        <a class="brand-enter" href="#brand?id=${b.id}">进入品牌页 →</a>
+        <span class="brand-enter">进入品牌页 <i>→</i></span>
       </div>
     </article>`;
 
-  const unitCard = (b) => `<article class="unit-card" id="brand-${b.id}">
+  const unitCard = (b) => `<article class="unit-card rv" id="brand-${b.id}">
       <div class="unit-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
+      <span class="biz-en">${esc(b.en)} · 执行部门</span>
       <div class="unit-body">
-        <span class="biz-en static">${esc(b.en)}</span>
         <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
         <div class="desc">${esc(b.desc)}</div>
         <p class="detail">${esc(b.detail)}</p>
-        <a class="brand-enter" href="#brand?id=${b.id}">进入品牌页 →</a>
+        <span class="brand-enter">进入品牌页 <i>→</i></span>
       </div>
     </article>`;
 
@@ -130,23 +136,29 @@
     const core = C.business.filter(b => b.tier === 'core');
     const brand = C.business.filter(b => b.tier === 'brand');
     const unit = C.business.filter(b => b.tier === 'unit');
-    return `<div class="biz-tier-label"><span>核心业务</span></div>
+    return `<div class="biz-tier-label"><span>一 · 核心业务</span></div>
       <div class="biz-core">${core.map(coreCard).join('')}</div>
-      <div class="biz-tier-label"><span>品牌矩阵</span></div>
+      <div class="biz-tier-label"><span>二 · 品牌矩阵</span></div>
       <div class="biz-row">${brand.map(bizCard).join('')}</div>
       ${unit.map(unitCard).join('')}`;
   };
 
-  const newsItem = (n) => `<a class="news-item" href="${n.url}" target="_blank" rel="noopener">
-      <span class="date">${esc(n.date)}</span>
+  const newsItem = (n) => {
+    const d = String(n.date || '').split('-');
+    const dateHtml = d.length === 3
+      ? `<span class="date"><b>${esc(d[2])}</b><span>${esc(d[0])}.${esc(d[1])}</span></span>`
+      : `<span class="date"><span>${esc(n.date)}</span></span>`;
+    return `<a class="news-item" href="${n.url}" target="_blank" rel="noopener">
+      ${dateHtml}
       <span class="title">${esc(n.title)}</span>
       <span class="arrow">→</span></a>`;
+  };
 
-  const caseCard = (c) => `<figure class="case-card"><div class="img"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"><span class="case-tag">${c.cat === 'brand' ? '品牌活动' : '主题活动'}</span></div><figcaption class="cap">${esc(c.title)}</figcaption></figure>`;
+  const caseCard = (c) => `<figure class="case-card rv"><div class="img"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"><span class="case-tag">${c.cat === 'brand' ? '品牌活动' : '主题活动'}</span></div><figcaption class="cap">${esc(c.title)}</figcaption></figure>`;
 
   const tabs = (items, active) => `<div class="tabs">${items.map(t => `<a class="tab ${t.key === active ? 'active' : ''}" href="${t.href}">${esc(t.label)}</a>`).join('')}</div>`;
 
-  const pageHero = (crumb, title, en) => `<section class="page-hero"><div class="wrap">
+  const pageHero = (crumb, title, en) => `<section class="page-hero" data-en="${esc(en)}"><div class="wrap">
       <div class="breadcrumb">首页 / ${esc(crumb)}</div>
       <h1>${esc(title)}</h1><p>${esc(en)}</p>
     </div></section>`;
@@ -159,32 +171,35 @@
       <div class="hero-inner">
         <div class="hero-eyebrow">${esc(C.brand.nameEn)}</div>
         <h1>${esc(C.hero[0].title)}</h1>
-        <p>${esc(C.brand.slogan)}</p>
+        <p>${esc(C.hero[0].sub)}</p>
         <div class="hero-cta">
-          <a class="btn" href="${C.heroCta.primary.href}">${esc(C.heroCta.primary.label)}</a>
+          <a class="btn" href="${C.heroCta.primary.href}">${esc(C.heroCta.primary.label)} →</a>
           <a class="btn ghost" href="${C.heroCta.secondary.href}">${esc(C.heroCta.secondary.label)}</a>
         </div>
-        <ul class="hero-trust">
-          <li>${C.brand.founded} 年创立 · 浙江宁波</li>
-          <li>浙江省百强旅行社</li>
-          <li>四星级品质旅行社</li>
-          <li>200+ 专业团队</li>
-        </ul>
       </div>
-      <div class="hero-dots">${C.hero.map((_, i) => `<button class="${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="第${i + 1}张"></button>`).join('')}</div>
-      <div class="scroll-hint">SCROLL</div>
+      <div class="hero-side" aria-hidden="true">山海之间 · 四季皆游</div>
+      <div class="hero-controls">
+        <span class="hero-count"><b id="heroCur">01</b> / ${String(C.hero.length).padStart(2, '0')}</span>
+        <div class="hero-dots">${C.hero.map((_, i) => `<button class="${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="第${i + 1}张"></button>`).join('')}</div>
+      </div>
+      <ul class="hero-trust">
+        <li>${C.brand.founded} 年创立 · 浙江宁波</li>
+        <li>浙江省百强旅行社</li>
+        <li>四星级品质旅行社</li>
+        <li>200+ 专业团队</li>
+      </ul>
     </section>
 
     <section class="section" id="about">
       <div class="wrap">
         <div class="about-grid">
-          <div class="about-visual">
-            <img src="${C.about.introImage}" alt="四季游团队" loading="lazy">
+          <div class="about-visual rv">
+            <img src="${C.about.introImage}" alt="四季游文旅集团 · 山海之间" loading="lazy">
             <div class="badge">${C.brand.founded} · ${esc(C.brand.hq)}</div>
           </div>
-          <div class="about-copy">
-            <div class="sec-head" style="text-align:left;margin-bottom:24px">
-              <div class="en">ABOUT US</div><h2>集团介绍</h2><div class="bar" style="margin-left:0"></div>
+          <div class="about-copy rv">
+            <div class="sec-head" data-en="ABOUT" style="margin-bottom:26px">
+              <div class="en"><span class="idx">01</span>ABOUT US</div><h2>集团介绍</h2><div class="bar"></div>
             </div>
             <p class="lead">${esc(C.about.lead)}</p>
             <p>${esc(C.about.body)}</p>
@@ -192,24 +207,24 @@
             <a class="btn" href="#about" style="margin-top:14px">了解更多</a>
           </div>
         </div>
-        <div class="stats-grid">
+        <div class="stats-grid rv">
           ${C.about.stats.map(s => `<div class="stat"><div class="num">${esc(s.num)}</div><div class="label">${esc(s.label)}</div></div>`).join('')}
         </div>
       </div>
     </section>
 
-    <section class="section alt" id="business">
+    <section class="section dark" id="business">
       <div class="wrap">
-        ${secHead('BUSINESS', '业务架构', '核心业务 + 品牌矩阵 + 执行部门，覆盖旅游全产业链')}
+        ${secHead('BUSINESS', '业务架构', '核心业务 + 品牌矩阵 + 执行部门，覆盖旅游全产业链', '02')}
         ${bizBlocks()}
       </div>
     </section>
 
     <section class="section" id="news">
       <div class="wrap">
-        ${secHead('NEWS', '新闻中心')}
+        ${secHead('NEWS', '新闻中心', null, '03')}
         ${(() => { const a = C.news.filter(n => n.cat === 'info'); const f = a[0];
-          return `<a class="news-feature" href="${f.url}" target="_blank" rel="noopener">
+          return `<a class="news-feature rv" href="${f.url}" target="_blank" rel="noopener">
             <span class="nf-tag">最新动态</span>
             <h3>${esc(f.title)}</h3>
             <span class="nf-meta">${esc(f.date)} · 阅读原文 →</span>
@@ -221,9 +236,19 @@
 
     <section class="section alt" id="cases">
       <div class="wrap">
-        ${secHead('CASE STUDY', '活动案例')}
+        ${secHead('CASE STUDY', '活动案例', null, '04')}
         <div class="case-grid">${C.cases.map(caseCard).join('')}</div>
         <div class="more-row"><a class="link-more" href="#cases">查看全部案例 →</a></div>
+      </div>
+    </section>
+
+    <section class="section" id="moments">
+      <div class="wrap">
+        ${secHead('MOMENTS', '四季风采', '一起走过的四季，是四季游最珍贵的风景', '05')}
+        <div class="photo-wall home">
+          ${C.moments.photos.filter(p => p.img !== C.about.introImage && !C.cases.some(c => c.img === p.img) && !C.business.some(b => b.img === p.img)).slice(0, 4).map(p => `<figure class="photo rv"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
+        </div>
+        <div class="more-row"><a class="link-more" href="#moments">四季时光 →</a><a class="link-more" href="#moments?cat=charity">四季公益 →</a></div>
       </div>
     </section>
 
@@ -250,7 +275,7 @@
       intro: `<section class="section" id="intro">
       <div class="wrap">
         <div class="about-grid">
-          <div class="about-visual"><img src="${C.about.introImage}" alt="四季游团队" loading="lazy"></div>
+          <div class="about-visual"><img src="${C.about.introImage}" alt="四季游文旅集团 · 山海之间" loading="lazy"></div>
           <div class="about-copy">
             <h3>四季游文旅集团</h3>
             <p class="lead">${esc(C.about.lead)}</p>
@@ -298,8 +323,8 @@
   /* ---------- 业务页 ---------- */
   function businessPage(q) {
     return `
-    ${pageHero('业务架构', '业务架构', 'BUSINESS LAYOUT')}
-    <section class="section">
+    ${pageHero('业务架构', '业务架构', 'BUSINESS')}
+    <section class="section dark">
       <div class="wrap">
         ${bizBlocks()}
       </div>
@@ -340,7 +365,7 @@
     <section class="section">
       <div class="wrap">
         ${tabBar}
-        <div class="case-grid">${list.map(caseCard).join('')}</div>
+        <div class="case-grid${list.length <= 2 ? ' few' : ''}">${list.map(caseCard).join('')}</div>
       </div>
     </section>`;
   }
@@ -360,7 +385,7 @@
       <div class="wrap">
         ${tabBar}
         <div class="photo-wall">
-          ${C.moments.photos.map(p => `<figure class="photo"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
+          ${C.moments.photos.map(p => `<figure class="photo rv"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
         </div>
         <div class="news-list" style="margin-top:36px">
           ${posts.map(p => `<a class="news-item" href="${p.url}" target="_blank" rel="noopener"><span class="title">${esc(p.title)}</span><span class="arrow">→</span></a>`).join('')}
@@ -442,16 +467,16 @@
         ${sec.list ? `<ul class="brand-list">${sec.list.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       </section>`).join('') : '';
 
-    const heroTxt = pg.heroText ? `<div class="brand-hero-txt"><div class="wrap">
-          <span class="en">${esc(pg.heroText.en)}</span>
-          <h2>${esc(pg.heroText.title)}</h2>
-          <p>${esc(pg.heroText.sub)}</p>
-        </div></div>` : '';
+    const ht = pg.heroText || { en: b.en, title: b.name, sub: b.desc };
     return `<section class="brand-hero${pg.heroText ? ' is-text' : ''}">
         <img src="${pg.banner || b.img}" alt="${esc(b.name)} · ${esc(b.desc)}">
-        ${heroTxt}
         <div class="brand-crumb"><div class="wrap">
           <a href="#home">首页</a><i>/</i><a href="#business">业务架构</a><i>/</i><em>${esc(b.name)}</em>
+        </div></div>
+        <div class="brand-hero-txt"><div class="wrap">
+          <span class="en">${esc(ht.en)}</span>
+          <h2>${esc(ht.title)}</h2>
+          <p>${esc(ht.sub)}</p>
         </div></div>
       </section>
       <section class="section brand-body"><div class="wrap brand-wrap">
@@ -469,8 +494,8 @@
         <div class="brand-more">${others.map(x => `<a class="brand-more-card" href="#brand?id=${x.id}">
             <img src="${x.img}" alt="${esc(x.name)}" loading="lazy">
             <span class="bm-en">${esc(x.en)}</span>
-            <strong>${esc(x.name)}</strong>
-            <em>${esc(x.desc)}</em>
+            <span class="bm-txt"><strong>${esc(x.name)}</strong>
+            <em>${esc(x.desc)}</em></span>
           </a>`).join('')}</div>
       </div></section>`;
   }
@@ -490,10 +515,30 @@
     privacy: () => legalPage('privacy')
   };
 
+  const TITLES = { home: '', about: '集团介绍', business: '业务架构', news: '新闻资讯', cases: '活动案例', moments: '四季风采', cooperation: '商务合作', contact: '联系我们', statement: '网站声明', privacy: '隐私政策' };
+  function initReveal() {
+    const els = app.querySelectorAll('.rv');
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      els.forEach(el => el.classList.add('in')); return;
+    }
+    document.documentElement.classList.add('js-rv');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    els.forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+  }
+
   function render() {
     const { path, q } = parseHash();
     const fn = routes[path] || home;
     app.innerHTML = fn(q);
+    const bt = path === 'brand' ? ((C.business.find(x => x.id === (q.id || 'tongye')) || {}).name || '业务架构') : TITLES[path];
+    document.title = bt ? `${bt} · 四季游文旅集团` : '四季游文旅集团 · 用温暖陪伴每一段旅程';
+    document.querySelectorAll('.bottom-bar a').forEach(a => {
+      const t = (a.getAttribute('href') || '').replace(/^#/, '');
+      a.classList.toggle('active', t === path || (path === 'brand' && t === 'business'));
+    });
+    initReveal();
     // 导航高亮（一级）
     document.querySelectorAll('#nav > .nav-item').forEach(li => {
       const a = li.querySelector('a');
@@ -536,13 +581,22 @@
       i = (n + slides.length) % slides.length;
       slides.forEach((s, k) => s.classList.toggle('active', k === i));
       dots.forEach((d, k) => d.classList.toggle('active', k === i));
+      const cur = document.getElementById('heroCur');
+      if (cur) cur.textContent = String(i + 1).padStart(2, '0');
+      const inner = document.querySelector('.hero-inner');
       const h1 = document.querySelector('.hero-inner h1');
       const p = document.querySelector('.hero-inner p');
-      if (h1) h1.textContent = C.hero[i].title;
-      if (p) p.textContent = C.hero[i].sub;
+      if (inner && h1 && p) {
+        inner.classList.add('swap');
+        setTimeout(() => { h1.textContent = C.hero[i].title; p.textContent = C.hero[i].sub; inner.classList.remove('swap'); }, 320);
+      }
     }
     dots.forEach((d, k) => d.onclick = () => { go(k); reset(); });
-    function reset() { clearInterval(heroTimer); heroTimer = setInterval(() => go(i + 1), 6000); }
+    function reset() {
+      clearInterval(heroTimer);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      heroTimer = setInterval(() => { if (!document.hidden) go(i + 1); }, 6500);
+    }
     reset();
   }
 
