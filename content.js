@@ -70,9 +70,9 @@ window.SITE_CONTENT = {
 
   // 首页 Hero（大图轮播）
   hero: [
-    { img: "img/hero-eric-sea-1600.webp", title: "山海之间 · 四季皆游", sub: "用温暖陪伴每一段旅程" },
-    { img: "img/hero-eric-glacier-1600.webp", title: "全域旅游 · 目的地接待", sub: "贵州 · 四川 · 浙江 · 入境业务部" },
-    { img: "img/hero-eric-field-1600.webp", title: "多元品牌 · 创新未来", sub: "亲子 · 青年 · 乐龄 · 出境 · 入境 全栈品牌矩阵" }
+    { img: "img/hero-eric-sea2-1600.webp", lqip: "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwBACdASoYAA8APrVInkmnJCKhMAgA4BaJbACdMoR3IsBxUYDnbnkXuDvhLrQ0aPgA94YprJtTZQJUWfeqDN9BilHp7uArl/waj5uD0O5w7++YZgegLf8cRf7OePb2Ir4J1+HXrXwDpKhmmzyDHryZRBE/a3VGJBfg0VBjv4PmG6d/dWNtj7Rsf9+aWS9+9rgsAiP3HpUDabif4M7+Qq+UkvwY6eriz4oe9qq8nwAAAA==", title: "山海之间 · 四季皆游", sub: "用温暖陪伴每一段旅程" },
+    { img: "img/hero-eric-glacier2-1600.webp", lqip: "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAAAwBACdASoYAA8APrVKnkonJCKhsAgA4BaJZQC7AB7BKwQpWsZ4CGsWkwAA/uGQ2SvoxM5JMdJsqi3t3ILMK2ea2UqY9IexGmaBdoneLuKlX2K4gsC00bOBpla+mMD0XteajKP6VNwEQtLfYOvpUOIwJcYMdEepmMCc+GZM5f7TKy+L3dLJqAAA", title: "全域旅游 · 目的地接待", sub: "贵州 · 四川 · 浙江 · 入境业务部" },
+    { img: "img/hero-eric-field2-1600.webp", lqip: "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABQBACdASoYAA8APrVInkmnJCKhMAgA4BaJbACdEf/gPI3mrce5kA3pl5eAAP7fpJvSTfwYZNcbyQQF8EIhYMjxPo6aBosgR/v92681wvX4Z9SDW0fwOJwv76EOJnVH55jbxDfWRXp2ZUW8ZJWS9xVmerKVj7zZ+S+r2hQLAwERDL2mEFP1WiE3oiwHXcLA7AnEcnI9TyJAAkAA", title: "多元品牌 · 创新未来", sub: "亲子 · 青年 · 乐龄 · 出境 · 入境 全栈品牌矩阵" }
   ],
   heroCta: {
     primary: { label: "了解集团业务", href: "#business" },
