@@ -1234,3 +1234,14 @@ img,svg,video{max-width:100%}
   .quick-contact{bottom:86px}
   .to-top{bottom:22px}
 }
+
+/* v7.3 质感微调：卡片玻璃透出人物 + 描边大字加深（Eric 验收意见） */
+.biz-body,.core-body,.unit-body{background:linear-gradient(180deg,transparent,rgba(8,30,51,.52));backdrop-filter:blur(2.5px);-webkit-backdrop-filter:blur(2.5px)}
+.biz-body h3,.core-body h3,.unit-body h3,.biz-body p,.core-body p,.unit-body p{text-shadow:0 2px 14px rgba(5,18,32,.55)}
+.footer-giant{-webkit-text-stroke:1.5px rgba(228,200,138,.36);color:rgba(228,200,138,.05)}
+.sec-head::before{-webkit-text-stroke:1px rgba(18,57,91,.15)}
+.section.dark .sec-head::before{-webkit-text-stroke:1px rgba(255,255,255,.14)}
+.news-feature::after{-webkit-text-stroke:1px rgba(255,255,255,.19)}
+.cta-band::before{-webkit-text-stroke:1px rgba(255,255,255,.14)}
+.page-hero::before{-webkit-text-stroke:1px rgba(255,255,255,.16)}
+.site-footer::after{-webkit-text-stroke:1px rgba(255,255,255,.12)}
