@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# 4strip 境内服务器自动同步（一次性安装，之后 GitHub 推送即自动部署 new/admin）
-# 原理：服务器每 5 分钟从 GitHub Pages 拉取；前台 fetch_site.py 幂等同步；
-# 后台 tar 包 md5 变化才 docker cp 更新并重启。www/备案/其他容器完全不碰。
+# 4strip 境内服务器自动同步 v2（带重试；之后 GitHub 推送即自动部署 new/admin）
 set -e
 cat > /usr/local/bin/4strip-autosync.sh <<'EOS'
 #!/usr/bin/env bash
@@ -9,21 +7,50 @@ set -u
 LOG=/var/log/4strip-autosync.log
 exec >>"$LOG" 2>&1
 echo "=== $(date '+%F %T') autosync start"
-# 前台：先比对 5 个主文件哈希，有变化才跑 fetch_site.py 全量同步（含图片）
+BASE="https://2008zxeric.github.io/4strip-website"
+ROOT="/opt/4strip-new-site/public"
+fetch_retry() { # url dest
+  for i in 1 2 3 4 5; do
+    curl -sL --max-time 90 -o "$2" "$1?t=$(date +%s)" && [ -s "$2" ] && return 0
+    echo "retry $i: $1"; sleep 5
+  done
+  return 1
+}
+# 前台：比对 5 个主文件哈希，有变化才同步
 CHANGED=0
 for f in index.html content.js app.js style.css img/mapping.json; do
-  R=$(curl -sL --max-time 30 "https://2008zxeric.github.io/4strip-website/$f?t=$(date +%s)" | md5sum | cut -d' ' -f1)
-  L=$(md5sum "/opt/4strip-new-site/public/$f" 2>/dev/null | cut -d' ' -f1)
+  R=$(curl -sL --max-time 60 --retry 3 "$BASE/$f?t=$(date +%s)" | md5sum | cut -d' ' -f1)
+  L=$(md5sum "$ROOT/$f" 2>/dev/null | cut -d' ' -f1)
   [ "$R" != "$L" ] && { echo "front changed: $f"; CHANGED=1; }
 done
 if [ "$CHANGED" = 1 ]; then
-  curl -sL --max-time 60 -o /tmp/fetch.py "https://2008zxeric.github.io/4strip-website/fetch_site.py?t=$(date +%s)" && python3 /tmp/fetch.py || echo "front sync failed"
+  OK=1
+  for f in index.html content.js app.js style.css fetch_site.py img/mapping.json img/logo.svg img/logo-white.webp img/logo-color.png img/favicon.png img/apple-touch-icon.png; do
+    mkdir -p "$ROOT/$(dirname "$f")"
+    fetch_retry "$BASE/$f" "$ROOT/$f" || { echo "FAILED $f"; OK=0; }
+  done
+  # 只补缺失图片，单张失败不中断
+  python3 - <<'PY' || echo "image fill partial"
+import json, os, urllib.request
+root='/opt/4strip-new-site/public'
+m=json.load(open(root+'/img/mapping.json'))
+for r in sorted(set(m.values())):
+    p=root+r
+    if os.path.exists(p) and os.path.getsize(p)>0: continue
+    for attempt in range(3):
+        try:
+            data=urllib.request.urlopen('https://2008zxeric.github.io/4strip-website'+r,timeout=60).read()
+            open(p,'wb').write(data); print('img get',r,len(data)); break
+        except Exception as e:
+            print('img retry',r,e)
+PY
+  [ "$OK" = 1 ] && echo "front sync OK" || echo "front sync partial"
 else
   echo "front unchanged"
 fi
 # 后台：tar md5 变化才更新
 mkdir -p /tmp/admin_new
-if curl -sL --max-time 60 -o /tmp/admin.tar.gz.new "https://2008zxeric.github.io/4strip-website/4strip-admin-src.tar.gz?t=$(date +%s)"; then
+if fetch_retry "$BASE/4strip-admin-src.tar.gz" /tmp/admin.tar.gz.new; then
   NEW=$(md5sum /tmp/admin.tar.gz.new | cut -d' ' -f1)
   OLD=$(cat /tmp/admin.tar.gz.md5 2>/dev/null || echo none)
   if [ "$NEW" != "$OLD" ]; then
@@ -42,5 +69,4 @@ echo "=== $(date '+%F %T') autosync done"
 EOS
 chmod +x /usr/local/bin/4strip-autosync.sh
 ( crontab -l 2>/dev/null | grep -v 4strip-autosync ; echo "*/5 * * * * /usr/local/bin/4strip-autosync.sh" ) | crontab -
-echo "installed. crontab:"; crontab -l | grep 4strip
-echo "first run now:"; /usr/local/bin/4strip-autosync.sh; tail -20 /var/log/4strip-autosync.log
+echo "installed v2. first run now:"; /usr/local/bin/4strip-autosync.sh; tail -25 /var/log/4strip-autosync.log
