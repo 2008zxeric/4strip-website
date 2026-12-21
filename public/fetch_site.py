@@ -6,7 +6,10 @@ BASE = 'https://2008zxeric.github.io/4strip-website'
 ROOT = '/opt/4strip-new-site/public'
 os.makedirs(ROOT + '/img', exist_ok=True)
 
-MAIN = ['index.html', 'content.js', 'app.js', 'style.css', 'img/logo.svg', 'img/mapping.json']
+MAIN = ['index.html', 'content.js', 'app.js', 'style.css',
+        'img/logo.svg', 'img/logo-white.webp', 'img/logo-color.png',
+        'img/favicon.png', 'img/apple-touch-icon.png',
+        'img/mapping.json']
 STAMP = str(os.getpid())
 
 def fetch(rel, cache_bust=False):
