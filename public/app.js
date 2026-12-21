@@ -154,6 +154,48 @@
       </aside>`;
   }
 
+
+  /* ---------- 四季游服务平台（集团唯一主入口 · 筹备预告） ----------
+   * Eric 愿景：官网是所有子品牌展示与业务订单的唯一主入口；
+   * 各品牌小程序码陆续点亮（见上方 BRAND_ENTRANCES），自建服务平台随后上线。
+   * 【平台上线只需一步】把 status 改 'live'、url 填平台地址，
+   * 预告带自动变真入口（徽章「已上线」、按钮「进入服务平台」），无需改模板。
+   * 与 content.js 解耦，后台 content.json 覆盖内容时预告带照常工作。 */
+  const PLATFORM = {
+    status: 'soon',            // 'soon' 筹备预告 / 'live' 已上线
+    url: '',                   // 平台地址（上线时填，如 https://service.4strip.com/）
+    name: '四季游服务平台', nameEn: 'Sijiyou Service Platform',
+    slogan: '一站预订 · 全品牌订单 —— 一个入口，走遍四季',
+    sloganEn: 'One entrance for every brand \u2014 bookings and orders, all in one place',
+    tags: [
+      ['行程预订', 'Trip Booking'],
+      ['品牌订单', 'Brand Orders'],
+      ['会员服务', 'Member Services']
+    ]
+  };
+
+  function platformTeaser() {
+    const e = PLATFORM;
+    const live = e.status === 'live' && e.url;
+    const action = live
+      ? `<a class="btn platform-btn" href="${esc(e.url)}" target="_blank" rel="noopener">${T('进入服务平台', 'Enter the Platform')} <i aria-hidden="true">\u2192</i></a>`
+      : `<a class="btn platform-btn" href="#contact">${T('敬请期待', 'Coming Soon')} <i aria-hidden="true">\u00b7</i> ${T('先聊聊', 'Talk to Us')}</a>`;
+    return `<aside class="platform-teaser rv${live ? ' is-live' : ' is-soon'}" aria-label="${esc(T(e.name, e.nameEn))}">
+        <div class="pt-seal" aria-hidden="true"><span>${live ? T('开', 'Go') : T('筹', 'Soon')}</span></div>
+        <div class="pt-copy">
+          <div class="pt-eyebrow"><span>SIJIYOU SERVICE PLATFORM</span><em>${live ? T('已上线 · Now Open', 'Now Open') : T('筹 · Opening Soon', 'Opening Soon')}</em></div>
+          <h3 class="pt-name">${esc(T(e.name, e.nameEn))}</h3>
+          <p class="pt-slogan">${esc(T(e.slogan, e.sloganEn))}</p>
+          <div class="pt-tags">${e.tags.map(t => `<span class="pt-tag"><i aria-hidden="true"></i>${esc(T(t[0], t[1]))}${live ? '' : `<small>${T('筹备中', 'in preparation')}</small>`}</span>`).join('')}</div>
+        </div>
+        <div class="pt-action">${action}
+          <span class="pt-hint">${live
+            ? T('全品牌预订与订单，一个入口完成', 'Every brand, one entrance')
+            : T('平台上线前，预订与合作请先联系我们', 'Until launch, reach us via Contact')}</span>
+        </div>
+      </aside>`;
+  }
+
   const BRAND_LEAD_EN = {
     chuangxin: 'Traditional travel is crowded with standardized products that rarely answer the longing for depth and emotional resonance. Sijiyou Trails was created to break away from check-in sightseeing and conventional group tours — crafting personal journeys where every season holds a world, and every traveller a story.',
     qinzi: 'Little Tomato family travel is part of Zhejiang Sijiyou Culture & Tourism Group. Travelling with kids has never been this easy: the Friday Walking Classroom moves the classroom into nature and the city.',
@@ -517,6 +559,7 @@
           ${C.moments.photos.filter(p => p.img !== C.about.introImage && !C.cases.some(c => c.img === p.img) && !C.business.some(b => b.img === p.img)).slice(0, 4).map(p => `<figure class="photo rv flip-card" data-flip="photo" data-img="${esc(p.img)}" data-title="${esc(p.cap)}" tabindex="0" role="button" aria-label="${esc(p.cap)}"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
         </div>
         <div class="more-row"><a class="link-more" href="#moments">${T('四季时光', 'Good Times')} →</a><a class="link-more" href="#moments?cat=charity">${T('四季公益', 'Public Welfare')} →</a></div>
+        ${platformTeaser()}
       </div>
     </section>
 
