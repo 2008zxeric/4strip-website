@@ -248,8 +248,89 @@
   }
 
   /* ---------- 页脚 ---------- */
+
+  /* ---------- 惊喜层 v7.4：今日四季 · 分享四季 · 山海迷路 ---------- */
+  // 24 节气近似日期（月,日），足够做主题氛围；季节按节气归属
+  const SOLAR_TERMS = [
+    [1,5,'小寒','Minor Cold','winter'],[1,20,'大寒','Major Cold','winter'],
+    [2,4,'立春','Start of Spring','spring'],[2,19,'雨水','Rain Water','spring'],
+    [3,5,'惊蛰','Awakening of Insects','spring'],[3,20,'春分','Spring Equinox','spring'],
+    [4,4,'清明','Pure Brightness','spring'],[4,20,'谷雨','Grain Rain','spring'],
+    [5,5,'立夏','Start of Summer','summer'],[5,21,'小满','Grain Buds','summer'],
+    [6,5,'芒种','Grain in Ear','summer'],[6,21,'夏至','Summer Solstice','summer'],
+    [7,7,'小暑','Minor Heat','summer'],[7,22,'大暑','Major Heat','summer'],
+    [8,7,'立秋','Start of Autumn','autumn'],[8,23,'处暑','End of Heat','autumn'],
+    [9,7,'白露','White Dew','autumn'],[9,22,'秋分','Autumn Equinox','autumn'],
+    [10,8,'寒露','Cold Dew','autumn'],[10,23,'霜降','Frost Descent','autumn'],
+    [11,7,'立冬','Start of Winter','winter'],[11,22,'小雪','Minor Snow','winter'],
+    [12,7,'大雪','Major Snow','winter'],[12,21,'冬至','Winter Solstice','winter']
+  ];
+  const SEASON_META = {
+    spring:{ zh:'春', en:'Spring', greet:'春山可望，宜出发', greetEn:'Spring hills are calling' },
+    summer:{ zh:'夏', en:'Summer', greet:'夏海生风，宜远行', greetEn:'Summer seas, open roads' },
+    autumn:{ zh:'秋', en:'Autumn', greet:'秋光正好，宜同行', greetEn:'Autumn light, good company' },
+    winter:{ zh:'冬', en:'Winter', greet:'冬藏蓄力，待春归', greetEn:'Winter rests, spring returns' }
+  };
+  function todaySeason(d) {
+    d = d || new Date();
+    const m = d.getMonth() + 1, day = d.getDate();
+    let cur = SOLAR_TERMS[SOLAR_TERMS.length - 1];
+    for (const t of SOLAR_TERMS) { if (m > t[0] || (m === t[0] && day >= t[1])) cur = t; }
+    return { term: cur[2], termEn: cur[3], season: cur[4], meta: SEASON_META[cur[4]] };
+  }
+  let seasonPreview = null;
+  function applySeason() {
+    const info = todaySeason();
+    const season = seasonPreview || info.season;
+    document.documentElement.setAttribute('data-season', season);
+    return info;
+  }
+  function seasonSignHtml() {
+    const info = todaySeason();
+    const meta = SEASON_META[seasonPreview || info.season];
+    const label = EN()
+      ? `Today · ${info.termEn} — ${meta.greetEn}`
+      : `今日 · ${info.term} — ${meta.greet}`;
+    return `<button type="button" class="season-sign" data-season-cycle title="${T('点一点，预览四季', 'Tap to preview the seasons')}" aria-label="${esc(label)}">
+      <span class="ss-dot" aria-hidden="true"></span><span>${esc(label)}</span><span class="ss-hint">${T('点一点看四季', 'tap for seasons')}</span></button>
+      <button type="button" class="season-share" data-share-season>${T('分享四季', 'Share')} ↗</button>`;
+  }
+  document.addEventListener('click', function (ev) {
+    const cyc = ev.target.closest && ev.target.closest('[data-season-cycle]');
+    if (cyc) {
+      const order = ['spring','summer','autumn','winter'];
+      const cur = seasonPreview || todaySeason().season;
+      seasonPreview = order[(order.indexOf(cur) + 1) % 4];
+      applySeason(); renderFooter();
+      const meta = SEASON_META[seasonPreview];
+      toast(T(`已切换到${meta.zh}季预览 · ${meta.greet}`, `${meta.en} preview · ${meta.greetEn}`));
+      return;
+    }
+    const sh = ev.target.closest && ev.target.closest('[data-share-season]');
+    if (sh) {
+      const info = todaySeason();
+      const url = location.origin + location.pathname + location.hash;
+      const text = EN()
+        ? `${info.termEn} · ${info.meta.greetEn} — Zhejiang Sijiyou Culture & Tourism Group. Warmth on Every Journey.`
+        : `今日${info.term}，${info.meta.greet}。浙江四季游文旅集团 · 用温暖陪伴每一段旅程。`;
+      if (navigator.share) { navigator.share({ title: document.title, text, url }).catch(() => {}); return; }
+      const done = () => toast(T('分享文案已复制，去粘贴给朋友吧', 'Share text copied'));
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(done, done);
+      else done();
+    }
+  });
+  function notFoundPage() {
+    return `<section class="section notfound"><div class="wrap">
+      <div class="nf-season" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <p class="nf-code">404</p>
+      <h1>${T('山海之间，暂时迷路', 'Lost between mountains and sea')}</h1>
+      <p>${T('这一页不在四季的版图里。别担心，旅程从这里重新出发。', 'This page is not on our map of the four seasons. Your journey can restart from here.')}</p>
+      <div class="nf-actions"><a class="btn" href="#home">${T('回到首页', 'Back Home')}</a><a class="btn ghost dark" href="#business">${T('看看业务架构', 'Explore Business')}</a></div>
+    </div></section>`;
+  }
+
   function renderFooter() {
-    footer.innerHTML = `<div class="footer-giant" aria-hidden="true">SIJIYOU<span>四季游</span></div><div class="wrap">
+    footer.innerHTML = `<div class="footer-giant" aria-hidden="true">SIJIYOU<span>四季游</span></div><div class="season-sign-row">${seasonSignHtml()}</div><div class="wrap">
       <div class="footer-top">
         <div class="footer-about">
           <div class="footer-brand"><img src="img/logo-white.webp" alt="${T('四季游', 'Sijiyou')}" width="176" height="42"><span class="t">${esc(T(C.brand.name, GROUP_EN))}</span></div>
@@ -758,7 +839,7 @@
 
   function render() {
     const { path, q } = parseHash();
-    const fn = routes[path] || home;
+    const fn = routes[path] || (path ? notFoundPage : home);
     app.innerHTML = fn(q);
     app.classList.remove('route-in'); void app.offsetWidth; app.classList.add('route-in');
     const bb = C.business.find(x => x.id === (q.id || 'tongye'));
@@ -1119,8 +1200,8 @@
   }, { passive: true });
 
   /* 内容加载：若同目录存在 content.json（后台发布产物），覆盖内置 content.js */
-  const start = () => { applyLangChrome(); renderNav(); renderFooter(); render(); window.addEventListener('hashchange', render); };
-  fetch('content.json', { cache: 'no-store' })
+  const start = () => { applySeason(); applyLangChrome(); renderNav(); renderFooter(); render(); window.addEventListener('hashchange', render); };
+  (window.fetch ? fetch('content.json', { cache: 'no-store' }) : Promise.reject(new Error('no fetch')))
     .then(r => (r.ok ? r.json() : null))
     .then(j => { if (j && j.brand) Object.keys(j).forEach(k => { window.SITE_CONTENT[k] = j[k]; }); })
     .catch(() => {})
