@@ -549,10 +549,13 @@
   /* ---------- 滚动头部 ---------- */
   window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 40));
 
-  renderNav();
-  renderFooter();
-  render();
-  window.addEventListener('hashchange', render);
+  /* 内容加载：若同目录存在 content.json（后台发布产物），覆盖内置 content.js */
+  const start = () => { renderNav(); renderFooter(); render(); window.addEventListener('hashchange', render); };
+  fetch('content.json', { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(j => { if (j && j.brand) Object.keys(j).forEach(k => { window.SITE_CONTENT[k] = j[k]; }); })
+    .catch(() => {})
+    .finally(start);
 
   /* ---------- 后台入口：长按 logo 3 秒 → 登录页（仅内部知道） ---------- */
   const ADMIN_LOGIN = 'https://admin.4strip.com/';

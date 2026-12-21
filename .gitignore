@@ -13,3 +13,7 @@
 
 # 日志
 *.log
+
+# 后台发布产物（运行时生成，不入库）
+public/content.json
+public/img/uploads/
