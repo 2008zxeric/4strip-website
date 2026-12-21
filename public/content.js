@@ -70,9 +70,9 @@ window.SITE_CONTENT = {
 
   // 首页 Hero（大图轮播）
   hero: [
-    { img: "img/4d322aeac7.webp", title: "山海之间 · 四季皆游", sub: "用温暖陪伴每一段旅程" },
-    { img: "img/e4f39e4a33.webp", title: "全域旅游 · 目的地接待", sub: "贵州 · 四川 · 浙江 · 印度尼西亚（筹）· 入境业务部" },
-    { img: "img/993674ef79.webp", title: "多元品牌 · 创新未来", sub: "亲子 · 青年 · 乐龄 · 出境 · 入境 全栈品牌矩阵" }
+    { img: "img/hero-sea-1600.webp", title: "山海之间 · 四季皆游", sub: "用温暖陪伴每一段旅程" },
+    { img: "img/hero-sea-1600.webp", title: "全域旅游 · 目的地接待", sub: "贵州 · 四川 · 浙江 · 印度尼西亚（筹）· 入境业务部" },
+    { img: "img/hero-brands-1600.webp", title: "多元品牌 · 创新未来", sub: "亲子 · 青年 · 乐龄 · 出境 · 入境 全栈品牌矩阵" }
   ],
   heroCta: {
     primary: { label: "了解集团业务", href: "#business" },
@@ -81,7 +81,7 @@ window.SITE_CONTENT = {
 
   // 关于集团
   about: {
-    introImage: "img/about-sea-group.webp",
+    introImage: "img/about-sea-group-opt.webp",
     lead: "四季游文旅集团成立于2013年，总部坐落于浙江宁波，历经十余年发展，现已成长为涵盖产业投资设计运营、全域旅游规划设计、目的地接待及旅游资源产品批发的一体化全生态链文旅集团。",
     body: "目前集团拥有近200名员工，设有贵州、四川分公司，荣获浙江省四星级旅行社、浙江省百强旅行社等多项荣誉。我们的愿景是「做百年文旅品牌」，致力于用温暖的服务陪伴每一段旅程。",
     brandMatrix: "集团旗下拥有多元品牌矩阵：番小茄亲子旅行、青遇青年社交旅行、私享家高定旅行、老友记俱乐部等；同时拥有四季环旅出境旅游批发品牌及以成都为港口的西南入境旅游接待品牌 4Strip，精准服务旅游行业细分市场。",
@@ -127,7 +127,7 @@ window.SITE_CONTENT = {
       id: "mudidi", tier: "core", name: "目的地接待", en: "DESTINATION",
       desc: "贵州 · 四川 · 浙江 · 印度尼西亚（筹）· 入境业务部",
       detail: "贵州、四川、浙江三地分公司与印度尼西亚（筹）联动，并设入境业务部 4Strip，提供从资源直采到落地执行的一站式地接服务。",
-      img: "img/db2811ba4c.webp"
+      img: "img/db2811ba4c-opt.webp"
     },
     {
       id: "chuangxin", tier: "brand", name: "创新品牌", en: "INNOVATION",
@@ -139,7 +139,7 @@ window.SITE_CONTENT = {
       id: "qinzi", tier: "brand", name: "亲子品牌", en: "FAMILY",
       desc: "番小茄 · 星期五行走课堂",
       detail: "跟着课本去旅行，在行走中打开孩子的世界。",
-      img: "img/babcb93c80.webp"
+      img: "img/babcb93c80-opt.webp"
     },
     {
       id: "qinnian", tier: "brand", name: "青年品牌", en: "YOUTH",
@@ -157,7 +157,7 @@ window.SITE_CONTENT = {
       id: "tgo", tier: "unit", name: "TGO部门", en: "TGO",
       desc: "四季导行家",
       detail: "Travel Genial Organizer，文旅产业链跨角色执行节点。",
-      img: "img/e13703cf15.webp"
+      img: "img/e13703cf15-opt.webp"
     }
   ],
 
@@ -195,9 +195,9 @@ window.SITE_CONTENT = {
 
   // 活动案例：cat = brand（品牌活动）/ theme（主题活动）
   cases: [
-    { cat: "theme", title: "一起来徒步 · 征服鄞江一线天", img: "img/c5ccb8cbdf.webp" },
+    { cat: "theme", title: "一起来徒步 · 征服鄞江一线天", img: "img/c5ccb8cbdf-opt.webp" },
     { cat: "brand", title: "绿墨春樱 沉石浮香", img: "img/c2feb9dab6.webp" },
-    { cat: "brand", title: "温暖有光 · 3月女性高定私享会", img: "img/f74f450090.webp" },
+    { cat: "brand", title: "温暖有光 · 3月女性高定私享会", img: "img/f74f450090-opt.webp" },
     { cat: "theme", title: "在自然里，把「疯狂动物城」搬到生日派对", img: "img/2c02f3db3f.webp" }
   ],
 
@@ -205,9 +205,9 @@ window.SITE_CONTENT = {
   moments: {
     photos: [
       { img: "img/cfbd47a775.webp", cap: "团队出行 · 撒欢向海 逐梦同行" },
-      { img: "img/e13703cf15.webp", cap: "年度欢聚 · 一起走过的四季" },
-      { img: "img/370eeb56ac.webp", cap: "团队拓展 · 挑战自我" },
-      { img: "img/8bd6b9882e.webp", cap: "团队文化 · 长桌交流" },
+      { img: "img/e13703cf15-opt.webp", cap: "年度欢聚 · 一起走过的四季" },
+      { img: "img/370eeb56ac-opt.webp", cap: "团队拓展 · 挑战自我" },
+      { img: "img/8bd6b9882e-opt.webp", cap: "团队文化 · 长桌交流" },
       { img: "img/2c02f3db3f.webp", cap: "亲子公益课 · 走进社区" },
       { img: "img/3d6d00ad9e.webp", cap: "伙伴相聚 · 一桌热气腾腾" }
     ],
