@@ -1342,3 +1342,8 @@ html[lang="en"] .pt-seal span{font-size:19px;letter-spacing:.02em}
   .platform-teaser::after{animation:none}
   .pt-tag i{animation:none}
 }
+
+/* 速度优化：Hero 改 img 响应式（手机下 900w 小图） */
+.hero-slide{overflow:hidden}
+.hero-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.hero-slide::after{z-index:1}

@@ -472,7 +472,8 @@
   function home() {
     return `
     <section class="hero" id="hero"><div class="hero-glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-ripple" aria-hidden="true"></div>
-      ${C.hero.map((s, i) => `<div class="hero-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${s.img}')"></div>`).join('')}
+      ${C.hero.map((s, i) => { const small = s.img.replace('-1600.webp', '-900.webp'); const hasSmall = small !== s.img;
+        return `<div class="hero-slide ${i === 0 ? 'active' : ''}"><img alt="" ${i === 0 ? `src="${s.img}" ${hasSmall ? `srcset="${small} 900w, ${s.img} 1600w" sizes="100vw"` : ''} fetchpriority="high"` : `data-src="${s.img}" ${hasSmall ? `data-srcset="${small} 900w, ${s.img} 1600w" data-sizes="100vw"` : ''}`}></div>`; }).join('')}
       <div class="hero-inner"><div class="hero-glass">
         <div class="hero-eyebrow">${esc(C.brand.nameEn)}</div>
         <h1>${esc(heroText(0).title)}</h1>
@@ -933,8 +934,10 @@
     if (!slides.length) return;
     let i = 0;
     clearInterval(heroTimer);
+    function loadSlide(k) { const img = slides[k] && slides[k].querySelector('img[data-src]');
+      if (img) { if (img.dataset.srcset) { img.srcset = img.dataset.srcset; img.sizes = img.dataset.sizes || '100vw'; } img.src = img.dataset.src; img.removeAttribute('data-src'); } }
     function go(n) {
-      i = (n + slides.length) % slides.length;
+      i = (n + slides.length) % slides.length; loadSlide(i); loadSlide((i + 1) % slides.length);
       slides.forEach((s, k) => s.classList.toggle('active', k === i));
       const rip=document.querySelector('.hero-ripple'); if(rip&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){rip.classList.remove('go');void rip.offsetWidth;rip.classList.add('go');}
       dots.forEach((d, k) => d.classList.toggle('active', k === i));
@@ -955,6 +958,9 @@
       heroTimer = setInterval(() => { if (!document.hidden) go(i + 1); }, 6500);
     }
     reset();
+    // 首屏只下第一张 Hero，其余空闲时再预取（轮播 6.5s，足够）
+    const idle = window.requestIdleCallback || (cb => setTimeout(cb, 1800));
+    idle(() => slides.forEach((_, k) => loadSlide(k)), { timeout: 3500 });
   }
 
 
@@ -1282,11 +1288,17 @@
 
   /* 内容加载：若同目录存在 content.json（后台发布产物），覆盖内置 content.js */
   const start = () => { applySeason(); applyLangChrome(); renderNav(); renderFooter(); render(); window.addEventListener('hashchange', render); };
-  (window.fetch ? fetch('content.json', { cache: 'no-store' }) : Promise.reject(new Error('no fetch')))
+  // 先用内置 content 立即渲染（不等 content.json 的往返/404），后台覆盖到达后再无刷新重渲染
+  start();
+  if (window.fetch) fetch('content.json', { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
-    .then(j => { if (j && j.brand) Object.keys(j).forEach(k => { window.SITE_CONTENT[k] = j[k]; }); })
-    .catch(() => {})
-    .finally(start);
+    .then(j => { if (j && j.brand) { Object.keys(j).forEach(k => { window.SITE_CONTENT[k] = j[k]; });
+      const y = window.scrollY; renderNav(); renderFooter(); render(); window.scrollTo(0, y); } })
+    .catch(() => {});
+  // Service Worker：重复访问秒开；版本随发布递增，旧缓存自动清（见 sw.js）
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
 
   /* ---------- 后台入口：长按 logo 3 秒 → 登录页（仅内部知道） ---------- */
   const ADMIN_LOGIN = 'https://admin.4strip.com/';
