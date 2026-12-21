@@ -1,6 +1,8 @@
 /* ============================================================
  * 四季游文旅集团官网 · 渲染与路由
  * 依赖 content.js 的 window.SITE_CONTENT（唯一内容源）
+ * 路由：hash 形式 #page 或 #page?key=value
+ *   例：#about?sec=history / #news?cat=honor / #business?brand=leling
  * ============================================================ */
 (function () {
   const C = window.SITE_CONTENT;
@@ -10,12 +12,53 @@
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* ---------- 导航 ---------- */
+  /* ---------- hash 解析 ---------- */
+  function parseHash() {
+    const raw = (location.hash || '#home').replace(/^#/, '');
+    const [p, qs] = raw.split('?');
+    const q = {};
+    (qs || '').split('&').filter(Boolean).forEach(kv => {
+      const i = kv.indexOf('=');
+      const k = i < 0 ? kv : kv.slice(0, i);
+      const v = i < 0 ? '' : kv.slice(i + 1);
+      q[decodeURIComponent(k)] = decodeURIComponent(v);
+    });
+    return { path: p || 'home', q };
+  }
+
+  /* ---------- 顶部导航 ---------- */
   function renderNav() {
     const nav = document.getElementById('nav');
-    nav.innerHTML = C.nav.map(n => `<a class="${n.sub ? 'has-sub' : ''}" href="${n.href}">${esc(n.label)}</a>`).join('');
-    document.getElementById('navToggle').onclick = () => nav.classList.toggle('open');
-    nav.querySelectorAll('a').forEach(a => a.onclick = () => nav.classList.remove('open'));
+    nav.innerHTML = C.nav.map(n => {
+      if (!n.sub || !n.sub.length) {
+        return `<li class="nav-item"><a href="${n.href}">${esc(n.label)}</a></li>`;
+      }
+      return `<li class="nav-item has-sub">
+        <a href="${n.href}" class="sub-toggle">${esc(n.label)}<i class="caret"></i></a>
+        <ul class="submenu">${n.sub.map(s => `<li><a href="${s.href}">${esc(s.label)}</a></li>`).join('')}</ul>
+      </li>`;
+    }).join('');
+
+    // 移动端：点击父级文字展开二级菜单（同时保留跳转能力：第一次点击展开）
+    nav.querySelectorAll('.has-sub > .sub-toggle').forEach(a => {
+      a.addEventListener('click', (e) => {
+        if (window.innerWidth <= 1024) {
+          const li = a.parentElement;
+          if (!li.classList.contains('open')) { e.preventDefault(); li.classList.add('open'); }
+        }
+      });
+    });
+
+    document.getElementById('navToggle').onclick = () => {
+      nav.classList.toggle('open');
+      document.getElementById('navToggle').classList.toggle('active');
+    };
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      if (!a.classList.contains('sub-toggle')) {
+        nav.classList.remove('open');
+        document.getElementById('navToggle').classList.remove('active');
+      }
+    }));
   }
 
   /* ---------- 页脚 ---------- */
@@ -23,8 +66,14 @@
     footer.innerHTML = `<div class="wrap">
       <div class="footer-top">
         <div class="footer-about">
-          <div class="footer-brand"><img src="/img/logo.svg" alt="四季游"><span class="t">${esc(C.brand.name)}</span></div>
-          <p style="font-size:13px;max-width:360px">${esc(C.brand.slogan)} · 创立于${C.brand.founded}年，总部位于${esc(C.brand.hq)}</p>
+          <div class="footer-brand"><img src="img/logo.svg" alt="四季游"><span class="t">${esc(C.brand.name)}</span></div>
+          <p>${esc(C.brand.slogan)} · 创立于${C.brand.founded}年，总部位于${esc(C.brand.hq)}</p>
+        </div>
+        <div class="footer-nav">
+          <h4>快速导航</h4>
+          ${C.nav.slice(1, 5).map(n => `<a href="${n.href}">${esc(n.label)}</a>`).join('')}
+          <a href="#statement">网站声明</a>
+          <a href="#privacy">隐私政策</a>
         </div>
         <div class="footer-contact">
           <h4>联系我们</h4>
@@ -35,12 +84,38 @@
       </div>
       <div class="footer-bottom">
         <span>© ${new Date().getFullYear()} ${esc(C.brand.name)} 版权所有</span>
-        <span>${esc(C.footer.icp)}</span>
+        <span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">${esc(C.footer.icp)}</a></span>
         <span>${esc(C.footer.police)}</span>
-        ${C.footer.links.map(l => `<a href="${l.url}">${esc(l.label)}</a>`).join('')}
+        ${C.footer.links.map(l => `<a href="${l.url}"${/^https?:/.test(l.url) ? ' target="_blank" rel="noopener"' : ''}>${esc(l.label)}</a>`).join('')}
       </div>
     </div>`;
   }
+
+  /* ---------- 复用片段 ---------- */
+  const secHead = (en, zh, sub) => `<div class="sec-head"><div class="en">${esc(en)}</div><h2>${esc(zh)}</h2><div class="bar"></div>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
+
+  const bizCard = (b) => `<article class="biz-card" id="brand-${b.id}">
+      <div class="biz-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"><span class="biz-en">${esc(b.en)}</span></div>
+      <div class="biz-body">
+        <h4>${esc(b.name)}</h4>
+        <div class="desc">${esc(b.desc)}</div>
+        <div class="detail">${esc(b.detail)}</div>
+      </div>
+    </article>`;
+
+  const newsItem = (n) => `<a class="news-item" href="${n.url}" target="_blank" rel="noopener">
+      <span class="date">${esc(n.date)}</span>
+      <span class="title">${esc(n.title)}</span>
+      <span class="arrow">→</span></a>`;
+
+  const caseCard = (c) => `<figure class="case-card"><div class="img"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"></div><figcaption class="cap">${esc(c.title)}</figcaption></figure>`;
+
+  const tabs = (items, active) => `<div class="tabs">${items.map(t => `<a class="tab ${t.key === active ? 'active' : ''}" href="${t.href}">${esc(t.label)}</a>`).join('')}</div>`;
+
+  const pageHero = (crumb, title, en) => `<section class="page-hero"><div class="wrap">
+      <div class="breadcrumb">首页 / ${esc(crumb)}</div>
+      <h1>${esc(title)}</h1><p>${esc(en)}</p>
+    </div></section>`;
 
   /* ---------- 首页 ---------- */
   function home() {
@@ -48,10 +123,15 @@
     <section class="hero" id="hero">
       ${C.hero.map((s, i) => `<div class="hero-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${s.img}')"></div>`).join('')}
       <div class="hero-inner">
+        <div class="hero-eyebrow">${esc(C.brand.nameEn)}</div>
         <h1>${esc(C.hero[0].title)}</h1>
         <p>${esc(C.brand.slogan)}</p>
+        <div class="hero-cta">
+          <a class="btn" href="${C.heroCta.primary.href}">${esc(C.heroCta.primary.label)}</a>
+          <a class="btn ghost" href="${C.heroCta.secondary.href}">${esc(C.heroCta.secondary.label)}</a>
+        </div>
       </div>
-      <div class="hero-dots">${C.hero.map((_, i) => `<button class="${i === 0 ? 'active' : ''}" data-i="${i}"></button>`).join('')}</div>
+      <div class="hero-dots">${C.hero.map((_, i) => `<button class="${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="第${i + 1}张"></button>`).join('')}</div>
       <div class="scroll-hint">SCROLL</div>
     </section>
 
@@ -59,7 +139,7 @@
       <div class="wrap">
         <div class="about-grid">
           <div class="about-visual">
-            <img src="/img/4d322aeac7.webp" alt="四季游" loading="lazy">
+            <img src="${C.about.introImage}" alt="四季游团队" loading="lazy">
             <div class="badge">${C.brand.founded} · ${esc(C.brand.hq)}</div>
           </div>
           <div class="about-copy">
@@ -69,7 +149,7 @@
             <p class="lead">${esc(C.about.lead)}</p>
             <p>${esc(C.about.body)}</p>
             <p>${esc(C.about.brandMatrix)}</p>
-            <a class="btn" href="#about-page" style="margin-top:14px">了解更多</a>
+            <a class="btn" href="#about" style="margin-top:14px">了解更多</a>
           </div>
         </div>
         <div class="stats-grid">
@@ -80,28 +160,24 @@
 
     <section class="section alt" id="business">
       <div class="wrap">
-        <div class="sec-head"><div class="en">BUSINESS</div><h2>业务架构</h2><div class="bar"></div><p>多元化品牌矩阵，覆盖旅游全产业链</p></div>
-        <div class="biz-grid">
-          ${C.business.map(b => `<div class="biz-card"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"><div class="ov"></div><div class="txt"><h4>${esc(b.name)}</h4><div class="desc">${esc(b.desc)}</div><div class="detail">${esc(b.detail)}</div></div></div>`).join('')}
-        </div>
+        ${secHead('BUSINESS', '业务架构', '多元化品牌矩阵，覆盖旅游全产业链')}
+        <div class="biz-grid">${C.business.map(bizCard).join('')}</div>
       </div>
     </section>
 
     <section class="section" id="news">
       <div class="wrap">
-        <div class="sec-head"><div class="en">NEWS</div><h2>新闻中心</h2><div class="bar"></div></div>
-        <div class="news-list">
-          ${C.news.slice(0, 6).map(n => `<a class="news-item" href="${n.url}" target="_blank" rel="noopener"><span class="date">${esc(n.date)}</span><span class="title">${esc(n.title)}</span><span class="arrow">→</span></a>`).join('')}
-        </div>
+        ${secHead('NEWS', '新闻中心')}
+        <div class="news-list">${C.news.filter(n => n.cat === 'info').slice(0, 6).map(newsItem).join('')}</div>
+        <div class="more-row"><a class="link-more" href="#news">查看全部资讯 →</a><a class="link-more" href="#news?cat=honor">四季荣誉 →</a></div>
       </div>
     </section>
 
     <section class="section alt" id="cases">
       <div class="wrap">
-        <div class="sec-head"><div class="en">CASE STUDY</div><h2>活动案例</h2><div class="bar"></div></div>
-        <div class="case-grid">
-          ${C.cases.map(c => `<div class="case-card"><div class="img"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"></div><div class="cap">${esc(c.title)}</div></div>`).join('')}
-        </div>
+        ${secHead('CASE STUDY', '活动案例')}
+        <div class="case-grid">${C.cases.map(caseCard).join('')}</div>
+        <div class="more-row"><a class="link-more" href="#cases">查看全部案例 →</a></div>
       </div>
     </section>
 
@@ -109,19 +185,19 @@
       <div class="wrap">
         <h2>${esc(C.cooperation.lead)}</h2>
         <p>${esc(C.cooperation.body)}</p>
-        <a class="btn" href="#contact">联系我们</a>
+        <a class="btn" href="#cooperation">商务合作</a>
       </div>
     </section>`;
   }
 
   /* ---------- 集团介绍页 ---------- */
-  function aboutPage() {
+  function aboutPage(q) {
     return `
-    <section class="page-hero"><div class="breadcrumb">首页 / 集团介绍</div><h1>集团介绍</h1><p>ABOUT SIJIYOU</p></section>
-    <section class="section">
+    ${pageHero('集团介绍', '集团介绍', 'ABOUT SIJIYOU')}
+    <section class="section" id="intro">
       <div class="wrap">
         <div class="about-grid">
-          <div class="about-visual"><img src="/img/e4f39e4a33.webp" alt="四季游" loading="lazy"></div>
+          <div class="about-visual"><img src="${C.about.introImage}" alt="四季游团队" loading="lazy"></div>
           <div class="about-copy">
             <h3>四季游文旅集团</h3>
             <p class="lead">${esc(C.about.lead)}</p>
@@ -133,53 +209,95 @@
         <div class="stats-grid">${C.about.stats.map(s => `<div class="stat"><div class="num">${esc(s.num)}</div><div class="label">${esc(s.label)}</div></div>`).join('')}</div>
       </div>
     </section>
-    <section class="section alt">
+    <section class="section alt" id="history">
       <div class="wrap">
-        <div class="sec-head"><div class="en">MILESTONES</div><h2>荣誉历程</h2><div class="bar"></div></div>
+        ${secHead('MILESTONES', '荣誉历程')}
         <div class="timeline">${C.about.timeline.map(t => `<div class="tl-item"><div class="year">${esc(t.year)}</div><div class="text">${esc(t.text)}</div></div>`).join('')}</div>
       </div>
     </section>
-    <section class="section">
+    <section class="section" id="culture">
       <div class="wrap">
-        <div class="sec-head"><div class="en">CULTURE</div><h2>企业文化</h2><div class="bar"></div></div>
+        ${secHead('CULTURE', '企业文化')}
         <div class="culture-grid">${C.about.culture.map(c => `<div class="culture-item"><div class="k">${esc(c.k)}</div><div class="v">${esc(c.v)}</div></div>`).join('')}</div>
+      </div>
+    </section>
+    <section class="section alt" id="org">
+      <div class="wrap">
+        ${secHead('ORGANIZATION', '组织架构', '总部 + 分公司 + 业务中心 + 品牌矩阵')}
+        <div class="org-grid">
+          ${C.about.org.map(o => `<div class="org-col"><div class="org-head">${esc(o.group)}</div><ul>${o.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
+        </div>
       </div>
     </section>`;
   }
 
   /* ---------- 业务页 ---------- */
-  function businessPage() {
+  function businessPage(q) {
     return `
-    <section class="page-hero"><div class="breadcrumb">首页 / 业务架构</div><h1>业务架构</h1><p>BUSINESS LAYOUT</p></section>
+    ${pageHero('业务架构', '业务架构', 'BUSINESS LAYOUT')}
     <section class="section">
       <div class="wrap">
-        <div class="biz-grid">
-          ${C.business.map(b => `<div class="biz-card"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"><div class="ov"></div><div class="txt"><h4>${esc(b.name)}</h4><div class="desc">${esc(b.desc)}</div><div class="detail">${esc(b.detail)}</div></div></div>`).join('')}
-        </div>
+        <div class="biz-grid">${C.business.map(bizCard).join('')}</div>
       </div>
     </section>`;
   }
 
   /* ---------- 新闻页 ---------- */
-  function newsPage() {
+  function newsPage(q) {
+    const cat = q.cat || 'info';
+    const list = C.news.filter(n => n.cat === cat);
+    const tabBar = tabs([
+      { key: 'info', label: '四季游资讯', href: '#news?cat=info' },
+      { key: 'honor', label: '四季荣誉', href: '#news?cat=honor' }
+    ], cat);
     return `
-    <section class="page-hero"><div class="breadcrumb">首页 / 新闻资讯</div><h1>新闻资讯</h1><p>NEWS & INSIGHTS</p></section>
+    ${pageHero('新闻资讯', cat === 'honor' ? '四季荣誉' : '四季游资讯', 'NEWS & INSIGHTS')}
     <section class="section">
       <div class="wrap">
-        <div class="news-list">
-          ${C.news.map(n => `<a class="news-item" href="${n.url}" target="_blank" rel="noopener"><span class="date">${esc(n.date)}</span><span class="title">${esc(n.title)}</span><span class="arrow">→</span></a>`).join('')}
-        </div>
+        ${tabBar}
+        <div class="news-list">${list.map(newsItem).join('')}</div>
       </div>
     </section>`;
   }
 
-  /* ---------- 案例/风采页 ---------- */
-  function casesPage() {
+  /* ---------- 案例页 ---------- */
+  function casesPage(q) {
+    const cat = q.cat || 'all';
+    const list = cat === 'all' ? C.cases : C.cases.filter(c => c.cat === cat);
+    const tabBar = tabs([
+      { key: 'all', label: '全部案例', href: '#cases' },
+      { key: 'brand', label: '品牌活动', href: '#cases?cat=brand' },
+      { key: 'theme', label: '主题活动', href: '#cases?cat=theme' }
+    ], cat);
     return `
-    <section class="page-hero"><div class="breadcrumb">首页 / 活动案例</div><h1>活动案例</h1><p>CASE STUDY</p></section>
+    ${pageHero('活动案例', '活动案例', 'CASE STUDY')}
     <section class="section">
       <div class="wrap">
-        <div class="case-grid">${C.cases.map(c => `<div class="case-card"><div class="img"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"></div><div class="cap">${esc(c.title)}</div></div>`).join('')}</div>
+        ${tabBar}
+        <div class="case-grid">${list.map(caseCard).join('')}</div>
+      </div>
+    </section>`;
+  }
+
+  /* ---------- 四季风采 ---------- */
+  function momentsPage(q) {
+    const cat = q.cat || 'time';
+    const tabBar = tabs([
+      { key: 'time', label: '四季时光', href: '#moments?cat=time' },
+      { key: 'charity', label: '四季公益', href: '#moments?cat=charity' }
+    ], cat);
+    const posts = cat === 'charity' ? C.moments.charity : C.moments.time;
+    return `
+    ${pageHero('四季风采', '四季风采', 'MOMENTS OF SIJIYOU')}
+    <section class="section">
+      <div class="wrap">
+        ${tabBar}
+        <div class="photo-wall">
+          ${C.moments.photos.map(p => `<figure class="photo"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
+        </div>
+        <div class="news-list" style="margin-top:36px">
+          ${posts.map(p => `<a class="news-item" href="${p.url}" target="_blank" rel="noopener"><span class="title">${esc(p.title)}</span><span class="arrow">→</span></a>`).join('')}
+        </div>
       </div>
     </section>`;
   }
@@ -187,11 +305,23 @@
   /* ---------- 合作页 ---------- */
   function cooperationPage() {
     return `
-    <section class="page-hero"><div class="breadcrumb">首页 / 商务合作</div><h1>商务合作</h1><p>COOPERATION</p></section>
+    ${pageHero('商务合作', '商务合作', 'COOPERATION')}
     <section class="section">
-      <div class="wrap" style="max-width:820px">
-        <div class="about-copy"><h3>${esc(C.cooperation.lead)}</h3><p class="lead">${esc(C.cooperation.body)}</p></div>
-        <div style="text-align:center;margin-top:40px"><a class="btn" href="#contact">成为合作伙伴</a></div>
+      <div class="wrap" style="max-width:980px">
+        <div class="coop-lead">
+          <h3>${esc(C.cooperation.lead)}</h3>
+          <p class="lead">${esc(C.cooperation.body)}</p>
+        </div>
+        <div class="coop-grid">
+          ${C.cooperation.tracks.map(t => `<article class="coop-card">
+            <h4>${esc(t.name)}</h4>
+            <div class="tag">${esc(t.tag)}</div>
+            <ul>${t.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+            <p class="note">${esc(t.note)}</p>
+            <div class="tel">专线 <b>${esc(t.tel)}</b></div>
+          </article>`).join('')}
+        </div>
+        <div style="text-align:center;margin-top:40px"><a class="btn" href="#contact">联系我们</a></div>
       </div>
     </section>`;
   }
@@ -199,7 +329,7 @@
   /* ---------- 联系页 ---------- */
   function contactPage() {
     return `
-    <section class="page-hero"><div class="breadcrumb">首页 / 联系我们</div><h1>联系我们</h1><p>CONTACT US</p></section>
+    ${pageHero('联系我们', '联系我们', 'CONTACT US')}
     <section class="section">
       <div class="wrap">
         <div class="contact-grid">
@@ -213,26 +343,66 @@
     </section>`;
   }
 
-  /* ---------- 路由 ---------- */
-  const routes = {
-    '#home': home, '#about': aboutPage, '#about-page': aboutPage,
-    '#business': businessPage, '#news': newsPage, '#cases': casesPage,
-    '#moments': casesPage, '#cooperation': cooperationPage, '#contact': contactPage,
-    '#statement': () => simplePage('网站声明', 'STATEMENT', '本网站内容版权归四季游文旅集团所有，未经授权不得转载。'),
-    '#privacy': () => simplePage('隐私政策', 'PRIVACY POLICY', '我们重视您的隐私保护，本网站仅收集必要的联系信息用于业务沟通。')
-  };
-  function simplePage(title, en, text) {
-    return `<section class="page-hero"><div class="breadcrumb">首页 / ${esc(title)}</div><h1>${esc(title)}</h1><p>${en}</p></section><section class="section"><div class="wrap" style="max-width:820px"><p>${esc(text)}</p></div></section>`;
+  /* ---------- 法务页 ---------- */
+  function legalPage(key) {
+    const L = C.legal[key];
+    return `
+    ${pageHero(L.title, L.title, key === 'privacy' ? 'PRIVACY POLICY' : 'STATEMENT')}
+    <section class="section">
+      <div class="wrap legal">
+        <p class="legal-meta">更新日期：${esc(L.updated)}　|　浙江四季游文旅集团有限公司</p>
+        <p class="legal-intro">${esc(L.intro)}</p>
+        ${L.sections.map(s => `<h3>${esc(s.h)}</h3>${s.p.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}
+        <div class="legal-foot">如对本声明 / 隐私政策有任何疑问，请联系：${esc(C.contact.email)}　${esc(C.contact.tel)}</div>
+      </div>
+    </section>`;
   }
 
+  /* ---------- 路由 ---------- */
+  const routes = {
+    home: home,
+    about: aboutPage,
+    business: businessPage,
+    news: newsPage,
+    cases: casesPage,
+    moments: momentsPage,
+    cooperation: cooperationPage,
+    contact: contactPage,
+    statement: () => legalPage('statement'),
+    privacy: () => legalPage('privacy')
+  };
+
   function render() {
-    let hash = location.hash || '#home';
-    const fn = routes[hash] || home;
-    app.innerHTML = fn();
-    window.scrollTo(0, 0);
-    if (hash === '#home' || hash === '') initHero();
-    // 导航高亮
-    document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === hash));
+    const { path, q } = parseHash();
+    const fn = routes[path] || home;
+    app.innerHTML = fn(q);
+    // 导航高亮（一级）
+    document.querySelectorAll('#nav > .nav-item').forEach(li => {
+      const a = li.querySelector('a');
+      const target = (a.getAttribute('href') || '').replace(/^#/, '').split('?')[0];
+      li.classList.toggle('active', target === path);
+    });
+    // 二级高亮
+    document.querySelectorAll('#nav .submenu a').forEach(a => {
+      const h = a.getAttribute('href');
+      a.classList.toggle('active', h === location.hash);
+    });
+
+    if (path === 'home') { initHero(); window.scrollTo(0, 0); }
+    else if (q.sec) {
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(q.sec);
+        if (el) window.scrollTo({ top: el.offsetTop - 74, behavior: 'smooth' });
+      });
+    } else if (q.brand) {
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById('brand-' + q.brand);
+        if (el) {
+          el.classList.add('focus');
+          window.scrollTo({ top: el.offsetTop - 140, behavior: 'smooth' });
+        }
+      });
+    } else window.scrollTo(0, 0);
   }
 
   /* ---------- Hero 轮播 ---------- */
@@ -240,7 +410,6 @@
   function initHero() {
     const slides = document.querySelectorAll('.hero-slide');
     const dots = document.querySelectorAll('.hero-dots button');
-    const titles = C.hero;
     if (!slides.length) return;
     let i = 0;
     clearInterval(heroTimer);
@@ -250,11 +419,12 @@
       dots.forEach((d, k) => d.classList.toggle('active', k === i));
       const h1 = document.querySelector('.hero-inner h1');
       const p = document.querySelector('.hero-inner p');
-      if (h1) h1.textContent = titles[i].title;
-      if (p) p.textContent = titles[i].sub;
+      if (h1) h1.textContent = C.hero[i].title;
+      if (p) p.textContent = C.hero[i].sub;
     }
-    dots.forEach((d, k) => d.onclick = () => go(k));
-    heroTimer = setInterval(() => go(i + 1), 5000);
+    dots.forEach((d, k) => d.onclick = () => { go(k); reset(); });
+    function reset() { clearInterval(heroTimer); heroTimer = setInterval(() => go(i + 1), 6000); }
+    reset();
   }
 
   /* ---------- 滚动头部 ---------- */
