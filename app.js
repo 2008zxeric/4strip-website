@@ -31,7 +31,8 @@
     const nav = document.getElementById('nav');
     nav.innerHTML = C.nav.map(n => {
       if (!n.sub || !n.sub.length) {
-        return `<li class="nav-item"><a href="${n.href}">${esc(n.label)}</a></li>`;
+        const attr = n.ext ? ' target="_blank" rel="noopener" class="ext"' : '';
+        return `<li class="nav-item"><a href="${n.href}"${attr}>${esc(n.label)}${n.ext ? '<i class="ext-mark">↗</i>' : ''}</a></li>`;
       }
       return `<li class="nav-item has-sub">
         <a href="${n.href}" class="sub-toggle">${esc(n.label)}<i class="caret"></i></a>
@@ -97,18 +98,20 @@
   const bizCard = (b) => `<article class="biz-card" id="brand-${b.id}">
       <div class="biz-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"><span class="biz-en">${esc(b.en)}</span></div>
       <div class="biz-body">
-        <h4>${esc(b.name)}</h4>
+        <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
         <div class="desc">${esc(b.desc)}</div>
         <div class="detail">${esc(b.detail)}</div>
+        <a class="brand-enter" href="#brand?id=${b.id}">进入品牌页 →</a>
       </div>
     </article>`;
 
   const coreCard = (b) => `<article class="core-card" id="brand-${b.id}">
       <div class="core-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"><span class="biz-en">${esc(b.en)}</span></div>
       <div class="core-body">
-        <h4>${esc(b.name)}</h4>
+        <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
         <div class="desc">${esc(b.desc)}</div>
         <p class="detail">${esc(b.detail)}</p>
+        <a class="brand-enter" href="#brand?id=${b.id}">进入品牌页 →</a>
       </div>
     </article>`;
 
@@ -116,9 +119,10 @@
       <div class="unit-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
       <div class="unit-body">
         <span class="biz-en static">${esc(b.en)}</span>
-        <h4>${esc(b.name)}</h4>
+        <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
         <div class="desc">${esc(b.desc)}</div>
         <p class="detail">${esc(b.detail)}</p>
+        <a class="brand-enter" href="#brand?id=${b.id}">进入品牌页 →</a>
       </div>
     </article>`;
 
@@ -400,11 +404,62 @@
     </section>`;
   }
 
+  /* ---------- 品牌详情页 ---------- */
+  function brandPage(q) {
+    const id = q.id || 'tongye';
+    const b = C.business.find(x => x.id === id) || C.business[0];
+    const pg = (C.brandPages || {})[b.id] || {};
+    const others = C.business.filter(x => x.id !== b.id);
+
+    const quotes = pg.sections ? pg.sections.map(sec => `
+      <section class="brand-sec">
+        ${sec.h ? `<h3>${esc(sec.h)}</h3>` : ''}
+        ${sec.sub ? `<p class="brand-sub">${esc(sec.sub)}</p>` : ''}
+        ${(sec.quotes || []).map(x => `<div class="brand-quote"><span class="k">${esc(x.k)}</span><span class="v">${esc(x.v)}</span></div>`).join('')}
+        ${(sec.p || []).map(t => `<p>${esc(t)}</p>`).join('')}
+        ${sec.listTitle ? `<div class="brand-list-title">${esc(sec.listTitle)}</div>` : ''}
+        ${sec.list ? `<ul class="brand-list">${sec.list.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      </section>`).join('') : '';
+
+    const heroTxt = pg.heroText ? `<div class="brand-hero-txt"><div class="wrap">
+          <span class="en">${esc(pg.heroText.en)}</span>
+          <h2>${esc(pg.heroText.title)}</h2>
+          <p>${esc(pg.heroText.sub)}</p>
+        </div></div>` : '';
+    return `<section class="brand-hero${pg.heroText ? ' is-text' : ''}">
+        <img src="${pg.banner || b.img}" alt="${esc(b.name)} · ${esc(b.desc)}">
+        ${heroTxt}
+        <div class="brand-crumb"><div class="wrap">
+          <a href="#home">首页</a><i>/</i><a href="#business">业务架构</a><i>/</i><em>${esc(b.name)}</em>
+        </div></div>
+      </section>
+      <section class="section brand-body"><div class="wrap brand-wrap">
+        <h1 class="sr-only">${esc(b.name)} · ${esc(b.desc)}</h1>
+        ${pg.lead ? `<p class="brand-lead">${esc(pg.lead)}</p>` : `<p class="brand-lead">${esc(b.detail)}</p>`}
+        ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(b.name)}" loading="lazy"></figure>` : ''}
+        ${quotes}
+        <div class="brand-actions">
+          <a class="btn" href="#cooperation">商务合作</a>
+          <a class="btn ghost dark" href="#contact">联系我们</a>
+        </div>
+      </div></section>
+      <section class="section alt"><div class="wrap">
+        ${secHead('MORE BRANDS', '其他业务与品牌', `其余 ${others.length} 个业务与品牌 · 一条完整的旅游产业链`)}
+        <div class="brand-more">${others.map(x => `<a class="brand-more-card" href="#brand?id=${x.id}">
+            <img src="${x.img}" alt="${esc(x.name)}" loading="lazy">
+            <span class="bm-en">${esc(x.en)}</span>
+            <strong>${esc(x.name)}</strong>
+            <em>${esc(x.desc)}</em>
+          </a>`).join('')}</div>
+      </div></section>`;
+  }
+
   /* ---------- 路由 ---------- */
   const routes = {
     home: home,
     about: aboutPage,
     business: businessPage,
+    brand: brandPage,
     news: newsPage,
     cases: casesPage,
     moments: momentsPage,
@@ -422,7 +477,8 @@
     document.querySelectorAll('#nav > .nav-item').forEach(li => {
       const a = li.querySelector('a');
       const target = (a.getAttribute('href') || '').replace(/^#/, '').split('?')[0];
-      li.classList.toggle('active', target === path);
+      const cur = (path === 'brand') ? 'business' : path;
+      li.classList.toggle('active', target === cur);
     });
     // 二级高亮
     document.querySelectorAll('#nav .submenu a').forEach(a => {

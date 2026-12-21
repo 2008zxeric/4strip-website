@@ -278,12 +278,65 @@ ul{list-style:none}
 .case-card .img{position:relative}
 .case-tag{position:absolute;top:12px;left:12px;background:rgba(11,37,64,.75);color:#fff;font-size:11px;letter-spacing:1px;padding:4px 10px;border-radius:20px;backdrop-filter:blur(4px)}
 
+
+/* ---------- 品牌详情页（大幅海报头图 + 品牌叙事） ---------- */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.brand-hero{position:relative;background:var(--navy-deep)}
+.brand-hero>img{display:block;width:100%;aspect-ratio:2/1;max-height:640px;object-fit:cover;object-position:center}
+.brand-crumb{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:34px 0 14px;background:linear-gradient(180deg,rgba(11,37,64,0),rgba(11,37,64,.92));font-size:13.5px;font-weight:500;color:#fff}
+.brand-crumb .wrap{display:flex;align-items:center;gap:9px}
+.brand-crumb a{color:rgba(255,255,255,.9)}
+.brand-crumb a:hover{color:var(--gold-light)}
+.brand-crumb i{font-style:normal;opacity:.5}
+.brand-crumb em{font-style:normal;color:var(--gold-light);letter-spacing:1px}
+.brand-wrap{max-width:900px}
+.brand-lead{font-size:19px;line-height:1.9;color:var(--navy);letter-spacing:.5px;padding-left:22px;border-left:3px solid var(--gold);margin-bottom:48px}
+.brand-photo{margin:0 0 48px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.brand-photo img{display:block;width:100%}
+.brand-sec{padding:36px 0;border-top:1px solid var(--line)}
+.brand-sec:first-of-type{border-top:none;padding-top:0}
+.brand-sec h3{font-size:22px;color:var(--navy);letter-spacing:1px;margin-bottom:16px}
+.brand-sub{font-size:15px;color:var(--gold);font-weight:600;margin:-8px 0 18px;letter-spacing:.5px}
+.brand-sec p{font-size:15.5px;line-height:1.95;color:var(--ink-soft);margin-bottom:14px}
+.brand-quote{display:grid;grid-template-columns:112px 1fr;gap:16px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.brand-quote .k{font-size:13px;letter-spacing:2px;color:var(--gold);font-weight:700;padding-top:4px}
+.brand-quote .v{font-size:16px;line-height:1.75;color:var(--navy)}
+.brand-list-title{font-size:13px;letter-spacing:2px;color:var(--navy);font-weight:700;margin:24px 0 12px}
+.brand-list{list-style:none;display:grid;gap:10px}
+.brand-list li{font-size:15px;line-height:1.8;color:var(--ink-soft);padding-left:22px;position:relative}
+.brand-list li::before{content:"";position:absolute;left:0;top:11px;width:8px;height:8px;border-radius:2px;background:var(--gold);opacity:.75}
+.brand-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:44px}
+.btn.ghost.dark{color:var(--navy);border-color:rgba(18,57,91,.4)}
+.btn.ghost.dark:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.brand-more{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.brand-more-card{position:relative;display:block;border-radius:14px;overflow:hidden;background:var(--navy-deep);color:#fff;box-shadow:var(--shadow-sm);transition:transform .3s}
+.brand-more-card:hover{transform:translateY(-4px)}
+.brand-more-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;opacity:.82;transition:opacity .3s,transform .5s}
+.brand-more-card:hover img{opacity:1;transform:scale(1.04)}
+.brand-more-card .bm-en{position:absolute;top:12px;left:12px;font-size:10px;letter-spacing:2px;background:rgba(11,37,64,.7);padding:4px 8px;border-radius:20px}
+.brand-more-card strong{display:block;padding:16px 18px 2px;font-size:18px;letter-spacing:1px}
+.brand-more-card em{display:block;padding:0 18px 18px;font-size:13px;font-style:normal;color:var(--gold-light);line-height:1.6}
+.brand-enter{display:inline-block;margin-top:12px;font-size:13px;color:var(--gold);letter-spacing:1px;font-weight:600}
+.core-body .brand-enter,.unit-body .brand-enter{color:var(--gold-light)}
+.ext-mark{font-style:normal;font-size:11px;opacity:.75;margin-left:3px}
+
+
+.brand-hero.is-text>img{object-position:center 35%}
+.brand-hero.is-text::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,37,64,.86) 0%,rgba(11,37,64,.5) 46%,rgba(11,37,64,.08) 78%)}
+.brand-hero-txt{position:absolute;inset:0;display:flex;align-items:center;z-index:2}
+.brand-hero-txt .wrap{width:100%}
+.brand-hero-txt .en{display:block;font-size:12px;letter-spacing:4px;color:var(--gold-light);margin-bottom:14px}
+.brand-hero-txt h2{font-size:44px;color:#fff;letter-spacing:2px;line-height:1.25;margin-bottom:16px}
+.brand-hero-txt p{font-size:16px;font-weight:500;color:rgba(255,255,255,.94);letter-spacing:.5px;max-width:560px;line-height:1.8}
+.brand-sec .brand-quote:last-of-type{margin-bottom:14px}
+.brand-sec .brand-quote:first-child{margin-top:4px}
 /* ---------- 响应式 ---------- */
 @media(max-width:1160px){
   .nav > .nav-item > a{padding:10px 9px;font-size:13.5px}
 }
 @media(max-width:1024px){
   .biz-row{grid-template-columns:repeat(2,1fr)}
+  .brand-more{grid-template-columns:repeat(2,1fr)}
   .biz-core{grid-template-columns:1fr}
   .unit-card{grid-template-columns:1fr}
   .unit-media{min-height:180px;aspect-ratio:16/9}
@@ -324,6 +377,22 @@ ul{list-style:none}
   .hero-cta{margin-top:26px;gap:10px}
   .hero-cta .btn{padding:12px 24px;font-size:14px}
   .biz-row{grid-template-columns:1fr}
+  .brand-more{grid-template-columns:1fr}
+  .brand-body{padding-top:48px}
+  .brand-lead{font-size:16.5px;padding-left:16px;margin-bottom:36px}
+  .brand-sec{padding:28px 0}
+  .brand-sec h3{font-size:19px}
+  .brand-sec p,.brand-list li{font-size:15px}
+  .brand-quote{grid-template-columns:1fr;gap:2px;padding:12px 0}
+  .brand-hero>img{aspect-ratio:16/9}
+  .brand-hero-txt h2{font-size:26px;margin-bottom:10px}
+  .brand-hero-txt p{font-size:13.5px;max-width:none}
+  .brand-hero-txt .en{font-size:10px;letter-spacing:3px;margin-bottom:8px}
+  .brand-hero.is-text::after{background:linear-gradient(180deg,rgba(11,37,64,.5),rgba(11,37,64,.84))}
+  .brand-hero.is-text>img{aspect-ratio:4/3;object-position:center 30%}
+  .brand-hero.is-text .brand-hero-txt{position:static;inset:auto;display:block;padding:26px 0 24px;background:var(--navy-deep)}
+  .brand-hero.is-text::after{display:none}
+  .brand-hero.is-text .brand-crumb{position:static;padding:10px 0;background:var(--navy-deep);border-top:1px solid rgba(255,255,255,.12)}
   .hero-trust{gap:8px 16px;margin-top:22px}
   .hero-trust li{font-size:12px}
   .news-feature{padding:24px 22px}
