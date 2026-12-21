@@ -103,12 +103,42 @@
       </div>
     </article>`;
 
+  const coreCard = (b) => `<article class="core-card" id="brand-${b.id}">
+      <div class="core-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"><span class="biz-en">${esc(b.en)}</span></div>
+      <div class="core-body">
+        <h4>${esc(b.name)}</h4>
+        <div class="desc">${esc(b.desc)}</div>
+        <p class="detail">${esc(b.detail)}</p>
+      </div>
+    </article>`;
+
+  const unitCard = (b) => `<article class="unit-card" id="brand-${b.id}">
+      <div class="unit-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
+      <div class="unit-body">
+        <span class="biz-en static">${esc(b.en)}</span>
+        <h4>${esc(b.name)}</h4>
+        <div class="desc">${esc(b.desc)}</div>
+        <p class="detail">${esc(b.detail)}</p>
+      </div>
+    </article>`;
+
+  const bizBlocks = () => {
+    const core = C.business.filter(b => b.tier === 'core');
+    const brand = C.business.filter(b => b.tier === 'brand');
+    const unit = C.business.filter(b => b.tier === 'unit');
+    return `<div class="biz-tier-label"><span>核心业务</span></div>
+      <div class="biz-core">${core.map(coreCard).join('')}</div>
+      <div class="biz-tier-label"><span>品牌矩阵</span></div>
+      <div class="biz-row">${brand.map(bizCard).join('')}</div>
+      ${unit.map(unitCard).join('')}`;
+  };
+
   const newsItem = (n) => `<a class="news-item" href="${n.url}" target="_blank" rel="noopener">
       <span class="date">${esc(n.date)}</span>
       <span class="title">${esc(n.title)}</span>
       <span class="arrow">→</span></a>`;
 
-  const caseCard = (c) => `<figure class="case-card"><div class="img"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"></div><figcaption class="cap">${esc(c.title)}</figcaption></figure>`;
+  const caseCard = (c) => `<figure class="case-card"><div class="img"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"><span class="case-tag">${c.cat === 'brand' ? '品牌活动' : '主题活动'}</span></div><figcaption class="cap">${esc(c.title)}</figcaption></figure>`;
 
   const tabs = (items, active) => `<div class="tabs">${items.map(t => `<a class="tab ${t.key === active ? 'active' : ''}" href="${t.href}">${esc(t.label)}</a>`).join('')}</div>`;
 
@@ -130,6 +160,12 @@
           <a class="btn" href="${C.heroCta.primary.href}">${esc(C.heroCta.primary.label)}</a>
           <a class="btn ghost" href="${C.heroCta.secondary.href}">${esc(C.heroCta.secondary.label)}</a>
         </div>
+        <ul class="hero-trust">
+          <li>${C.brand.founded} 年创立 · 浙江宁波</li>
+          <li>浙江省百强旅行社</li>
+          <li>四星级品质旅行社</li>
+          <li>200+ 专业团队</li>
+        </ul>
       </div>
       <div class="hero-dots">${C.hero.map((_, i) => `<button class="${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="第${i + 1}张"></button>`).join('')}</div>
       <div class="scroll-hint">SCROLL</div>
@@ -160,15 +196,21 @@
 
     <section class="section alt" id="business">
       <div class="wrap">
-        ${secHead('BUSINESS', '业务架构', '多元化品牌矩阵，覆盖旅游全产业链')}
-        <div class="biz-grid">${C.business.map(bizCard).join('')}</div>
+        ${secHead('BUSINESS', '业务架构', '核心业务 + 品牌矩阵 + 执行部门，覆盖旅游全产业链')}
+        ${bizBlocks()}
       </div>
     </section>
 
     <section class="section" id="news">
       <div class="wrap">
         ${secHead('NEWS', '新闻中心')}
-        <div class="news-list">${C.news.filter(n => n.cat === 'info').slice(0, 6).map(newsItem).join('')}</div>
+        ${(() => { const a = C.news.filter(n => n.cat === 'info'); const f = a[0];
+          return `<a class="news-feature" href="${f.url}" target="_blank" rel="noopener">
+            <span class="nf-tag">最新动态</span>
+            <h3>${esc(f.title)}</h3>
+            <span class="nf-meta">${esc(f.date)} · 阅读原文 →</span>
+          </a>
+          <div class="news-list">${a.slice(1, 6).map(newsItem).join('')}</div>`; })()}
         <div class="more-row"><a class="link-more" href="#news">查看全部资讯 →</a><a class="link-more" href="#news?cat=honor">四季荣誉 →</a></div>
       </div>
     </section>
@@ -237,7 +279,7 @@
     ${pageHero('业务架构', '业务架构', 'BUSINESS LAYOUT')}
     <section class="section">
       <div class="wrap">
-        <div class="biz-grid">${C.business.map(bizCard).join('')}</div>
+        ${bizBlocks()}
       </div>
     </section>`;
   }
