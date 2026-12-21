@@ -84,8 +84,8 @@ window.SITE_CONTENT = {
     introImage: "img/about-sea-group-opt.webp",
     lead: "四季游文旅集团成立于2013年，总部坐落于浙江宁波，历经十余年发展，现已成长为涵盖产业投资设计运营、全域旅游规划设计、目的地接待及旅游资源产品批发的一体化全生态链文旅集团。",
     body: "目前集团拥有近200名员工，设有贵州、四川分公司，荣获浙江省四星级旅行社、浙江省百强旅行社等多项荣誉。我们的愿景是「做百年文旅品牌」，致力于用温暖的服务陪伴每一段旅程。",
-    brandMatrix: "集团旗下拥有多元品牌矩阵：番小茄亲子旅行、青遇青年社交旅行、私享家高定旅行、老友记俱乐部等；同时拥有四季环旅出境旅游批发品牌及以成都为港口的西南入境旅游接待品牌 4Strip，精准服务旅游行业细分市场。",
-    philosophy: "公司秉持「以人为本，为社会创造价值」的经营理念，通过数字化与智能化管理，为客户提供标准化与个性化并行的高品质服务。",
+    brandMatrix: "集团旗下拥有多元品牌矩阵：番小茄亲子旅行、青遇青年社交旅行、私享家高定旅行、老友记俱乐部等；同时拥有四季环旅出境旅游批发品牌及以成都为港口的西南入境旅游接待品牌 4Strip，以满足不同客户的多样化需求，精准服务旅游行业细分市场。",
+    philosophy: "公司秉持「以人为本，为社会创造价值」的经营理念，通过数字化与智能化管理，为客户提供标准化与个性化并行的高品质服务。凭借专业团队与创新思维，四季游将持续引领文旅行业潮流，实现更高的价值。",
     stats: [
       { num: "2013", label: "创立于浙江宁波" },
       { num: "200+", label: "专业团队成员" },
@@ -198,7 +198,9 @@ window.SITE_CONTENT = {
     { cat: "theme", title: "一起来徒步 · 征服鄞江一线天", img: "img/c5ccb8cbdf-opt.webp" },
     { cat: "brand", title: "绿墨春樱 沉石浮香", img: "img/c2feb9dab6.webp" },
     { cat: "brand", title: "温暖有光 · 3月女性高定私享会", img: "img/f74f450090-opt.webp" },
-    { cat: "theme", title: "在自然里，把「疯狂动物城」搬到生日派对", img: "img/2c02f3db3f.webp" }
+    { cat: "theme", title: "在自然里，把「疯狂动物城」搬到生日派对！", img: "img/2c02f3db3f.webp" },
+    { cat: "theme", title: "“梅”好时光，“爸”气一夏", img: "img/3d6d00ad9e.webp" },
+    { cat: "brand", title: "互动有礼 | 2025！宁波直飞新疆，５小时直达“人间仙境”！三秒内，你想到了新疆的哪里？", img: "img/ec3f6385ce.webp" }
   ],
 
   // 四季风采：photo = 现场照片墙；time（四季时光）/ charity（四季公益）为公众号文章
@@ -215,16 +217,18 @@ window.SITE_CONTENT = {
       { title: "浙江四季游文旅集团第四季度生日会温馨上演", url: "https://mp.weixin.qq.com/s/SebteJEp_R7wHOx9ZJzNgQ" },
       { title: "赋能人才，驱动未来：浙江四季游文旅集团重磅投入打造学习型团队", url: "https://mp.weixin.qq.com/s/xQ1Z5SdB0bYn7Y78Zml2Fg" },
       { title: "凝聚共识，知行合一：我司成功举办价值观研讨会，深化「八要八不要」行为准则", url: "https://mp.weixin.qq.com/s/jF-07n-KBLSZPziynClE_A" },
-      { title: "四季时光 | 2025第三季度生日会暨优秀员工颁奖礼温馨启幕", url: "https://mp.weixin.qq.com/s/0QNzbzd4cyitEQE81S4xcg" },
+      { title: "四季时光|2025第三季度生日会暨优秀员工颁奖礼温馨启幕", url: "https://mp.weixin.qq.com/s/0QNzbzd4cyitEQE81S4xcg" },
       { title: "四季时光 | 象山南铂度假酒店2天1晚的快乐之旅全攻略大放送！", url: "https://mp.weixin.qq.com/s/pD0s1QmebOW6fhXlaeEeeQ" },
       { title: "四季旅咖 | 芳香疗愈与手语咖啡 让温暖在指尖蔓延", url: "https://mp.weixin.qq.com/s/Wax1Sff2UPWu_SMG5_aT4g" },
-      { title: "凝「新」聚力，扬帆起航 | 四季游第二季度新员工培训圆满举行", url: "https://mp.weixin.qq.com/s/EJgpBaaQG3lKKNiV0F_qEw" },
-      { title: "【寻味元宵 · 暖春福利季】写字楼里的惊喜咖啡派对", url: "https://mp.weixin.qq.com/s/-xw9eYFCctiguTXez-gxMg" },
+      { title: "凝『新』聚力，扬帆起航 | 四季游第二季度新员工培训圆满举行", url: "https://mp.weixin.qq.com/s/EJgpBaaQG3lKKNiV0F_qEw" },
+      { title: "【寻味元宵·暖春福利季】写字楼里的惊喜咖啡派对，三大玩法解锁你的春日好运气！", url: "https://mp.weixin.qq.com/s/-xw9eYFCctiguTXez-gxMg" },
       { title: "2025开门红丨浙江四季游乘势而上开新局 开工大吉万事利", url: "https://mp.weixin.qq.com/s/sUYd2CeKh9UNL5rSBAfyEg" },
       { title: "浙江四季游文旅集团2025第一季度生日会 | 气氛温馨，惊喜连连！", url: "https://mp.weixin.qq.com/s/0FkOIvpxYf2heV5fTyfbzQ" },
-      { title: "阅书海 读四季 看世界——「读书的乐趣与方法」首场主题读书会圆满举办", url: "https://mp.weixin.qq.com/s/LqiAcYr9ErVh7tEu2xeePA" },
-      { title: "四季同行 · 共绘前程 | 四季游2024年中总结大会暨团建活动圆满结束", url: "https://mp.weixin.qq.com/s/Ru_oIP6A8UeOXkms1GbYwg" },
-      { title: "四季游携手宁波城市学院拥抱新媒体", url: "https://mp.weixin.qq.com/s/Q14mlM3toS9fcwPixCc3Tw" }
+      { title: "阅书海 读四季 看世界——浙江四季游文旅集团“读书的乐趣与方法”首场主题读书会圆满举办", url: "https://mp.weixin.qq.com/s/LqiAcYr9ErVh7tEu2xeePA" },
+      { title: "四季同行·共绘前程 | 四季游2024年中总结大会暨团建活动圆满结束", url: "https://mp.weixin.qq.com/s/Ru_oIP6A8UeOXkms1GbYwg" },
+      { title: "四季游携手宁波城市学院拥抱新媒体", url: "https://mp.weixin.qq.com/s/Q14mlM3toS9fcwPixCc3Tw" },
+      { title: "四季游第四季度生日派对 | 共庆生辰 共创辉煌", url: "https://mp.weixin.qq.com/s/fzmfIYkua20oWfWxYB-8Sw" },
+      { title: "四季游春日盛典：共庆生日，共铸辉煌", url: "https://mp.weixin.qq.com/s/N5rL-gYwRvY8RHcZv_hIRg" }
     ],
     charity: [
       { title: "四季游旗下番小茄 & 星期五带着公益课进社区啦", url: "https://mp.weixin.qq.com/s/yP0FHnA26sdT9eGh-l1cFQ" }
@@ -239,12 +243,12 @@ window.SITE_CONTENT = {
       {
         name: "服务定制", tag: "为您打造专属旅游解决方案", tel: "13586689329",
         items: ["企业团建 / 旅游定制", "会展 / 活动全流程服务", "主题游学、亲子、乐龄群体深度产品开发", "稀缺资源对接（海岛婚礼、私人飞机等高端定制）"],
-        note: "无论是200人的企业年度出行，还是小众主题的深度体验，我们提供从资源对接到落地的一站式定制服务。"
+        note: "无论是200人的企业年度出行，还是小众主题的深度体验，我们提供从资源对接到落地的一站式定制服务。提交您的需求表单，24小时内即可获得专员专属方案。"
       },
       {
         name: "异业合作", tag: "跨界共赢，放大品牌价值", tel: "15058013670",
         items: ["会员权益互通，品牌客户增值服务", "联合营销：文旅 + 健康 / 教育 / 体育等主题项目", "渠道共享：线上平台流量互换、线下场景植入"],
-        note: "通过旅游产品赋能您的客户体验，我们与跨行业品牌携手创造增量价值。"
+        note: "通过旅游产品赋能您的客户体验！我们与跨行业品牌携手创造增量价值，竭诚欢迎国内外客户光临垂询。"
       },
       {
         name: "供应商合作", tag: "共建优质旅游生态链", tel: "15058013670",
@@ -259,6 +263,9 @@ window.SITE_CONTENT = {
     tel: "0574-88377163",
     mobile: "13586607995（王先生，商务合作 24 小时响应）",
     email: "sunhuaqiang@4strip.com",
+    email2: "sjy@sjytrip.cn",
+    intro: "无论您是合作伙伴、客户还是媒体朋友，我们都期待与您高效沟通！",
+    visit: "欢迎预约来访我们的总部或各地办事处：",
     address: "浙江省宁波市鄞州区广博国贸中心 19F06",
     hours: "周一至周五 8:40-17:30（需提前 1 天预约）",
     customerService: "https://work.weixin.qq.com/kfid/kfc3608c360a8609fa3"
@@ -476,7 +483,7 @@ window.SITE_CONTENT = {
     tgo: {
       banner: "img/c9217b3602.webp",
       photo: "img/c433245db3.webp",
-      lead: "四季“导行家”文旅服务有限公司，是四季文旅集团重点投资、并且发展迅速的子公司。致力于为多元化的客户群体提供“亲切、友好、专业”的旅行伙伴服务。我们创造性地提出了国内领先的 TGO（Travel Gentle Organizer）理念，重塑公众对旅行社的信任，让我们的服务价值通过服务的“人”来显而易见。",
+      lead: "四季“导行家”文旅服务有限公司，是四季文旅集团重点投资、并且发展迅速的子公司。致力于为多元化的客户群体提供“亲切、友好、专业”的旅行伙伴服务！通过对优质文旅资源的投资及运营，为优秀的导游、领队、研学旅行师、教练等一线文旅服务人员提供良好、共生的发展平台。我们创造性地提出了国内领先的 TGO（Travel Gentle Organizer）理念，重塑公众对旅行社的信任，让我们的服务价值通过服务的“人”来显而易见。",
       sections: [
         { h: "TGO 标签的含义", p: [
           "贴有“TGO”标签的文旅产品，意味着已通过四季游文旅严格的产品和服务双预检，用户可以放心地准备迎接再一次美好的旅程或文旅服务的委托。"
@@ -508,6 +515,31 @@ window.SITE_CONTENT = {
       ]
     }
   },
+
+  // 合作伙伴（旧站首页 logo 墙，21 家；管理员可增删）
+  partners: [
+    { name: "多彩贵州航空", img: "img/partners/partner-01.webp" },
+    { name: "中国东方航空", img: "img/partners/partner-02.webp" },
+    { name: "长龙航空", img: "img/partners/partner-03.webp" },
+    { name: "中国平安", img: "img/partners/partner-04.webp" },
+    { name: "中国人寿", img: "img/partners/partner-05.webp" },
+    { name: "中宏保险", img: "img/partners/partner-06.webp" },
+    { name: "成都航空", img: "img/partners/partner-07.webp" },
+    { name: "中国南方航空", img: "img/partners/partner-08.webp" },
+    { name: "海南航空", img: "img/partners/partner-09.webp" },
+    { name: "中国民生银行", img: "img/partners/partner-10.webp" },
+    { name: "有容基业", img: "img/partners/partner-11.webp" },
+    { name: "SSSC 容创有容", img: "img/partners/partner-12.webp" },
+    { name: "九元航空", img: "img/partners/partner-13.webp" },
+    { name: "CYTS 中青旅", img: "img/partners/partner-14.webp" },
+    { name: "宁波中国青旅", img: "img/partners/partner-15.webp" },
+    { name: "开元酒店集团", img: "img/partners/partner-16.webp" },
+    { name: "LA VILLA", img: "img/partners/partner-17.webp" },
+    { name: "天宫庄园", img: "img/partners/partner-18.webp" },
+    { name: "跟着课本去旅行", img: "img/partners/partner-19.webp" },
+    { name: "新华行走课堂", img: "img/partners/partner-20.webp" },
+    { name: "行游天下", img: "img/partners/partner-21.webp" }
+  ],
 
   // 页脚
   footer: {
