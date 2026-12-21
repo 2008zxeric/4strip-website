@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-# 在服务器上运行：从 GitHub Pages 拉取新版官网全部静态文件
+# 在服务器上运行：从 GitHub Pages 拉取新版官网静态文件
+# v6：图片本地已存在且大小>0 时跳过下载（增量同步，境内拉图慢也不怕）；
+#     单张图片失败不中断整批，结尾报告失败清单；主文件照常全量拉取。
 import os, json, time, urllib.request, concurrent.futures
 
 BASE = 'https://2008zxeric.github.io/4strip-website'
@@ -29,16 +31,29 @@ with open(ROOT + '/img/mapping.json', encoding='utf-8') as f:
 images = sorted(set(mapping.values()))
 
 def fetch_img(rel):
+    rel = rel.lstrip('/')
+    local = os.path.join(ROOT, rel)
+    if os.path.isfile(local) and os.path.getsize(local) > 0:
+        return ('skip', rel, os.path.getsize(local))
+    last_err = None
     for attempt in range(3):
         try:
-            return fetch(rel.lstrip('/'))
-        except Exception:
-            if attempt == 2:
-                raise
-            time.sleep(1 + attempt)
+            return ('ok', rel, fetch(rel))
+        except Exception as e:
+            last_err = e
+            if attempt < 2:
+                time.sleep(1 + attempt)
+    return ('fail', rel, str(last_err))
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-    sizes = list(ex.map(fetch_img, images))
+    results = list(ex.map(fetch_img, images))
 
-print('images', len(sizes), 'bytes', sum(sizes), flush=True)
+ok = [r for r in results if r[0] == 'ok']
+skip = [r for r in results if r[0] == 'skip']
+fail = [r for r in results if r[0] == 'fail']
+print('images total', len(results), 'downloaded', len(ok),
+      'skipped-existing', len(skip), 'failed', len(fail),
+      'bytes', sum(r[2] for r in ok), flush=True)
+for _, rel, err in fail:
+    print('FAILED', rel, err, flush=True)
 print('DONE', flush=True)

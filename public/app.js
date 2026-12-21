@@ -12,6 +12,113 @@
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  /* ---------- 中英双语层（v6） ----------
+   * 中文原文以 content.js / 后台 content.json 为唯一来源，英文为覆盖层：
+   * 界面文案用 T(中文, English)，内容文案按 href/id/下标查 EN 字典。
+   * 后台改中文不影响英文层结构；新闻/案例/风采标题为活动专名，保留中文。 */
+  let LANG = 'zh';
+  try { LANG = localStorage.getItem('sijiyou-lang') === 'en' ? 'en' : 'zh'; } catch (e) {}
+  const EN = () => LANG === 'en';
+  const T = (zh, en) => (EN() ? en : zh);
+  const GROUP_EN = 'Zhejiang Sijiyou Culture & Tourism Group';
+  const SLOGAN_EN = 'Warmth on Every Journey';
+
+  const NAV_EN = {
+    '#home': 'Home', '#about': 'About Us', '#about?sec=intro': 'Profile',
+    '#about?sec=history': 'Milestones', '#about?sec=culture': 'Culture', '#about?sec=org': 'Organization',
+    '#business': 'Our Business', '#brand?id=tongye': 'Travel Wholesale', '#brand?id=mudidi': 'Destination Services',
+    '#brand?id=chuangxin': 'Innovation Brand', '#brand?id=qinzi': 'Family Brand', '#brand?id=qinnian': 'Youth Brand',
+    '#brand?id=leling': 'Golden Years Brand', '#brand?id=tgo': 'TGO Division',
+    '#news': 'News', '#news?cat=info': 'Company News', '#news?cat=honor': 'Honors & Awards',
+    '#cases': 'Case Studies', '#cases?cat=brand': 'Brand Campaigns', '#cases?cat=theme': 'Themed Events',
+    '#moments': 'Moments', '#moments?cat=time': 'Good Times', '#moments?cat=charity': 'Public Welfare',
+    '#cooperation': 'Partnerships', 'https://invest.4strip.com': 'Investment & Operations', '#contact': 'Contact'
+  };
+  const navText = (n) => (EN() && NAV_EN[n.href]) || n.label;
+
+  const HERO_EN = [
+    { title: 'Between Mountains & Sea · Travel in Every Season', sub: SLOGAN_EN },
+    { title: 'Nationwide Travel · Destination Services', sub: 'Guizhou · Sichuan · Zhejiang · Indonesia (in preparation) · Inbound Division' },
+    { title: 'Diverse Brands · An Innovative Future', sub: 'Family · Youth · Golden Years · Outbound · Inbound — one complete brand portfolio' }
+  ];
+  const heroText = (i) => (EN() && HERO_EN[i]) ? HERO_EN[i] : C.hero[i];
+
+  const ABOUT_EN = {
+    lead: 'Founded in 2013 and headquartered in Ningbo, Zhejiang, Sijiyou Culture & Tourism Group has grown over more than a decade into a fully integrated tourism group spanning investment, design and operations, all-for-one tourism planning, destination services and travel product wholesale.',
+    body: 'Today the group employs nearly 200 people, with branch companies in Guizhou and Sichuan, and has been honored as a Four-Star Travel Agency and one of the Top 100 Travel Agencies in Zhejiang Province. Our vision is to build a century-old culture and tourism brand, accompanying every journey with warm, heartfelt service.',
+    brandMatrix: 'Our brand portfolio includes Little Tomato family travel, Qingyu youth social travel, Sijiangjia bespoke travel and the Laoyouji Club, alongside Sijihuanlv outbound wholesale and 4Strip, our inbound destination brand based in Chengdu — serving every segment of the travel market with precision.',
+    philosophy: 'Guided by a people-first philosophy and a commitment to creating value for society, we combine digital, intelligent management with service that is both standardized and personal — quality, delivered consistently.'
+  };
+  const STATS_EN = ['Founded in Ningbo, Zhejiang', 'Travel professionals', 'Destination branches', 'Honors & credentials'];
+  const CULTURE_EN = [
+    { k: 'VISION', v: 'A century-old culture & tourism brand' },
+    { k: 'MISSION', v: SLOGAN_EN },
+    { k: 'PHILOSOPHY', v: 'People first — creating value for society' }
+  ];
+  const ORG_EN = [
+    { group: 'Headquarters', items: ['Zhejiang Sijiyou Culture & Tourism Group (Ningbo HQ)'] },
+    { group: 'Branch Companies', items: ['Sijiyou Guizhou', 'Sijiyou Sichuan', 'Sijiyou Zhejiang', 'Sijiyou Indonesia (in preparation)'] },
+    { group: 'Business Centers', items: ['Travel Wholesale Center', 'Destination Services Center', 'Inbound Division · 4Strip', 'TGO Tour Companions'] },
+    { group: 'Brand Portfolio', items: ['Little Tomato Family Travel', 'Friday Walking Classroom', 'Qingyu Youth Social Travel', 'Laoyouji Club', 'Sijiangjia Bespoke Travel', 'Sijihuanlv Outbound', 'Sijiyou Trails'] }
+  ];
+
+  const BIZ_EN = {
+    tongye: { name: 'Travel Wholesale', desc: 'Domestic · Light Travel · Outbound',
+      detail: 'A travel wholesaler refined over more than a decade, with first-hand destination, airline and scenic-area resources and long-term strategic partnerships with Air China, China Eastern, China Southern, Loong Air, Colorful Guizhou Airlines, 9 Air and more.' },
+    mudidi: { name: 'Destination Services', desc: 'Guizhou · Sichuan · Zhejiang · Indonesia (in preparation) · Inbound Division',
+      detail: 'Branch companies in Guizhou, Sichuan and Zhejiang work in concert — with Indonesia in preparation — alongside our 4Strip inbound division, delivering one-stop destination services from direct resource sourcing to on-the-ground execution.' },
+    chuangxin: { name: 'Innovation Brand', desc: 'Sijiyou Trails',
+      detail: 'Experience-led travel products and destination operations, crafted with warmth.' },
+    qinzi: { name: 'Family Brand', desc: 'Little Tomato · Friday Walking Classroom',
+      detail: 'Travel with the textbook — opening up a child\u2019s world, one journey at a time.' },
+    qinnian: { name: 'Youth Brand', desc: 'Qingyu',
+      detail: 'Social travel for the young, where every journey becomes the start of a meeting.' },
+    leling: { name: 'Golden Years Brand', desc: 'Laoyouji Club',
+      detail: 'Laoyouji — great fun with old friends: a quality interest-travel club created for golden-years travellers.' },
+    tgo: { name: 'TGO Division', desc: 'Sijiyou Tour Companions',
+      detail: 'Travel Genial Organizer — the cross-role execution node of the culture & tourism value chain.' }
+  };
+  const bizText = (b, k) => (EN() && BIZ_EN[b.id] && BIZ_EN[b.id][k]) || b[k];
+
+  const BRAND_LEAD_EN = {
+    chuangxin: 'Traditional travel is crowded with standardized products that rarely answer the longing for depth and emotional resonance. Sijiyou Trails was created to break away from check-in sightseeing and conventional group tours — crafting personal journeys where every season holds a world, and every traveller a story.',
+    qinzi: 'Little Tomato family travel is part of Zhejiang Sijiyou Culture & Tourism Group. Travelling with kids has never been this easy: the Friday Walking Classroom moves the classroom into nature and the city.',
+    qinnian: 'Qingyu — looking forward to every meeting. \u201cFun is better together!\u201d We create and witness the encounters of youth through experience, entertainment and friendly competition: joyful, relaxed, trend-setting events led by seasoned young TGOs, so every young traveller steps into the happy world of Qingyu.',
+    leling: 'The Laoyouji Life Club is created for the golden-years friends of Ningbo. Whether you have already begun retired life or are preparing for its next chapter, a rich calendar of activities is waiting for you here.',
+    tgo: 'Sijiyou Tour Companions Co., Ltd. is a fast-growing subsidiary in which the group invests heavily, offering friendly, professional travel-companion services to diverse clients. Our pioneering TGO (Travel Gentle Organizer) concept rebuilds trust in travel agencies — making the value of our service visible through the people who deliver it.'
+  };
+  const BRAND_SEC_EN = {
+    '浙江同业服务 · 国内': 'Zhejiang Wholesale · Domestic', '浙江同业服务 · 出境': 'Zhejiang Wholesale · Outbound',
+    '浙江同业服务 · 轻旅': 'Zhejiang Wholesale · Light Travel',
+    '目的地接待 · 浙江四季游': 'Destination Services · Zhejiang', '目的地接待 · 贵州四季游': 'Destination Services · Guizhou',
+    '目的地接待 · 四川四季游': 'Destination Services · Sichuan', '目的地接待 · 印度尼西亚四季游': 'Destination Services · Indonesia',
+    '目的地接待 · 四季游入境业务部': 'Destination Services · Inbound Division',
+    '我们的价值观': 'Our Values', '四季行迹 · 服务理念': 'Sijiyou Trails · Service Philosophy',
+    '品牌主张': 'Brand Proposition', '四大特色': 'Four Highlights', '四大产品': 'Four Product Lines',
+    '活动亮点': 'Event Highlights', '三大定制': 'Three Signature Programs',
+    '关于老友记': 'About Laoyouji', '经营理念': 'Our Philosophy',
+    'TGO 标签的含义': 'What TGO Means', '释义 & 定位': 'Definition & Positioning',
+    '派遣服务': 'Dispatch Services', '旅行社服务': 'Travel Agency Services',
+    '运营合作': 'Operations Partnerships', '商务合作': 'Business Partnerships'
+  };
+
+  const COOP_EN = {
+    lead: 'Partnerships | Every Connection Creates New Value for Travel',
+    body: 'In a fast-changing travel market, we believe true success grows from win-win partnership. From bespoke experiences and cross-industry resources to supply-chain optimization, we bring more than a decade of industry depth to become your most reliable travel partner.',
+    tracks: [
+      { name: 'Bespoke Services', tag: 'Tailor-made travel solutions for you',
+        items: ['Corporate retreats & bespoke group travel', 'Conferences and events, end to end', 'In-depth programs for study tours, families and golden-years groups', 'Rare-resource access — island weddings, private jets and more'],
+        note: 'From a 200-person annual company trip to a niche themed escape, we deliver one-stop bespoke service from resource matching to on-the-ground execution.' },
+      { name: 'Cross-Industry Partnerships', tag: 'Win together across industries, amplify brand value',
+        items: ['Shared membership benefits and client value-added services', 'Joint marketing: culture & tourism with health, education, sports and more', 'Shared channels — online traffic exchange and offline scene placement'],
+        note: 'We empower your client experience with travel products, creating incremental value together with cross-industry brands.' },
+      { name: 'Supplier Partnerships', tag: 'Building a quality travel ecosystem together',
+        items: ['Destination operators, hotel groups and transport providers', 'Signature experience suppliers — intangible heritage crafts, local cuisine and more'],
+        note: 'We select partners rigorously. Suppliers who pass qualification review join our priority recommendation list and receive annual strategic partnership training.' }
+    ]
+  };
+
+
   /* ---------- hash 解析 ---------- */
   function parseHash() {
     const raw = (location.hash || '#home').replace(/^#/, '');
@@ -32,11 +139,11 @@
     nav.innerHTML = C.nav.map(n => {
       if (!n.sub || !n.sub.length) {
         const attr = n.ext ? ' target="_blank" rel="noopener" class="ext"' : '';
-        return `<li class="nav-item"><a href="${n.href}"${attr}>${esc(n.label)}${n.ext ? '<i class="ext-mark">↗</i>' : ''}</a></li>`;
+        return `<li class="nav-item"><a href="${n.href}"${attr}>${esc(navText(n))}${n.ext ? '<i class="ext-mark">↗</i>' : ''}</a></li>`;
       }
       return `<li class="nav-item has-sub">
-        <a href="${n.href}" class="sub-toggle">${esc(n.label)}<i class="caret"></i></a>
-        <ul class="submenu">${n.sub.map(s => `<li><a href="${s.href}">${esc(s.label)}</a></li>`).join('')}</ul>
+        <a href="${n.href}" class="sub-toggle">${esc(navText(n))}<i class="caret"></i></a>
+        <ul class="submenu">${n.sub.map(s => `<li><a href="${s.href}">${esc(navText(s))}</a></li>`).join('')}</ul>
       </li>`;
     }).join('');
 
@@ -55,7 +162,7 @@
       const open = nav.classList.toggle('open');
       toggle.classList.toggle('active', open);
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+      toggle.setAttribute('aria-label', open ? T('关闭菜单', 'Close menu') : T('打开菜单', 'Open menu'));
     };
     nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
       if (!a.classList.contains('sub-toggle')) {
@@ -71,64 +178,64 @@
     footer.innerHTML = `<div class="wrap">
       <div class="footer-top">
         <div class="footer-about">
-          <div class="footer-brand"><img src="img/logo-white.webp" alt="四季游" width="176" height="42"><span class="t">${esc(C.brand.name)}</span></div>
-          <p>${esc(C.brand.slogan)} · 创立于${C.brand.founded}年，总部位于${esc(C.brand.hq)}</p>
+          <div class="footer-brand"><img src="img/logo-white.webp" alt="${T('四季游', 'Sijiyou')}" width="176" height="42"><span class="t">${esc(T(C.brand.name, GROUP_EN))}</span></div>
+          <p>${EN() ? `${SLOGAN_EN} · Founded in ${C.brand.founded}, headquartered in Ningbo, Zhejiang` : `${esc(C.brand.slogan)} · 创立于${C.brand.founded}年，总部位于${esc(C.brand.hq)}`}</p>
         </div>
         <div class="footer-nav">
-          <h4>快速导航</h4>
-          ${C.nav.slice(1, 5).map(n => `<a href="${n.href}">${esc(n.label)}</a>`).join('')}
-          <a href="#statement">网站声明</a>
-          <a href="#privacy">隐私政策</a>
+          <h4>${T('快速导航', 'Quick Links')}</h4>
+          ${C.nav.slice(1, 5).map(n => `<a href="${n.href}">${esc(navText(n))}</a>`).join('')}
+          <a href="#statement">${T('网站声明', 'Site Statement')}</a>
+          <a href="#privacy">${T('隐私政策', 'Privacy Policy')}</a>
         </div>
         <div class="footer-contact">
-          <h4>联系我们</h4>
-          <p>电话 ${esc(C.contact.tel)}</p>
-          <p>邮箱 ${esc(C.contact.email)}</p>
-          <p>地址 ${esc(C.contact.address)}</p>
+          <h4>${T('联系我们', 'Contact')}</h4>
+          <p>${T('电话', 'Tel')} ${esc(C.contact.tel)}</p>
+          <p>${T('邮箱', 'Email')} ${esc(C.contact.email)}</p>
+          <p>${T('地址', 'Address')} ${esc(T(C.contact.address, '19F06, Guangbo Guomao Center, Yinzhou District, Ningbo, Zhejiang'))}</p>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© ${new Date().getFullYear()} ${esc(C.brand.name)} 版权所有</span>
+        <span>© ${new Date().getFullYear()} ${EN() ? GROUP_EN + '. All rights reserved.' : esc(C.brand.name) + ' 版权所有'}</span>
         <span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">${esc(C.footer.icp)}</a></span>
         <span>${esc(C.footer.police)}</span>
-        ${C.footer.links.map(l => `<a href="${l.url}"${/^https?:/.test(l.url) ? ' target="_blank" rel="noopener"' : ''}>${esc(l.label)}</a>`).join('')}
+        ${C.footer.links.map(l => `<a href="${l.url}"${/^https?:/.test(l.url) ? ' target="_blank" rel="noopener"' : ''}>${esc(T(l.label, NAV_EN[l.url] || (l.url === '#statement' ? 'Site Statement' : l.url === '#privacy' ? 'Privacy Policy' : l.label)))}</a>`).join('')}
       </div>
     </div>`;
   }
 
   /* ---------- 复用片段 ---------- */
-  const secHead = (en, zh, sub, idx) => `<div class="sec-head rv" data-en="${esc(en)}"><div class="en">${idx ? `<span class="idx">${idx}</span>` : ''}${esc(en)}</div><h2>${esc(zh)}</h2><div class="bar"></div>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
+  const secHead = (en, zh, sub, idx, enTitle, enSub) => `<div class="sec-head rv" data-en="${esc(en)}"><div class="en">${idx ? `<span class="idx">${idx}</span>` : ''}${esc(en)}</div><h2>${esc(T(zh, enTitle || zh))}</h2><div class="bar"></div>${sub ? `<p>${esc(T(sub, enSub || sub))}</p>` : ''}</div>`;
 
   const bizCard = (b) => `<article class="biz-card rv" id="brand-${b.id}">
-      <div class="biz-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
+      <div class="biz-media"><img src="${b.img}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
       <span class="biz-en">${esc(b.en)}</span>
       <div class="biz-body">
-        <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
-        <div class="desc">${esc(b.desc)}</div>
-        <div class="detail">${esc(b.detail)}</div>
-        <span class="brand-enter">进入品牌页 <i>→</i></span>
+        <h4><a href="#brand?id=${b.id}">${esc(bizText(b, 'name'))}</a></h4>
+        <div class="desc">${esc(bizText(b, 'desc'))}</div>
+        <div class="detail">${esc(bizText(b, 'detail'))}</div>
+        <span class="brand-enter">${T('进入品牌页', 'Explore')} <i>→</i></span>
       </div>
     </article>`;
 
   const coreCard = (b) => `<article class="core-card rv" id="brand-${b.id}">
-      <div class="core-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
+      <div class="core-media"><img src="${b.img}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
       <span class="biz-en">${esc(b.en)}</span>
       <div class="core-body">
-        <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
-        <div class="desc">${esc(b.desc)}</div>
-        <p class="detail">${esc(b.detail)}</p>
-        <span class="brand-enter">进入品牌页 <i>→</i></span>
+        <h4><a href="#brand?id=${b.id}">${esc(bizText(b, 'name'))}</a></h4>
+        <div class="desc">${esc(bizText(b, 'desc'))}</div>
+        <p class="detail">${esc(bizText(b, 'detail'))}</p>
+        <span class="brand-enter">${T('进入品牌页', 'Explore')} <i>→</i></span>
       </div>
     </article>`;
 
   const unitCard = (b) => `<article class="unit-card rv" id="brand-${b.id}">
-      <div class="unit-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
-      <span class="biz-en">${esc(b.en)} · 执行部门</span>
+      <div class="unit-media"><img src="${b.img}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
+      <span class="biz-en">${esc(b.en)} · ${T('执行部门', 'OPERATIONS')}</span>
       <div class="unit-body">
-        <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
-        <div class="desc">${esc(b.desc)}</div>
-        <p class="detail">${esc(b.detail)}</p>
-        <span class="brand-enter">进入品牌页 <i>→</i></span>
+        <h4><a href="#brand?id=${b.id}">${esc(bizText(b, 'name'))}</a></h4>
+        <div class="desc">${esc(bizText(b, 'desc'))}</div>
+        <p class="detail">${esc(bizText(b, 'detail'))}</p>
+        <span class="brand-enter">${T('进入品牌页', 'Explore')} <i>→</i></span>
       </div>
     </article>`;
 
@@ -136,9 +243,9 @@
     const core = C.business.filter(b => b.tier === 'core');
     const brand = C.business.filter(b => b.tier === 'brand');
     const unit = C.business.filter(b => b.tier === 'unit');
-    return `<div class="biz-tier-label"><span>一 · 核心业务</span></div>
+    return `<div class="biz-tier-label"><span>${T('一 · 核心业务', 'I · Core Business')}</span></div>
       <div class="biz-core">${core.map(coreCard).join('')}</div>
-      <div class="biz-tier-label"><span>二 · 品牌矩阵</span></div>
+      <div class="biz-tier-label"><span>${T('二 · 品牌矩阵', 'II · Brand Portfolio')}</span></div>
       <div class="biz-row">${brand.map(bizCard).join('')}</div>
       ${unit.map(unitCard).join('')}`;
   };
@@ -154,12 +261,12 @@
       <span class="arrow">→</span></a>`;
   };
 
-  const caseCard = (c) => `<figure class="case-card rv"><div class="img"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"><span class="case-tag">${c.cat === 'brand' ? '品牌活动' : '主题活动'}</span></div><figcaption class="cap">${esc(c.title)}</figcaption></figure>`;
+  const caseCard = (c) => `<figure class="case-card rv"><div class="img"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"><span class="case-tag">${c.cat === 'brand' ? T('品牌活动', 'Brand Campaign') : T('主题活动', 'Themed Event')}</span></div><figcaption class="cap">${esc(c.title)}</figcaption></figure>`;
 
   const tabs = (items, active) => `<div class="tabs">${items.map(t => `<a class="tab ${t.key === active ? 'active' : ''}" href="${t.href}">${esc(t.label)}</a>`).join('')}</div>`;
 
   const pageHero = (crumb, title, en) => `<section class="page-hero" data-en="${esc(en)}"><div class="wrap">
-      <div class="breadcrumb">首页 / ${esc(crumb)}</div>
+      <div class="breadcrumb">${T('首页', 'Home')} / ${esc(crumb)}</div>
       <h1>${esc(title)}</h1><p>${esc(en)}</p>
     </div></section>`;
 
@@ -170,23 +277,23 @@
       ${C.hero.map((s, i) => `<div class="hero-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${s.img}')"></div>`).join('')}
       <div class="hero-inner">
         <div class="hero-eyebrow">${esc(C.brand.nameEn)}</div>
-        <h1>${esc(C.hero[0].title)}</h1>
-        <p>${esc(C.hero[0].sub)}</p>
+        <h1>${esc(heroText(0).title)}</h1>
+        <p>${esc(heroText(0).sub)}</p>
         <div class="hero-cta">
-          <a class="btn" href="${C.heroCta.primary.href}">${esc(C.heroCta.primary.label)} →</a>
-          <a class="btn ghost" href="${C.heroCta.secondary.href}">${esc(C.heroCta.secondary.label)}</a>
+          <a class="btn" href="${C.heroCta.primary.href}">${esc(T(C.heroCta.primary.label, 'Explore Our Business'))} →</a>
+          <a class="btn ghost" href="${C.heroCta.secondary.href}">${esc(T(C.heroCta.secondary.label, 'Partner With Us'))}</a>
         </div>
       </div>
-      <div class="hero-side" aria-hidden="true">山海之间 · 四季皆游</div>
+      <div class="hero-side" aria-hidden="true">${T('山海之间 · 四季皆游', 'MOUNTAINS · SEA · FOUR SEASONS')}</div>
       <div class="hero-controls">
         <span class="hero-count"><b id="heroCur">01</b> / ${String(C.hero.length).padStart(2, '0')}</span>
-        <div class="hero-dots">${C.hero.map((_, i) => `<button class="${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="第${i + 1}张"></button>`).join('')}</div>
+        <div class="hero-dots">${C.hero.map((_, i) => `<button class="${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="${T('第', 'Slide ')}${i + 1}${T('张', '')}"></button>`).join('')}</div>
       </div>
       <ul class="hero-trust">
-        <li>${C.brand.founded} 年创立 · 浙江宁波</li>
-        <li>浙江省百强旅行社</li>
-        <li>四星级品质旅行社</li>
-        <li>200+ 专业团队</li>
+        <li>${EN() ? `Founded ${C.brand.founded} · Ningbo, Zhejiang` : `${C.brand.founded} 年创立 · 浙江宁波`}</li>
+        <li>${T('浙江省百强旅行社', 'Top 100 Travel Agencies in Zhejiang')}</li>
+        <li>${T('四星级品质旅行社', 'Four-Star Quality Travel Agency')}</li>
+        <li>${T('200+ 专业团队', '200+ Travel Professionals')}</li>
       </ul>
     </section>
 
@@ -194,69 +301,69 @@
       <div class="wrap">
         <div class="about-grid">
           <div class="about-visual rv">
-            <img src="${C.about.introImage}" alt="四季游文旅集团 · 山海之间" loading="lazy">
-            <div class="badge">${C.brand.founded} · ${esc(C.brand.hq)}</div>
+            <img src="${C.about.introImage}" alt="${T('四季游文旅集团 · 山海之间', 'Sijiyou Group · Between Mountains & Sea')}" loading="lazy">
+            <div class="badge">${C.brand.founded} · ${esc(T(C.brand.hq, 'Ningbo, Zhejiang'))}</div>
           </div>
           <div class="about-copy rv">
             <div class="sec-head" data-en="ABOUT" style="margin-bottom:26px">
-              <div class="en"><span class="idx">01</span>ABOUT US</div><h2>集团介绍</h2><div class="bar"></div>
+              <div class="en"><span class="idx">01</span>ABOUT US</div><h2>${T('集团介绍', 'About the Group')}</h2><div class="bar"></div>
             </div>
-            <p class="lead">${esc(C.about.lead)}</p>
-            <p>${esc(C.about.body)}</p>
-            <p>${esc(C.about.brandMatrix)}</p>
-            <a class="btn" href="#about" style="margin-top:14px">了解更多</a>
+            <p class="lead">${esc(T(C.about.lead, ABOUT_EN.lead))}</p>
+            <p>${esc(T(C.about.body, ABOUT_EN.body))}</p>
+            <p>${esc(T(C.about.brandMatrix, ABOUT_EN.brandMatrix))}</p>
+            <a class="btn" href="#about" style="margin-top:14px">${T('了解更多', 'Learn More')}</a>
           </div>
         </div>
         <div class="stats-grid rv">
-          ${C.about.stats.map(s => `<div class="stat"><div class="num">${esc(s.num)}</div><div class="label">${esc(s.label)}</div></div>`).join('')}
+          ${C.about.stats.map((s, i) => `<div class="stat"><div class="num">${esc(s.num)}</div><div class="label">${esc(T(s.label, STATS_EN[i] || s.label))}</div></div>`).join('')}
         </div>
       </div>
     </section>
 
     <section class="section dark" id="business">
       <div class="wrap">
-        ${secHead('BUSINESS', '业务架构', '核心业务 + 品牌矩阵 + 执行部门，覆盖旅游全产业链', '02')}
+        ${secHead('BUSINESS', '业务架构', '核心业务 + 品牌矩阵 + 执行部门，覆盖旅游全产业链', '02', 'Business Portfolio', 'Core business, brand portfolio and operations division — covering the entire travel value chain')}
         ${bizBlocks()}
       </div>
     </section>
 
     <section class="section" id="news">
       <div class="wrap">
-        ${secHead('NEWS', '新闻中心', null, '03')}
+        ${secHead('NEWS', '新闻中心', null, '03', 'Newsroom')}
         ${(() => { const a = C.news.filter(n => n.cat === 'info'); const f = a[0];
           return `<a class="news-feature rv" href="${f.url}" target="_blank" rel="noopener">
-            <span class="nf-tag">最新动态</span>
+            <span class="nf-tag">${T('最新动态', 'Latest')}</span>
             <h3>${esc(f.title)}</h3>
-            <span class="nf-meta">${esc(f.date)} · 阅读原文 →</span>
+            <span class="nf-meta">${esc(f.date)} · ${T('阅读原文', 'Read the story')} →</span>
           </a>
           <div class="news-list">${a.slice(1, 6).map(newsItem).join('')}</div>`; })()}
-        <div class="more-row"><a class="link-more" href="#news">查看全部资讯 →</a><a class="link-more" href="#news?cat=honor">四季荣誉 →</a></div>
+        <div class="more-row"><a class="link-more" href="#news">${T('查看全部资讯', 'View All News')} →</a><a class="link-more" href="#news?cat=honor">${T('四季荣誉', 'Honors & Awards')} →</a></div>
       </div>
     </section>
 
     <section class="section alt" id="cases">
       <div class="wrap">
-        ${secHead('CASE STUDY', '活动案例', null, '04')}
+        ${secHead('CASE STUDY', '活动案例', null, '04', 'Case Studies')}
         <div class="case-grid">${C.cases.map(caseCard).join('')}</div>
-        <div class="more-row"><a class="link-more" href="#cases">查看全部案例 →</a></div>
+        <div class="more-row"><a class="link-more" href="#cases">${T('查看全部案例', 'View All Cases')} →</a></div>
       </div>
     </section>
 
     <section class="section" id="moments">
       <div class="wrap">
-        ${secHead('MOMENTS', '四季风采', '一起走过的四季，是四季游最珍贵的风景', '05')}
+        ${secHead('MOMENTS', '四季风采', '一起走过的四季，是四季游最珍贵的风景', '05', 'Moments', 'The seasons we have travelled together are our most treasured scenery')}
         <div class="photo-wall home">
           ${C.moments.photos.filter(p => p.img !== C.about.introImage && !C.cases.some(c => c.img === p.img) && !C.business.some(b => b.img === p.img)).slice(0, 4).map(p => `<figure class="photo rv"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
         </div>
-        <div class="more-row"><a class="link-more" href="#moments">四季时光 →</a><a class="link-more" href="#moments?cat=charity">四季公益 →</a></div>
+        <div class="more-row"><a class="link-more" href="#moments">${T('四季时光', 'Good Times')} →</a><a class="link-more" href="#moments?cat=charity">${T('四季公益', 'Public Welfare')} →</a></div>
       </div>
     </section>
 
     <section class="cta-band">
       <div class="wrap">
-        <h2>${esc(C.cooperation.lead)}</h2>
-        <p>${esc(C.cooperation.body)}</p>
-        <a class="btn" href="#cooperation">商务合作</a>
+        <h2>${esc(T(C.cooperation.lead, COOP_EN.lead))}</h2>
+        <p>${esc(T(C.cooperation.body, COOP_EN.body))}</p>
+        <a class="btn" href="#cooperation">${T('商务合作', 'Partner With Us')}</a>
       </div>
     </section>`;
   }
@@ -264,58 +371,58 @@
   /* ---------- 集团介绍页 ---------- */
   function aboutPage(q) {
     const defs = [
-      ['intro', '四季游简介', 'PROFILE'],
-      ['history', '荣誉历程', 'MILESTONES'],
-      ['culture', '企业文化', 'CULTURE'],
-      ['org', '组织架构', 'ORGANIZATION']
+      ['intro', '四季游简介', 'PROFILE', 'Profile'],
+      ['history', '荣誉历程', 'MILESTONES', 'Milestones'],
+      ['culture', '企业文化', 'CULTURE', 'Culture'],
+      ['org', '组织架构', 'ORGANIZATION', 'Organization']
     ];
     const cur = defs.find(d => d[0] === q.sec);
-    const tabBar = tabs(defs.map(d => ({ key: d[0], label: d[1], href: '#about?sec=' + d[0] })), q.sec || '');
+    const tabBar = tabs(defs.map(d => ({ key: d[0], label: T(d[1], d[3]), href: '#about?sec=' + d[0] })), q.sec || '');
     const blocks = {
       intro: `<section class="section" id="intro">
       <div class="wrap">
         <div class="about-grid">
-          <div class="about-visual"><img src="${C.about.introImage}" alt="四季游文旅集团 · 山海之间" loading="lazy"></div>
+          <div class="about-visual"><img src="${C.about.introImage}" alt="${T('四季游文旅集团 · 山海之间', 'Sijiyou Group · Between Mountains & Sea')}" loading="lazy"></div>
           <div class="about-copy">
-            <h3>四季游文旅集团</h3>
-            <p class="lead">${esc(C.about.lead)}</p>
-            <p>${esc(C.about.body)}</p>
-            <p>${esc(C.about.brandMatrix)}</p>
-            <p>${esc(C.about.philosophy)}</p>
+            <h3>${T('四季游文旅集团', GROUP_EN)}</h3>
+            <p class="lead">${esc(T(C.about.lead, ABOUT_EN.lead))}</p>
+            <p>${esc(T(C.about.body, ABOUT_EN.body))}</p>
+            <p>${esc(T(C.about.brandMatrix, ABOUT_EN.brandMatrix))}</p>
+            <p>${esc(T(C.about.philosophy, ABOUT_EN.philosophy))}</p>
           </div>
         </div>
-        <div class="stats-grid">${C.about.stats.map(s => `<div class="stat"><div class="num">${esc(s.num)}</div><div class="label">${esc(s.label)}</div></div>`).join('')}</div>
+        <div class="stats-grid">${C.about.stats.map((s, i) => `<div class="stat"><div class="num">${esc(s.num)}</div><div class="label">${esc(T(s.label, STATS_EN[i] || s.label))}</div></div>`).join('')}</div>
       </div>
     </section>`,
       history: `<section class="section alt" id="history">
       <div class="wrap">
-        ${secHead('MILESTONES', '荣誉历程')}
+        ${secHead('MILESTONES', '荣誉历程', null, null, 'Milestones')}
         <div class="timeline">${C.about.timeline.map(t => `<div class="tl-item"><div class="year">${esc(t.year)}</div><div class="text">${esc(t.text)}</div></div>`).join('')}</div>
       </div>
     </section>`,
       culture: `<section class="section" id="culture">
       <div class="wrap">
-        ${secHead('CULTURE', '企业文化')}
-        <div class="culture-grid">${C.about.culture.map(c => `<div class="culture-item"><div class="k">${esc(c.k)}</div><div class="v">${esc(c.v)}</div></div>`).join('')}</div>
+        ${secHead('CULTURE', '企业文化', null, null, 'Culture')}
+        <div class="culture-grid">${C.about.culture.map((c, i) => `<div class="culture-item"><div class="k">${esc(T(c.k, (CULTURE_EN[i] || {}).k || c.k))}</div><div class="v">${esc(T(c.v, (CULTURE_EN[i] || {}).v || c.v))}</div></div>`).join('')}</div>
       </div>
     </section>`,
       org: `<section class="section alt" id="org">
       <div class="wrap">
-        ${secHead('ORGANIZATION', '组织架构', '总部 + 分公司 + 业务中心 + 品牌矩阵')}
+        ${secHead('ORGANIZATION', '组织架构', '总部 + 分公司 + 业务中心 + 品牌矩阵', null, 'Organization', 'Headquarters + branches + business centers + brand portfolio')}
         <div class="org-grid">
-          ${C.about.org.map(o => `<div class="org-col"><div class="org-head">${esc(o.group)}</div><ul>${o.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
+          ${C.about.org.map((o, gi) => `<div class="org-col"><div class="org-head">${esc(T(o.group, (ORG_EN[gi] || {}).group || o.group))}</div><ul>${o.items.map((it, ii) => `<li>${esc(T(it, ((ORG_EN[gi] || {}).items || [])[ii] || it))}</li>`).join('')}</ul></div>`).join('')}
         </div>
       </div>
     </section>`
     };
     if (cur) {
       return `
-    ${pageHero('集团介绍 / ' + cur[1], cur[1], cur[2])}
+    ${pageHero(T('集团介绍', 'About Us') + ' / ' + T(cur[1], cur[3]), T(cur[1], cur[3]), cur[2])}
     <section class="section"><div class="wrap">${tabBar}</div></section>
     ${blocks[cur[0]]}`;
     }
     return `
-    ${pageHero('集团介绍', '集团介绍', 'ABOUT SIJIYOU')}
+    ${pageHero(T('集团介绍', 'About Us'), T('集团介绍', 'About the Group'), 'ABOUT SIJIYOU')}
     <section class="section"><div class="wrap">${tabBar}</div></section>
     ${defs.map(d => blocks[d[0]]).join('')}`;
   }
@@ -323,7 +430,7 @@
   /* ---------- 业务页 ---------- */
   function businessPage(q) {
     return `
-    ${pageHero('业务架构', '业务架构', 'BUSINESS')}
+    ${pageHero(T('业务架构', 'Our Business'), T('业务架构', 'Business Portfolio'), 'BUSINESS')}
     <section class="section dark">
       <div class="wrap">
         ${bizBlocks()}
@@ -336,12 +443,12 @@
     const cat = q.cat || 'info';
     const list = C.news.filter(n => n.cat === cat);
     const tabBar = tabs([
-      { key: 'info', label: '四季游资讯', href: '#news?cat=info' },
-      { key: 'honor', label: '四季荣誉', href: '#news?cat=honor' }
+      { key: 'info', label: T('四季游资讯', 'Company News'), href: '#news?cat=info' },
+      { key: 'honor', label: T('四季荣誉', 'Honors & Awards'), href: '#news?cat=honor' }
     ], cat);
-    const label = cat === 'honor' ? '四季荣誉' : '四季游资讯';
+    const label = cat === 'honor' ? T('四季荣誉', 'Honors & Awards') : T('四季游资讯', 'Company News');
     return `
-    ${q.cat ? pageHero('新闻资讯 / ' + label, label, cat === 'honor' ? 'HONORS & AWARDS' : 'NEWS & INSIGHTS') : pageHero('新闻资讯', '新闻资讯', 'NEWS & INSIGHTS')}
+    ${q.cat ? pageHero(T('新闻资讯', 'News') + ' / ' + label, label, cat === 'honor' ? 'HONORS & AWARDS' : 'NEWS & INSIGHTS') : pageHero(T('新闻资讯', 'News'), T('新闻资讯', 'News & Insights'), 'NEWS & INSIGHTS')}
     <section class="section">
       <div class="wrap">
         ${tabBar}
@@ -355,13 +462,13 @@
     const cat = q.cat || 'all';
     const list = cat === 'all' ? C.cases : C.cases.filter(c => c.cat === cat);
     const tabBar = tabs([
-      { key: 'all', label: '全部案例', href: '#cases' },
-      { key: 'brand', label: '品牌活动', href: '#cases?cat=brand' },
-      { key: 'theme', label: '主题活动', href: '#cases?cat=theme' }
+      { key: 'all', label: T('全部案例', 'All Cases'), href: '#cases' },
+      { key: 'brand', label: T('品牌活动', 'Brand Campaigns'), href: '#cases?cat=brand' },
+      { key: 'theme', label: T('主题活动', 'Themed Events'), href: '#cases?cat=theme' }
     ], cat);
-    const label = cat === 'brand' ? '品牌活动' : (cat === 'theme' ? '主题活动' : '活动案例');
+    const label = cat === 'brand' ? T('品牌活动', 'Brand Campaigns') : (cat === 'theme' ? T('主题活动', 'Themed Events') : T('活动案例', 'Case Studies'));
     return `
-    ${q.cat ? pageHero('活动案例 / ' + label, label, cat === 'brand' ? 'BRAND CAMPAIGNS' : 'THEME EVENTS') : pageHero('活动案例', '活动案例', 'CASE STUDY')}
+    ${q.cat ? pageHero(T('活动案例', 'Case Studies') + ' / ' + label, label, cat === 'brand' ? 'BRAND CAMPAIGNS' : 'THEME EVENTS') : pageHero(T('活动案例', 'Case Studies'), T('活动案例', 'Case Studies'), 'CASE STUDY')}
     <section class="section">
       <div class="wrap">
         ${tabBar}
@@ -374,13 +481,13 @@
   function momentsPage(q) {
     const cat = q.cat || 'time';
     const tabBar = tabs([
-      { key: 'time', label: '四季时光', href: '#moments?cat=time' },
-      { key: 'charity', label: '四季公益', href: '#moments?cat=charity' }
+      { key: 'time', label: T('四季时光', 'Good Times'), href: '#moments?cat=time' },
+      { key: 'charity', label: T('四季公益', 'Public Welfare'), href: '#moments?cat=charity' }
     ], cat);
     const posts = cat === 'charity' ? C.moments.charity : C.moments.time;
-    const label = cat === 'charity' ? '四季公益' : '四季时光';
+    const label = cat === 'charity' ? T('四季公益', 'Public Welfare') : T('四季时光', 'Good Times');
     return `
-    ${q.cat ? pageHero('四季风采 / ' + label, label, cat === 'charity' ? 'PUBLIC WELFARE' : 'GOOD TIMES') : pageHero('四季风采', '四季风采', 'MOMENTS OF SIJIYOU')}
+    ${q.cat ? pageHero(T('四季风采', 'Moments') + ' / ' + label, label, cat === 'charity' ? 'PUBLIC WELFARE' : 'GOOD TIMES') : pageHero(T('四季风采', 'Moments'), T('四季风采', 'Moments of Sijiyou'), 'MOMENTS OF SIJIYOU')}
     <section class="section">
       <div class="wrap">
         ${tabBar}
@@ -397,23 +504,23 @@
   /* ---------- 合作页 ---------- */
   function cooperationPage() {
     return `
-    ${pageHero('商务合作', '商务合作', 'COOPERATION')}
+    ${pageHero(T('商务合作', 'Partnerships'), T('商务合作', 'Partner With Us'), 'COOPERATION')}
     <section class="section">
       <div class="wrap" style="max-width:980px">
         <div class="coop-lead">
-          <h3>${esc(C.cooperation.lead)}</h3>
-          <p class="lead">${esc(C.cooperation.body)}</p>
+          <h3>${esc(T(C.cooperation.lead, COOP_EN.lead))}</h3>
+          <p class="lead">${esc(T(C.cooperation.body, COOP_EN.body))}</p>
         </div>
         <div class="coop-grid">
-          ${C.cooperation.tracks.map(t => `<article class="coop-card">
-            <h4>${esc(t.name)}</h4>
-            <div class="tag">${esc(t.tag)}</div>
-            <ul>${t.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
-            <p class="note">${esc(t.note)}</p>
-            <div class="tel">专线 <b>${esc(t.tel)}</b></div>
-          </article>`).join('')}
+          ${C.cooperation.tracks.map((t, ti) => { const e = COOP_EN.tracks[ti] || {}; return `<article class="coop-card">
+            <h4>${esc(T(t.name, e.name || t.name))}</h4>
+            <div class="tag">${esc(T(t.tag, e.tag || t.tag))}</div>
+            <ul>${t.items.map((it, ii) => `<li>${esc(T(it, (e.items || [])[ii] || it))}</li>`).join('')}</ul>
+            <p class="note">${esc(T(t.note, e.note || t.note))}</p>
+            <div class="tel">${T('专线', 'Direct line')} <b>${esc(t.tel)}</b></div>
+          </article>`; }).join('')}
         </div>
-        <div style="text-align:center;margin-top:40px"><a class="btn" href="#contact">联系我们</a></div>
+        <div style="text-align:center;margin-top:40px"><a class="btn" href="#contact">${T('联系我们', 'Contact Us')}</a></div>
       </div>
     </section>`;
   }
@@ -421,16 +528,16 @@
   /* ---------- 联系页 ---------- */
   function contactPage() {
     return `
-    ${pageHero('联系我们', '联系我们', 'CONTACT US')}
+    ${pageHero(T('联系我们', 'Contact'), T('联系我们', 'Contact Us'), 'CONTACT US')}
     <section class="section">
       <div class="wrap">
         <div class="contact-grid">
-          <div class="contact-card"><h4>咨询电话</h4><p><b>${esc(C.contact.tel)}</b></p><p>产品咨询 9:00-18:00</p></div>
-          <div class="contact-card"><h4>商务合作</h4><p><b>${esc(C.contact.mobile)}</b></p></div>
-          <div class="contact-card"><h4>电子邮箱</h4><p><b>${esc(C.contact.email)}</b></p></div>
-          <div class="contact-card"><h4>总部地址</h4><p><b>${esc(C.contact.address)}</b></p><p>开放时间：${esc(C.contact.hours)}</p></div>
+          <div class="contact-card"><h4>${T('咨询电话', 'ENQUIRIES')}</h4><p><b>${esc(C.contact.tel)}</b></p><p>${T('产品咨询 9:00-18:00', 'Product enquiries 9:00-18:00')}</p></div>
+          <div class="contact-card"><h4>${T('商务合作', 'PARTNERSHIPS')}</h4><p><b>${esc(T(C.contact.mobile, '13586607995 (Mr. Wang, partnerships — 24-hour response)'))}</b></p></div>
+          <div class="contact-card"><h4>${T('电子邮箱', 'EMAIL')}</h4><p><b>${esc(C.contact.email)}</b></p></div>
+          <div class="contact-card"><h4>${T('总部地址', 'HEAD OFFICE')}</h4><p><b>${esc(T(C.contact.address, '19F06, Guangbo Guomao Center, Yinzhou District, Ningbo, Zhejiang'))}</b></p><p>${T('开放时间：', 'Hours: ')}${esc(T(C.contact.hours, 'Mon-Fri 8:40-17:30 (please book one day ahead)'))}</p></div>
         </div>
-        <div style="text-align:center;margin-top:36px"><a class="btn" href="${C.contact.customerService}" target="_blank" rel="noopener">在线客服咨询</a></div>
+        <div style="text-align:center;margin-top:36px"><a class="btn" href="${C.contact.customerService}" target="_blank" rel="noopener">${T('在线客服咨询', 'Online Customer Service')}</a></div>
       </div>
     </section>`;
   }
@@ -439,13 +546,13 @@
   function legalPage(key) {
     const L = C.legal[key];
     return `
-    ${pageHero(L.title, L.title, key === 'privacy' ? 'PRIVACY POLICY' : 'STATEMENT')}
+    ${pageHero(T(L.title, key === 'privacy' ? 'Privacy Policy' : 'Site Statement'), T(L.title, key === 'privacy' ? 'Privacy Policy' : 'Site Statement'), key === 'privacy' ? 'PRIVACY POLICY' : 'STATEMENT')}
     <section class="section">
       <div class="wrap legal">
-        <p class="legal-meta">更新日期：${esc(L.updated)}　|　浙江四季游文旅集团有限公司</p>
+        <p class="legal-meta">${T('更新日期：', 'Last updated: ')}${esc(L.updated)}　|　${T('浙江四季游文旅集团有限公司', 'Zhejiang Sijiyou Culture & Tourism Group Co., Ltd.')}</p>
         <p class="legal-intro">${esc(L.intro)}</p>
         ${L.sections.map(s => `<h3>${esc(s.h)}</h3>${s.p.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}
-        <div class="legal-foot">如对本声明 / 隐私政策有任何疑问，请联系：${esc(C.contact.email)}　${esc(C.contact.tel)}</div>
+        <div class="legal-foot">${T('如对本声明 / 隐私政策有任何疑问，请联系：', 'Questions about this statement / privacy policy? Contact us: ')}${esc(C.contact.email)}　${esc(C.contact.tel)}</div>
       </div>
     </section>`;
   }
@@ -459,7 +566,7 @@
 
     const quotes = pg.sections ? pg.sections.map(sec => `
       <section class="brand-sec">
-        ${sec.h ? `<h3>${esc(sec.h)}</h3>` : ''}
+        ${sec.h ? `<h3>${esc(T(sec.h, BRAND_SEC_EN[sec.h] || sec.h))}</h3>` : ''}
         ${sec.sub ? `<p class="brand-sub">${esc(sec.sub)}</p>` : ''}
         ${(sec.quotes || []).map(x => `<div class="brand-quote"><span class="k">${esc(x.k)}</span><span class="v">${esc(x.v)}</span></div>`).join('')}
         ${(sec.p || []).map(t => `<p>${esc(t)}</p>`).join('')}
@@ -467,11 +574,11 @@
         ${sec.list ? `<ul class="brand-list">${sec.list.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       </section>`).join('') : '';
 
-    const ht = pg.heroText || { en: b.en, title: b.name, sub: b.desc };
+    const ht = EN() ? { en: b.en, title: bizText(b, 'name') + ' · ' + bizText(b, 'desc'), sub: bizText(b, 'detail') } : (pg.heroText || { en: b.en, title: b.name, sub: b.desc });
     return `<section class="brand-hero${pg.heroText ? ' is-text' : ''}">
-        <img src="${pg.banner || b.img}" alt="${esc(b.name)} · ${esc(b.desc)}">
+        <img src="${pg.banner || b.img}" alt="${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}">
         <div class="brand-crumb"><div class="wrap">
-          <a href="#home">首页</a><i>/</i><a href="#business">业务架构</a><i>/</i><em>${esc(b.name)}</em>
+          <a href="#home">${T('首页', 'Home')}</a><i>/</i><a href="#business">${T('业务架构', 'Our Business')}</a><i>/</i><em>${esc(bizText(b, 'name'))}</em>
         </div></div>
         <div class="brand-hero-txt"><div class="wrap">
           <span class="en">${esc(ht.en)}</span>
@@ -480,22 +587,22 @@
         </div></div>
       </section>
       <section class="section brand-body"><div class="wrap brand-wrap">
-        <h1 class="sr-only">${esc(b.name)} · ${esc(b.desc)}</h1>
-        ${pg.lead ? `<p class="brand-lead">${esc(pg.lead)}</p>` : `<p class="brand-lead">${esc(b.detail)}</p>`}
-        ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(b.name)}" loading="lazy"></figure>` : ''}
+        <h1 class="sr-only">${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}</h1>
+        ${pg.lead ? `<p class="brand-lead">${esc(T(pg.lead, BRAND_LEAD_EN[b.id] || pg.lead))}</p>` : `<p class="brand-lead">${esc(bizText(b, 'detail'))}</p>`}
+        ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
         ${quotes}
         <div class="brand-actions">
-          <a class="btn" href="#cooperation">商务合作</a>
-          <a class="btn ghost dark" href="#contact">联系我们</a>
+          <a class="btn" href="#cooperation">${T('商务合作', 'Partner With Us')}</a>
+          <a class="btn ghost dark" href="#contact">${T('联系我们', 'Contact Us')}</a>
         </div>
       </div></section>
       <section class="section alt"><div class="wrap">
-        ${secHead('MORE BRANDS', '其他业务与品牌', `其余 ${others.length} 个业务与品牌 · 一条完整的旅游产业链`)}
+        ${secHead('MORE BRANDS', '其他业务与品牌', `其余 ${others.length} 个业务与品牌 · 一条完整的旅游产业链`, null, 'More of Our Business & Brands', `${others.length} more businesses and brands — one complete travel value chain`)}
         <div class="brand-more">${others.map(x => `<a class="brand-more-card" href="#brand?id=${x.id}">
-            <img src="${x.img}" alt="${esc(x.name)}" loading="lazy">
+            <img src="${x.img}" alt="${esc(bizText(x, 'name'))}" loading="lazy">
             <span class="bm-en">${esc(x.en)}</span>
-            <span class="bm-txt"><strong>${esc(x.name)}</strong>
-            <em>${esc(x.desc)}</em></span>
+            <span class="bm-txt"><strong>${esc(bizText(x, 'name'))}</strong>
+            <em>${esc(bizText(x, 'desc'))}</em></span>
           </a>`).join('')}</div>
       </div></section>`;
   }
@@ -516,6 +623,7 @@
   };
 
   const TITLES = { home: '', about: '集团介绍', business: '业务架构', news: '新闻资讯', cases: '活动案例', moments: '四季风采', cooperation: '商务合作', contact: '联系我们', statement: '网站声明', privacy: '隐私政策' };
+  const TITLES_EN = { home: '', about: 'About Us', business: 'Our Business', news: 'News', cases: 'Case Studies', moments: 'Moments', cooperation: 'Partnerships', contact: 'Contact', statement: 'Site Statement', privacy: 'Privacy Policy' };
   function initReveal() {
     const els = app.querySelectorAll('.rv');
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -532,8 +640,11 @@
     const { path, q } = parseHash();
     const fn = routes[path] || home;
     app.innerHTML = fn(q);
-    const bt = path === 'brand' ? ((C.business.find(x => x.id === (q.id || 'tongye')) || {}).name || '业务架构') : TITLES[path];
-    document.title = bt ? `${bt} · 四季游文旅集团` : '四季游文旅集团 · 用温暖陪伴每一段旅程';
+    const bb = C.business.find(x => x.id === (q.id || 'tongye'));
+    const bt = path === 'brand' ? (bb ? bizText(bb, 'name') : T('业务架构', 'Our Business')) : T(TITLES[path], TITLES_EN[path]);
+    document.title = EN() ? (bt ? `${bt} · Sijiyou Group` : `${GROUP_EN} · ${SLOGAN_EN}`)
+                           : (bt ? `${bt} · 四季游文旅集团` : '四季游文旅集团 · 用温暖陪伴每一段旅程');
+    hookImages();
     document.querySelectorAll('.bottom-bar a').forEach(a => {
       const t = (a.getAttribute('href') || '').replace(/^#/, '');
       a.classList.toggle('active', t === path || (path === 'brand' && t === 'business'));
@@ -588,7 +699,7 @@
       const p = document.querySelector('.hero-inner p');
       if (inner && h1 && p) {
         inner.classList.add('swap');
-        setTimeout(() => { h1.textContent = C.hero[i].title; p.textContent = C.hero[i].sub; inner.classList.remove('swap'); }, 320);
+        setTimeout(() => { h1.textContent = heroText(i).title; p.textContent = heroText(i).sub; inner.classList.remove('swap'); }, 320);
       }
     }
     dots.forEach((d, k) => d.onclick = () => { go(k); reset(); });
@@ -600,11 +711,74 @@
     reset();
   }
 
-  /* ---------- 滚动头部 ---------- */
-  window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 40));
+  /* ---------- 语言切换 / 底部栏 / 页眉文案 ---------- */
+  const BOTTOM_EN = { '#home': 'Home', '#business': 'Business', '#cooperation': 'Partner', '#contact': 'Contact' };
+  const BOTTOM_ZH = { '#home': '首页', '#business': '业务', '#cooperation': '合作', '#contact': '联系' };
+  function applyLangChrome() {
+    document.documentElement.lang = EN() ? 'en' : 'zh-CN';
+    document.querySelectorAll('.bottom-bar a').forEach(a => {
+      const h = a.getAttribute('href');
+      const label = EN() ? BOTTOM_EN[h] : BOTTOM_ZH[h];
+      if (label && a.lastChild) a.lastChild.textContent = label;
+    });
+    const bb = document.querySelector('.bottom-bar');
+    if (bb) bb.setAttribute('aria-label', T('快捷导航', 'Quick navigation'));
+    const nav = document.getElementById('nav');
+    if (nav) nav.setAttribute('aria-label', T('主导航', 'Main navigation'));
+    const brand = document.querySelector('.brand');
+    if (brand) brand.setAttribute('aria-label', T('四季游文旅集团首页', 'Sijiyou Group home'));
+    const md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', EN()
+      ? 'Founded in 2013 and headquartered in Ningbo, Zhejiang, Zhejiang Sijiyou Culture & Tourism Group is a fully integrated tourism group spanning investment, design and operations, all-for-one tourism planning, destination services and travel product wholesale.'
+      : '四季游文旅集团成立于2013年，总部位于浙江宁波，涵盖产业投资设计运营、全域旅游规划设计、目的地接待及旅游资源产品批发的一体化全生态链文旅集团。');
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.lang === LANG);
+      b.setAttribute('aria-pressed', String(b.dataset.lang === LANG));
+    });
+    const top = document.getElementById('toTop');
+    if (top) top.setAttribute('aria-label', T('回到顶部', 'Back to top'));
+  }
+  function setLang(lang) {
+    if (lang === LANG) return;
+    LANG = lang;
+    try { localStorage.setItem('sijiyou-lang', LANG); } catch (e) {}
+    const y = window.scrollY;
+    applyLangChrome(); renderNav(); renderFooter(); render();
+    window.scrollTo(0, y);
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+  /* ---------- 图片淡入（加载完成才显形，避免半图/抖动） ---------- */
+  function hookImages() {
+    document.documentElement.classList.add('js-img');
+    app.querySelectorAll('img[loading="lazy"]').forEach(img => {
+      if (img.complete && img.naturalWidth) img.classList.add('loaded');
+      else {
+        img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+        img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
+      }
+    });
+    setTimeout(() => app.querySelectorAll('img[loading="lazy"]:not(.loaded)').forEach(i => i.classList.add('loaded')), 1600);
+  }
+
+  /* ---------- 滚动头部 + 进度条 + 回到顶部 ---------- */
+  const progress = document.getElementById('scrollProgress');
+  const toTop = document.getElementById('toTop');
+  if (toTop) toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  let scrollTick = false;
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 40);
+    if (scrollTick) return; scrollTick = true;
+    requestAnimationFrame(() => {
+      scrollTick = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (progress) progress.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+      if (toTop) toTop.classList.toggle('show', window.scrollY > 640);
+    });
+  }, { passive: true });
 
   /* 内容加载：若同目录存在 content.json（后台发布产物），覆盖内置 content.js */
-  const start = () => { renderNav(); renderFooter(); render(); window.addEventListener('hashchange', render); };
+  const start = () => { applyLangChrome(); renderNav(); renderFooter(); render(); window.addEventListener('hashchange', render); };
   fetch('content.json', { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(j => { if (j && j.brand) Object.keys(j).forEach(k => { window.SITE_CONTENT[k] = j[k]; }); })
