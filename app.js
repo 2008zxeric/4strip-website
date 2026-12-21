@@ -80,6 +80,78 @@
   };
   const bizText = (b, k) => (EN() && BIZ_EN[b.id] && BIZ_EN[b.id][k]) || b[k];
 
+  /* ---------- 品牌独立入口（小程序等） ----------
+   * 每个品牌页 Hero 下方第一屏的入口标志卡，数据驱动、与 content.js 解耦，
+   * 后台 content.json 覆盖内容时入口区照常工作。
+   * 【上线一个入口只需两步】
+   *   1. 把小程序码图片放进 public/img/（建议正方形 PNG/WebP，如 img/qr-leling.webp，
+   *      并在 public/img/mapping.json 加一条映射，境内同步才会带上新图）；
+   *   2. 把下面对应品牌的 qr 填图片路径、link 填小程序链接、status 改 'live'。
+   * 字段示例：
+   *   leling: { name: '老友记老好玩儿', nameEn: 'Laoyouji · Great Fun with Old Friends',
+   *             slogan: '老友记，老好玩儿', sloganEn: 'Great fun, with old friends',
+   *             qr: 'img/qr-leling.webp', link: 'https://…小程序链接…',
+   *             status: 'live', accent: '#B5502A', featured: true }
+   * qr 为空显示设计占位（不画假二维码）；link 为空按钮为「入口筹备中」禁用态。 */
+  const BRAND_ENTRANCES = {
+    tongye:   { name: '同业服务独立入口', nameEn: 'Travel Wholesale Portal',
+                slogan: '国内 · 轻旅 · 出境', sloganEn: 'Domestic · Light Travel · Outbound',
+                qr: '', link: '', status: 'soon', accent: '#C8A45C' },
+    mudidi:   { name: '目的地接待独立入口', nameEn: 'Destination Services Portal',
+                slogan: '贵州 · 四川 · 浙江 · 入境业务部', sloganEn: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
+                qr: '', link: '', status: 'soon', accent: '#2F7E8C' },
+    chuangxin:{ name: '四季行迹独立入口', nameEn: 'Sijiyou Trails Portal',
+                slogan: '每一季，都有一个世界', sloganEn: 'Every season holds a world',
+                qr: '', link: '', status: 'soon', accent: '#7A9B57' },
+    qinzi:    { name: '番小茄独立入口', nameEn: 'Little Tomato Portal',
+                slogan: '带上课本去旅行', sloganEn: 'Travel with the textbook',
+                qr: '', link: '', status: 'soon', accent: '#C96F3B' },
+    qinnian:  { name: '青遇独立入口', nameEn: 'Qingyu Portal',
+                slogan: '好玩，才好遇见', sloganEn: 'Fun is better together',
+                qr: '', link: '', status: 'soon', accent: '#4A6FA5' },
+    leling:   { name: '老友记老好玩儿', nameEn: 'Laoyouji · Great Fun with Old Friends',
+                slogan: '老友记，老好玩儿', sloganEn: 'Great fun, with old friends',
+                qr: '', link: '', status: 'soon', accent: '#B5502A', featured: true },
+    tgo:      { name: '四季导行家独立入口', nameEn: 'TGO Tour Companions Portal',
+                slogan: '友善 · 专业 · 陪伴每一段旅程', sloganEn: 'Friendly, professional companions for every journey',
+                qr: '', link: '', status: 'soon', accent: '#8A6D3B' }
+  };
+
+  function brandEntrance(b) {
+    const e = BRAND_ENTRANCES[b.id];
+    if (!e) return '';
+    const live = e.status === 'live' && (e.qr || e.link);
+    const name = T(e.name, e.nameEn || e.name);
+    const qrBox = e.qr
+      ? `<img class="be-qr-img" src="${esc(e.qr)}" alt="${esc(name)} ${T('小程序码', 'Mini Program QR code')}" loading="lazy">`
+      : `<span class="be-qr-ph" aria-hidden="true">
+           <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+             <path d="M6 22V10a4 4 0 0 1 4-4h12M42 6h12a4 4 0 0 1 4 4v12M58 42v12a4 4 0 0 1-4 4H42M22 58H10a4 4 0 0 1-4-4V42"/>
+             <path d="M32 20l9 12-9 12-9-12z" fill="currentColor" stroke="none" opacity=".85"/>
+           </svg>
+         </span>`;
+    const action = e.link
+      ? `<a class="btn be-btn" href="${esc(e.link)}" target="_blank" rel="noopener">${T('打开小程序', 'Open Mini Program')} <i aria-hidden="true">→</i></a>`
+      : `<span class="btn be-btn is-disabled" aria-disabled="true">${T('入口筹备中', 'Coming Soon')}</span>`;
+    return `<aside class="brand-entrance rv${e.featured ? ' is-featured' : ''}${live ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#C8A45C')}" aria-label="${esc(name)}">
+        <div class="be-copy">
+          <div class="be-eyebrow"><span>${T('官方入口', 'Official Entrance')}</span><em>${T('微信小程序', 'WeChat Mini Program')}</em></div>
+          <h3 class="be-name">${esc(name)}</h3>
+          <p class="be-slogan">${esc(T(e.slogan, e.sloganEn || e.slogan))}</p>
+          <p class="be-note">${live
+            ? T('品牌专属服务入口：活动报名、行程与会员服务，都在这里。', 'The brand\u2019s dedicated service entrance — events, itineraries and member services, all in one place.')
+            : T('品牌专属小程序正在筹备，活动与服务入口将在这里开放，敬请期待。', 'The brand\u2019s Mini Program is in preparation — events and services will open here soon.')}</p>
+          <div class="be-actions">${action}
+            <span class="be-hint">${e.qr ? T('微信扫一扫，即可进入', 'Scan with WeChat to enter') : T('在微信中搜索小程序名，也可找到我们', 'Search the Mini Program name in WeChat to find us')}</span>
+          </div>
+        </div>
+        <div class="be-qr">
+          <div class="be-qr-frame">${qrBox}</div>
+          <span class="be-qr-cap">${e.qr ? T('微信扫码进入', 'Scan with WeChat') : T('小程序码即将上线', 'QR code coming soon')}</span>
+        </div>
+      </aside>`;
+  }
+
   const BRAND_LEAD_EN = {
     chuangxin: 'Traditional travel is crowded with standardized products that rarely answer the longing for depth and emotional resonance. Sijiyou Trails was created to break away from check-in sightseeing and conventional group tours — crafting personal journeys where every season holds a world, and every traveller a story.',
     qinzi: 'Little Tomato family travel is part of Zhejiang Sijiyou Culture & Tourism Group. Travelling with kids has never been this easy: the Friday Walking Classroom moves the classroom into nature and the city.',
@@ -588,6 +660,7 @@
       </section>
       <section class="section brand-body"><div class="wrap brand-wrap">
         <h1 class="sr-only">${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}</h1>
+        ${brandEntrance(b)}
         ${pg.lead ? `<p class="brand-lead">${esc(T(pg.lead, BRAND_LEAD_EN[b.id] || pg.lead))}</p>` : `<p class="brand-lead">${esc(bizText(b, 'detail'))}</p>`}
         ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
         ${quotes}
