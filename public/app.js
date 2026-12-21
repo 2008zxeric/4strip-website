@@ -521,7 +521,7 @@
 
     <section class="brand-rail-sec" aria-label="${T('品牌矩阵','Brand Portfolio')}">
       <div class="rail-head"><span>${T('拖动探索 · 品牌矩阵','Drag to explore · Brand Portfolio')}</span><i></i></div>
-      <div class="brand-rail" id="brandRail">${C.business.map(b=>`<a class="rail-chip" style="--accent:${(BRAND_ENTRANCES[b.id]||{}).accent||'#C8A45C'}" href="#brand?id=${b.id}"><b>${esc(bizText(b,'name'))}</b><span>${esc(b.en)}</span><em>${esc(bizText(b,'desc'))}</em></a>`).join('')}</div>
+      <div class="brand-rail" id="brandRail">${C.business.map(b=>`<a class="rail-chip" style="--accent:${(BRAND_ENTRANCES[b.id]||{}).accent||'#C8A45C'}" href="#brand?id=${b.id}"><img class="rail-img" src="${esc(b.img)}" alt="" loading="lazy" draggable="false"><span class="rail-shade" aria-hidden="true"></span><b>${esc(bizText(b,'name'))}</b><span>${esc(b.en)}</span><em>${esc(bizText(b,'desc'))}</em></a>`).join('')}</div>
     </section>
     <div class="wave-sep" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0,55 C240,95 480,10 720,45 C960,80 1200,15 1440,50 L1440,90 L0,90 Z"/></svg></div>
     <section class="section dark" id="business">
