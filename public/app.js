@@ -252,6 +252,15 @@
       </div>
     </section>
 
+    <section class="section alt" id="partners">
+      <div class="wrap">
+        ${secHead('PARTNERS', '合作伙伴', '与优秀者同行 —— 航空、金融、酒店、文旅机构长期战略合作', '06')}
+        <div class="partners-wall rv">
+          ${C.partners.map(p => `<figure class="partner"><img src="${p.img}" alt="${esc(p.name)}" loading="lazy" title="${esc(p.name)}"></figure>`).join('')}
+        </div>
+      </div>
+    </section>
+
     <section class="cta-band">
       <div class="wrap">
         <h2>${esc(C.cooperation.lead)}</h2>
