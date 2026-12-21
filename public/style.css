@@ -39,7 +39,7 @@ ul{list-style:none}
 .site-header.scrolled{background:var(--navy-deep);box-shadow:0 4px 20px rgba(0,0,0,.15)}
 .nav-wrap{max-width:1320px;margin:0 auto;padding:0 28px;height:74px;display:flex;align-items:center;gap:28px}
 .brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.brand-logo{width:90px;height:auto}
+.brand-logo{width:172px;height:auto;display:block}
 .brand-text{color:#fff;font-size:17px;font-weight:600;letter-spacing:1px;white-space:nowrap}
 .nav{display:flex;align-items:center;gap:2px;margin-left:auto}
 .nav > .nav-item{position:relative}
@@ -242,7 +242,7 @@ ul{list-style:none}
 .site-footer{background:var(--navy-deep);color:rgba(255,255,255,.72);padding:56px 0 28px}
 .footer-top{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,.12)}
 .footer-brand{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.footer-brand img{width:80px}
+.footer-brand img{width:176px;height:auto}
 .footer-brand .t{color:#fff;font-size:18px;font-weight:600}
 .footer-about p{font-size:13px;max-width:360px}
 .footer-contact h4,.footer-nav h4{color:#fff;font-size:15px;margin-bottom:14px}
@@ -330,6 +330,12 @@ ul{list-style:none}
 .brand-hero-txt p{font-size:16px;font-weight:500;color:rgba(255,255,255,.94);letter-spacing:.5px;max-width:560px;line-height:1.8}
 .brand-sec .brand-quote:last-of-type{margin-bottom:14px}
 .brand-sec .brand-quote:first-child{margin-top:4px}
+
+/* 长按 logo 进后台：按住时 logo 渐暗 + 底部进度条 */
+.brand{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:relative;padding-bottom:4px}
+.brand.holding .brand-logo{opacity:.45;transition:opacity .4s}
+.brand::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;opacity:0}
+.brand.holding::after{opacity:1;transform:scaleX(1);transition:transform 3s linear,opacity .1s}
 /* ---------- 响应式 ---------- */
 @media(max-width:1160px){
   .nav > .nav-item > a{padding:10px 9px;font-size:13.5px}
@@ -401,7 +407,7 @@ ul{list-style:none}
   .news-item{padding:16px 18px;gap:12px;align-items:flex-start}
   .news-item .date{min-width:auto;font-size:12px;padding-top:3px}
   .brand-text{display:none}
-  .brand-logo{width:76px}
+  .brand-logo{width:134px}
   .tabs{gap:8px}
   .tab{padding:8px 16px;font-size:13px}
   .more-row{gap:18px;flex-wrap:wrap}
