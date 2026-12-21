@@ -926,12 +926,27 @@
     ov.innerHTML = `<div class="flip-backdrop" data-close></div>
       <div class="flip-panel" role="dialog" aria-modal="true" aria-label="">
         <button type="button" class="flip-close" data-close aria-label="${T('关闭','Close')}">×</button>
+        <button type="button" class="flip-nav flip-prev" data-nav="-1" aria-label="${T('上一张','Previous')}">‹</button>
+        <button type="button" class="flip-nav flip-next" data-nav="1" aria-label="${T('下一张','Next')}">›</button>
         <div class="flip-media"><img alt=""></div>
+        <div class="flip-count" aria-live="polite"></div>
         <div class="flip-body"><div class="flip-en"></div><h3></h3><p class="flip-desc"></p><p class="flip-detail"></p><div class="flip-actions"></div></div>
       </div>`;
     document.body.appendChild(ov);
-    ov.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeFlip(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && flipState) closeFlip(); });
+    ov.addEventListener('click', e => {
+      const nav = e.target.closest('[data-nav]');
+      if (nav) { stepFlip(+nav.dataset.nav); return; }
+      if (e.target.closest('[data-close]') || e.target.closest('.flip-media img')) closeFlip();
+    });
+    let tx = null;
+    ov.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+    ov.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 48) stepFlip(dx < 0 ? 1 : -1); }, { passive: true });
+    document.addEventListener('keydown', e => {
+      if (!flipState) return;
+      if (e.key === 'Escape') closeFlip();
+      if (e.key === 'ArrowRight') stepFlip(1);
+      if (e.key === 'ArrowLeft') stepFlip(-1);
+    });
     return ov;
   }
   function flipData(el) {
@@ -957,7 +972,9 @@
     ov.querySelector('.flip-actions').innerHTML = d.actions;
     panel.setAttribute('aria-label', d.title);
     const r = el.getBoundingClientRect();
-    flipState = { el, rect: r, prevFocus: document.activeElement };
+    const group = el.dataset.flip === 'brand' ? [el] : [...document.querySelectorAll('.flip-card[data-flip="' + el.dataset.flip + '"]')];
+    flipState = { el, rect: r, prevFocus: document.activeElement, group, idx: Math.max(0, group.indexOf(el)) };
+    updateFlipNav(ov);
     ov.hidden = false; document.body.classList.add('flip-open');
     if (!REDUCED() && r.width && panel.animate) {
       const pr = panel.getBoundingClientRect();
@@ -969,6 +986,27 @@
       ], { duration: 560, easing: 'cubic-bezier(.22,.9,.26,1)' });
     }
     ov.querySelector('.flip-close').focus();
+  }
+  function updateFlipNav(ov) {
+    const multi = flipState && flipState.group.length > 1;
+    ov.querySelectorAll('.flip-nav').forEach(b => b.hidden = !multi);
+    ov.querySelector('.flip-count').textContent = multi ? (flipState.idx + 1) + ' / ' + flipState.group.length : '';
+  }
+  function stepFlip(dir) {
+    if (!flipState || flipState.group.length < 2) return;
+    flipState.idx = (flipState.idx + dir + flipState.group.length) % flipState.group.length;
+    const el = flipState.group[flipState.idx]; flipState.el = el;
+    const d = flipData(el); if (!d) return;
+    const ov = ensureFlip();
+    const img = ov.querySelector('.flip-media img');
+    img.src = d.img; img.alt = d.title;
+    ov.querySelector('.flip-en').textContent = d.en;
+    ov.querySelector('h3').textContent = d.title;
+    ov.querySelector('.flip-desc').textContent = d.desc;
+    ov.querySelector('.flip-detail').textContent = d.detail;
+    ov.querySelector('.flip-actions').innerHTML = d.actions;
+    if (!REDUCED() && img.animate) img.animate([{ opacity: .25, transform: 'scale(1.035)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.22,.9,.26,1)' });
+    updateFlipNav(ov);
   }
   function closeFlip() {
     if (!flipState) return;
