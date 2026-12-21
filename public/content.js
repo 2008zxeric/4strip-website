@@ -70,9 +70,9 @@ window.SITE_CONTENT = {
 
   // 首页 Hero（大图轮播）
   hero: [
-    { img: "img/hero-sea-1600.webp", title: "山海之间 · 四季皆游", sub: "用温暖陪伴每一段旅程" },
-    { img: "img/hero-sea-1600.webp", title: "全域旅游 · 目的地接待", sub: "贵州 · 四川 · 浙江 · 入境业务部" },
-    { img: "img/hero-brands-1600.webp", title: "多元品牌 · 创新未来", sub: "亲子 · 青年 · 乐龄 · 出境 · 入境 全栈品牌矩阵" }
+    { img: "img/hero-eric-sea-1600.webp", title: "山海之间 · 四季皆游", sub: "用温暖陪伴每一段旅程" },
+    { img: "img/hero-eric-glacier-1600.webp", title: "全域旅游 · 目的地接待", sub: "贵州 · 四川 · 浙江 · 入境业务部" },
+    { img: "img/hero-eric-field-1600.webp", title: "多元品牌 · 创新未来", sub: "亲子 · 青年 · 乐龄 · 出境 · 入境 全栈品牌矩阵" }
   ],
   heroCta: {
     primary: { label: "了解集团业务", href: "#business" },
