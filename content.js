@@ -163,6 +163,8 @@ window.SITE_CONTENT = {
 
   // 新闻资讯：cat = info（四季游资讯）/ honor（四季荣誉），链接到微信公众号原文
   news: [
+    { cat: "info", title: "喜报｜热烈祝贺四季游文旅集团董事长孙华强当选区政协委员、区工商联执委、首南商会理事", date: "2026-12-21", url: "https://mp.weixin.qq.com/s/Td2pSqAHANL1Hd2ZlIwZpw" },
+    { cat: "info", title: "向实而行，向心生长 ——浙江四季游文旅集团有限公司第四届战略会议", date: "2026-12-14", url: "https://mp.weixin.qq.com/s/zQQCxM5yx0-wdqy0neNZzw" },
     { cat: "info", title: "简讯 | 鄞州区政协文体新闻组、首南履职小组莅临四季游文旅集团调研指导", date: "2026-04-22", url: "https://mp.weixin.qq.com/s/_3-tOUSA_SChp-RpMOqZpQ" },
     { cat: "info", title: "简讯 | 宁波市委改革办常务副主任、市营商环境建设局局长刘兴景赴浙江四季游文旅集团调研走访", date: "2026-04-21", url: "https://mp.weixin.qq.com/s/8zJ72w7sOw3r3w4f7QO4jw" },
     { cat: "info", title: "逐光山水间，聚力启新程——浙江四季游文旅集团兴义三天两晚团建暨年会圆满落幕", date: "2026-04-21", url: "https://mp.weixin.qq.com/s/S4b5-2hl3foIknsl7oJKgQ" },

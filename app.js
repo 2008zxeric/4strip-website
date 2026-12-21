@@ -532,7 +532,15 @@
     <section class="section">
       <div class="wrap">
         ${tabBar}
-        <div class="news-list">${list.map(newsItem).join('')}</div>
+        ${(() => { const f = list[0]; const rest = list.slice(1); const head = rest.slice(0, 4); const tail = rest.slice(4);
+          return `<a class="news-feature rv" href="${f.url}" target="_blank" rel="noopener">
+            <span class="nf-tag">${T('最新动态', 'Latest')}</span>
+            <h3>${esc(f.title)}</h3>
+            <span class="nf-meta">${esc(f.date)} · ${T('阅读原文', 'Read the story')} →</span>
+          </a>
+          <div class="news-list">${head.map(newsItem).join('')}</div>
+          ${tail.length ? `<div class="news-fold" hidden><div class="news-list">${tail.map(newsItem).join('')}</div></div>
+          <div class="more-row"><button type="button" class="link-more news-toggle" data-news-toggle aria-expanded="false">${T('展开全部', 'Show All')}（${T('共', '')} ${list.length} ${T('条', 'stories')}）⌄</button></div>` : ''}`; })()}
       </div>
     </section>`;
   }
@@ -734,6 +742,19 @@
     requestAnimationFrame(function () { t.classList.add('show'); });
     setTimeout(function () { t.classList.remove('show'); setTimeout(function () { t.remove(); }, 400); }, 3200);
   }
+
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-news-toggle]');
+    if (!b) return;
+    var fold = b.closest('.wrap').querySelector('.news-fold');
+    if (!fold) return;
+    var open = fold.hidden;
+    fold.hidden = !open;
+    b.setAttribute('aria-expanded', String(open));
+    b.innerHTML = open ? T('收起', 'Show Less') + ' ⌃' : T('展开全部', 'Show All') + ' ⌄';
+    if (open) fold.querySelectorAll('.news-item').forEach(function (el, i) { el.style.animationDelay = (i * 45) + 'ms'; el.classList.add('fold-in'); });
+  });
 
   function render() {
     const { path, q } = parseHash();
