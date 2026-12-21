@@ -1,0 +1,15 @@
+# 编辑器 / 系统
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# 原始大图与中间产物（不入库）
+../assets/
+../src/
+../preview/
+../4strip-src.tar.gz
+../deploy/
+
+# 日志
+*.log
