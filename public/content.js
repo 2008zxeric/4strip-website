@@ -117,43 +117,43 @@ window.SITE_CONTENT = {
   // 业务架构（img 使用无叠字的干净实拍图）
   business: [
     {
-      id: "tongye", name: "同业服务", en: "WHOLESALE",
+      id: "tongye", tier: "core", name: "同业服务", en: "WHOLESALE",
       desc: "国内 · 轻旅 · 出境",
       detail: "深耕十余年的旅游综合批发商，一手地接、航空、景区资源，与国航、东航、南航、长龙、多彩贵州、九元等长期战略合作。",
       img: "img/7d5b9809ca.webp"
     },
     {
-      id: "mudidi", name: "目的地接待", en: "DESTINATION",
+      id: "mudidi", tier: "core", name: "目的地接待", en: "DESTINATION",
       desc: "贵州 · 四川 · 浙江 · 印度尼西亚（筹）· 入境业务部",
-      detail: "覆盖国内热门目的地与西南入境市场，提供一站式地接服务。",
+      detail: "贵州、四川、浙江三地分公司与印度尼西亚（筹）联动，并设入境业务部 4Strip，提供从资源直采到落地执行的一站式地接服务。",
       img: "img/db2811ba4c.webp"
     },
     {
-      id: "chuangxin", name: "创新品牌", en: "INNOVATION",
+      id: "chuangxin", tier: "brand", name: "创新品牌", en: "INNOVATION",
       desc: "四季行迹",
       detail: "以体验为导向，打造有温度的旅游产品与目的地运营。",
       img: "img/c433245db3.webp"
     },
     {
-      id: "qinzi", name: "亲子品牌", en: "FAMILY",
+      id: "qinzi", tier: "brand", name: "亲子品牌", en: "FAMILY",
       desc: "番小茄 · 星期五行走课堂",
       detail: "跟着课本去旅行，在行走中打开孩子的世界。",
       img: "img/babcb93c80.webp"
     },
     {
-      id: "qinnian", name: "青年品牌", en: "YOUTH",
+      id: "qinnian", tier: "brand", name: "青年品牌", en: "YOUTH",
       desc: "青遇",
       detail: "青年社交旅行，让旅途成为相遇的起点。",
       img: "img/789226f40c.webp"
     },
     {
-      id: "leling", name: "乐龄品牌", en: "GOLDEN YEARS",
+      id: "leling", tier: "brand", name: "乐龄品牌", en: "GOLDEN YEARS",
       desc: "老友记",
       detail: "老友记，老好玩儿——为乐龄朋友打造的高品质兴趣旅行俱乐部。",
       img: "img/ccaf860628.webp"
     },
     {
-      id: "tgo", name: "TGO部门", en: "TGO",
+      id: "tgo", tier: "unit", name: "TGO部门", en: "TGO",
       desc: "四季导行家",
       detail: "Travel Genial Organizer，文旅产业链跨角色执行节点。",
       img: "img/e13703cf15.webp"
@@ -203,7 +203,7 @@ window.SITE_CONTENT = {
     photos: [
       { img: "img/cfbd47a775.webp", cap: "团队出行 · 撒欢向海 逐梦同行" },
       { img: "img/e13703cf15.webp", cap: "年度欢聚 · 一起走过的四季" },
-      { img: "img/48621a0641.webp", cap: "季度生日会 · 共庆生辰" },
+      { img: "img/370eeb56ac.webp", cap: "团队拓展 · 挑战自我" },
       { img: "img/8bd6b9882e.webp", cap: "团队文化 · 长桌交流" },
       { img: "img/2c02f3db3f.webp", cap: "亲子公益课 · 走进社区" },
       { img: "img/3d6d00ad9e.webp", cap: "伙伴相聚 · 一桌热气腾腾" }
