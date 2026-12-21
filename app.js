@@ -133,7 +133,7 @@
            </svg>
          </span>`;
     const action = e.link
-      ? `<a class="btn be-btn" href="${esc(e.link)}" target="_blank" rel="noopener">${T('打开小程序', 'Open Mini Program')} <i aria-hidden="true">→</i></a>`
+      ? `<button type="button" class="btn be-btn" data-mini-link="${esc(e.link)}">${T('打开小程序', 'Open Mini Program')} <i aria-hidden="true">→</i></button>`
       : `<span class="btn be-btn is-disabled" aria-disabled="true">${T('入口筹备中', 'Coming Soon')}</span>`;
     return `<aside class="brand-entrance rv${e.featured ? ' is-featured' : ''}${live ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#C8A45C')}" aria-label="${esc(name)}">
         <div class="be-copy">
@@ -715,6 +715,24 @@
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     els.forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+  }
+
+
+  // 小程序入口：微信内直接跳；普通浏览器复制链接+提示扫码（#小程序:// 协议浏览器无法打开）
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-mini-link]');
+    if (!b) return;
+    var link = b.getAttribute('data-mini-link');
+    if (/MicroMessenger/i.test(navigator.userAgent)) { location.href = link; return; }
+    var done = function () { toast(T('链接已复制，请在微信中打开；或用微信扫右侧小程序码', 'Link copied — open it in WeChat, or scan the QR code')); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, done);
+    else done();
+  });
+  function toast(msg) {
+    var t = document.createElement('div'); t.className = 'mini-toast'; t.textContent = msg;
+    document.body.appendChild(t);
+    requestAnimationFrame(function () { t.classList.add('show'); });
+    setTimeout(function () { t.classList.remove('show'); setTimeout(function () { t.remove(); }, 400); }, 3200);
   }
 
   function render() {
