@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # 在服务器上运行：从 GitHub Pages 拉取新版官网全部静态文件
-import os, json, urllib.request, concurrent.futures
+import os, json, time, urllib.request, concurrent.futures
 
 BASE = 'https://2008zxeric.github.io/4strip-website'
 ROOT = '/opt/4strip-new-site/public'
@@ -26,9 +26,15 @@ with open(ROOT + '/img/mapping.json', encoding='utf-8') as f:
 images = sorted(set(mapping.values()))
 
 def fetch_img(rel):
-    return fetch(rel.lstrip('/'))
+    for attempt in range(3):
+        try:
+            return fetch(rel.lstrip('/'))
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(1 + attempt)
 
-with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
     sizes = list(ex.map(fetch_img, images))
 
 print('images', len(sizes), 'bytes', sum(sizes), flush=True)
