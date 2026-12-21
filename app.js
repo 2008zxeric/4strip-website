@@ -67,7 +67,7 @@
     footer.innerHTML = `<div class="wrap">
       <div class="footer-top">
         <div class="footer-about">
-          <div class="footer-brand"><img src="img/logo.svg" alt="四季游"><span class="t">${esc(C.brand.name)}</span></div>
+          <div class="footer-brand"><img src="img/logo-white.webp" alt="四季游" width="176" height="42"><span class="t">${esc(C.brand.name)}</span></div>
           <p>${esc(C.brand.slogan)} · 创立于${C.brand.founded}年，总部位于${esc(C.brand.hq)}</p>
         </div>
         <div class="footer-nav">
@@ -238,9 +238,16 @@
 
   /* ---------- 集团介绍页 ---------- */
   function aboutPage(q) {
-    return `
-    ${pageHero('集团介绍', '集团介绍', 'ABOUT SIJIYOU')}
-    <section class="section" id="intro">
+    const defs = [
+      ['intro', '四季游简介', 'PROFILE'],
+      ['history', '荣誉历程', 'MILESTONES'],
+      ['culture', '企业文化', 'CULTURE'],
+      ['org', '组织架构', 'ORGANIZATION']
+    ];
+    const cur = defs.find(d => d[0] === q.sec);
+    const tabBar = tabs(defs.map(d => ({ key: d[0], label: d[1], href: '#about?sec=' + d[0] })), q.sec || '');
+    const blocks = {
+      intro: `<section class="section" id="intro">
       <div class="wrap">
         <div class="about-grid">
           <div class="about-visual"><img src="${C.about.introImage}" alt="四季游团队" loading="lazy"></div>
@@ -254,27 +261,38 @@
         </div>
         <div class="stats-grid">${C.about.stats.map(s => `<div class="stat"><div class="num">${esc(s.num)}</div><div class="label">${esc(s.label)}</div></div>`).join('')}</div>
       </div>
-    </section>
-    <section class="section alt" id="history">
+    </section>`,
+      history: `<section class="section alt" id="history">
       <div class="wrap">
         ${secHead('MILESTONES', '荣誉历程')}
         <div class="timeline">${C.about.timeline.map(t => `<div class="tl-item"><div class="year">${esc(t.year)}</div><div class="text">${esc(t.text)}</div></div>`).join('')}</div>
       </div>
-    </section>
-    <section class="section" id="culture">
+    </section>`,
+      culture: `<section class="section" id="culture">
       <div class="wrap">
         ${secHead('CULTURE', '企业文化')}
         <div class="culture-grid">${C.about.culture.map(c => `<div class="culture-item"><div class="k">${esc(c.k)}</div><div class="v">${esc(c.v)}</div></div>`).join('')}</div>
       </div>
-    </section>
-    <section class="section alt" id="org">
+    </section>`,
+      org: `<section class="section alt" id="org">
       <div class="wrap">
         ${secHead('ORGANIZATION', '组织架构', '总部 + 分公司 + 业务中心 + 品牌矩阵')}
         <div class="org-grid">
           ${C.about.org.map(o => `<div class="org-col"><div class="org-head">${esc(o.group)}</div><ul>${o.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
         </div>
       </div>
-    </section>`;
+    </section>`
+    };
+    if (cur) {
+      return `
+    ${pageHero('集团介绍 / ' + cur[1], cur[1], cur[2])}
+    <section class="section"><div class="wrap">${tabBar}</div></section>
+    ${blocks[cur[0]]}`;
+    }
+    return `
+    ${pageHero('集团介绍', '集团介绍', 'ABOUT SIJIYOU')}
+    <section class="section"><div class="wrap">${tabBar}</div></section>
+    ${defs.map(d => blocks[d[0]]).join('')}`;
   }
 
   /* ---------- 业务页 ---------- */
@@ -296,8 +314,9 @@
       { key: 'info', label: '四季游资讯', href: '#news?cat=info' },
       { key: 'honor', label: '四季荣誉', href: '#news?cat=honor' }
     ], cat);
+    const label = cat === 'honor' ? '四季荣誉' : '四季游资讯';
     return `
-    ${pageHero('新闻资讯', cat === 'honor' ? '四季荣誉' : '四季游资讯', 'NEWS & INSIGHTS')}
+    ${q.cat ? pageHero('新闻资讯 / ' + label, label, cat === 'honor' ? 'HONORS & AWARDS' : 'NEWS & INSIGHTS') : pageHero('新闻资讯', '新闻资讯', 'NEWS & INSIGHTS')}
     <section class="section">
       <div class="wrap">
         ${tabBar}
@@ -315,8 +334,9 @@
       { key: 'brand', label: '品牌活动', href: '#cases?cat=brand' },
       { key: 'theme', label: '主题活动', href: '#cases?cat=theme' }
     ], cat);
+    const label = cat === 'brand' ? '品牌活动' : (cat === 'theme' ? '主题活动' : '活动案例');
     return `
-    ${pageHero('活动案例', '活动案例', 'CASE STUDY')}
+    ${q.cat ? pageHero('活动案例 / ' + label, label, cat === 'brand' ? 'BRAND CAMPAIGNS' : 'THEME EVENTS') : pageHero('活动案例', '活动案例', 'CASE STUDY')}
     <section class="section">
       <div class="wrap">
         ${tabBar}
@@ -333,8 +353,9 @@
       { key: 'charity', label: '四季公益', href: '#moments?cat=charity' }
     ], cat);
     const posts = cat === 'charity' ? C.moments.charity : C.moments.time;
+    const label = cat === 'charity' ? '四季公益' : '四季时光';
     return `
-    ${pageHero('四季风采', '四季风采', 'MOMENTS OF SIJIYOU')}
+    ${q.cat ? pageHero('四季风采 / ' + label, label, cat === 'charity' ? 'PUBLIC WELFARE' : 'GOOD TIMES') : pageHero('四季风采', '四季风采', 'MOMENTS OF SIJIYOU')}
     <section class="section">
       <div class="wrap">
         ${tabBar}
@@ -487,7 +508,7 @@
     });
 
     if (path === 'home') { initHero(); window.scrollTo(0, 0); }
-    else if (q.sec) {
+    else if (q.sec && path !== 'about') {
       window.requestAnimationFrame(() => {
         const el = document.getElementById(q.sec);
         if (el) window.scrollTo({ top: el.offsetTop - 74, behavior: 'smooth' });
@@ -532,4 +553,30 @@
   renderFooter();
   render();
   window.addEventListener('hashchange', render);
+
+  /* ---------- 后台入口：长按 logo 3 秒 → 登录页（仅内部知道） ---------- */
+  const ADMIN_LOGIN = 'https://admin.4strip.com/';
+  const HOLD_MS = 3000;
+  (function holdLogo() {
+    const logo = document.querySelector('.brand');
+    if (!logo) return;
+    let timer = null, fired = false;
+    const start = (e) => {
+      if (e.type === 'pointerdown' && e.button !== 0) return;
+      fired = false;
+      logo.classList.add('holding');
+      timer = setTimeout(() => {
+        fired = true; logo.classList.remove('holding');
+        if (navigator.vibrate) { try { navigator.vibrate(30); } catch (_) {} }
+        window.location.href = ADMIN_LOGIN;
+      }, HOLD_MS);
+    };
+    const stop = () => { clearTimeout(timer); timer = null; logo.classList.remove('holding'); };
+    logo.addEventListener('pointerdown', start);
+    logo.addEventListener('pointerup', stop);
+    logo.addEventListener('pointerleave', stop);
+    logo.addEventListener('pointercancel', stop);
+    logo.addEventListener('contextmenu', (e) => e.preventDefault());
+    logo.addEventListener('click', (e) => { if (fired) { e.preventDefault(); fired = false; } });
+  })();
 })();
