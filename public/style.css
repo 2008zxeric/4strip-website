@@ -1347,3 +1347,9 @@ html[lang="en"] .pt-seal span{font-size:19px;letter-spacing:.02em}
 .hero-slide{overflow:hidden}
 .hero-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .hero-slide::after{z-index:1}
+
+/* 修复：手机菜单被液态指示器 relative 覆盖成窄柱 */
+@media(max-width:1024px){
+  .nav{position:absolute;left:0;right:0;width:auto}
+  .nav-wrap{position:relative}
+}
