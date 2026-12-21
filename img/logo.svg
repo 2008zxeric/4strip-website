@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" width="220" height="48">
+  <g fill="#ffffff">
+    <!-- 波纹标志 -->
+    <g transform="translate(2,4)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round">
+      <path d="M4 20 a12 12 0 0 1 12-12"/>
+      <path d="M8 20 a8 8 0 0 1 8-8"/>
+      <path d="M12 20 a4 4 0 0 1 4-4"/>
+      <path d="M4 28 a12 12 0 0 0 12 12"/>
+      <path d="M8 28 a8 8 0 0 0 8 8"/>
+      <path d="M12 28 a4 4 0 0 0 4 4"/>
+    </g>
+    <text x="36" y="34" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="30" font-weight="700" letter-spacing="3">四季游</text>
+  </g>
+</svg>
