@@ -473,7 +473,7 @@
     return `
     <section class="hero" id="hero"><div class="hero-glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-ripple" aria-hidden="true"></div>
       ${C.hero.map((s, i) => { const small = s.img.replace('-1600.webp', '-900.webp'); const hasSmall = small !== s.img;
-        return `<div class="hero-slide ${i === 0 ? 'active' : ''}"><img alt="" ${i === 0 ? `src="${s.img}" ${hasSmall ? `srcset="${small} 900w, ${s.img} 1600w" sizes="100vw"` : ''} fetchpriority="high"` : `data-src="${s.img}" ${hasSmall ? `data-srcset="${small} 900w, ${s.img} 1600w" data-sizes="100vw"` : ''}`}></div>`; }).join('')}
+        return `<div class="hero-slide ${i === 0 ? 'active' : ''}"${s.lqip ? ` style="background-image:url(${s.lqip})"` : ''}><img alt="" onload="this.classList.add('loaded')" ${i === 0 ? `src="${s.img}" ${hasSmall ? `srcset="${small} 900w, ${s.img} 1600w" sizes="100vw"` : ''} fetchpriority="high"` : `data-src="${s.img}" ${hasSmall ? `data-srcset="${small} 900w, ${s.img} 1600w" data-sizes="100vw"` : ''}`}></div>`; }).join('')}
       <div class="hero-inner"><div class="hero-glass">
         <div class="hero-eyebrow">${esc(C.brand.nameEn)}</div>
         <h1>${esc(heroText(0).title)}</h1>
@@ -932,6 +932,7 @@
     const slides = document.querySelectorAll('.hero-slide');
     const dots = document.querySelectorAll('.hero-dots button');
     if (!slides.length) return;
+    slides.forEach(sl => { const im = sl.querySelector('img'); if (im && im.complete && im.naturalWidth) im.classList.add('loaded'); });
     let i = 0;
     clearInterval(heroTimer);
     function loadSlide(k) { const img = slides[k] && slides[k].querySelector('img[data-src]');
@@ -1217,7 +1218,7 @@
     d.innerHTML = `<div class="intro-stage">
         <div class="intro-logo-wrap">
           <svg class="intro-draw" viewBox="200 60 1140 1215" aria-hidden="true">${paths}</svg>
-          <img class="intro-official" src="img/logo-official.png" alt="">
+          <img class="intro-official" src="img/logo-official2.webp" alt="">
         </div>
         <div class="intro-name">${zh}</div>
         <div class="intro-en">ZHEJIANG SIJIYOU CULTURE &amp; TOURISM GROUP</div>
