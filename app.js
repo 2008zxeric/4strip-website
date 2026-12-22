@@ -12,7 +12,7 @@
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const telHref = (v) => { const d = String(v).replace(/[^\d]/g, ''); const m = d.match(/1[3-9]\d{9}/); return 'tel:' + (m && d.length > 11 ? m[0] : d); };
-  const mailHref = () => 'mailto:' + C.contact.email + '?subject=' + encodeURIComponent(T('官网咨询', 'Website enquiry'));
+  const mailHref = (src) => 'mailto:' + C.contact.email + '?subject=' + encodeURIComponent(T('官网咨询', 'Website enquiry') + (src ? ' · ' + src : ''));
 
   /* ---------- 中英双语层（v6） ----------
    * 中文原文以 content.js / 后台 content.json 为唯一来源，英文为覆盖层：
@@ -107,7 +107,7 @@
                 qr: '', link: '', status: 'soon', accent: '#6E8F4E' },
     qinzi:    { name: '四季豆亲子', nameEn: 'Beans Journey',
                 slogan: '带上课本去旅行', sloganEn: 'Travel with the textbook',
-                qr: 'img/qr-sijidou.webp', link: '', status: 'live', accent: '#6E8F4E' },
+                qr: 'img/qr-sijidou-v2.png', link: '', status: 'live', accent: '#6E8F4E' },
     qinnian:  { name: '青遇独立入口', nameEn: 'Qingyu Portal',
                 slogan: '好玩，才好遇见', sloganEn: 'Fun is better together',
                 qr: '', link: '', status: 'soon', accent: '#0566A8' },
@@ -1079,7 +1079,7 @@
       const t = (a.getAttribute('href') || '').replace(/^#/, '');
       a.classList.toggle('active', t === path || (path === 'brand' && t === 'business'));
     });
-    initReveal(); initTimeline(); initV7();
+    initReveal(); initTimeline(); initV7(); updateConvBar(path, q);
     // 导航高亮（一级）
     document.querySelectorAll('#nav > .nav-item').forEach(li => {
       const a = li.querySelector('a');
@@ -1484,10 +1484,83 @@
       b.classList.toggle('active', b.dataset.lang === LANG);
       b.setAttribute('aria-pressed', String(b.dataset.lang === LANG));
     });
-    renderQuickContact();
+    renderQuickContact(); applyFont();
     const top = document.getElementById('toTop');
     if (top) top.setAttribute('aria-label', T('回到顶部', 'Back to top'));
   }
+
+  /* ---------- v8.8 品牌页转化条：滚过 Hero 后出现，咨询/电话/小程序一触达 ---------- */
+  let convDismissed = false;
+  try { convDismissed = sessionStorage.getItem('sijiyou-conv-off') === '1'; } catch (e) {}
+  function updateConvBar(path, q) {
+    let bar = document.getElementById('convBar');
+    const b = path === 'brand' ? C.business.find(x => x.id === (q.id || 'tongye')) : null;
+    document.body.classList.toggle('has-conv', !!b && !convDismissed);
+    if (!b || convDismissed) { if (bar) bar.classList.remove('show'); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'convBar'; bar.className = 'conv-bar'; document.body.appendChild(bar); }
+    const ent = BRAND_ENTRANCES[b.id];
+    const live = ent && ent.status === 'live' && (ent.qr || ent.link);
+    const name = bizText(b, 'name');
+    bar.style.setProperty('--accent', (ent && ent.accent) || '#C8A45C');
+    bar.setAttribute('aria-label', T(name + ' 咨询入口', name + ' contact'));
+    bar.innerHTML = `
+      <div class="conv-txt"><b>${esc(name)}</b><span>${esc(bizText(b, 'desc'))}</span></div>
+      <div class="conv-actions">
+        ${live ? `<button type="button" class="conv-btn is-mini" data-conv-mini>${T('小程序报名', 'Mini Program')}</button>` : ''}
+        <a class="conv-btn is-main" href="${C.contact.customerService}" target="_blank" rel="noopener" data-conv-src="${esc(b.id)}">${T('在线咨询', 'Chat Now')}</a>
+        <a class="conv-btn" href="${telHref(C.contact.tel)}">${T('拨打电话', 'Call')}</a>
+        <a class="conv-btn is-mail" href="${mailHref(name)}">${T('邮件咨询', 'Email')}</a>
+      </div>
+      <button type="button" class="conv-close" aria-label="${T('关闭咨询条', 'Dismiss')}">×</button>`;
+    bar.querySelector('.conv-close').addEventListener('click', () => {
+      convDismissed = true;
+      try { sessionStorage.setItem('sijiyou-conv-off', '1'); } catch (e) {}
+      bar.classList.remove('show'); document.body.classList.remove('has-conv');
+    });
+    const mini = bar.querySelector('[data-conv-mini]');
+    if (mini) mini.addEventListener('click', () => {
+      const el = document.querySelector('.brand-entrance');
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: 'smooth' });
+    });
+    onConvScroll();
+  }
+  function onConvScroll() {
+    const bar = document.getElementById('convBar');
+    if (!bar || convDismissed || !document.body.classList.contains('has-conv')) return;
+    const y = window.scrollY, vh = window.innerHeight || 800;
+    const nearEnd = y + vh > document.documentElement.scrollHeight - 460;
+    bar.classList.toggle('show', y > 520 && !nearEnd);
+  }
+  let convTick = false;
+  window.addEventListener('scroll', () => {
+    if (convTick) return; convTick = true;
+    requestAnimationFrame(() => { convTick = false; onConvScroll(); });
+  }, { passive: true });
+
+  /* ---------- v8.8 字号切换：标准 / 大 / 特大（乐龄友好，记住选择） ---------- */
+  function applyFont() {
+    const lv = document.documentElement.dataset.font || '0';
+    const btn = document.getElementById('fontToggle');
+    if (btn) {
+      btn.innerHTML = 'A' + (lv === '1' ? '<sup>+</sup>' : lv === '2' ? '<sup>++</sup>' : '');
+      btn.setAttribute('aria-label', T('字号大小：', 'Text size: ') + T(['标准', '大', '特大'][+lv] || '标准', ['Standard', 'Large', 'Extra large'][+lv] || 'Standard'));
+      btn.classList.toggle('on', lv !== '0');
+    }
+  }
+  (function fontToggle() {
+    const btn = document.getElementById('fontToggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const cur = +(document.documentElement.dataset.font || '0');
+      const next = String((cur + 1) % 3);
+      document.documentElement.dataset.font = next;
+      try { localStorage.setItem('sijiyou-font', next); } catch (e) {}
+      applyFont();
+      toast(T(['字号：标准', '字号：大', '字号：特大'][+next], ['Text size: Standard', 'Text size: Large', 'Text size: Extra large'][+next]));
+    });
+    applyFont();
+  })();
+
   function renderQuickContact() {
     let qc = document.getElementById('quickContact');
     const open = qc && qc.classList.contains('open');

@@ -1818,3 +1818,56 @@ a,button{-webkit-tap-highlight-color:rgba(10,138,192,.15)}
   .sub-drop.stretch{animation:none}
   .nav-item.has-sub:hover .submenu a,.nav-item.has-sub:focus-within .submenu a,.nav-item.open .submenu a{animation:none}
 }
+
+/* ============================================================
+ * v8.8 转化提升：品牌页转化条 + 字号切换
+ * ============================================================ */
+/* 字号：只放大正文区与页脚，页眉/悬浮件不动，避免错位 */
+html[data-font="1"] #app,html[data-font="1"] .site-footer{zoom:1.12}
+html[data-font="2"] #app,html[data-font="2"] .site-footer{zoom:1.25}
+.font-toggle{flex-shrink:0;min-width:44px;min-height:40px;padding:6px 10px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.88);
+  font-family:var(--serif);font-size:16px;font-weight:700;line-height:1;transition:background .25s,color .25s,border-color .25s}
+.font-toggle sup{font-size:11px;color:var(--gold-light)}
+.font-toggle:hover{color:#fff;border-color:rgba(228,200,138,.55)}
+.font-toggle.on{background:rgba(200,164,92,.22);border-color:rgba(228,200,138,.65);color:#fff}
+@media(max-width:640px){.font-toggle{min-width:42px;min-height:38px;font-size:15px;padding:5px 8px}}
+/* 品牌页转化条：左下玻璃胶囊，滚过 Hero 浮现，近页脚自动收起 */
+.conv-bar{--accent:#C8A45C;position:fixed;left:24px;bottom:24px;z-index:98;display:flex;align-items:center;gap:18px;
+  max-width:min(760px,calc(100vw - 190px));padding:12px 14px 12px 22px;border-radius:999px;color:#fff;
+  background:linear-gradient(120deg,rgba(14,51,85,.92),rgba(8,30,51,.94));
+  backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);
+  border:1px solid rgba(228,200,138,.38);box-shadow:0 22px 52px rgba(8,30,51,.42),inset 0 1px 0 rgba(255,255,255,.14);
+  opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility .45s}
+.conv-bar::before{content:"";position:absolute;left:26px;right:26px;top:-1px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),var(--gold-light),transparent)}
+.conv-bar.show{opacity:1;visibility:visible;transform:none}
+.conv-txt{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.conv-txt b{font-family:var(--serif);font-size:16.5px;letter-spacing:.06em;white-space:nowrap}
+.conv-txt span{font-size:12px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.conv-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.conv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:999px;
+  font-size:14px;font-weight:700;letter-spacing:.05em;white-space:nowrap;cursor:pointer;font-family:var(--sans);
+  color:#fff;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  transition:background .25s,transform .2s,border-color .25s}
+.conv-btn:hover{background:rgba(255,255,255,.20);border-color:rgba(228,200,138,.6);transform:translateY(-1px)}
+.conv-btn:active{transform:scale(.97)}
+.conv-btn.is-main{background:linear-gradient(120deg,var(--gold),#A9873F);color:var(--navy-deep);border-color:transparent;
+  box-shadow:0 10px 26px -8px rgba(200,164,92,.75)}
+.conv-btn.is-main:hover{background:linear-gradient(120deg,var(--gold-light),var(--gold))}
+.conv-btn.is-mini{background:color-mix(in srgb,var(--accent) 72%,#000 8%);border-color:transparent}
+.conv-close{flex-shrink:0;width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;background:transparent;
+  color:rgba(255,255,255,.6);font-size:19px;line-height:1;transition:color .2s,background .2s}
+.conv-close:hover{color:#fff;background:rgba(255,255,255,.12)}
+@media(max-width:1100px){.conv-txt span{display:none}.conv-btn.is-mail{display:none}}
+@media(max-width:1024px){.conv-bar{max-width:calc(100vw - 48px)}}
+@media(max-width:640px){
+  .conv-bar{left:10px;right:10px;bottom:calc(82px + env(safe-area-inset-bottom));max-width:none;gap:10px;padding:10px 10px 10px 16px;border-radius:22px}
+  .conv-txt b{font-size:15px}
+  .conv-actions{margin-left:auto;gap:7px}
+  .conv-btn{min-height:46px;padding:10px 14px;font-size:13.5px}
+  .conv-btn.is-mini{display:none}
+  body.has-conv .quick-contact{display:none}
+  body.has-conv .to-top{bottom:calc(164px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.conv-bar,.conv-btn{transition:none}}
