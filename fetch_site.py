@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-# 在服务器上运行：从 GitHub Pages 拉取新版官网静态文件
-# v6：图片本地已存在且大小>0 时跳过下载（增量同步，境内拉图慢也不怕）；
-#     单张图片失败不中断整批，结尾报告失败清单；主文件照常全量拉取。
+# 在服务器上运行：从 GitHub Pages 拉取新版官网全部静态文件
 import os, json, time, urllib.request, concurrent.futures
 
 BASE = 'https://2008zxeric.github.io/4strip-website'
 ROOT = '/opt/4strip-new-site/public'
 os.makedirs(ROOT + '/img', exist_ok=True)
 
-MAIN = ['index.html', 'content.js', 'app.js', 'style.css', 'sw.js',
+MAIN = ['index.html', 'content.js', 'app.js', 'style.css',
         'img/logo.svg', 'img/logo-white.webp', 'img/logo-color.png',
         'img/favicon.png', 'img/apple-touch-icon.png',
         'img/mapping.json']
@@ -19,55 +17,28 @@ def fetch(rel, cache_bust=False):
     data = urllib.request.urlopen(url, timeout=60).read()
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + '.part'
-    with open(tmp, 'wb') as f:
+    with open(path, 'wb') as f:
         f.write(data)
-    os.replace(tmp, path)  # 原子替换：中途断连不会留下半截文件
     return len(data)
 
-def fetch_main(rel):
-    # 境内到 GitHub Pages 偶发 ConnectionReset：主文件必须重试到成功
-    last_err = None
-    for attempt in range(6):
-        try:
-            return fetch(rel, cache_bust=True)
-        except Exception as e:
-            last_err = e
-            print('main retry', rel, attempt + 1, e, flush=True)
-            time.sleep(2 + attempt * 2)
-    raise last_err
-
 for rel in MAIN:
-    print('main', rel, fetch_main(rel), flush=True)
+    print('main', rel, fetch(rel, cache_bust=True), flush=True)
 
 with open(ROOT + '/img/mapping.json', encoding='utf-8') as f:
     mapping = json.load(f)
 images = sorted(set(mapping.values()))
 
 def fetch_img(rel):
-    rel = rel.lstrip('/')
-    local = os.path.join(ROOT, rel)
-    if os.path.isfile(local) and os.path.getsize(local) > 0:
-        return ('skip', rel, os.path.getsize(local))
-    last_err = None
     for attempt in range(3):
         try:
-            return ('ok', rel, fetch(rel))
-        except Exception as e:
-            last_err = e
-            if attempt < 2:
-                time.sleep(1 + attempt)
-    return ('fail', rel, str(last_err))
+            return fetch(rel.lstrip('/'))
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(1 + attempt)
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-    results = list(ex.map(fetch_img, images))
+    sizes = list(ex.map(fetch_img, images))
 
-ok = [r for r in results if r[0] == 'ok']
-skip = [r for r in results if r[0] == 'skip']
-fail = [r for r in results if r[0] == 'fail']
-print('images total', len(results), 'downloaded', len(ok),
-      'skipped-existing', len(skip), 'failed', len(fail),
-      'bytes', sum(r[2] for r in ok), flush=True)
-for _, rel, err in fail:
-    print('FAILED', rel, err, flush=True)
+print('images', len(sizes), 'bytes', sum(sizes), flush=True)
 print('DONE', flush=True)

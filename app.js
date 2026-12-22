@@ -11,229 +11,6 @@
   const footer = document.getElementById('footer');
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const telHref = (v) => { const d = String(v).replace(/[^\d]/g, ''); const m = d.match(/1[3-9]\d{9}/); return 'tel:' + (m && d.length > 11 ? m[0] : d); };
-  const mailHref = () => 'mailto:' + C.contact.email + '?subject=' + encodeURIComponent(T('官网咨询', 'Website enquiry'));
-
-  /* ---------- 中英双语层（v6） ----------
-   * 中文原文以 content.js / 后台 content.json 为唯一来源，英文为覆盖层：
-   * 界面文案用 T(中文, English)，内容文案按 href/id/下标查 EN 字典。
-   * 后台改中文不影响英文层结构；新闻/案例/风采标题为活动专名，保留中文。 */
-  let LANG = 'zh';
-  try { LANG = localStorage.getItem('sijiyou-lang') === 'en' ? 'en' : 'zh'; } catch (e) {}
-  const EN = () => LANG === 'en';
-  const T = (zh, en) => (EN() ? en : zh);
-  const GROUP_EN = 'Zhejiang Sijiyou Culture & Tourism Group';
-  const SLOGAN_EN = 'Warmth on Every Journey';
-
-  const NAV_EN = {
-    '#home': 'Home', '#about': 'About Us', '#about?sec=intro': 'Profile',
-    '#about?sec=history': 'Milestones', '#about?sec=culture': 'Culture', '#about?sec=org': 'Organization',
-    '#business': 'Our Business', '#brand?id=tongye': 'Travel Wholesale', '#brand?id=mudidi': 'Destination Services',
-    '#brand?id=chuangxin': 'Innovation Brand', '#brand?id=qinzi': 'Family Brand', '#brand?id=qinnian': 'Youth Brand',
-    '#brand?id=leling': 'Golden Years Brand', '#brand?id=tgo': 'TGO Division',
-    '#news': 'News', '#news?cat=info': 'Company News', '#news?cat=honor': 'Honors & Awards',
-    '#cases': 'Case Studies', '#cases?cat=brand': 'Brand Campaigns', '#cases?cat=theme': 'Themed Events',
-    '#moments': 'Moments', '#moments?cat=time': 'Good Times', '#moments?cat=charity': 'Public Welfare',
-    '#cooperation': 'Partnerships', 'https://invest.4strip.com': 'Investment & Operations', '#contact': 'Contact'
-  };
-  const navText = (n) => (EN() && NAV_EN[n.href]) || n.label;
-
-  const HERO_EN = [
-    { title: 'Between Mountains & Sea · Travel in Every Season', sub: SLOGAN_EN },
-    { title: 'Nationwide Travel · Destination Services', sub: 'Guizhou · Sichuan · Zhejiang · Indonesia (in preparation) · Inbound Division' },
-    { title: 'Diverse Brands · An Innovative Future', sub: 'Family · Youth · Golden Years · Outbound · Inbound — one complete brand portfolio' }
-  ];
-  const heroText = (i) => (EN() && HERO_EN[i]) ? HERO_EN[i] : C.hero[i];
-
-  const ABOUT_EN = {
-    lead: 'Founded in 2013 and headquartered in Ningbo, Zhejiang, Sijiyou Culture & Tourism Group has grown over more than a decade into a fully integrated tourism group spanning investment, design and operations, all-for-one tourism planning, destination services and travel product wholesale.',
-    body: 'Today the group employs nearly 200 people, with branch companies in Guizhou and Sichuan, and has been honored as a Four-Star Travel Agency and one of the Top 100 Travel Agencies in Zhejiang Province. Our vision is to build a century-old culture and tourism brand, accompanying every journey with warm, heartfelt service.',
-    brandMatrix: 'Our brand portfolio includes Little Tomato family travel, Qingyu youth social travel, Sijiangjia bespoke travel and the Laoyouji Club, alongside Sijihuanlv outbound wholesale and 4Strip, our inbound destination brand based in Chengdu — serving every segment of the travel market with precision.',
-    philosophy: 'Guided by a people-first philosophy and a commitment to creating value for society, we combine digital, intelligent management with service that is both standardized and personal — quality, delivered consistently.'
-  };
-  const STATS_EN = ['Founded in Ningbo, Zhejiang', 'Travel professionals', 'Destination branches', 'Honors & credentials'];
-  const CULTURE_EN = [
-    { k: 'VISION', v: 'A century-old culture & tourism brand' },
-    { k: 'MISSION', v: SLOGAN_EN },
-    { k: 'PHILOSOPHY', v: 'People first — creating value for society' }
-  ];
-  const ORG_EN = [
-    { group: 'Headquarters', items: ['Zhejiang Sijiyou Culture & Tourism Group (Ningbo HQ)'] },
-    { group: 'Branch Companies', items: ['Sijiyou Guizhou', 'Sijiyou Sichuan', 'Sijiyou Zhejiang', 'Sijiyou Indonesia (in preparation)'] },
-    { group: 'Business Centers', items: ['Travel Wholesale Center', 'Destination Services Center', 'Inbound Division · 4Strip', 'TGO Tour Companions'] },
-    { group: 'Brand Portfolio', items: ['Little Tomato Family Travel', 'Friday Walking Classroom', 'Qingyu Youth Social Travel', 'Laoyouji Club', 'Sijiangjia Bespoke Travel', 'Sijihuanlv Outbound', 'Sijiyou Trails'] }
-  ];
-
-  const BIZ_EN = {
-    tongye: { name: 'Travel Wholesale', desc: 'Domestic · Light Travel · Outbound',
-      detail: 'A travel wholesaler refined over more than a decade, with first-hand destination, airline and scenic-area resources and long-term strategic partnerships with Air China, China Eastern, China Southern, Loong Air, Colorful Guizhou Airlines, 9 Air and more.' },
-    mudidi: { name: 'Destination Services', desc: 'Guizhou · Sichuan · Zhejiang · Indonesia (in preparation) · Inbound Division',
-      detail: 'Branch companies in Guizhou, Sichuan and Zhejiang work in concert — with Indonesia in preparation — alongside our 4Strip inbound division, delivering one-stop destination services from direct resource sourcing to on-the-ground execution.' },
-    chuangxin: { name: 'Innovation Brand', desc: 'Sijiyou Trails',
-      detail: 'Experience-led travel products and destination operations, crafted with warmth.' },
-    qinzi: { name: 'Family Brand', desc: 'Little Tomato · Friday Walking Classroom',
-      detail: 'Travel with the textbook — opening up a child\u2019s world, one journey at a time.' },
-    qinnian: { name: 'Youth Brand', desc: 'Qingyu',
-      detail: 'Social travel for the young, where every journey becomes the start of a meeting.' },
-    leling: { name: 'Golden Years Brand', desc: 'Laoyouji Club',
-      detail: 'Laoyouji — great fun with old friends: a quality interest-travel club created for golden-years travellers.' },
-    tgo: { name: 'TGO Division', desc: 'Sijiyou Tour Companions',
-      detail: 'Travel Genial Organizer — the cross-role execution node of the culture & tourism value chain.' }
-  };
-  const bizText = (b, k) => (EN() && BIZ_EN[b.id] && BIZ_EN[b.id][k]) || b[k];
-
-  /* ---------- 品牌独立入口（小程序等） ----------
-   * 每个品牌页 Hero 下方第一屏的入口标志卡，数据驱动、与 content.js 解耦，
-   * 后台 content.json 覆盖内容时入口区照常工作。
-   * 【上线一个入口只需两步】
-   *   1. 把小程序码图片放进 public/img/（建议正方形 PNG/WebP，如 img/qr-leling.webp，
-   *      并在 public/img/mapping.json 加一条映射，境内同步才会带上新图）；
-   *   2. 把下面对应品牌的 qr 填图片路径、link 填小程序链接、status 改 'live'。
-   * 字段示例：
-   *   leling: { name: '老友记老好玩儿', nameEn: 'Laoyouji · Great Fun with Old Friends',
-   *             slogan: '老友记，老好玩儿', sloganEn: 'Great fun, with old friends',
-   *             qr: 'img/qr-leling.webp', link: 'https://…小程序链接…',
-   *             status: 'live', accent: '#B5502A', featured: true }
-   * qr 为空显示设计占位（不画假二维码）；link 为空按钮为「入口筹备中」禁用态。 */
-  const BRAND_ENTRANCES = {
-    tongye:   { name: '同业服务独立入口', nameEn: 'Travel Wholesale Portal',
-                slogan: '国内 · 轻旅 · 出境', sloganEn: 'Domestic · Light Travel · Outbound',
-                qr: '', link: '', status: 'soon', accent: '#BFA05F' },
-    mudidi:   { name: '目的地接待独立入口', nameEn: 'Destination Services Portal',
-                slogan: '贵州 · 四川 · 浙江 · 入境业务部', sloganEn: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
-                qr: '', link: '', status: 'soon', accent: '#0A8AC0' },
-    chuangxin:{ name: '四季行迹独立入口', nameEn: 'Sijiyou Trails Portal',
-                slogan: '每一季，都有一个世界', sloganEn: 'Every season holds a world',
-                qr: '', link: '', status: 'soon', accent: '#6E8F4E' },
-    qinzi:    { name: '番小茄独立入口', nameEn: 'Little Tomato Portal',
-                slogan: '带上课本去旅行', sloganEn: 'Travel with the textbook',
-                qr: '', link: '', status: 'soon', accent: '#C05A3C' },
-    qinnian:  { name: '青遇独立入口', nameEn: 'Qingyu Portal',
-                slogan: '好玩，才好遇见', sloganEn: 'Fun is better together',
-                qr: '', link: '', status: 'soon', accent: '#0566A8' },
-    leling:   { name: '老友记老好玩儿', nameEn: 'Laoyouji · Great Fun with Old Friends',
-                slogan: '老友记，老好玩儿', sloganEn: 'Great fun, with old friends',
-                qr: 'img/qr-laoyouji.jpg', link: '#小程序://老友记好玩/qtzghwVtEjnjT1A', status: 'live', accent: '#B23A5E', featured: true },
-    tgo:      { name: '四季导行家独立入口', nameEn: 'TGO Tour Companions Portal',
-                slogan: '友善 · 专业 · 陪伴每一段旅程', sloganEn: 'Friendly, professional companions for every journey',
-                qr: '', link: '', status: 'soon', accent: '#8A6D3B' }
-  };
-
-  function brandEntrance(b) {
-    const e = BRAND_ENTRANCES[b.id];
-    if (!e) return '';
-    const live = e.status === 'live' && (e.qr || e.link);
-    const name = T(e.name, e.nameEn || e.name);
-    const qrBox = e.qr
-      ? `<img class="be-qr-img" src="${esc(e.qr)}" alt="${esc(name)} ${T('小程序码', 'Mini Program QR code')}" loading="lazy">`
-      : `<span class="be-qr-ph" aria-hidden="true">
-           <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-             <path d="M6 22V10a4 4 0 0 1 4-4h12M42 6h12a4 4 0 0 1 4 4v12M58 42v12a4 4 0 0 1-4 4H42M22 58H10a4 4 0 0 1-4-4V42"/>
-             <path d="M32 20l9 12-9 12-9-12z" fill="currentColor" stroke="none" opacity=".85"/>
-           </svg>
-         </span>`;
-    const action = e.link
-      ? `<button type="button" class="btn be-btn" data-mini-link="${esc(e.link)}">${T('打开小程序', 'Open Mini Program')} <i aria-hidden="true">→</i></button>`
-      : `<span class="btn be-btn is-disabled" aria-disabled="true">${T('入口筹备中', 'Coming Soon')}</span>`;
-    return `<aside class="brand-entrance rv${e.featured ? ' is-featured' : ''}${live ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#C8A45C')}" aria-label="${esc(name)}">
-        <div class="be-copy">
-          <div class="be-eyebrow"><span>${T('官方入口', 'Official Entrance')}</span><em>${T('微信小程序', 'WeChat Mini Program')}</em></div>
-          <h3 class="be-name">${esc(name)}</h3>
-          <p class="be-slogan">${esc(T(e.slogan, e.sloganEn || e.slogan))}</p>
-          <p class="be-note">${live
-            ? T('品牌专属服务入口：活动报名、行程与会员服务，都在这里。', 'The brand\u2019s dedicated service entrance — events, itineraries and member services, all in one place.')
-            : T('品牌专属小程序正在筹备，活动与服务入口将在这里开放，敬请期待。', 'The brand\u2019s Mini Program is in preparation — events and services will open here soon.')}</p>
-          <div class="be-actions">${action}
-            <span class="be-hint">${e.qr ? T('微信扫一扫，即可进入', 'Scan with WeChat to enter') : T('在微信中搜索小程序名，也可找到我们', 'Search the Mini Program name in WeChat to find us')}</span>
-          </div>
-        </div>
-        <div class="be-qr">
-          <div class="be-qr-frame">${qrBox}</div>
-          <span class="be-qr-cap">${e.qr ? T('微信扫码进入', 'Scan with WeChat') : T('小程序码即将上线', 'QR code coming soon')}</span>
-        </div>
-      </aside>`;
-  }
-
-
-  /* ---------- 四季游服务平台（集团唯一主入口 · 筹备预告） ----------
-   * Eric 愿景：官网是所有子品牌展示与业务订单的唯一主入口；
-   * 各品牌小程序码陆续点亮（见上方 BRAND_ENTRANCES），自建服务平台随后上线。
-   * 【平台上线只需一步】把 status 改 'live'、url 填平台地址，
-   * 预告带自动变真入口（徽章「已上线」、按钮「进入服务平台」），无需改模板。
-   * 与 content.js 解耦，后台 content.json 覆盖内容时预告带照常工作。 */
-  const PLATFORM = {
-    status: 'soon',            // 'soon' 筹备预告 / 'live' 已上线
-    url: '',                   // 平台地址（上线时填，如 https://service.4strip.com/）
-    name: '四季游服务平台', nameEn: 'Sijiyou Service Platform',
-    slogan: '一站预订 · 全品牌订单 —— 一个入口，走遍四季',
-    sloganEn: 'One entrance for every brand \u2014 bookings and orders, all in one place',
-    tags: [
-      ['行程预订', 'Trip Booking'],
-      ['品牌订单', 'Brand Orders'],
-      ['会员服务', 'Member Services']
-    ]
-  };
-
-  function platformTeaser() {
-    const e = PLATFORM;
-    const live = e.status === 'live' && e.url;
-    const action = live
-      ? `<a class="btn platform-btn" href="${esc(e.url)}" target="_blank" rel="noopener">${T('进入服务平台', 'Enter the Platform')} <i aria-hidden="true">\u2192</i></a>`
-      : `<a class="btn platform-btn" href="#contact">${T('敬请期待', 'Coming Soon')} <i aria-hidden="true">\u00b7</i> ${T('先聊聊', 'Talk to Us')}</a>`;
-    return `<aside class="platform-teaser rv${live ? ' is-live' : ' is-soon'}" aria-label="${esc(T(e.name, e.nameEn))}">
-        <div class="pt-seal" aria-hidden="true"><span>${live ? T('开', 'Go') : T('筹', 'Soon')}</span></div>
-        <div class="pt-copy">
-          <div class="pt-eyebrow"><span>SIJIYOU SERVICE PLATFORM</span><em>${live ? T('已上线 · Now Open', 'Now Open') : T('筹 · Opening Soon', 'Opening Soon')}</em></div>
-          <h3 class="pt-name">${esc(T(e.name, e.nameEn))}</h3>
-          <p class="pt-slogan">${esc(T(e.slogan, e.sloganEn))}</p>
-          <div class="pt-tags">${e.tags.map(t => `<span class="pt-tag"><i aria-hidden="true"></i>${esc(T(t[0], t[1]))}${live ? '' : `<small>${T('筹备中', 'in preparation')}</small>`}</span>`).join('')}</div>
-        </div>
-        <div class="pt-action">${action}
-          <span class="pt-hint">${live
-            ? T('全品牌预订与订单，一个入口完成', 'Every brand, one entrance')
-            : T('平台上线前，预订与合作请先联系我们', 'Until launch, reach us via Contact')}</span>
-        </div>
-      </aside>`;
-  }
-
-  const BRAND_LEAD_EN = {
-    chuangxin: 'Traditional travel is crowded with standardized products that rarely answer the longing for depth and emotional resonance. Sijiyou Trails was created to break away from check-in sightseeing and conventional group tours — crafting personal journeys where every season holds a world, and every traveller a story.',
-    qinzi: 'Little Tomato family travel is part of Zhejiang Sijiyou Culture & Tourism Group. Travelling with kids has never been this easy: the Friday Walking Classroom moves the classroom into nature and the city.',
-    qinnian: 'Qingyu — looking forward to every meeting. \u201cFun is better together!\u201d We create and witness the encounters of youth through experience, entertainment and friendly competition: joyful, relaxed, trend-setting events led by seasoned young TGOs, so every young traveller steps into the happy world of Qingyu.',
-    leling: 'The Laoyouji Life Club is created for the golden-years friends of Ningbo. Whether you have already begun retired life or are preparing for its next chapter, a rich calendar of activities is waiting for you here.',
-    tgo: 'Sijiyou Tour Companions Co., Ltd. is a fast-growing subsidiary in which the group invests heavily, offering friendly, professional travel-companion services to diverse clients. Our pioneering TGO (Travel Gentle Organizer) concept rebuilds trust in travel agencies — making the value of our service visible through the people who deliver it.'
-  };
-  const BRAND_SEC_EN = {
-    '浙江同业服务 · 国内': 'Zhejiang Wholesale · Domestic', '浙江同业服务 · 出境': 'Zhejiang Wholesale · Outbound',
-    '浙江同业服务 · 轻旅': 'Zhejiang Wholesale · Light Travel',
-    '目的地接待 · 浙江四季游': 'Destination Services · Zhejiang', '目的地接待 · 贵州四季游': 'Destination Services · Guizhou',
-    '目的地接待 · 四川四季游': 'Destination Services · Sichuan', '目的地接待 · 印度尼西亚四季游': 'Destination Services · Indonesia',
-    '目的地接待 · 四季游入境业务部': 'Destination Services · Inbound Division',
-    '我们的价值观': 'Our Values', '四季行迹 · 服务理念': 'Sijiyou Trails · Service Philosophy',
-    '品牌主张': 'Brand Proposition', '四大特色': 'Four Highlights', '四大产品': 'Four Product Lines',
-    '活动亮点': 'Event Highlights', '三大定制': 'Three Signature Programs',
-    '关于老友记': 'About Laoyouji', '经营理念': 'Our Philosophy',
-    'TGO 标签的含义': 'What TGO Means', '释义 & 定位': 'Definition & Positioning',
-    '派遣服务': 'Dispatch Services', '旅行社服务': 'Travel Agency Services',
-    '运营合作': 'Operations Partnerships', '商务合作': 'Business Partnerships'
-  };
-
-  const COOP_EN = {
-    lead: 'Partnerships | Every Connection Creates New Value for Travel',
-    body: 'In a fast-changing travel market, we believe true success grows from win-win partnership. From bespoke experiences and cross-industry resources to supply-chain optimization, we bring more than a decade of industry depth to become your most reliable travel partner.',
-    tracks: [
-      { name: 'Bespoke Services', tag: 'Tailor-made travel solutions for you',
-        items: ['Corporate retreats & bespoke group travel', 'Conferences and events, end to end', 'In-depth programs for study tours, families and golden-years groups', 'Rare-resource access — island weddings, private jets and more'],
-        note: 'From a 200-person annual company trip to a niche themed escape, we deliver one-stop bespoke service from resource matching to on-the-ground execution.' },
-      { name: 'Cross-Industry Partnerships', tag: 'Win together across industries, amplify brand value',
-        items: ['Shared membership benefits and client value-added services', 'Joint marketing: culture & tourism with health, education, sports and more', 'Shared channels — online traffic exchange and offline scene placement'],
-        note: 'We empower your client experience with travel products, creating incremental value together with cross-industry brands.' },
-      { name: 'Supplier Partnerships', tag: 'Building a quality travel ecosystem together',
-        items: ['Destination operators, hotel groups and transport providers', 'Signature experience suppliers — intangible heritage crafts, local cuisine and more'],
-        note: 'We select partners rigorously. Suppliers who pass qualification review join our priority recommendation list and receive annual strategic partnership training.' }
-    ]
-  };
-
 
   /* ---------- hash 解析 ---------- */
   function parseHash() {
@@ -255,11 +32,11 @@
     nav.innerHTML = C.nav.map(n => {
       if (!n.sub || !n.sub.length) {
         const attr = n.ext ? ' target="_blank" rel="noopener" class="ext"' : '';
-        return `<li class="nav-item"><a href="${n.href}"${attr}>${esc(navText(n))}${n.ext ? '<i class="ext-mark">↗</i>' : ''}</a></li>`;
+        return `<li class="nav-item"><a href="${n.href}"${attr}>${esc(n.label)}${n.ext ? '<i class="ext-mark">↗</i>' : ''}</a></li>`;
       }
       return `<li class="nav-item has-sub">
-        <a href="${n.href}" class="sub-toggle">${esc(navText(n))}<i class="caret"></i></a>
-        <ul class="submenu">${n.sub.map(s => `<li><a href="${s.href}">${esc(navText(s))}</a></li>`).join('')}</ul>
+        <a href="${n.href}" class="sub-toggle">${esc(n.label)}<i class="caret"></i></a>
+        <ul class="submenu">${n.sub.map(s => `<li><a href="${s.href}">${esc(s.label)}</a></li>`).join('')}</ul>
       </li>`;
     }).join('');
 
@@ -278,7 +55,7 @@
       const open = nav.classList.toggle('open');
       toggle.classList.toggle('active', open);
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? T('关闭菜单', 'Close menu') : T('打开菜单', 'Open menu'));
+      toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
     };
     nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
       if (!a.classList.contains('sub-toggle')) {
@@ -290,150 +67,68 @@
   }
 
   /* ---------- 页脚 ---------- */
-
-  /* ---------- 惊喜层 v7.4：今日四季 · 分享四季 · 山海迷路 ---------- */
-  // 24 节气近似日期（月,日），足够做主题氛围；季节按节气归属
-  const SOLAR_TERMS = [
-    [1,5,'小寒','Minor Cold','winter'],[1,20,'大寒','Major Cold','winter'],
-    [2,4,'立春','Start of Spring','spring'],[2,19,'雨水','Rain Water','spring'],
-    [3,5,'惊蛰','Awakening of Insects','spring'],[3,20,'春分','Spring Equinox','spring'],
-    [4,4,'清明','Pure Brightness','spring'],[4,20,'谷雨','Grain Rain','spring'],
-    [5,5,'立夏','Start of Summer','summer'],[5,21,'小满','Grain Buds','summer'],
-    [6,5,'芒种','Grain in Ear','summer'],[6,21,'夏至','Summer Solstice','summer'],
-    [7,7,'小暑','Minor Heat','summer'],[7,22,'大暑','Major Heat','summer'],
-    [8,7,'立秋','Start of Autumn','autumn'],[8,23,'处暑','End of Heat','autumn'],
-    [9,7,'白露','White Dew','autumn'],[9,22,'秋分','Autumn Equinox','autumn'],
-    [10,8,'寒露','Cold Dew','autumn'],[10,23,'霜降','Frost Descent','autumn'],
-    [11,7,'立冬','Start of Winter','winter'],[11,22,'小雪','Minor Snow','winter'],
-    [12,7,'大雪','Major Snow','winter'],[12,21,'冬至','Winter Solstice','winter']
-  ];
-  const SEASON_META = {
-    spring:{ zh:'春', en:'Spring', greet:'春山可望，宜出发', greetEn:'Spring hills are calling' },
-    summer:{ zh:'夏', en:'Summer', greet:'夏海生风，宜远行', greetEn:'Summer seas, open roads' },
-    autumn:{ zh:'秋', en:'Autumn', greet:'秋光正好，宜同行', greetEn:'Autumn light, good company' },
-    winter:{ zh:'冬', en:'Winter', greet:'冬藏蓄力，待春归', greetEn:'Winter rests, spring returns' }
-  };
-  function todaySeason(d) {
-    d = d || new Date();
-    const m = d.getMonth() + 1, day = d.getDate();
-    let cur = SOLAR_TERMS[SOLAR_TERMS.length - 1];
-    for (const t of SOLAR_TERMS) { if (m > t[0] || (m === t[0] && day >= t[1])) cur = t; }
-    return { term: cur[2], termEn: cur[3], season: cur[4], meta: SEASON_META[cur[4]] };
-  }
-  let seasonPreview = null;
-  function applySeason() {
-    const info = todaySeason();
-    const season = seasonPreview || info.season;
-    document.documentElement.setAttribute('data-season', season);
-    return info;
-  }
-  function seasonSignHtml() {
-    const info = todaySeason();
-    const meta = SEASON_META[seasonPreview || info.season];
-    const label = EN()
-      ? `Today · ${info.termEn} — ${meta.greetEn}`
-      : `今日 · ${info.term} — ${meta.greet}`;
-    return `<button type="button" class="season-sign" data-season-cycle title="${T('点一点，预览四季', 'Tap to preview the seasons')}" aria-label="${esc(label)}">
-      <span class="ss-dot" aria-hidden="true"></span><span>${esc(label)}</span><span class="ss-hint">${T('点一点看四季', 'tap for seasons')}</span></button>
-      <button type="button" class="season-share" data-share-season>${T('分享四季', 'Share')} ↗</button>`;
-  }
-  document.addEventListener('click', function (ev) {
-    const cyc = ev.target.closest && ev.target.closest('[data-season-cycle]');
-    if (cyc) {
-      const order = ['spring','summer','autumn','winter'];
-      const cur = seasonPreview || todaySeason().season;
-      seasonPreview = order[(order.indexOf(cur) + 1) % 4];
-      applySeason(); renderFooter();
-      const meta = SEASON_META[seasonPreview];
-      toast(T(`已切换到${meta.zh}季预览 · ${meta.greet}`, `${meta.en} preview · ${meta.greetEn}`));
-      return;
-    }
-    const sh = ev.target.closest && ev.target.closest('[data-share-season]');
-    if (sh) {
-      const info = todaySeason();
-      const url = location.origin + location.pathname + location.hash;
-      const text = EN()
-        ? `${info.termEn} · ${info.meta.greetEn} — Zhejiang Sijiyou Culture & Tourism Group. Warmth on Every Journey.`
-        : `今日${info.term}，${info.meta.greet}。浙江四季游文旅集团 · 用温暖陪伴每一段旅程。`;
-      if (navigator.share) { navigator.share({ title: document.title, text, url }).catch(() => {}); return; }
-      const done = () => toast(T('分享文案已复制，去粘贴给朋友吧', 'Share text copied'));
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(done, done);
-      else done();
-    }
-  });
-  function notFoundPage() {
-    return `<section class="section notfound"><div class="wrap">
-      <div class="nf-season" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-      <p class="nf-code">404</p>
-      <h1>${T('山海之间，暂时迷路', 'Lost between mountains and sea')}</h1>
-      <p>${T('这一页不在四季的版图里。别担心，旅程从这里重新出发。', 'This page is not on our map of the four seasons. Your journey can restart from here.')}</p>
-      <div class="nf-actions"><a class="btn" href="#home">${T('回到首页', 'Back Home')}</a><a class="btn ghost dark" href="#business">${T('看看业务架构', 'Explore Business')}</a></div>
-    </div></section>`;
-  }
-
   function renderFooter() {
-    footer.innerHTML = `<div class="footer-giant" aria-hidden="true">SIJIYOU<span>四季游</span></div><div class="season-sign-row">${seasonSignHtml()}</div><div class="wrap">
+    footer.innerHTML = `<div class="wrap">
       <div class="footer-top">
         <div class="footer-about">
-          <div class="footer-brand"><img src="img/logo-white.webp" alt="${T('四季游', 'Sijiyou')}" width="176" height="42"><span class="t">${esc(T(C.brand.name, GROUP_EN))}</span></div>
-          <p>${EN() ? `${SLOGAN_EN} · Founded in ${C.brand.founded}, headquartered in Ningbo, Zhejiang` : `${esc(C.brand.slogan)} · 创立于${C.brand.founded}年，总部位于${esc(C.brand.hq)}`}</p>
+          <div class="footer-brand"><img src="img/logo-white.webp" alt="四季游" width="176" height="42"><span class="t">${esc(C.brand.name)}</span></div>
+          <p>${esc(C.brand.slogan)} · 创立于${C.brand.founded}年，总部位于${esc(C.brand.hq)}</p>
         </div>
         <div class="footer-nav">
-          <h4>${T('快速导航', 'Quick Links')}</h4>
-          ${C.nav.slice(1, 5).map(n => `<a href="${n.href}">${esc(navText(n))}</a>`).join('')}
-          <a href="#statement">${T('网站声明', 'Site Statement')}</a>
-          <a href="#privacy">${T('隐私政策', 'Privacy Policy')}</a>
+          <h4>快速导航</h4>
+          ${C.nav.slice(1, 5).map(n => `<a href="${n.href}">${esc(n.label)}</a>`).join('')}
+          <a href="#statement">网站声明</a>
+          <a href="#privacy">隐私政策</a>
         </div>
         <div class="footer-contact">
-          <h4>${T('联系我们', 'Contact')}</h4>
-          <p>${T('电话', 'Tel')} <a class="foot-link" href="${telHref(C.contact.tel)}">${esc(C.contact.tel)}</a></p>
-          <p>${T('邮箱', 'Email')} <a class="foot-link" href="${mailHref()}">${esc(C.contact.email)}</a></p>
-          <p>${T('地址', 'Address')} ${esc(T(C.contact.address, '19F06, Guangbo Guomao Center, Yinzhou District, Ningbo, Zhejiang'))}</p>
+          <h4>联系我们</h4>
+          <p>电话 ${esc(C.contact.tel)}</p>
+          <p>邮箱 ${esc(C.contact.email)}</p>
+          <p>地址 ${esc(C.contact.address)}</p>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© ${new Date().getFullYear()} ${EN() ? GROUP_EN + '. All rights reserved.' : esc(C.brand.name) + ' 版权所有'}</span>
+        <span>© ${new Date().getFullYear()} ${esc(C.brand.name)} 版权所有</span>
         <span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">${esc(C.footer.icp)}</a></span>
         <span>${esc(C.footer.police)}</span>
-        ${C.footer.links.map(l => `<a href="${l.url}"${/^https?:/.test(l.url) ? ' target="_blank" rel="noopener"' : ''}>${esc(T(l.label, NAV_EN[l.url] || (l.url === '#statement' ? 'Site Statement' : l.url === '#privacy' ? 'Privacy Policy' : l.label)))}</a>`).join('')}
+        ${C.footer.links.map(l => `<a href="${l.url}"${/^https?:/.test(l.url) ? ' target="_blank" rel="noopener"' : ''}>${esc(l.label)}</a>`).join('')}
       </div>
     </div>`;
   }
 
   /* ---------- 复用片段 ---------- */
-  const splitCh = (t) => [...String(t)].map((c,i)=>`<span class="ch" style="--i:${i}">${esc(c)}</span>`).join('');
-  const secHead = (en, zh, sub, idx, enTitle, enSub) => `<div class="sec-head rv" data-en="${esc(en)}"><div class="en">${idx ? `<span class="idx">${idx}</span>` : ''}${esc(en)}</div><h2 aria-label="${esc(T(zh, enTitle || zh))}">${splitCh(T(zh, enTitle || zh))}</h2><div class="bar"></div>${sub ? `<p>${esc(T(sub, enSub || sub))}</p>` : ''}</div>`;
+  const secHead = (en, zh, sub, idx) => `<div class="sec-head rv" data-en="${esc(en)}"><div class="en">${idx ? `<span class="idx">${idx}</span>` : ''}${esc(en)}</div><h2>${esc(zh)}</h2><div class="bar"></div>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
 
-  const bizCard = (b) => `<article class="biz-card rv flip-card" id="brand-${b.id}" data-flip="brand" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(bizText(b,'name'))}">
-      <div class="biz-media"><img src="${b.img}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
+  const bizCard = (b) => `<article class="biz-card rv" id="brand-${b.id}">
+      <div class="biz-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
       <span class="biz-en">${esc(b.en)}</span>
       <div class="biz-body">
-        <h4><a href="#brand?id=${b.id}">${esc(bizText(b, 'name'))}</a></h4>
-        <div class="desc">${esc(bizText(b, 'desc'))}</div>
-        <div class="detail">${esc(bizText(b, 'detail'))}</div>
-        <span class="brand-enter">${T('进入品牌页', 'Explore')} <i>→</i></span>
+        <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
+        <div class="desc">${esc(b.desc)}</div>
+        <div class="detail">${esc(b.detail)}</div>
+        <span class="brand-enter">进入品牌页 <i>→</i></span>
       </div>
     </article>`;
 
-  const coreCard = (b) => `<article class="core-card rv flip-card" id="brand-${b.id}" data-flip="brand" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(bizText(b,'name'))}">
-      <div class="core-media"><img src="${b.img}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
+  const coreCard = (b) => `<article class="core-card rv" id="brand-${b.id}">
+      <div class="core-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
       <span class="biz-en">${esc(b.en)}</span>
       <div class="core-body">
-        <h4><a href="#brand?id=${b.id}">${esc(bizText(b, 'name'))}</a></h4>
-        <div class="desc">${esc(bizText(b, 'desc'))}</div>
-        <p class="detail">${esc(bizText(b, 'detail'))}</p>
-        <span class="brand-enter">${T('进入品牌页', 'Explore')} <i>→</i></span>
+        <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
+        <div class="desc">${esc(b.desc)}</div>
+        <p class="detail">${esc(b.detail)}</p>
+        <span class="brand-enter">进入品牌页 <i>→</i></span>
       </div>
     </article>`;
 
-  const unitCard = (b) => `<article class="unit-card rv flip-card" id="brand-${b.id}" data-flip="brand" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(bizText(b,'name'))}">
-      <div class="unit-media"><img src="${b.img}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
-      <span class="biz-en">${esc(b.en)} · ${T('执行部门', 'OPERATIONS')}</span>
+  const unitCard = (b) => `<article class="unit-card rv" id="brand-${b.id}">
+      <div class="unit-media"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
+      <span class="biz-en">${esc(b.en)} · 执行部门</span>
       <div class="unit-body">
-        <h4><a href="#brand?id=${b.id}">${esc(bizText(b, 'name'))}</a></h4>
-        <div class="desc">${esc(bizText(b, 'desc'))}</div>
-        <p class="detail">${esc(bizText(b, 'detail'))}</p>
-        <span class="brand-enter">${T('进入品牌页', 'Explore')} <i>→</i></span>
+        <h4><a href="#brand?id=${b.id}">${esc(b.name)}</a></h4>
+        <div class="desc">${esc(b.desc)}</div>
+        <p class="detail">${esc(b.detail)}</p>
+        <span class="brand-enter">进入品牌页 <i>→</i></span>
       </div>
     </article>`;
 
@@ -441,9 +136,9 @@
     const core = C.business.filter(b => b.tier === 'core');
     const brand = C.business.filter(b => b.tier === 'brand');
     const unit = C.business.filter(b => b.tier === 'unit');
-    return `<div class="biz-tier-label"><span>${T('一 · 核心业务', 'I · Core Business')}</span></div>
+    return `<div class="biz-tier-label"><span>一 · 核心业务</span></div>
       <div class="biz-core">${core.map(coreCard).join('')}</div>
-      <div class="biz-tier-label"><span>${T('二 · 品牌矩阵', 'II · Brand Portfolio')}</span></div>
+      <div class="biz-tier-label"><span>二 · 品牌矩阵</span></div>
       <div class="biz-row">${brand.map(bizCard).join('')}</div>
       ${unit.map(unitCard).join('')}`;
   };
@@ -459,49 +154,39 @@
       <span class="arrow">→</span></a>`;
   };
 
-  const caseCard = (c) => `<figure class="case-card rv flip-card" data-flip="case" data-img="${esc(c.img)}" data-title="${esc(c.title)}" data-cat="${c.cat}" tabindex="0" role="button" aria-label="${esc(c.title)}"><div class="img"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"><span class="case-tag">${c.cat === 'brand' ? T('品牌活动', 'Brand Campaign') : T('主题活动', 'Themed Event')}</span></div><figcaption class="cap">${esc(c.title)}</figcaption></figure>`;
+  const caseCard = (c) => `<figure class="case-card rv"><div class="img"><img src="${c.img}" alt="${esc(c.title)}" loading="lazy"><span class="case-tag">${c.cat === 'brand' ? '品牌活动' : '主题活动'}</span></div><figcaption class="cap">${esc(c.title)}</figcaption></figure>`;
 
-  const tabs = (items, active) => `<div class="tabs liquid-tabs"><span class="liquid-pill" aria-hidden="true"></span>${items.map(t => `<a class="tab ${t.key === active ? 'active' : ''}" href="${t.href}">${esc(t.label)}</a>`).join('')}</div>`;
+  const tabs = (items, active) => `<div class="tabs">${items.map(t => `<a class="tab ${t.key === active ? 'active' : ''}" href="${t.href}">${esc(t.label)}</a>`).join('')}</div>`;
 
   const pageHero = (crumb, title, en) => `<section class="page-hero" data-en="${esc(en)}"><div class="wrap">
-      <div class="breadcrumb">${T('首页', 'Home')} / ${esc(crumb)}</div>
+      <div class="breadcrumb">首页 / ${esc(crumb)}</div>
       <h1>${esc(title)}</h1><p>${esc(en)}</p>
     </div></section>`;
-
-
-  const partnersWall = () => (C.partners && C.partners.length) ? `
-    <section class="section partners-sec" id="partners">
-      <div class="wrap">
-        ${secHead('PARTNERS', '合作伙伴', null, null, 'Our Partners')}
-        <div class="partners-grid">${C.partners.map(p => `<figure class="partner-card rv"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"></figure>`).join('')}</div>
-      </div>
-    </section>` : '';
 
   /* ---------- 首页 ---------- */
   function home() {
     return `
-    <section class="hero" id="hero"><div class="hero-glow" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-ripple" aria-hidden="true"></div>
-      ${C.hero.map((s, i) => { const small = s.img.replace('-1600.webp', '-900.webp'); const hasSmall = small !== s.img;
-        return `<div class="hero-slide ${i === 0 ? 'active' : ''}"${s.lqip ? ` style="background-image:url(${s.lqip})"` : ''}><img alt="" onload="this.classList.add('loaded')" ${i === 0 ? `src="${s.img}" ${hasSmall ? `srcset="${small} 900w, ${s.img} 1600w" sizes="100vw"` : ''} fetchpriority="high"` : `data-src="${s.img}" ${hasSmall ? `data-srcset="${small} 900w, ${s.img} 1600w" data-sizes="100vw"` : ''}`}></div>`; }).join('')}
-      <div class="hero-inner"><div class="hero-glass">
+    <section class="hero" id="hero">
+      ${C.hero.map((s, i) => `<div class="hero-slide ${i === 0 ? 'active' : ''}" style="background-image:url('${s.img}')"></div>`).join('')}
+      <div class="hero-inner">
         <div class="hero-eyebrow">${esc(C.brand.nameEn)}</div>
-        <h1>${esc(heroText(0).title)}</h1>
-        <p>${esc(heroText(0).sub)}</p>
+        <h1>${esc(C.hero[0].title)}</h1>
+        <p>${esc(C.hero[0].sub)}</p>
         <div class="hero-cta">
-          <a class="btn" href="${C.heroCta.primary.href}">${esc(T(C.heroCta.primary.label, 'Explore Our Business'))} →</a>
-          <a class="btn ghost" href="${C.heroCta.secondary.href}">${esc(T(C.heroCta.secondary.label, 'Partner With Us'))}</a>
+          <a class="btn" href="${C.heroCta.primary.href}">${esc(C.heroCta.primary.label)} →</a>
+          <a class="btn ghost" href="${C.heroCta.secondary.href}">${esc(C.heroCta.secondary.label)}</a>
         </div>
-      </div></div>
-      <div class="hero-side" aria-hidden="true">${T('山海之间 · 四季皆游', 'MOUNTAINS · SEA · FOUR SEASONS')}</div>
+      </div>
+      <div class="hero-side" aria-hidden="true">山海之间 · 四季皆游</div>
       <div class="hero-controls">
         <span class="hero-count"><b id="heroCur">01</b> / ${String(C.hero.length).padStart(2, '0')}</span>
-        <div class="hero-dots">${C.hero.map((_, i) => `<button class="${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="${T('第', 'Slide ')}${i + 1}${T('张', '')}"></button>`).join('')}</div>
+        <div class="hero-dots">${C.hero.map((_, i) => `<button class="${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="第${i + 1}张"></button>`).join('')}</div>
       </div>
       <ul class="hero-trust">
-        <li>${EN() ? `Founded ${C.brand.founded} · Ningbo, Zhejiang` : `${C.brand.founded} 年创立 · 浙江宁波`}</li>
-        <li>${T('浙江省百强旅行社', 'Top 100 Travel Agencies in Zhejiang')}</li>
-        <li>${T('四星级品质旅行社', 'Four-Star Quality Travel Agency')}</li>
-        <li>${T('200+ 专业团队', '200+ Travel Professionals')}</li>
+        <li>${C.brand.founded} 年创立 · 浙江宁波</li>
+        <li>浙江省百强旅行社</li>
+        <li>四星级品质旅行社</li>
+        <li>200+ 专业团队</li>
       </ul>
     </section>
 
@@ -509,76 +194,69 @@
       <div class="wrap">
         <div class="about-grid">
           <div class="about-visual rv">
-            <img src="${C.about.introImage}" alt="${T('四季游文旅集团 · 山海之间', 'Sijiyou Group · Between Mountains & Sea')}" loading="lazy">
-            <div class="badge">${C.brand.founded} · ${esc(T(C.brand.hq, 'Ningbo, Zhejiang'))}</div>
+            <img src="${C.about.introImage}" alt="四季游文旅集团 · 山海之间" loading="lazy">
+            <div class="badge">${C.brand.founded} · ${esc(C.brand.hq)}</div>
           </div>
           <div class="about-copy rv">
             <div class="sec-head" data-en="ABOUT" style="margin-bottom:26px">
-              <div class="en"><span class="idx">01</span>ABOUT US</div><h2>${T('集团介绍', 'About the Group')}</h2><div class="bar"></div>
+              <div class="en"><span class="idx">01</span>ABOUT US</div><h2>集团介绍</h2><div class="bar"></div>
             </div>
-            <p class="lead">${esc(T(C.about.lead, ABOUT_EN.lead))}</p>
-            <p>${esc(T(C.about.body, ABOUT_EN.body))}</p>
-            <p>${esc(T(C.about.brandMatrix, ABOUT_EN.brandMatrix))}</p>
-            <a class="btn" href="#about" style="margin-top:14px">${T('了解更多', 'Learn More')}</a>
+            <p class="lead">${esc(C.about.lead)}</p>
+            <p>${esc(C.about.body)}</p>
+            <p>${esc(C.about.brandMatrix)}</p>
+            <a class="btn" href="#about" style="margin-top:14px">了解更多</a>
           </div>
         </div>
         <div class="stats-grid rv">
-          ${C.about.stats.map((s, i) => `<div class="stat"><div class="num" data-count="${esc(s.num)}">${esc(s.num)}</div><div class="label">${esc(T(s.label, STATS_EN[i] || s.label))}</div><div class="stat-season" aria-hidden="true">${[0,1,2,3].map(k=>`<i class="${k===i%4?'on s'+k:''}"></i>`).join('')}</div></div>`).join('')}
+          ${C.about.stats.map(s => `<div class="stat"><div class="num">${esc(s.num)}</div><div class="label">${esc(s.label)}</div></div>`).join('')}
         </div>
       </div>
     </section>
 
-    <section class="brand-rail-sec" aria-label="${T('品牌矩阵','Brand Portfolio')}">
-      <div class="rail-head"><span>${T('拖动探索 · 品牌矩阵','Drag to explore · Brand Portfolio')}</span><i></i></div>
-      <div class="brand-rail" id="brandRail">${C.business.map(b=>`<a class="rail-chip" style="--accent:${(BRAND_ENTRANCES[b.id]||{}).accent||'#C8A45C'}" href="#brand?id=${b.id}"><img class="rail-img" src="${esc(b.img)}" alt="" loading="lazy" draggable="false"><span class="rail-shade" aria-hidden="true"></span><span class="rail-text"><b>${esc(bizText(b,'name'))}</b><span>${esc(b.en)}</span><em>${esc(bizText(b,'desc'))}</em></span></a>`).join('')}</div>
-    </section>
-    <div class="wave-sep" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0,55 C240,95 480,10 720,45 C960,80 1200,15 1440,50 L1440,90 L0,90 Z"/></svg></div>
     <section class="section dark" id="business">
       <div class="wrap">
-        ${secHead('BUSINESS', '业务架构', '核心业务 + 品牌矩阵 + 执行部门，覆盖旅游全产业链', '02', 'Business Portfolio', 'Core business, brand portfolio and operations division — covering the entire travel value chain')}
+        ${secHead('BUSINESS', '业务架构', '核心业务 + 品牌矩阵 + 执行部门，覆盖旅游全产业链', '02')}
         ${bizBlocks()}
       </div>
     </section>
 
     <section class="section" id="news">
       <div class="wrap">
-        ${secHead('NEWS', '新闻中心', null, '03', 'Newsroom')}
+        ${secHead('NEWS', '新闻中心', null, '03')}
         ${(() => { const a = C.news.filter(n => n.cat === 'info'); const f = a[0];
           return `<a class="news-feature rv" href="${f.url}" target="_blank" rel="noopener">
-            <span class="nf-tag">${T('最新动态', 'Latest')}</span>
+            <span class="nf-tag">最新动态</span>
             <h3>${esc(f.title)}</h3>
-            <span class="nf-meta">${esc(f.date)} · ${T('阅读原文', 'Read the story')} →</span>
+            <span class="nf-meta">${esc(f.date)} · 阅读原文 →</span>
           </a>
           <div class="news-list">${a.slice(1, 6).map(newsItem).join('')}</div>`; })()}
-        <div class="more-row"><a class="link-more" href="#news">${T('查看全部资讯', 'View All News')} →</a><a class="link-more" href="#news?cat=honor">${T('四季荣誉', 'Honors & Awards')} →</a></div>
+        <div class="more-row"><a class="link-more" href="#news">查看全部资讯 →</a><a class="link-more" href="#news?cat=honor">四季荣誉 →</a></div>
       </div>
     </section>
 
     <section class="section alt" id="cases">
       <div class="wrap">
-        ${secHead('CASE STUDY', '活动案例', null, '04', 'Case Studies')}
+        ${secHead('CASE STUDY', '活动案例', null, '04')}
         <div class="case-grid">${C.cases.map(caseCard).join('')}</div>
-        <div class="more-row"><a class="link-more" href="#cases">${T('查看全部案例', 'View All Cases')} →</a></div>
+        <div class="more-row"><a class="link-more" href="#cases">查看全部案例 →</a></div>
       </div>
     </section>
 
     <section class="section" id="moments">
       <div class="wrap">
-        ${secHead('MOMENTS', '四季风采', '一起走过的四季，是四季游最珍贵的风景', '05', 'Moments', 'The seasons we have travelled together are our most treasured scenery')}
+        ${secHead('MOMENTS', '四季风采', '一起走过的四季，是四季游最珍贵的风景', '05')}
         <div class="photo-wall home">
-          ${C.moments.photos.filter(p => p.img !== C.about.introImage && !C.cases.some(c => c.img === p.img) && !C.business.some(b => b.img === p.img)).slice(0, 4).map(p => `<figure class="photo rv flip-card" data-flip="photo" data-img="${esc(p.img)}" data-title="${esc(p.cap)}" tabindex="0" role="button" aria-label="${esc(p.cap)}"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
+          ${C.moments.photos.filter(p => p.img !== C.about.introImage && !C.cases.some(c => c.img === p.img) && !C.business.some(b => b.img === p.img)).slice(0, 4).map(p => `<figure class="photo rv"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
         </div>
-        <div class="more-row"><a class="link-more" href="#moments">${T('四季时光', 'Good Times')} →</a><a class="link-more" href="#moments?cat=charity">${T('四季公益', 'Public Welfare')} →</a></div>
-        ${platformTeaser()}
+        <div class="more-row"><a class="link-more" href="#moments">四季时光 →</a><a class="link-more" href="#moments?cat=charity">四季公益 →</a></div>
       </div>
     </section>
 
-    ${partnersWall()}
     <section class="cta-band">
       <div class="wrap">
-        <h2>${esc(T(C.cooperation.lead, COOP_EN.lead))}</h2>
-        <p>${esc(T(C.cooperation.body, COOP_EN.body))}</p>
-        <a class="btn" href="#cooperation">${T('商务合作', 'Partner With Us')}</a>
+        <h2>${esc(C.cooperation.lead)}</h2>
+        <p>${esc(C.cooperation.body)}</p>
+        <a class="btn" href="#cooperation">商务合作</a>
       </div>
     </section>`;
   }
@@ -586,61 +264,58 @@
   /* ---------- 集团介绍页 ---------- */
   function aboutPage(q) {
     const defs = [
-      ['intro', '四季游简介', 'PROFILE', 'Profile'],
-      ['history', '荣誉历程', 'MILESTONES', 'Milestones'],
-      ['culture', '企业文化', 'CULTURE', 'Culture'],
-      ['org', '组织架构', 'ORGANIZATION', 'Organization']
+      ['intro', '四季游简介', 'PROFILE'],
+      ['history', '荣誉历程', 'MILESTONES'],
+      ['culture', '企业文化', 'CULTURE'],
+      ['org', '组织架构', 'ORGANIZATION']
     ];
     const cur = defs.find(d => d[0] === q.sec);
-    const tabBar = tabs(defs.map(d => ({ key: d[0], label: T(d[1], d[3]), href: '#about?sec=' + d[0] })), q.sec || '');
+    const tabBar = tabs(defs.map(d => ({ key: d[0], label: d[1], href: '#about?sec=' + d[0] })), q.sec || '');
     const blocks = {
       intro: `<section class="section" id="intro">
       <div class="wrap">
         <div class="about-grid">
-          <figure class="about-visual rv"><img src="${C.about.introImage}" alt="${T('四季游文旅集团 · 山海之间', 'Sijiyou Group · Between Mountains & Sea')}" loading="lazy"><figcaption>${T('山海之间 · 四季皆游', 'Between mountains & sea · Every season, a journey')}</figcaption></figure>
-          <div class="about-copy rv">
-            <h3>${T('四季游文旅集团', GROUP_EN)}</h3>
-            <p class="lead dropcap">${esc(T(C.about.lead, ABOUT_EN.lead))}</p>
-            <p>${esc(T(C.about.body, ABOUT_EN.body))}</p>
-            <blockquote class="about-quote">${T('用温暖陪伴每一段旅程', 'Warmth on Every Journey')}</blockquote>
-            <p>${esc(T(C.about.brandMatrix, ABOUT_EN.brandMatrix))}</p>
-            <p>${esc(T(C.about.philosophy, ABOUT_EN.philosophy))}</p>
+          <div class="about-visual"><img src="${C.about.introImage}" alt="四季游文旅集团 · 山海之间" loading="lazy"></div>
+          <div class="about-copy">
+            <h3>四季游文旅集团</h3>
+            <p class="lead">${esc(C.about.lead)}</p>
+            <p>${esc(C.about.body)}</p>
+            <p>${esc(C.about.brandMatrix)}</p>
+            <p>${esc(C.about.philosophy)}</p>
           </div>
         </div>
-        <div class="stats-grid">${C.about.stats.map((s, i) => `<div class="stat"><div class="num">${esc(s.num)}</div><div class="label">${esc(T(s.label, STATS_EN[i] || s.label))}</div></div>`).join('')}</div>
+        <div class="stats-grid">${C.about.stats.map(s => `<div class="stat"><div class="num">${esc(s.num)}</div><div class="label">${esc(s.label)}</div></div>`).join('')}</div>
       </div>
     </section>`,
       history: `<section class="section alt" id="history">
       <div class="wrap">
-        ${secHead('MILESTONES', '荣誉历程', null, null, 'Milestones')}
-        <div class="timeline" id="tlDyn"><div class="tl-rail" aria-hidden="true"><i class="tl-progress"></i></div>${C.about.timeline.map((t, i) => `<div class="tl-item ${i % 2 ? 'right' : 'left'}"><span class="tl-dot" aria-hidden="true"></span><div class="tl-card"><div class="year">${esc(t.year)}</div><div class="text">${esc(t.text)}</div></div></div>`).join('')}</div>
+        ${secHead('MILESTONES', '荣誉历程')}
+        <div class="timeline">${C.about.timeline.map(t => `<div class="tl-item"><div class="year">${esc(t.year)}</div><div class="text">${esc(t.text)}</div></div>`).join('')}</div>
       </div>
     </section>`,
       culture: `<section class="section" id="culture">
       <div class="wrap">
-        ${secHead('CULTURE', '企业文化', null, null, 'Culture')}
-        <figure class="about-band rv"><img src="img/8bd6b9882e-opt.webp" alt="${T('团队文化 · 长桌交流', 'Team culture')}" loading="lazy"><figcaption>${T('团队文化 · 长桌交流', 'Team culture · Long-table conversations')}</figcaption></figure>
-        <div class="culture-grid">${C.about.culture.map((c, i) => `<div class="culture-item"><div class="k">${esc(T(c.k, (CULTURE_EN[i] || {}).k || c.k))}</div><div class="v">${esc(T(c.v, (CULTURE_EN[i] || {}).v || c.v))}</div></div>`).join('')}</div>
+        ${secHead('CULTURE', '企业文化')}
+        <div class="culture-grid">${C.about.culture.map(c => `<div class="culture-item"><div class="k">${esc(c.k)}</div><div class="v">${esc(c.v)}</div></div>`).join('')}</div>
       </div>
     </section>`,
       org: `<section class="section alt" id="org">
       <div class="wrap">
-        ${secHead('ORGANIZATION', '组织架构', '总部 + 分公司 + 业务中心 + 品牌矩阵', null, 'Organization', 'Headquarters + branches + business centers + brand portfolio')}
-        <div class="org-top rv"><span class="org-seal" aria-hidden="true">${T('总', 'HQ')}</span><div><b>${T('浙江四季游文旅集团', GROUP_EN)}</b><small>${T('宁波总部 · 2013', 'Ningbo HQ · Since 2013')}</small></div></div>
+        ${secHead('ORGANIZATION', '组织架构', '总部 + 分公司 + 业务中心 + 品牌矩阵')}
         <div class="org-grid">
-          ${C.about.org.map((o, gi) => `<div class="org-col rv"><div class="org-head"><i aria-hidden="true">${String(gi + 1).padStart(2, '0')}</i>${esc(T(o.group, (ORG_EN[gi] || {}).group || o.group))}</div><ul>${o.items.map((it, ii) => `<li>${esc(T(it, ((ORG_EN[gi] || {}).items || [])[ii] || it))}</li>`).join('')}</ul></div>`).join('')}
+          ${C.about.org.map(o => `<div class="org-col"><div class="org-head">${esc(o.group)}</div><ul>${o.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
         </div>
       </div>
     </section>`
     };
     if (cur) {
       return `
-    ${pageHero(T('集团介绍', 'About Us') + ' / ' + T(cur[1], cur[3]), T(cur[1], cur[3]), cur[2])}
+    ${pageHero('集团介绍 / ' + cur[1], cur[1], cur[2])}
     <section class="section"><div class="wrap">${tabBar}</div></section>
     ${blocks[cur[0]]}`;
     }
     return `
-    ${pageHero(T('集团介绍', 'About Us'), T('集团介绍', 'About the Group'), 'ABOUT SIJIYOU')}
+    ${pageHero('集团介绍', '集团介绍', 'ABOUT SIJIYOU')}
     <section class="section"><div class="wrap">${tabBar}</div></section>
     ${defs.map(d => blocks[d[0]]).join('')}`;
   }
@@ -648,7 +323,7 @@
   /* ---------- 业务页 ---------- */
   function businessPage(q) {
     return `
-    ${pageHero(T('业务架构', 'Our Business'), T('业务架构', 'Business Portfolio'), 'BUSINESS')}
+    ${pageHero('业务架构', '业务架构', 'BUSINESS')}
     <section class="section dark">
       <div class="wrap">
         ${bizBlocks()}
@@ -661,24 +336,16 @@
     const cat = q.cat || 'info';
     const list = C.news.filter(n => n.cat === cat);
     const tabBar = tabs([
-      { key: 'info', label: T('四季游资讯', 'Company News'), href: '#news?cat=info' },
-      { key: 'honor', label: T('四季荣誉', 'Honors & Awards'), href: '#news?cat=honor' }
+      { key: 'info', label: '四季游资讯', href: '#news?cat=info' },
+      { key: 'honor', label: '四季荣誉', href: '#news?cat=honor' }
     ], cat);
-    const label = cat === 'honor' ? T('四季荣誉', 'Honors & Awards') : T('四季游资讯', 'Company News');
+    const label = cat === 'honor' ? '四季荣誉' : '四季游资讯';
     return `
-    ${q.cat ? pageHero(T('新闻资讯', 'News') + ' / ' + label, label, cat === 'honor' ? 'HONORS & AWARDS' : 'NEWS & INSIGHTS') : pageHero(T('新闻资讯', 'News'), T('新闻资讯', 'News & Insights'), 'NEWS & INSIGHTS')}
+    ${q.cat ? pageHero('新闻资讯 / ' + label, label, cat === 'honor' ? 'HONORS & AWARDS' : 'NEWS & INSIGHTS') : pageHero('新闻资讯', '新闻资讯', 'NEWS & INSIGHTS')}
     <section class="section">
       <div class="wrap">
         ${tabBar}
-        ${(() => { const f = list[0]; const rest = list.slice(1); const head = rest.slice(0, 4); const tail = rest.slice(4);
-          return `<a class="news-feature rv" href="${f.url}" target="_blank" rel="noopener">
-            <span class="nf-tag">${T('最新动态', 'Latest')}</span>
-            <h3>${esc(f.title)}</h3>
-            <span class="nf-meta">${esc(f.date)} · ${T('阅读原文', 'Read the story')} →</span>
-          </a>
-          <div class="news-list">${head.map(newsItem).join('')}</div>
-          ${tail.length ? `<div class="news-fold" hidden><div class="news-list">${tail.map(newsItem).join('')}</div></div>
-          <div class="more-row"><button type="button" class="link-more news-toggle" data-news-toggle aria-expanded="false">${T('展开全部', 'Show All')}（${T('共', '')} ${list.length} ${T('条', 'stories')}）⌄</button></div>` : ''}`; })()}
+        <div class="news-list">${list.map(newsItem).join('')}</div>
       </div>
     </section>`;
   }
@@ -688,13 +355,13 @@
     const cat = q.cat || 'all';
     const list = cat === 'all' ? C.cases : C.cases.filter(c => c.cat === cat);
     const tabBar = tabs([
-      { key: 'all', label: T('全部案例', 'All Cases'), href: '#cases' },
-      { key: 'brand', label: T('品牌活动', 'Brand Campaigns'), href: '#cases?cat=brand' },
-      { key: 'theme', label: T('主题活动', 'Themed Events'), href: '#cases?cat=theme' }
+      { key: 'all', label: '全部案例', href: '#cases' },
+      { key: 'brand', label: '品牌活动', href: '#cases?cat=brand' },
+      { key: 'theme', label: '主题活动', href: '#cases?cat=theme' }
     ], cat);
-    const label = cat === 'brand' ? T('品牌活动', 'Brand Campaigns') : (cat === 'theme' ? T('主题活动', 'Themed Events') : T('活动案例', 'Case Studies'));
+    const label = cat === 'brand' ? '品牌活动' : (cat === 'theme' ? '主题活动' : '活动案例');
     return `
-    ${q.cat ? pageHero(T('活动案例', 'Case Studies') + ' / ' + label, label, cat === 'brand' ? 'BRAND CAMPAIGNS' : 'THEME EVENTS') : pageHero(T('活动案例', 'Case Studies'), T('活动案例', 'Case Studies'), 'CASE STUDY')}
+    ${q.cat ? pageHero('活动案例 / ' + label, label, cat === 'brand' ? 'BRAND CAMPAIGNS' : 'THEME EVENTS') : pageHero('活动案例', '活动案例', 'CASE STUDY')}
     <section class="section">
       <div class="wrap">
         ${tabBar}
@@ -707,18 +374,18 @@
   function momentsPage(q) {
     const cat = q.cat || 'time';
     const tabBar = tabs([
-      { key: 'time', label: T('四季时光', 'Good Times'), href: '#moments?cat=time' },
-      { key: 'charity', label: T('四季公益', 'Public Welfare'), href: '#moments?cat=charity' }
+      { key: 'time', label: '四季时光', href: '#moments?cat=time' },
+      { key: 'charity', label: '四季公益', href: '#moments?cat=charity' }
     ], cat);
     const posts = cat === 'charity' ? C.moments.charity : C.moments.time;
-    const label = cat === 'charity' ? T('四季公益', 'Public Welfare') : T('四季时光', 'Good Times');
+    const label = cat === 'charity' ? '四季公益' : '四季时光';
     return `
-    ${q.cat ? pageHero(T('四季风采', 'Moments') + ' / ' + label, label, cat === 'charity' ? 'PUBLIC WELFARE' : 'GOOD TIMES') : pageHero(T('四季风采', 'Moments'), T('四季风采', 'Moments of Sijiyou'), 'MOMENTS OF SIJIYOU')}
+    ${q.cat ? pageHero('四季风采 / ' + label, label, cat === 'charity' ? 'PUBLIC WELFARE' : 'GOOD TIMES') : pageHero('四季风采', '四季风采', 'MOMENTS OF SIJIYOU')}
     <section class="section">
       <div class="wrap">
         ${tabBar}
         <div class="photo-wall">
-          ${C.moments.photos.map(p => `<figure class="photo rv flip-card" data-flip="photo" data-img="${esc(p.img)}" data-title="${esc(p.cap)}" tabindex="0" role="button" aria-label="${esc(p.cap)}"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
+          ${C.moments.photos.map(p => `<figure class="photo rv"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
         </div>
         <div class="news-list" style="margin-top:36px">
           ${posts.map(p => `<a class="news-item" href="${p.url}" target="_blank" rel="noopener"><span class="title">${esc(p.title)}</span><span class="arrow">→</span></a>`).join('')}
@@ -730,42 +397,40 @@
   /* ---------- 合作页 ---------- */
   function cooperationPage() {
     return `
-    ${pageHero(T('商务合作', 'Partnerships'), T('商务合作', 'Partner With Us'), 'COOPERATION')}
+    ${pageHero('商务合作', '商务合作', 'COOPERATION')}
     <section class="section">
       <div class="wrap" style="max-width:980px">
         <div class="coop-lead">
-          <h3>${esc(T(C.cooperation.lead, COOP_EN.lead))}</h3>
-          <p class="lead">${esc(T(C.cooperation.body, COOP_EN.body))}</p>
+          <h3>${esc(C.cooperation.lead)}</h3>
+          <p class="lead">${esc(C.cooperation.body)}</p>
         </div>
         <div class="coop-grid">
-          ${C.cooperation.tracks.map((t, ti) => { const e = COOP_EN.tracks[ti] || {}; return `<article class="coop-card">
-            <h4>${esc(T(t.name, e.name || t.name))}</h4>
-            <div class="tag">${esc(T(t.tag, e.tag || t.tag))}</div>
-            <ul>${t.items.map((it, ii) => `<li>${esc(T(it, (e.items || [])[ii] || it))}</li>`).join('')}</ul>
-            <p class="note">${esc(T(t.note, e.note || t.note))}</p>
-            <div class="tel">${T('专线', 'Direct line')} <b>${esc(t.tel)}</b></div>
-          </article>`; }).join('')}
+          ${C.cooperation.tracks.map(t => `<article class="coop-card">
+            <h4>${esc(t.name)}</h4>
+            <div class="tag">${esc(t.tag)}</div>
+            <ul>${t.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+            <p class="note">${esc(t.note)}</p>
+            <div class="tel">专线 <b>${esc(t.tel)}</b></div>
+          </article>`).join('')}
         </div>
-        <div style="text-align:center;margin-top:40px"><a class="btn" href="#contact">${T('联系我们', 'Contact Us')}</a></div>
+        <div style="text-align:center;margin-top:40px"><a class="btn" href="#contact">联系我们</a></div>
       </div>
-    </section>
-    ${partnersWall()}`;
+    </section>`;
   }
 
   /* ---------- 联系页 ---------- */
   function contactPage() {
     return `
-    ${pageHero(T('联系我们', 'Contact'), T('联系我们', 'Contact Us'), 'CONTACT US')}
+    ${pageHero('联系我们', '联系我们', 'CONTACT US')}
     <section class="section">
       <div class="wrap">
-        <p class="lead contact-intro">${esc(T(C.contact.intro || '', 'Partners, clients and media friends — we look forward to hearing from you.'))}</p>
         <div class="contact-grid">
-          <a class="contact-card action" href="${telHref(C.contact.tel)}" aria-label="${T('拨打咨询电话','Call enquiries')} ${esc(C.contact.tel)}"><h4>${T('咨询电话', 'ENQUIRIES')}</h4><p><b>${esc(C.contact.tel)}</b></p><p>${T('产品咨询 9:00-18:00', 'Product enquiries 9:00-18:00')}</p><span class="cc-hint">${T('点开拨打','Tap to call')} →</span></a>
-          <a class="contact-card action" href="${telHref(C.contact.mobile)}" aria-label="${T('拨打商务合作电话','Call partnerships')}"><h4>${T('商务合作', 'PARTNERSHIPS')}</h4><p><b>${esc(T(C.contact.mobile, '13586607995 (Mr. Wang, partnerships — 24-hour response)'))}</b></p><span class="cc-hint">${T('点开拨打','Tap to call')} →</span></a>
-          <a class="contact-card action" href="${mailHref()}" aria-label="${T('发送邮件','Send email')} ${esc(C.contact.email)}"><h4>${T('电子邮箱', 'EMAIL')}</h4><p><b>${esc(C.contact.email)}</b></p>${C.contact.email2 ? `<p>${esc(C.contact.email2)}</p>` : ''}<span class="cc-hint">${T('点开写信','Tap to write')} →</span></a>
-          <div class="contact-card"><h4>${T('总部地址', 'HEAD OFFICE')}</h4><p><b>${esc(T(C.contact.address, '19F06, Guangbo Guomao Center, Yinzhou District, Ningbo, Zhejiang'))}</b></p><p>${esc(T(C.contact.visit || '', 'Visit our head office or regional offices by appointment:'))}</p><p>${T('开放时间：', 'Hours: ')}${esc(T(C.contact.hours, 'Mon-Fri 8:40-17:30 (please book one day ahead)'))}</p></div>
+          <div class="contact-card"><h4>咨询电话</h4><p><b>${esc(C.contact.tel)}</b></p><p>产品咨询 9:00-18:00</p></div>
+          <div class="contact-card"><h4>商务合作</h4><p><b>${esc(C.contact.mobile)}</b></p></div>
+          <div class="contact-card"><h4>电子邮箱</h4><p><b>${esc(C.contact.email)}</b></p></div>
+          <div class="contact-card"><h4>总部地址</h4><p><b>${esc(C.contact.address)}</b></p><p>开放时间：${esc(C.contact.hours)}</p></div>
         </div>
-        <div class="cs-row"><a class="btn cs-btn" href="${C.contact.customerService}" target="_blank" rel="noopener"><span class="cs-dot" aria-hidden="true"></span>${T('在线客服咨询', 'Online Customer Service')}<span class="cs-sub">${T('企业微信 · 点开即聊','WeChat Work · Tap to chat')}</span></a></div>
+        <div style="text-align:center;margin-top:36px"><a class="btn" href="${C.contact.customerService}" target="_blank" rel="noopener">在线客服咨询</a></div>
       </div>
     </section>`;
   }
@@ -774,13 +439,13 @@
   function legalPage(key) {
     const L = C.legal[key];
     return `
-    ${pageHero(T(L.title, key === 'privacy' ? 'Privacy Policy' : 'Site Statement'), T(L.title, key === 'privacy' ? 'Privacy Policy' : 'Site Statement'), key === 'privacy' ? 'PRIVACY POLICY' : 'STATEMENT')}
+    ${pageHero(L.title, L.title, key === 'privacy' ? 'PRIVACY POLICY' : 'STATEMENT')}
     <section class="section">
       <div class="wrap legal">
-        <p class="legal-meta">${T('更新日期：', 'Last updated: ')}${esc(L.updated)}　|　${T('浙江四季游文旅集团有限公司', 'Zhejiang Sijiyou Culture & Tourism Group Co., Ltd.')}</p>
+        <p class="legal-meta">更新日期：${esc(L.updated)}　|　浙江四季游文旅集团有限公司</p>
         <p class="legal-intro">${esc(L.intro)}</p>
         ${L.sections.map(s => `<h3>${esc(s.h)}</h3>${s.p.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}
-        <div class="legal-foot">${T('如对本声明 / 隐私政策有任何疑问，请联系：', 'Questions about this statement / privacy policy? Contact us: ')}<a class="foot-link dark" href="${mailHref()}">${esc(C.contact.email)}</a>　<a class="foot-link dark" href="${telHref(C.contact.tel)}">${esc(C.contact.tel)}</a></div>
+        <div class="legal-foot">如对本声明 / 隐私政策有任何疑问，请联系：${esc(C.contact.email)}　${esc(C.contact.tel)}</div>
       </div>
     </section>`;
   }
@@ -794,7 +459,7 @@
 
     const quotes = pg.sections ? pg.sections.map(sec => `
       <section class="brand-sec">
-        ${sec.h ? `<h3>${esc(T(sec.h, BRAND_SEC_EN[sec.h] || sec.h))}</h3>` : ''}
+        ${sec.h ? `<h3>${esc(sec.h)}</h3>` : ''}
         ${sec.sub ? `<p class="brand-sub">${esc(sec.sub)}</p>` : ''}
         ${(sec.quotes || []).map(x => `<div class="brand-quote"><span class="k">${esc(x.k)}</span><span class="v">${esc(x.v)}</span></div>`).join('')}
         ${(sec.p || []).map(t => `<p>${esc(t)}</p>`).join('')}
@@ -802,11 +467,11 @@
         ${sec.list ? `<ul class="brand-list">${sec.list.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       </section>`).join('') : '';
 
-    const ht = EN() ? { en: b.en, title: bizText(b, 'name') + ' · ' + bizText(b, 'desc'), sub: bizText(b, 'detail') } : (pg.heroText || { en: b.en, title: b.name, sub: b.desc });
+    const ht = pg.heroText || { en: b.en, title: b.name, sub: b.desc };
     return `<section class="brand-hero${pg.heroText ? ' is-text' : ''}">
-        <img src="${pg.banner || b.img}" alt="${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}">
+        <img src="${pg.banner || b.img}" alt="${esc(b.name)} · ${esc(b.desc)}">
         <div class="brand-crumb"><div class="wrap">
-          <a href="#home">${T('首页', 'Home')}</a><i>/</i><a href="#business">${T('业务架构', 'Our Business')}</a><i>/</i><em>${esc(bizText(b, 'name'))}</em>
+          <a href="#home">首页</a><i>/</i><a href="#business">业务架构</a><i>/</i><em>${esc(b.name)}</em>
         </div></div>
         <div class="brand-hero-txt"><div class="wrap">
           <span class="en">${esc(ht.en)}</span>
@@ -815,28 +480,141 @@
         </div></div>
       </section>
       <section class="section brand-body"><div class="wrap brand-wrap">
-        <h1 class="sr-only">${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}</h1>
-        ${brandEntrance(b)}
-        ${pg.lead ? `<p class="brand-lead">${esc(T(pg.lead, BRAND_LEAD_EN[b.id] || pg.lead))}</p>` : `<p class="brand-lead">${esc(bizText(b, 'detail'))}</p>`}
-        ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
+        <h1 class="sr-only">${esc(b.name)} · ${esc(b.desc)}</h1>
+        ${pg.lead ? `<p class="brand-lead">${esc(pg.lead)}</p>` : `<p class="brand-lead">${esc(b.detail)}</p>`}
+        ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(b.name)}" loading="lazy"></figure>` : ''}
         ${quotes}
+      </div></section>
+      ${brandProductsSection(b)}
+      <section class="section"><div class="wrap brand-wrap">
         <div class="brand-actions">
-          <a class="btn" href="#cooperation">${T('商务合作', 'Partner With Us')}</a>
-          <a class="btn ghost dark" href="#contact">${T('联系我们', 'Contact Us')}</a>
+          <a class="btn" href="#cooperation">商务合作</a>
+          <a class="btn ghost dark" href="#contact">联系我们</a>
         </div>
       </div></section>
       <section class="section alt"><div class="wrap">
-        ${secHead('MORE BRANDS', '其他业务与品牌', `其余 ${others.length} 个业务与品牌 · 一条完整的旅游产业链`, null, 'More of Our Business & Brands', `${others.length} more businesses and brands — one complete travel value chain`)}
+        ${secHead('MORE BRANDS', '其他业务与品牌', `其余 ${others.length} 个业务与品牌 · 一条完整的旅游产业链`)}
         <div class="brand-more">${others.map(x => `<a class="brand-more-card" href="#brand?id=${x.id}">
-            <img src="${x.img}" alt="${esc(bizText(x, 'name'))}" loading="lazy">
+            <img src="${x.img}" alt="${esc(x.name)}" loading="lazy">
             <span class="bm-en">${esc(x.en)}</span>
-            <span class="bm-txt"><strong>${esc(bizText(x, 'name'))}</strong>
-            <em>${esc(bizText(x, 'desc'))}</em></span>
+            <span class="bm-txt"><strong>${esc(x.name)}</strong>
+            <em>${esc(x.desc)}</em></span>
           </a>`).join('')}</div>
       </div></section>`;
   }
 
   /* ---------- 路由 ---------- */
+  /* ---------- 品牌页产品预订（拉起各品牌自己的小程序） ---------- */
+  const isWx = /MicroMessenger/i.test(navigator.userAgent);
+
+  function prodCard(t, i) {
+    const hasPrice = Number(t.price) > 0;
+    const price = hasPrice ? '¥' + t.price : '价格详询';
+    const tags = (t.tags || []).map(x => `<span class="tour-tag">${esc(x)}</span>`).join('');
+    return `
+    <article class="tour-card rv">
+      <div class="tour-img"><img src="${t.img}" alt="${esc(t.title)}" loading="lazy"></div>
+      <div class="tour-body">
+        <h3 class="tour-title">${esc(t.title)}</h3>
+        ${t.tagline ? `<p class="tour-tagline">${esc(t.tagline)}</p>` : ''}
+        ${tags ? `<div class="tour-tags">${tags}</div>` : ''}
+        <div class="tour-foot">
+          <span class="tour-price">${price}<i>${hasPrice ? ' 起/人' : ''}</i></span>
+          <button class="btn-book" type="button" data-brand="${i.brand}" data-prod="${i.idx}">立即报名</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  // 品牌页内嵌「产品预订」区块（products 为空则不渲染）
+  function brandProductsSection(b) {
+    const list = b.products || [];
+    if (!list.length) return '';
+    const wname = (b.weapp && b.weapp.name) || b.name;
+    return `
+    <section class="section alt brand-prods"><div class="wrap">
+      ${secHead('BOOK ONLINE', '产品预订', `点击「立即报名」，直达「${esc(wname)}」小程序完成报名与支付`)}
+      <div class="tour-grid${list.length <= 2 ? ' few' : ''}">${list.map((t, idx) => prodCard(t, { brand: b.id, idx })).join('')}</div>
+    </div></section>`;
+  }
+
+  function closeBookMask() {
+    const m = document.getElementById('bookMask');
+    if (m) m.remove();
+  }
+
+  function openBookModal(t, weapp) {
+    closeBookMask();
+    weapp = weapp || {};
+    const mask = document.createElement('div');
+    mask.className = 'book-mask';
+    mask.id = 'bookMask';
+    mask.innerHTML = `
+      <div class="book-modal" role="dialog" aria-modal="true">
+        <button class="book-close" type="button" aria-label="关闭">×</button>
+        <h3>${esc(t.title)}</h3>
+        ${t.qr ? `<img class="book-qr" src="${t.qr}" alt="小程序报名二维码">` : ''}
+        <p class="book-tip">${t.qr ? '微信「扫一扫」或长按识别上方二维码，直达小程序报名' : '请在微信中搜索小程序「' + esc(weapp.name || '') + '」完成报名'}</p>
+        <div class="book-launch"></div>
+      </div>`;
+    mask.addEventListener('click', (e) => {
+      if (e.target === mask || e.target.classList.contains('book-close')) closeBookMask();
+    });
+    document.body.append(mask);
+    // 微信内：注入开放标签直接拉起（需 ghId + 签名后端就绪；未就绪自动降级为二维码/搜索引导）
+    if (isWx && weapp.ghId && t.weappPath && window.wx) {
+      ensureWxConfig(weapp).then(() => {
+        try {
+          wx.ready(() => {
+            const el = document.createElement('wx-open-launch-weapp');
+            el.setAttribute('username', weapp.ghId);
+            el.setAttribute('appid', weapp.appId || '');
+            el.setAttribute('path', t.weappPath || '');
+            el.innerHTML = '<scr' + 'ipt type="text/wxbrowser-template"><button class="btn-book wide" type="button">进入小程序报名</button></scr' + 'ipt>';
+            mask.querySelector('.book-launch').append(el);
+          });
+        } catch (_) {}
+      }).catch(() => {});
+    }
+  }
+
+  // 报名按钮事件委托（路由重渲染后无需重绑）；产品归属品牌，按品牌取各自的小程序配置
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.btn-book');
+    if (!b) return;
+    const brand = C.business.find(x => x.id === b.dataset.brand);
+    const t = brand && (brand.products || [])[Number(b.dataset.prod)];
+    if (t) { e.preventDefault(); openBookModal(t, brand.weapp); }
+  });
+
+  // 微信 JS-SDK 签名（按需懒加载：点报名时对目标小程序 appId 取签名；失败静默降级为二维码/搜索引导）
+  const wxCfgCache = {};
+  function ensureWxConfig(weapp) {
+    const appId = weapp.appId || '';
+    if (!isWx || !weapp.ghId || !appId || !window.wx) return Promise.reject(new Error('weapp-not-ready'));
+    if (wxCfgCache[appId]) return wxCfgCache[appId];
+    wxCfgCache[appId] = new Promise((resolve, reject) => {
+      fetch('/wxjssdk-sign?appId=' + encodeURIComponent(appId) + '&url=' + encodeURIComponent(location.href.split('#')[0]), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : Promise.reject(new Error('sign-' + r.status)))
+        .then(s => {
+          if (!s || !s.signature) return reject(new Error('no-signature'));
+          wx.config({
+            debug: false,
+            appId: s.appId || appId,
+            timestamp: s.timestamp,
+            nonceStr: s.nonceStr,
+            signature: s.signature,
+            jsApiList: [],
+            openTagList: ['wx-open-launch-weapp']
+          });
+          wx.error(() => { delete wxCfgCache[appId]; });
+          resolve();
+        })
+        .catch(reject);
+    });
+    return wxCfgCache[appId];
+  }
+
   const routes = {
     home: home,
     about: aboutPage,
@@ -852,25 +630,6 @@
   };
 
   const TITLES = { home: '', about: '集团介绍', business: '业务架构', news: '新闻资讯', cases: '活动案例', moments: '四季风采', cooperation: '商务合作', contact: '联系我们', statement: '网站声明', privacy: '隐私政策' };
-  const TITLES_EN = { home: '', about: 'About Us', business: 'Our Business', news: 'News', cases: 'Case Studies', moments: 'Moments', cooperation: 'Partnerships', contact: 'Contact', statement: 'Site Statement', privacy: 'Privacy Policy' };
-  function initTimeline() {
-    const tl = document.getElementById('tlDyn'); if (!tl) return;
-    const prog = tl.querySelector('.tl-progress');
-    const items = [...tl.querySelectorAll('.tl-item')];
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || !('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('on')); if (prog) prog.style.height = '100%'; return; }
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .35 });
-    items.forEach(el => io.observe(el));
-    let ticking = false;
-    const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false;
-      const r = tl.getBoundingClientRect(); const vh = window.innerHeight || 800;
-      const p = Math.min(1, Math.max(0, (vh * .72 - r.top) / Math.max(1, r.height)));
-      if (prog) prog.style.height = (p * 100).toFixed(1) + '%';
-      let cur = null; items.forEach(el => { if (el.getBoundingClientRect().top < vh * .72) cur = el; });
-      items.forEach(el => el.classList.toggle('cur', el === cur));
-    }); };
-    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  }
   function initReveal() {
     const els = app.querySelectorAll('.rv');
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -883,52 +642,17 @@
     els.forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
   }
 
-
-  // 小程序入口：微信内直接跳；普通浏览器复制链接+提示扫码（#小程序:// 协议浏览器无法打开）
-  document.addEventListener('click', function (ev) {
-    var b = ev.target.closest && ev.target.closest('[data-mini-link]');
-    if (!b) return;
-    var link = b.getAttribute('data-mini-link');
-    if (/MicroMessenger/i.test(navigator.userAgent)) { location.href = link; return; }
-    var done = function () { toast(T('链接已复制，请在微信中打开；或用微信扫右侧小程序码', 'Link copied — open it in WeChat, or scan the QR code')); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, done);
-    else done();
-  });
-  function toast(msg) {
-    var t = document.createElement('div'); t.className = 'mini-toast'; t.textContent = msg;
-    document.body.appendChild(t);
-    requestAnimationFrame(function () { t.classList.add('show'); });
-    setTimeout(function () { t.classList.remove('show'); setTimeout(function () { t.remove(); }, 400); }, 3200);
-  }
-
-
-  document.addEventListener('click', function (ev) {
-    var b = ev.target.closest && ev.target.closest('[data-news-toggle]');
-    if (!b) return;
-    var fold = b.closest('.wrap').querySelector('.news-fold');
-    if (!fold) return;
-    var open = fold.hidden;
-    fold.hidden = !open;
-    b.setAttribute('aria-expanded', String(open));
-    b.innerHTML = open ? T('收起', 'Show Less') + ' ⌃' : T('展开全部', 'Show All') + ' ⌄';
-    if (open) fold.querySelectorAll('.news-item').forEach(function (el, i) { el.style.animationDelay = (i * 45) + 'ms'; el.classList.add('fold-in'); });
-  });
-
   function render() {
     const { path, q } = parseHash();
-    const fn = routes[path] || (path ? notFoundPage : home);
+    const fn = routes[path] || home;
     app.innerHTML = fn(q);
-    app.classList.remove('route-in'); void app.offsetWidth; app.classList.add('route-in');
-    const bb = C.business.find(x => x.id === (q.id || 'tongye'));
-    const bt = path === 'brand' ? (bb ? bizText(bb, 'name') : T('业务架构', 'Our Business')) : T(TITLES[path], TITLES_EN[path]);
-    document.title = EN() ? (bt ? `${bt} · Sijiyou Group` : `${GROUP_EN} · ${SLOGAN_EN}`)
-                           : (bt ? `${bt} · 四季游文旅集团` : '四季游文旅集团 · 用温暖陪伴每一段旅程');
-    hookImages();
+    const bt = path === 'brand' ? ((C.business.find(x => x.id === (q.id || 'tongye')) || {}).name || '业务架构') : TITLES[path];
+    document.title = bt ? `${bt} · 四季游文旅集团` : '四季游文旅集团 · 用温暖陪伴每一段旅程';
     document.querySelectorAll('.bottom-bar a').forEach(a => {
       const t = (a.getAttribute('href') || '').replace(/^#/, '');
       a.classList.toggle('active', t === path || (path === 'brand' && t === 'business'));
     });
-    initReveal(); initTimeline(); initV7();
+    initReveal();
     // 导航高亮（一级）
     document.querySelectorAll('#nav > .nav-item').forEach(li => {
       const a = li.querySelector('a');
@@ -965,15 +689,11 @@
     const slides = document.querySelectorAll('.hero-slide');
     const dots = document.querySelectorAll('.hero-dots button');
     if (!slides.length) return;
-    slides.forEach(sl => { const im = sl.querySelector('img'); if (im && im.complete && im.naturalWidth) im.classList.add('loaded'); });
     let i = 0;
     clearInterval(heroTimer);
-    function loadSlide(k) { const img = slides[k] && slides[k].querySelector('img[data-src]');
-      if (img) { if (img.dataset.srcset) { img.srcset = img.dataset.srcset; img.sizes = img.dataset.sizes || '100vw'; } img.src = img.dataset.src; img.removeAttribute('data-src'); } }
     function go(n) {
-      i = (n + slides.length) % slides.length; loadSlide(i); loadSlide((i + 1) % slides.length);
+      i = (n + slides.length) % slides.length;
       slides.forEach((s, k) => s.classList.toggle('active', k === i));
-      const rip=document.querySelector('.hero-ripple'); if(rip&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){rip.classList.remove('go');void rip.offsetWidth;rip.classList.add('go');}
       dots.forEach((d, k) => d.classList.toggle('active', k === i));
       const cur = document.getElementById('heroCur');
       if (cur) cur.textContent = String(i + 1).padStart(2, '0');
@@ -982,7 +702,7 @@
       const p = document.querySelector('.hero-inner p');
       if (inner && h1 && p) {
         inner.classList.add('swap');
-        setTimeout(() => { h1.textContent = heroText(i).title; p.textContent = heroText(i).sub; inner.classList.remove('swap'); }, 320);
+        setTimeout(() => { h1.textContent = C.hero[i].title; p.textContent = C.hero[i].sub; inner.classList.remove('swap'); }, 320);
       }
     }
     dots.forEach((d, k) => d.onclick = () => { go(k); reset(); });
@@ -992,420 +712,18 @@
       heroTimer = setInterval(() => { if (!document.hidden) go(i + 1); }, 6500);
     }
     reset();
-    // 首屏只下第一张 Hero，其余空闲时再预取（轮播 6.5s，足够）
-    const idle = window.requestIdleCallback || (cb => setTimeout(cb, 1800));
-    idle(() => slides.forEach((_, k) => loadSlide(k)), { timeout: 3500 });
   }
 
-
-  /* ---------- v7 山海流光：玻璃 / 水滴 / FLIP / 滚动叙事 ---------- */
-  const REDUCED = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let flipState = null;
-  function ensureFlip() {
-    let ov = document.getElementById('flipOverlay');
-    if (ov) return ov;
-    ov = document.createElement('div');
-    ov.id = 'flipOverlay'; ov.className = 'flip-overlay'; ov.hidden = true;
-    ov.innerHTML = `<div class="flip-backdrop" data-close></div>
-      <div class="flip-panel" role="dialog" aria-modal="true" aria-label="">
-        <button type="button" class="flip-close" data-close aria-label="${T('关闭','Close')}">×</button>
-        <button type="button" class="flip-nav flip-prev" data-nav="-1" aria-label="${T('上一张','Previous')}">‹</button>
-        <button type="button" class="flip-nav flip-next" data-nav="1" aria-label="${T('下一张','Next')}">›</button>
-        <div class="flip-media"><img alt=""></div>
-        <div class="flip-count" aria-live="polite"></div>
-        <div class="flip-body"><div class="flip-en"></div><h3></h3><p class="flip-desc"></p><p class="flip-detail"></p><div class="flip-actions"></div></div>
-      </div>`;
-    document.body.appendChild(ov);
-    ov.addEventListener('click', e => {
-      const nav = e.target.closest('[data-nav]');
-      if (nav) { stepFlip(+nav.dataset.nav); return; }
-      if (e.target.closest('[data-close]') || e.target.closest('.flip-media img')) closeFlip();
-    });
-    let tx = null;
-    ov.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
-    ov.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 48) stepFlip(dx < 0 ? 1 : -1); }, { passive: true });
-    document.addEventListener('keydown', e => {
-      if (!flipState) return;
-      if (e.key === 'Escape') closeFlip();
-      if (e.key === 'ArrowRight') stepFlip(1);
-      if (e.key === 'ArrowLeft') stepFlip(-1);
-    });
-    return ov;
-  }
-  function flipData(el) {
-    if (el.dataset.flip === 'brand') {
-      const b = C.business.find(x => x.id === el.dataset.id); if (!b) return null;
-      const ent = BRAND_ENTRANCES[b.id];
-      return { img: b.img, en: b.en, title: bizText(b,'name'), desc: bizText(b,'desc'), detail: bizText(b,'detail'),
-        actions: `<a class="btn" href="#brand?id=${b.id}">${T('进入品牌页','Explore Brand')} →</a>` +
-          (ent && ent.status === 'live' ? `<span class="flip-qr"><img src="${esc(ent.qr)}" alt="${esc(T(ent.name,ent.nameEn))}"><small>${T('微信扫码进入小程序','Scan with WeChat')}</small></span>` : '') };
-    }
-    return { img: el.dataset.img, en: el.dataset.flip === 'case' ? (el.dataset.cat === 'brand' ? T('品牌活动','Brand Campaign') : T('主题活动','Themed Event')) : T('四季风采','Moments'),
-      title: el.dataset.title || '', desc: '', detail: '', actions: '' };
-  }
-  function openFlip(el) {
-    const d = flipData(el); if (!d) return;
-    const ov = ensureFlip(), panel = ov.querySelector('.flip-panel');
-    ov.querySelector('.flip-media img').src = d.img;
-    ov.querySelector('.flip-media img').alt = d.title;
-    ov.querySelector('.flip-en').textContent = d.en;
-    ov.querySelector('h3').textContent = d.title;
-    ov.querySelector('.flip-desc').textContent = d.desc;
-    ov.querySelector('.flip-detail').textContent = d.detail;
-    ov.querySelector('.flip-actions').innerHTML = d.actions;
-    panel.setAttribute('aria-label', d.title);
-    const r = el.getBoundingClientRect();
-    const group = el.dataset.flip === 'brand' ? [el] : [...document.querySelectorAll('.flip-card[data-flip="' + el.dataset.flip + '"]')];
-    flipState = { el, rect: r, prevFocus: document.activeElement, group, idx: Math.max(0, group.indexOf(el)) };
-    updateFlipNav(ov);
-    ov.hidden = false; document.body.classList.add('flip-open');
-    if (!REDUCED() && r.width && panel.animate) {
-      const pr = panel.getBoundingClientRect();
-      const dx = r.left + r.width/2 - (pr.left + pr.width/2), dy = r.top + r.height/2 - (pr.top + pr.height/2);
-      const sc = Math.max(.18, Math.min(r.width/pr.width, r.height/pr.height));
-      panel.animate([
-        { transform: `translate(${dx}px,${dy}px) scale(${sc})`, borderRadius: '28px', opacity: .65 },
-        { transform: 'translate(0,0) scale(1)', borderRadius: '30px', opacity: 1 }
-      ], { duration: 560, easing: 'cubic-bezier(.22,.9,.26,1)' });
-    }
-    ov.querySelector('.flip-close').focus();
-  }
-  function updateFlipNav(ov) {
-    const multi = flipState && flipState.group.length > 1;
-    ov.querySelectorAll('.flip-nav').forEach(b => b.hidden = !multi);
-    ov.querySelector('.flip-count').textContent = multi ? (flipState.idx + 1) + ' / ' + flipState.group.length : '';
-  }
-  function stepFlip(dir) {
-    if (!flipState || flipState.group.length < 2) return;
-    flipState.idx = (flipState.idx + dir + flipState.group.length) % flipState.group.length;
-    const el = flipState.group[flipState.idx]; flipState.el = el;
-    const d = flipData(el); if (!d) return;
-    const ov = ensureFlip();
-    const img = ov.querySelector('.flip-media img');
-    img.src = d.img; img.alt = d.title;
-    ov.querySelector('.flip-en').textContent = d.en;
-    ov.querySelector('h3').textContent = d.title;
-    ov.querySelector('.flip-desc').textContent = d.desc;
-    ov.querySelector('.flip-detail').textContent = d.detail;
-    ov.querySelector('.flip-actions').innerHTML = d.actions;
-    if (!REDUCED() && img.animate) img.animate([{ opacity: .25, transform: 'scale(1.035)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.22,.9,.26,1)' });
-    updateFlipNav(ov);
-  }
-  function closeFlip() {
-    if (!flipState) return;
-    const ov = document.getElementById('flipOverlay'), panel = ov.querySelector('.flip-panel');
-    const { el, prevFocus } = flipState; flipState = null;
-    const done = () => { ov.hidden = true; document.body.classList.remove('flip-open'); if (prevFocus && prevFocus.focus) prevFocus.focus(); };
-    if (REDUCED() || !el.isConnected || !panel.animate) { done(); return; }
-    const r = el.getBoundingClientRect(), pr = panel.getBoundingClientRect();
-    const dx = r.left + r.width/2 - (pr.left + pr.width/2), dy = r.top + r.height/2 - (pr.top + pr.height/2);
-    const sc = Math.max(.18, Math.min(r.width/pr.width, r.height/pr.height));
-    const anim = panel.animate([
-      { transform: 'translate(0,0) scale(1)', opacity: 1 },
-      { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: .55 }
-    ], { duration: 460, easing: 'cubic-bezier(.5,0,.3,1)' });
-    if (anim && anim.finished) anim.finished.then(done).catch(done); else setTimeout(done, 480);
-  }
-  function liquidPills(scope) {
-    scope.querySelectorAll('.liquid-tabs').forEach(tabsEl => {
-      const pill = tabsEl.querySelector('.liquid-pill'); if (!pill) return;
-      const move = (a) => { if (!a) return;
-        pill.style.width = a.offsetWidth + 'px';
-        pill.style.transform = `translateX(${a.offsetLeft}px)`;
-        pill.classList.remove('stretch'); void pill.offsetWidth; pill.classList.add('stretch'); };
-      move(tabsEl.querySelector('.tab.active') || tabsEl.querySelector('.tab'));
-      tabsEl.querySelectorAll('.tab').forEach(a => {
-        a.addEventListener('mouseenter', () => move(a));
-        a.addEventListener('focus', () => move(a));
-      });
-      tabsEl.addEventListener('mouseleave', () => move(tabsEl.querySelector('.tab.active')));
-    });
-  }
-  function navDrop() {
-    const nav = document.getElementById('nav'); if (!nav) return;
-    let drop = nav.querySelector('.nav-drop');
-    if (!drop) { drop = document.createElement('span'); drop.className = 'nav-drop'; drop.setAttribute('aria-hidden','true'); nav.appendChild(drop); }
-    const move = (li) => { if (!li || window.innerWidth <= 1024) { drop.style.opacity = 0; return; }
-      drop.style.opacity = 1; drop.style.width = li.offsetWidth + 'px';
-      drop.style.transform = `translateX(${li.offsetLeft}px)`;
-      drop.classList.remove('stretch'); void drop.offsetWidth; drop.classList.add('stretch'); };
-    const active = () => nav.querySelector('.nav-item.active');
-    requestAnimationFrame(() => move(active()));
-    nav.querySelectorAll('.nav-item').forEach(li => {
-      li.addEventListener('mouseenter', () => move(li));
-      li.addEventListener('focusin', () => move(li));
-    });
-    nav.addEventListener('mouseleave', () => move(active()));
-  }
-  function counters() {
-    app.querySelectorAll('.num[data-count]').forEach(el => {
-      const raw = el.dataset.count, m = String(raw).match(/([\d.]+)/); if (!m || REDUCED()) return;
-      const target = parseFloat(m[1]), suffix = raw.replace(m[1], ''), dec = (m[1].split('.')[1] || '').length;
-      const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.disconnect();
-        const t0 = performance.now();
-        const step = (t) => { const p = Math.min(1, (t - t0) / 1400), ease = 1 - Math.pow(1 - p, 3);
-          el.textContent = (target * ease).toFixed(dec) + suffix; if (p < 1) requestAnimationFrame(step); };
-        requestAnimationFrame(step);
-      }), { threshold: .4 });
-      io.observe(el);
-    });
-  }
-  function dragRail() {
-    const rail = document.getElementById('brandRail'); if (!rail) return;
-    let down = false, sx = 0, sl = 0, vel = 0, lx = 0, moved = false;
-    rail.addEventListener('pointerdown', e => { down = true; moved = false; sx = lx = e.clientX; sl = rail.scrollLeft; vel = 0; rail.classList.add('dragging'); });
-    rail.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx;
-      if (Math.abs(dx) > 6) moved = true; vel = e.clientX - lx; lx = e.clientX; rail.scrollLeft = sl - dx; });
-    const up = () => { if (!down) return; down = false; rail.classList.remove('dragging');
-      if (REDUCED()) return; let v = -vel * 1.6;
-      const glide = () => { if (Math.abs(v) < .4) return; rail.scrollLeft += v; v *= .94; requestAnimationFrame(glide); };
-      requestAnimationFrame(glide); };
-    rail.addEventListener('pointerup', up); rail.addEventListener('pointercancel', up);
-    rail.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-  }
-  function initV7() {
-    document.body.classList.add('v7');
-    app.querySelectorAll('[data-flip]').forEach(el => {
-      el.addEventListener('click', e => { if (e.target.closest('a')) return; openFlip(el); });
-      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFlip(el); } });
-    });
-    liquidPills(app); navDrop(); counters(); dragRail(); spotlight(); magnetic(); introSplash();
-    /* 3D 倾斜（桌面指针）+ Hero 光标光晕 */
-    if (!REDUCED() && window.matchMedia('(hover:hover)').matches) {
-      app.querySelectorAll('.flip-card').forEach(card => {
-        card.addEventListener('pointermove', e => { const r = card.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-          card.style.transform = `perspective(900px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-7px) scale(1.015)`; });
-        card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-      });
-      const hero = app.querySelector('.hero');
-      if (hero) { const aura = document.createElement('div'); aura.className = 'hero-aura'; hero.appendChild(aura);
-        hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect();
-          aura.style.left = (e.clientX - r.left) + 'px'; aura.style.top = (e.clientY - r.top) + 'px'; }); }
-    }
-    app.querySelectorAll('.btn,.tab,.lang-btn').forEach(b => b.addEventListener('pointerdown', e => {
-      if (REDUCED()) return;
-      const r = b.getBoundingClientRect(), rip = document.createElement('span'); rip.className = 'btn-ripple';
-      const d = Math.max(r.width, r.height) * 2;
-      rip.style.width = rip.style.height = d + 'px';
-      rip.style.left = (e.clientX - r.left - d/2) + 'px'; rip.style.top = (e.clientY - r.top - d/2) + 'px';
-      b.appendChild(rip); setTimeout(() => rip.remove(), 700);
-    }));
-  }
-  /* v7.1 主流高级手法：光标聚光 / 磁吸按钮 / 开场仪式 */
-  function spotlight() {
-    if (REDUCED() || !window.matchMedia('(hover:hover)').matches) return;
-    app.querySelectorAll('.flip-card,.rail-chip,.news-feature,.be-card').forEach(el => {
-      el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); if (!r.width) return;
-        el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
-        el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%'); });
-    });
-  }
-  function magnetic() {
-    if (REDUCED() || !window.matchMedia('(hover:hover)').matches) return;
-    app.querySelectorAll('.btn').forEach(b => {
-      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); if (!r.width) return;
-        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        b.style.transform = `translate(${x * 10}px,${y * 7 - 3}px) scale(1.03)`; });
-      b.addEventListener('pointerleave', () => { b.style.transform = ''; });
-    });
-  }
-  /* 每日首次开场：画笔描绘波纹 → 官方 logo → 中英文 → 飞回页眉（≤3s，可跳过） */
-  let introDone = false;
-  function introSplash() {
-    if (introDone || REDUCED()) return; introDone = true;
-    let force = /[?&]intro=1\b/.test(location.search);
-    try { force = force || sessionStorage.getItem('sijiyou-intro-force') === '1'; } catch (e) {}
-    const today = new Date(); const key = today.getFullYear() + '-' + (today.getMonth()+1) + '-' + today.getDate();
-    try {
-      if (!force && localStorage.getItem('sijiyou-intro-date') === key) return;
-      localStorage.setItem('sijiyou-intro-date', key);
-    } catch (e) {}
-    /* 官方 logo 几何（实测 upload.png）：四象限螺旋，每象限 5 条同心弧共 20 条；
-       圆心 TL(638,355) TR(903,355) BL(638,976) BR(903,976)，半径 62/146/230/314/397，线宽 26，圆头；
-       左红 #B23A5E 右蓝 #0A7CB4（官方渐变取中值），与官方图叠加验证重合 */
-    const quad = [
-      { cx:638, cy:355, mx:1, my:1, c:'#B23A5E' }, { cx:903, cy:355, mx:-1, my:1, c:'#0A7CB4' },
-      { cx:638, cy:976, mx:1, my:-1, c:'#A23457' }, { cx:903, cy:976, mx:-1, my:-1, c:'#086FA8' }];
-    const radii = [62,146,230,314,397]; const ends = [46,78,88,84,64];
-    let arcIdx = 0; const pathList = [];
-    radii.forEach((r,i) => {
-      const a1 = (-104 - 8.5*i) * Math.PI/180, a2 = ends[i] * Math.PI/180;
-      quad.forEach(q => {
-        const sx = q.cx + q.mx*r*Math.cos(a1), sy = q.cy + q.my*r*Math.sin(a1);
-        const ex = q.cx + q.mx*r*Math.cos(a2), ey = q.cy + q.my*r*Math.sin(a2);
-        const large = (ends[i] - (-104 - 8.5*i)) > 180 ? 0 : 1; /* 跨度=360-(end-start) */
-        const sweep = (q.mx*q.my > 0) ? 0 : 1;
-        const d = `M${sx.toFixed(1)} ${sy.toFixed(1)} A${r} ${r} 0 ${large} ${sweep} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
-        const delay = i*110;
-        pathList.push(`<path id="ia${arcIdx}" class="intro-arc" pathLength="100" stroke="${q.c}" style="animation-delay:${delay}ms" d="${d}"/>` +
-          `<circle class="intro-pen" r="15" fill="${q.c}"><animateMotion dur="0.7s" begin="${delay}ms" fill="freeze"><mpath href="#ia${arcIdx}"/></animateMotion>` +
-          `<animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.12;.82;1" dur="0.7s" begin="${delay}ms" fill="freeze"/></circle>`);
-        arcIdx++;
-      });
-    });
-    const paths = pathList.join('');
-    const zh = '四季游文旅集团'.split('').map((c,i) => `<span style="animation-delay:${1080+i*65}ms">${c}</span>`).join('');
-    const d = document.createElement('div');
-    d.className = 'intro-splash intro-daily'; d.setAttribute('aria-hidden','true');
-    d.innerHTML = `<div class="intro-stage">
-        <div class="intro-logo-wrap">
-          <svg class="intro-draw" viewBox="200 60 1140 1215" aria-hidden="true">${paths}</svg>
-          <img class="intro-official" src="img/logo-official-alpha.webp" alt="">
-        </div>
-        <div class="intro-name">${zh}</div>
-        <div class="intro-en">ZHEJIANG SIJIYOU CULTURE &amp; TOURISM GROUP</div>
-        <div class="intro-line"><i></i></div>
-        <div class="intro-skip">${T('轻触跳过','Tap to skip')}</div>
-      </div>`;
-    document.body.appendChild(d);
-    document.body.classList.add('intro-playing');
-    let finished = false; const timers = [];
-    const cleanup = () => {
-      timers.forEach(clearTimeout);
-      document.removeEventListener('pointerdown', skip, true);
-      document.removeEventListener('keydown', skip, true);
-      d.remove(); document.body.classList.remove('intro-playing');
-    };
-    const finish = (fly) => {
-      if (finished) return; finished = true;
-      const stage = d.querySelector('.intro-stage');
-      const target = document.querySelector('.brand-logo');
-      if (fly && target && stage.animate) {
-        const r = stage.getBoundingClientRect(), t = target.getBoundingClientRect();
-        const dx = t.left + t.width/2 - (r.left + r.width/2);
-        const dy = t.top + t.height/2 - (r.top + r.height/2);
-        const sc = Math.max(.12, t.width / r.width);
-        stage.animate([
-          { transform:'translate(0,0) scale(1)', opacity:1 },
-          { transform:`translate(${dx}px,${dy}px) scale(${sc})`, opacity:.15 }
-        ], { duration:620, easing:'cubic-bezier(.6,0,.25,1)', fill:'forwards' });
-        d.classList.add('out');
-        document.body.classList.add('intro-reveal');
-        timers.push(setTimeout(() => { cleanup(); document.body.classList.remove('intro-reveal'); }, 660));
-      } else {
-        d.classList.add('out');
-        timers.push(setTimeout(cleanup, 260));
-      }
-    };
-    const skip = () => finish(false);
-    document.addEventListener('pointerdown', skip, true);
-    document.addEventListener('keydown', skip, true);
-    timers.push(setTimeout(() => finish(true), 2280));
-  }
-  /* 轻视差：Hero 图与集团图随滚动微移 */
-  let parTick = false;
-  window.addEventListener('scroll', () => {
-    if (parTick || REDUCED()) return; parTick = true;
-    requestAnimationFrame(() => { parTick = false; const y = window.scrollY;
-      document.querySelectorAll('.hero-slide.active').forEach(el => { if (y < window.innerHeight) el.style.translate = `0 ${y * .18}px`; });
-      document.querySelectorAll('.about-visual img,.brand-hero img').forEach(img => {
-        const r = img.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < window.innerHeight) img.style.translate = `0 ${(r.top + r.height/2 - window.innerHeight/2) * -.04}px`;
-      });
-    });
-  }, { passive: true });
-
-  /* ---------- 语言切换 / 底部栏 / 页眉文案 ---------- */
-  const BOTTOM_EN = { '#home': 'Home', '#business': 'Business', '#cooperation': 'Partner', '#contact': 'Contact' };
-  const BOTTOM_ZH = { '#home': '首页', '#business': '业务', '#cooperation': '合作', '#contact': '联系' };
-  function applyLangChrome() {
-    document.documentElement.lang = EN() ? 'en' : 'zh-CN';
-    document.querySelectorAll('.bottom-bar a').forEach(a => {
-      const h = a.getAttribute('href');
-      const label = EN() ? BOTTOM_EN[h] : BOTTOM_ZH[h];
-      if (label && a.lastChild) a.lastChild.textContent = label;
-    });
-    const bb = document.querySelector('.bottom-bar');
-    if (bb) bb.setAttribute('aria-label', T('快捷导航', 'Quick navigation'));
-    const nav = document.getElementById('nav');
-    if (nav) nav.setAttribute('aria-label', T('主导航', 'Main navigation'));
-    const brand = document.querySelector('.brand');
-    if (brand) brand.setAttribute('aria-label', T('四季游文旅集团首页', 'Sijiyou Group home'));
-    const md = document.querySelector('meta[name="description"]');
-    if (md) md.setAttribute('content', EN()
-      ? 'Founded in 2013 and headquartered in Ningbo, Zhejiang, Zhejiang Sijiyou Culture & Tourism Group is a fully integrated tourism group spanning investment, design and operations, all-for-one tourism planning, destination services and travel product wholesale.'
-      : '四季游文旅集团成立于2013年，总部位于浙江宁波，涵盖产业投资设计运营、全域旅游规划设计、目的地接待及旅游资源产品批发的一体化全生态链文旅集团。');
-    document.querySelectorAll('.lang-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.lang === LANG);
-      b.setAttribute('aria-pressed', String(b.dataset.lang === LANG));
-    });
-    renderQuickContact();
-    const top = document.getElementById('toTop');
-    if (top) top.setAttribute('aria-label', T('回到顶部', 'Back to top'));
-  }
-  function renderQuickContact() {
-    let qc = document.getElementById('quickContact');
-    const open = qc && qc.classList.contains('open');
-    if (!qc) { qc = document.createElement('div'); qc.id = 'quickContact'; qc.className = 'quick-contact'; document.body.appendChild(qc); }
-    qc.innerHTML = `
-      <div class="qc-actions" role="group" aria-label="${T('快捷联系','Quick contact')}">
-        <a class="qc-item" href="${C.contact.customerService}" target="_blank" rel="noopener"><span>${T('在线客服','Customer service')}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg></i></a>
-        <a class="qc-item" href="${telHref(C.contact.tel)}"><span>${T('拨打电话','Call us')}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h4l1.5 4.5L8 10.5a13 13 0 0 0 5.5 5.5l2-2.5L20 15v4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/></svg></i></a>
-        <a class="qc-item" href="${mailHref()}"><span>${T('发送邮件','Email us')}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></i></a>
-      </div>
-      <button type="button" class="qc-main" aria-expanded="${open ? 'true' : 'false'}" aria-label="${T('快捷联系：客服、电话、邮箱','Quick contact: service, phone, email')}">
-        <span class="cs-dot" aria-hidden="true"></span>${T('联系','Contact')}
-      </button>`;
-    qc.classList.toggle('open', !!open);
-    qc.querySelector('.qc-main').addEventListener('click', () => {
-      const now = qc.classList.toggle('open');
-      qc.querySelector('.qc-main').setAttribute('aria-expanded', String(now));
-    });
-  }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { const qc = document.getElementById('quickContact'); if (qc) { qc.classList.remove('open'); const b = qc.querySelector('.qc-main'); if (b) b.setAttribute('aria-expanded','false'); } } });
-  function setLang(lang) {
-    if (lang === LANG) return;
-    LANG = lang;
-    try { localStorage.setItem('sijiyou-lang', LANG); } catch (e) {}
-    const y = window.scrollY;
-    applyLangChrome(); renderNav(); renderFooter(); render();
-    window.scrollTo(0, y);
-  }
-  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
-
-  /* ---------- 图片淡入（加载完成才显形，避免半图/抖动） ---------- */
-  function hookImages() {
-    document.documentElement.classList.add('js-img');
-    app.querySelectorAll('img[loading="lazy"]').forEach(img => {
-      if (img.complete && img.naturalWidth) img.classList.add('loaded');
-      else {
-        img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
-        img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
-      }
-    });
-    setTimeout(() => app.querySelectorAll('img[loading="lazy"]:not(.loaded)').forEach(i => i.classList.add('loaded')), 1600);
-  }
-
-  /* ---------- 滚动头部 + 进度条 + 回到顶部 ---------- */
-  const progress = document.getElementById('scrollProgress');
-  const toTop = document.getElementById('toTop');
-  if (toTop) toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  let scrollTick = false;
-  window.addEventListener('scroll', () => {
-    header.classList.toggle('scrolled', window.scrollY > 40);
-    if (scrollTick) return; scrollTick = true;
-    requestAnimationFrame(() => {
-      scrollTick = false;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (progress) progress.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
-      if (toTop) toTop.classList.toggle('show', window.scrollY > 640);
-    });
-  }, { passive: true });
+  /* ---------- 滚动头部 ---------- */
+  window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 40));
 
   /* 内容加载：若同目录存在 content.json（后台发布产物），覆盖内置 content.js */
-  const start = () => { applySeason(); applyLangChrome(); renderNav(); renderFooter(); render(); window.addEventListener('hashchange', render); };
-  // 先用内置 content 立即渲染（不等 content.json 的往返/404），后台覆盖到达后再无刷新重渲染
-  start();
-  if (window.fetch) fetch('content.json', { cache: 'no-store' })
+  const start = () => { renderNav(); renderFooter(); render(); window.addEventListener('hashchange', render); };
+  fetch('content.json', { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
-    .then(j => { if (j && j.brand) { Object.keys(j).forEach(k => { window.SITE_CONTENT[k] = j[k]; });
-      const y = window.scrollY; renderNav(); renderFooter(); render(); window.scrollTo(0, y); } })
-    .catch(() => {});
-  // Service Worker：重复访问秒开；版本随发布递增，旧缓存自动清（见 sw.js）
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  }
+    .then(j => { if (j && j.brand) Object.keys(j).forEach(k => { window.SITE_CONTENT[k] = j[k]; }); })
+    .catch(() => {})
+    .finally(start);
 
   /* ---------- 后台入口：长按 logo 3 秒 → 登录页（仅内部知道） ---------- */
   const ADMIN_LOGIN = 'https://admin.4strip.com/';
