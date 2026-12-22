@@ -35,11 +35,11 @@ window.SITE_CONTENT = {
       sub: [
         { label: "同业服务", href: "#brand?id=tongye" },
         { label: "目的地接待", href: "#brand?id=mudidi" },
-        { label: "创新品牌", href: "#brand?id=chuangxin", logo: "img/brand-company.webp" },
+        { label: "创新品牌", href: "#brand?id=chuangxin", logo: "img/brand-chuangxin-v1.webp" },
         { label: "亲子品牌", href: "#brand?id=qinzi", logo: "img/brand-sijidou.webp" },
         { label: "青年品牌", href: "#brand?id=qinnian", logo: "img/brand-qingyu.webp" },
-        { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji-v2.webp" },
-        { label: "TGO部门", href: "#brand?id=tgo", logo: "img/brand-company.webp" }
+        { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji-v3.webp" },
+        { label: "TGO部门", href: "#brand?id=tgo", logo: "img/brand-tgo-v1.webp" }
       ]
     },
     {
@@ -133,6 +133,7 @@ window.SITE_CONTENT = {
     },
     {
       id: "chuangxin", tier: "brand", name: "创新品牌", en: "INNOVATION",
+      logo: "img/brand-chuangxin-v1.webp",
       desc: "四季行迹",
       detail: "以体验为导向，打造有温度的旅游产品与目的地运营。",
       img: "img/c433245db3.webp"
@@ -155,7 +156,7 @@ window.SITE_CONTENT = {
     },
     {
       id: "leling", tier: "brand", name: "乐龄品牌", en: "GOLDEN YEARS",
-      logo: "img/brand-laoyouji-v2.webp",
+      logo: "img/brand-laoyouji-v3.webp",
       desc: "老友记",
       detail: "老友记，老好玩儿——为乐龄朋友打造的高品质兴趣旅行俱乐部。",
       img: "img/ccaf860628.webp",
@@ -183,6 +184,7 @@ window.SITE_CONTENT = {
     },
     {
       id: "tgo", tier: "unit", name: "TGO部门", en: "TGO",
+      logo: "img/brand-tgo-v1.webp",
       desc: "四季导行家",
       detail: "Travel Genial Organizer，文旅产业链跨角色执行节点。",
       img: "img/e13703cf15-opt.webp"
