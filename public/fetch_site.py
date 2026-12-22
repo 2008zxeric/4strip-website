@@ -19,12 +19,26 @@ def fetch(rel, cache_bust=False):
     data = urllib.request.urlopen(url, timeout=60).read()
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'wb') as f:
+    tmp = path + '.part'
+    with open(tmp, 'wb') as f:
         f.write(data)
+    os.replace(tmp, path)  # 原子替换：中途断连不会留下半截文件
     return len(data)
 
+def fetch_main(rel):
+    # 境内到 GitHub Pages 偶发 ConnectionReset：主文件必须重试到成功
+    last_err = None
+    for attempt in range(6):
+        try:
+            return fetch(rel, cache_bust=True)
+        except Exception as e:
+            last_err = e
+            print('main retry', rel, attempt + 1, e, flush=True)
+            time.sleep(2 + attempt * 2)
+    raise last_err
+
 for rel in MAIN:
-    print('main', rel, fetch(rel, cache_bust=True), flush=True)
+    print('main', rel, fetch_main(rel), flush=True)
 
 with open(ROOT + '/img/mapping.json', encoding='utf-8') as f:
     mapping = json.load(f)
