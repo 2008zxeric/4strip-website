@@ -152,7 +152,6 @@
  "henry/f74f450090-opt": "/img/f74f450090-opt.webp",
  "henry/370eeb56ac-opt": "/img/370eeb56ac-opt.webp",
  "henry/e13703cf15-opt": "/img/e13703cf15-opt.webp",
- "henry/logo-official": "/img/logo-official2.webp",
  "henry/hero-eric-sea-1600": "/img/hero-eric-sea-1600.webp",
  "henry/hero-eric-sea-900": "/img/hero-eric-sea-900.webp",
  "henry/hero-eric-glacier-1600": "/img/hero-eric-glacier-1600.webp",
@@ -185,5 +184,6 @@
  "henry/partner-18": "/img/partner-18.webp",
  "henry/partner-19": "/img/partner-19.webp",
  "henry/partner-20": "/img/partner-20.webp",
- "henry/partner-21": "/img/partner-21.webp"
+ "henry/partner-21": "/img/partner-21.webp",
+ "henry/logo-official-alpha": "/img/logo-official-alpha.webp"
 }
