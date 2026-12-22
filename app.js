@@ -36,7 +36,7 @@
       }
       return `<li class="nav-item has-sub">
         <a href="${n.href}" class="sub-toggle">${esc(n.label)}<i class="caret"></i></a>
-        <ul class="submenu">${n.sub.map(s => `<li><a href="${s.href}">${esc(s.label)}</a></li>`).join('')}</ul>
+        <ul class="submenu">${n.sub.map(s => `<li><a href="${s.href}">${s.logo ? `<img class="sub-logo" src="${esc(s.logo)}" alt="" width="20" height="20">` : ''}${esc(s.label)}</a></li>`).join('')}</ul>
       </li>`;
     }).join('');
 
