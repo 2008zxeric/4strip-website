@@ -257,9 +257,15 @@
         const attr = n.ext ? ' target="_blank" rel="noopener" class="ext"' : '';
         return `<li class="nav-item"><a href="${n.href}"${attr}>${esc(navText(n))}${n.ext ? '<i class="ext-mark">↗</i>' : ''}</a></li>`;
       }
+      const subPalette = ['#0566A8', '#B23A5E', '#6E8F4E', '#8A6D3B', '#0A8AC0', '#B5502A', '#5B6ABF'];
       return `<li class="nav-item has-sub">
         <a href="${n.href}" class="sub-toggle">${esc(navText(n))}<i class="caret"></i></a>
-        <ul class="submenu">${n.sub.map(s => `<li><a href="${s.href}">${s.logo ? `<img class="sub-logo" src="${esc(s.logo)}" alt="" width="20" height="20">` : ''}${esc(navText(s))}</a></li>`).join('')}</ul>
+        <ul class="submenu"><span class="sub-drop" aria-hidden="true"></span>${n.sub.map((s, i) => {
+          const bid = (String(s.href).match(/[?&]id=([\w-]+)/) || [])[1];
+          const menuAccent = { chuangxin: '#1F9E8E' }; // 与亲子绿区分
+          const accent = (bid && (menuAccent[bid] || (BRAND_ENTRANCES[bid] && BRAND_ENTRANCES[bid].accent))) || subPalette[i % subPalette.length];
+          return `<li style="--sub-accent:${accent}"><a href="${s.href}"><span class="sub-dot" aria-hidden="true"></span>${s.logo ? `<img class="sub-logo" src="${esc(s.logo)}" alt="" width="20" height="20">` : ''}<span class="sub-label">${esc(navText(s))}</span><span class="sub-arrow" aria-hidden="true">›</span></a></li>`;
+        }).join('')}</ul>
       </li>`;
     }).join('');
 
@@ -287,6 +293,27 @@
         t.classList.remove('active'); t.setAttribute('aria-expanded', 'false');
       }
     }));
+
+    /* 下拉水滴：液态胶囊在菜单项间平滑滑动跟随 hover/焦点/当前项 */
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    nav.querySelectorAll('.submenu').forEach(menu => {
+      const drop = menu.querySelector('.sub-drop'); if (!drop) return;
+      const move = (a) => {
+        if (!a) { drop.classList.remove('on'); return; }
+        const li = a.parentElement;
+        drop.style.height = a.offsetHeight + 'px';
+        drop.style.transform = `translateY(${li.offsetTop}px)`;
+        drop.style.setProperty('--drop-accent', li.style.getPropertyValue('--sub-accent') || '#0A8AC0');
+        if (!drop.classList.contains('on')) { drop.classList.add('on'); return; }
+        if (!reduced) { drop.classList.remove('stretch'); void drop.offsetWidth; drop.classList.add('stretch'); }
+      };
+      menu.querySelectorAll('a').forEach(a => {
+        a.addEventListener('mouseenter', () => move(a));
+        a.addEventListener('focus', () => move(a));
+      });
+      menu.addEventListener('mouseleave', () => move(menu.querySelector('a.active')));
+      menu.addEventListener('focusout', (e) => { if (!menu.contains(e.relatedTarget)) move(menu.querySelector('a.active')); });
+    });
   }
 
   /* ---------- 页脚 ---------- */
