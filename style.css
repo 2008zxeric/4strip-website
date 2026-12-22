@@ -1694,3 +1694,46 @@ a,button{-webkit-tap-highlight-color:rgba(10,138,192,.15)}
 /* 打印友好 */
 @media print{.site-header,.bottom-bar,.to-top,.float-contact,.scroll-progress{display:none!important}body{background:#fff}}
 @media(prefers-reduced-motion:reduce){.hero-dots button.active::after{animation:none;transform:scaleX(1)}.book-modal{animation:none}}
+
+/* ===== v8.5 动画+标签设计系统 2026-12-22 (ui-ux-pro-max参考: 动效克制/reduced-motion) ===== */
+/* 标签统一系统: 玻璃胶囊+品牌描边+金点 */
+.case-tag,.tour-tag,.pt-tag,.badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s}
+.case-tag::before,.tour-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#B23A5E,#BFA05F);flex:none}
+.tour-tag{background:rgba(255,255,255,.72);border:1px solid rgba(10,138,192,.22);color:var(--navy);padding:5px 13px;box-shadow:0 4px 14px -6px rgba(7,36,62,.25)}
+@media(hover:hover){.tour-tag:hover,.pt-tag:hover{transform:translateY(-2px);box-shadow:0 10px 22px -10px rgba(7,36,62,.4);border-color:rgba(191,160,95,.65)}}
+.badge{background:rgba(8,30,51,.55);border:1px solid rgba(228,200,138,.45);color:#F3E3BC;padding:7px 16px;letter-spacing:.14em;font-size:12.5px}
+/* 编号标签: 章节序号红金印章 */
+.sec-head .idx{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:22px;padding:0 8px;margin-right:10px;border-radius:999px;background:linear-gradient(120deg,#B23A5E,#8E2A4E);color:#fff;font-size:11px;letter-spacing:.12em;box-shadow:0 6px 16px -6px rgba(178,58,94,.7);vertical-align:2px}
+/* 状态筹标签 */
+.pt-eyebrow em,.be-eyebrow em{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(191,160,95,.6);border-radius:999px;padding:3px 12px;font-style:normal;color:var(--gold,#BFA05F);background:rgba(191,160,95,.08)}
+/* 品牌线流光: 章节bar入场生长+流光扫过一次 */
+.sec-head .bar{position:relative;overflow:hidden;transform-origin:left}
+.js-rv .sec-head.rv .bar{transform:scaleX(0)}
+.js-rv .sec-head.rv.in .bar{transform:scaleX(1);transition:transform .9s cubic-bezier(.22,1,.36,1) .25s}
+.sec-head .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%);transform:translateX(-130%)}
+.js-rv .sec-head.rv.in .bar::after{animation:barSheen 1.4s ease .7s 1}
+@keyframes barSheen{to{transform:translateX(130%)}}
+/* 卡片交错浮现加强: 模糊到清晰 */
+.js-rv .rv{filter:blur(6px)}
+.js-rv .rv.in{filter:none;transition:opacity .85s ease,transform .85s cubic-bezier(.22,.8,.3,1),filter .85s ease}
+/* 按钮光泽扫过 */
+.btn,.btn-book,.link-more{position:relative;overflow:hidden}
+.btn::after,.btn-book::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);transition:left .65s ease;pointer-events:none}
+@media(hover:hover){.btn:hover::after,.btn-book:hover::after{left:120%}}
+/* 数字渐变+下划金线生长 */
+.stat .num{background:linear-gradient(120deg,var(--navy,#0E3355),#0A8AC0 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat{position:relative}
+.stat::after{content:"";position:absolute;left:50%;bottom:6px;width:34px;height:2px;border-radius:2px;background:linear-gradient(90deg,#B23A5E,#BFA05F,#0A8AC0);transform:translateX(-50%) scaleX(0);transition:transform .8s cubic-bezier(.22,1,.36,1) .3s}
+.rv.in .stat::after,.stat.rv.in::after{transform:translateX(-50%) scaleX(1)}
+/* 菜单项交错入场 */
+.submenu a{animation:subIn .45s cubic-bezier(.22,1,.36,1) both}
+.submenu a:nth-child(2){animation-delay:.05s}.submenu a:nth-child(3){animation-delay:.1s}.submenu a:nth-child(4){animation-delay:.15s}.submenu a:nth-child(5){animation-delay:.2s}.submenu a:nth-child(6){animation-delay:.25s}.submenu a:nth-child(7){animation-delay:.3s}
+@keyframes subIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 伙伴卡悬停金描边 */
+@media(hover:hover){.partner-card:hover{border-color:rgba(191,160,95,.7);transform:translateY(-4px)}}
+/* Hero眉题字距呼吸入场 */
+.hero-eyebrow{animation:eyebrowIn 1.6s cubic-bezier(.22,1,.36,1) both}
+@keyframes eyebrowIn{from{opacity:0;letter-spacing:.6em}to{opacity:1}}
+/* 页脚标签一致 */
+.site-footer .foot-tag,.site-footer .tag{display:inline-flex;border:1px solid rgba(228,200,138,.4);border-radius:999px;padding:4px 12px;color:#E8CF9A}
+@media(prefers-reduced-motion:reduce){.js-rv .rv{filter:none}.sec-head .bar::after,.hero-eyebrow,.submenu a{animation:none}.btn::after,.btn-book::after{display:none}.case-tag,.tour-tag,.pt-tag{transition:none}}
