@@ -11,6 +11,7 @@ os.makedirs(ROOT + '/img', exist_ok=True)
 MAIN = ['index.html', 'content.js', 'app.js', 'style.css', 'sw.js',
         'img/logo.svg', 'img/logo-white.webp', 'img/logo-color.png',
         'img/favicon.png', 'img/apple-touch-icon.png',
+        'img/brand-company.webp', 'img/brand-laoyouji.webp',
         'img/mapping.json']
 STAMP = str(os.getpid())
 

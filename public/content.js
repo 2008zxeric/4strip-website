@@ -35,11 +35,11 @@ window.SITE_CONTENT = {
       sub: [
         { label: "同业服务", href: "#brand?id=tongye" },
         { label: "目的地接待", href: "#brand?id=mudidi" },
-        { label: "创新品牌", href: "#brand?id=chuangxin" },
-        { label: "亲子品牌", href: "#brand?id=qinzi" },
-        { label: "青年品牌", href: "#brand?id=qinnian" },
-        { label: "乐龄品牌", href: "#brand?id=leling" },
-        { label: "TGO部门", href: "#brand?id=tgo" }
+        { label: "创新品牌", href: "#brand?id=chuangxin", logo: "img/brand-company.webp" },
+        { label: "亲子品牌", href: "#brand?id=qinzi", logo: "img/brand-company.webp" },
+        { label: "青年品牌", href: "#brand?id=qinnian", logo: "img/brand-company.webp" },
+        { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji.webp" },
+        { label: "TGO部门", href: "#brand?id=tgo", logo: "img/brand-company.webp" }
       ]
     },
     {
