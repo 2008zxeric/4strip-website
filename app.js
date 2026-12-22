@@ -1251,7 +1251,7 @@
     d.innerHTML = `<div class="intro-stage">
         <div class="intro-logo-wrap">
           <svg class="intro-draw" viewBox="200 60 1140 1215" aria-hidden="true">${paths}</svg>
-          <img class="intro-official" src="img/logo-official2.webp" alt="">
+          <img class="intro-official" src="img/logo-official-alpha.webp" alt="">
         </div>
         <div class="intro-name">${zh}</div>
         <div class="intro-en">ZHEJIANG SIJIYOU CULTURE &amp; TOURISM GROUP</div>
