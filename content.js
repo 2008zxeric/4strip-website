@@ -38,7 +38,7 @@ window.SITE_CONTENT = {
         { label: "创新品牌", href: "#brand?id=chuangxin", logo: "img/brand-company.webp" },
         { label: "亲子品牌", href: "#brand?id=qinzi", logo: "img/brand-sijidou.webp" },
         { label: "青年品牌", href: "#brand?id=qinnian", logo: "img/brand-qingyu.webp" },
-        { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji.webp" },
+        { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji-v2.webp" },
         { label: "TGO部门", href: "#brand?id=tgo", logo: "img/brand-company.webp" }
       ]
     },
@@ -84,7 +84,7 @@ window.SITE_CONTENT = {
     introImage: "img/about-sea-group-opt.webp",
     lead: "四季游文旅集团成立于2013年，总部坐落于浙江宁波，历经十余年发展，现已成长为涵盖产业投资设计运营、全域旅游规划设计、目的地接待及旅游资源产品批发的一体化全生态链文旅集团。",
     body: "目前集团拥有近200名员工，设有贵州、四川分公司，荣获浙江省四星级旅行社、浙江省百强旅行社等多项荣誉。我们的愿景是「做百年文旅品牌」，致力于用温暖的服务陪伴每一段旅程。",
-    brandMatrix: "集团旗下拥有多元品牌矩阵：番小茄亲子旅行、青遇青年社交旅行、私享家高定旅行、老友记俱乐部等；同时拥有四季环旅出境旅游批发品牌及以成都为港口的西南入境旅游接待品牌 4Strip，以满足不同客户的多样化需求，精准服务旅游行业细分市场。",
+    brandMatrix: "集团旗下拥有多元品牌矩阵：四季豆亲子、青遇青年社交旅行、私享家高定旅行、老友记俱乐部等；同时拥有四季环旅出境旅游批发品牌及以成都为港口的西南入境旅游接待品牌 4Strip，以满足不同客户的多样化需求，精准服务旅游行业细分市场。",
     philosophy: "公司秉持「以人为本，为社会创造价值」的经营理念，通过数字化与智能化管理，为客户提供标准化与个性化并行的高品质服务。凭借专业团队与创新思维，四季游将持续引领文旅行业潮流，实现更高的价值。",
     stats: [
       { num: "2013", label: "创立于浙江宁波" },
@@ -97,7 +97,7 @@ window.SITE_CONTENT = {
       { year: "2017", text: "贵州四季游成立" },
       { year: "2019", text: "公司营收突破亿元" },
       { year: "2021", text: "启程（私享家）/ 星期五行走课堂 / 宁波50强旅行社" },
-      { year: "2022", text: "番小茄亲子 / 老友记 / 青遇 / 四川四季游成立，总部评为四星旅行社" },
+      { year: "2022", text: "四季豆亲子 / 老友记 / 青遇 / 四川四季游成立，总部评为四星旅行社" },
       { year: "2023", text: "成立TGO部门，评选为浙江省百强、浙江省新锐旅行社" },
       { year: "2024", text: "鄞州区十佳优秀旅行社、九元航空最佳合作商" },
       { year: "2025", text: "正式成立集团公司、获「宁波文旅推荐官」与「文旅焕新奖」" },
@@ -113,7 +113,7 @@ window.SITE_CONTENT = {
       { group: "总部", items: ["浙江四季游文旅集团（宁波总部）"] },
       { group: "分公司", items: ["贵州四季游", "四川四季游", "浙江四季游"] },
       { group: "业务中心", items: ["同业服务中心", "目的地接待中心", "入境业务部 4Strip", "TGO 四季导行家"] },
-      { group: "品牌矩阵", items: ["番小茄亲子旅行", "星期五行走课堂", "青遇青年社交旅行", "老友记俱乐部", "私享家高定旅行", "四季环旅", "四季行迹"] }
+      { group: "品牌矩阵", items: ["四季豆亲子", "星期五行走课堂", "青遇青年社交旅行", "老友记俱乐部", "私享家高定旅行", "四季环旅", "四季行迹"] }
     ]
   },
 
@@ -140,7 +140,7 @@ window.SITE_CONTENT = {
     {
       id: "qinzi", tier: "brand", name: "亲子品牌", en: "FAMILY",
       logo: "img/brand-sijidou.webp",
-      desc: "番小茄 · 星期五行走课堂",
+      desc: "四季豆亲子 · 星期五行走课堂",
       detail: "跟着课本去旅行，在行走中打开孩子的世界。",
       img: "img/babcb93c80-opt.webp",
       products: [],
@@ -155,7 +155,7 @@ window.SITE_CONTENT = {
     },
     {
       id: "leling", tier: "brand", name: "乐龄品牌", en: "GOLDEN YEARS",
-      logo: "img/brand-laoyouji.webp",
+      logo: "img/brand-laoyouji-v2.webp",
       desc: "老友记",
       detail: "老友记，老好玩儿——为乐龄朋友打造的高品质兴趣旅行俱乐部。",
       img: "img/ccaf860628.webp",
@@ -259,7 +259,7 @@ window.SITE_CONTENT = {
       { title: "四季游春日盛典：共庆生日，共铸辉煌", url: "https://mp.weixin.qq.com/s/N5rL-gYwRvY8RHcZv_hIRg" }
     ],
     charity: [
-      { title: "四季游旗下番小茄 & 星期五带着公益课进社区啦", url: "https://mp.weixin.qq.com/s/yP0FHnA26sdT9eGh-l1cFQ" }
+      { title: "四季游旗下四季豆亲子 & 星期五带着公益课进社区啦", url: "https://mp.weixin.qq.com/s/yP0FHnA26sdT9eGh-l1cFQ" }
     ]
   },
 
@@ -320,7 +320,7 @@ window.SITE_CONTENT = {
           "因不可抗力、网络故障、第三方服务中断等导致的服务中断或数据损失，本公司将在合理范围内协助处理，但不承担由此产生的间接损失。"
         ] },
         { h: "四、商标与标识", p: [
-          "「四季游」「番小茄」「青遇」「老友记」「四季环旅」「4Strip」「TGO」等名称与标识为本公司或关联主体所有，未经许可不得使用。"
+          "「四季游」「四季豆亲子」「青遇」「老友记」「四季环旅」「4Strip」「TGO」等名称与标识为本公司或关联主体所有，未经许可不得使用。"
         ] },
         { h: "五、声明更新与解释", p: [
           "本公司有权根据法律法规或业务需要更新本声明，更新后在本网站公布即生效。",
@@ -445,8 +445,8 @@ window.SITE_CONTENT = {
       ]
     },
     qinzi: {
-      banner: "img/7723d0c31b.webp",
-      lead: "“番小茄”亲子游，隶属于浙江四季游文旅集团。遛娃从未如此轻松！星期五行走课堂，把课堂搬进自然与城市。",
+      banner: "img/43b9000c6b.webp",
+      lead: "“四季豆亲子”隶属于浙江四季游文旅集团。遛娃从未如此轻松！星期五行走课堂，把课堂搬进自然与城市。",
       sections: [
         { h: "品牌主张", list: [
           "品牌理念：要让每一个家庭都能享受到最美好的旅行，打造一个属于父母和孩子们共同分享的旅行体验",
