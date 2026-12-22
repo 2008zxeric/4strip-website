@@ -105,9 +105,9 @@
     chuangxin:{ name: '四季行迹独立入口', nameEn: 'Sijiyou Trails Portal',
                 slogan: '每一季，都有一个世界', sloganEn: 'Every season holds a world',
                 qr: '', link: '', status: 'soon', accent: '#6E8F4E' },
-    qinzi:    { name: '番小茄独立入口', nameEn: 'Little Tomato Portal',
+    qinzi:    { name: '四季豆亲子', nameEn: 'Beans Journey',
                 slogan: '带上课本去旅行', sloganEn: 'Travel with the textbook',
-                qr: '', link: '', status: 'soon', accent: '#C05A3C' },
+                qr: 'img/qr-sijidou.webp', link: '', status: 'live', accent: '#6E8F4E' },
     qinnian:  { name: '青遇独立入口', nameEn: 'Qingyu Portal',
                 slogan: '好玩，才好遇见', sloganEn: 'Fun is better together',
                 qr: '', link: '', status: 'soon', accent: '#0566A8' },
@@ -134,7 +134,7 @@
          </span>`;
     const action = e.link
       ? `<button type="button" class="btn be-btn" data-mini-link="${esc(e.link)}">${T('打开小程序', 'Open Mini Program')} <i aria-hidden="true">→</i></button>`
-      : `<span class="btn be-btn is-disabled" aria-disabled="true">${T('入口筹备中', 'Coming Soon')}</span>`;
+      : (live ? '' : `<span class="btn be-btn is-disabled" aria-disabled="true">${T('入口筹备中', 'Coming Soon')}</span>`);
     return `<aside class="brand-entrance rv${e.featured ? ' is-featured' : ''}${live ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#C8A45C')}" aria-label="${esc(name)}">
         <div class="be-copy">
           <div class="be-eyebrow"><span>${T('官方入口', 'Official Entrance')}</span><em>${T('微信小程序', 'WeChat Mini Program')}</em></div>

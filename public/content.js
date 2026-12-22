@@ -144,7 +144,7 @@ window.SITE_CONTENT = {
       detail: "跟着课本去旅行，在行走中打开孩子的世界。",
       img: "img/babcb93c80-opt.webp",
       products: [],
-      weapp: { name: "番小茄", appId: "", ghId: "" }
+      weapp: { name: "四季豆亲子", appId: "", ghId: "" }
     },
     {
       id: "qinnian", tier: "brand", name: "青年品牌", en: "YOUTH",
