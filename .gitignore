@@ -17,3 +17,8 @@
 # 后台发布产物（运行时生成，不入库）
 public/content.json
 public/img/uploads/
+
+# 环境变量（绝不上库）
+.env
+.env.*
+!.env.example
