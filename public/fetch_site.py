@@ -40,6 +40,10 @@ def fetch_main(rel):
 for rel in MAIN:
     print('main', rel, fetch_main(rel), flush=True)
 
+# 占位：content.json 是后台发布产物，服务器上已有就绝不覆盖；缺失时补一份空 JSON 消除首页 404
+if not os.path.isfile(ROOT + '/content.json'):
+    print('main content.json', fetch_main('content.json'), '(空占位)', flush=True)
+
 with open(ROOT + '/img/mapping.json', encoding='utf-8') as f:
     mapping = json.load(f)
 images = sorted(set(mapping.values()))
