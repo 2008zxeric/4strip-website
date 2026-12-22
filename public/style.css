@@ -90,7 +90,7 @@ ul{list-style:none}
 .hero-slide.active{opacity:1;animation:kenburns 8s ease-out forwards}
 @keyframes kenburns{from{transform:scale(1.09)}to{transform:scale(1)}}
 .hero-slide::after{content:"";position:absolute;inset:0;background:
-  linear-gradient(96deg,rgba(8,30,51,.82) 0%,rgba(8,30,51,.5) 46%,rgba(8,30,51,.1) 78%),
+  linear-gradient(96deg,rgba(8,30,51,.88) 0%,rgba(8,30,51,.58) 46%,rgba(8,30,51,.16) 78%),
   linear-gradient(0deg,rgba(8,30,51,.72) 0%,rgba(8,30,51,0) 34%)}
 .hero-inner{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:150px 28px 170px;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;color:#fff}
 .hero-eyebrow{display:flex;align-items:center;gap:14px;font-size:12px;letter-spacing:5px;color:var(--gold-light);margin-bottom:26px;font-weight:600}

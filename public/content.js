@@ -70,9 +70,9 @@ window.SITE_CONTENT = {
 
   // 首页 Hero（大图轮播）
   hero: [
-    { img: "img/hero-eric-sea2-1600.webp", lqip: "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwBACdASoYAA8APrVInkmnJCKhMAgA4BaJbACdMoR3IsBxUYDnbnkXuDvhLrQ0aPgA94YprJtTZQJUWfeqDN9BilHp7uArl/waj5uD0O5w7++YZgegLf8cRf7OePb2Ir4J1+HXrXwDpKhmmzyDHryZRBE/a3VGJBfg0VBjv4PmG6d/dWNtj7Rsf9+aWS9+9rgsAiP3HpUDabif4M7+Qq+UkvwY6eriz4oe9qq8nwAAAA==", title: "山海之间 · 四季皆游", sub: "用温暖陪伴每一段旅程" },
-    { img: "img/hero-eric-glacier2-1600.webp", lqip: "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAAAwBACdASoYAA8APrVKnkonJCKhsAgA4BaJZQC7AB7BKwQpWsZ4CGsWkwAA/uGQ2SvoxM5JMdJsqi3t3ILMK2ea2UqY9IexGmaBdoneLuKlX2K4gsC00bOBpla+mMD0XteajKP6VNwEQtLfYOvpUOIwJcYMdEepmMCc+GZM5f7TKy+L3dLJqAAA", title: "全域旅游 · 目的地接待", sub: "贵州 · 四川 · 浙江 · 入境业务部" },
-    { img: "img/hero-eric-field2-1600.webp", lqip: "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABQBACdASoYAA8APrVInkmnJCKhMAgA4BaJbACdEf/gPI3mrce5kA3pl5eAAP7fpJvSTfwYZNcbyQQF8EIhYMjxPo6aBosgR/v92681wvX4Z9SDW0fwOJwv76EOJnVH55jbxDfWRXp2ZUW8ZJWS9xVmerKVj7zZ+S+r2hQLAwERDL2mEFP1WiE3oiwHXcLA7AnEcnI9TyJAAkAA", title: "多元品牌 · 创新未来", sub: "亲子 · 青年 · 乐龄 · 出境 · 入境 全栈品牌矩阵" }
+    { img: "img/hero-sea-b2-1600.webp", lqip: "data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAACQBQCdASoYAA8APrVInkmnJCKhMAgA4BaJbACdIE36z5/8WtK7S3xqkOj329c/aRbPYHUpAAD+VbzVyGO+/71XwyVM0fbwiklXqzdt5rGmK0Of35JVzxBuatwnXPCKmblr03rTNrvVbtXtVty8j5cxNDkaBv/Om8ibufU42zWAhHRz2cttrwm/ldGpWkOejFCSx95EbS5Z38CQoKlWXLzyjsNDdMUOR7/RVOW/zKZmVG9i2d15c709oQAAAA==", title: "山海之间 · 四季皆游", sub: "用温暖陪伴每一段旅程" },
+    { img: "img/hero-mountain-b2-1600.webp", lqip: "data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAADQBACdASoYAA8APrVInkmnJCKhMAgA4BaJZQCdMoAvQTOIsWYxOJ07/+LWyZjMAADOKFaOS26jlIF+dh7DkcbG/FMS1ZXsuDLUhelgJrTQMhbISk9LJYnWpuIuUcX7JbJUFE2XG7kdPZ+vlX32K043KwTxku9zBJ4sU/x72rtOeYyUhUKYGzZypG8lbpg0FJwPtDcjs1IBQ6kkqjpF5pA4414xONyybV5gOw6jsLipTwB6b/z6Sp0vXh/F/Wd5nDSCRm1sgYo8AA==", title: "全域旅游 · 目的地接待", sub: "贵州 · 四川 · 浙江 · 入境业务部" },
+    { img: "img/hero-sky-c2-1600.webp", lqip: "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBACdASoYAA8APrVKn0onJCKhsAgA4BaJbACdMoMlsn/AbPRQZModGhJgAP72MEUxDgsaOzsS2oI1Ft84Qtj1ZrtVP3EsGCfpAYlnP5AY5x9l180XZCY3PQXv9RbJ1rhwhwzW1E2KHhkseQiQE256CG3z3OIgrlPitcOEAAA=", title: "多元品牌 · 创新未来", sub: "亲子 · 青年 · 乐龄 · 出境 · 入境 全栈品牌矩阵" }
   ],
   heroCta: {
     primary: { label: "了解集团业务", href: "#business" },
