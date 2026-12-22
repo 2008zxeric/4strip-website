@@ -407,6 +407,7 @@
   const bizCard = (b) => `<article class="biz-card rv flip-card" id="brand-${b.id}" data-flip="brand" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(bizText(b,'name'))}">
       <div class="biz-media"><img src="${b.img}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
       <span class="biz-en">${esc(b.en)}</span>
+      ${b.logo ? `<span class="biz-tag"><img src="${esc(b.logo)}" alt="" width="64" height="26"></span>` : ''}
       <div class="biz-body">
         <h4><a href="#brand?id=${b.id}">${esc(bizText(b, 'name'))}</a></h4>
         <div class="desc">${esc(bizText(b, 'desc'))}</div>
@@ -809,6 +810,7 @@
           <a href="#home">${T('首页', 'Home')}</a><i>/</i><a href="#business">${T('业务架构', 'Our Business')}</a><i>/</i><em>${esc(bizText(b, 'name'))}</em>
         </div></div>
         <div class="brand-hero-txt"><div class="wrap">
+          ${b.logo ? `<span class="brand-mark"><img src="${esc(b.logo)}" alt="${esc(bizText(b, 'name'))} logo"></span>` : ''}
           <span class="en">${esc(ht.en)}</span>
           <h2>${esc(ht.title)}</h2>
           <p>${esc(ht.sub)}</p>

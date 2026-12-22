@@ -36,8 +36,8 @@ window.SITE_CONTENT = {
         { label: "同业服务", href: "#brand?id=tongye" },
         { label: "目的地接待", href: "#brand?id=mudidi" },
         { label: "创新品牌", href: "#brand?id=chuangxin", logo: "img/brand-company.webp" },
-        { label: "亲子品牌", href: "#brand?id=qinzi", logo: "img/brand-company.webp" },
-        { label: "青年品牌", href: "#brand?id=qinnian", logo: "img/brand-company.webp" },
+        { label: "亲子品牌", href: "#brand?id=qinzi", logo: "img/brand-sijidou.webp" },
+        { label: "青年品牌", href: "#brand?id=qinnian", logo: "img/brand-qingyu.webp" },
         { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji.webp" },
         { label: "TGO部门", href: "#brand?id=tgo", logo: "img/brand-company.webp" }
       ]
@@ -139,6 +139,7 @@ window.SITE_CONTENT = {
     },
     {
       id: "qinzi", tier: "brand", name: "亲子品牌", en: "FAMILY",
+      logo: "img/brand-sijidou.webp",
       desc: "番小茄 · 星期五行走课堂",
       detail: "跟着课本去旅行，在行走中打开孩子的世界。",
       img: "img/babcb93c80-opt.webp",
@@ -147,12 +148,14 @@ window.SITE_CONTENT = {
     },
     {
       id: "qinnian", tier: "brand", name: "青年品牌", en: "YOUTH",
+      logo: "img/brand-qingyu.webp",
       desc: "青遇",
       detail: "青年社交旅行，让旅途成为相遇的起点。",
       img: "img/789226f40c.webp"
     },
     {
       id: "leling", tier: "brand", name: "乐龄品牌", en: "GOLDEN YEARS",
+      logo: "img/brand-laoyouji.webp",
       desc: "老友记",
       detail: "老友记，老好玩儿——为乐龄朋友打造的高品质兴趣旅行俱乐部。",
       img: "img/ccaf860628.webp",
