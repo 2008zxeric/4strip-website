@@ -402,7 +402,7 @@
     footer.innerHTML = `<div class="footer-giant" aria-hidden="true">SIJIYOU<span>四季游</span></div><div class="season-sign-row">${seasonSignHtml()}</div><div class="wrap">
       <div class="footer-top">
         <div class="footer-about">
-          <div class="footer-brand"><img src="img/logo-white.webp" alt="${T('四季游', 'Sijiyou')}" width="176" height="42"><span class="t">${esc(T(C.brand.name, GROUP_EN))}</span></div>
+          <div class="footer-brand"><img src="img/logo-white-v2.png" alt="${T('四季游', 'Sijiyou')}" width="176" height="42"><span class="t">${esc(T(C.brand.name, GROUP_EN))}</span></div>
           <p>${EN() ? `${SLOGAN_EN} · Founded in ${C.brand.founded}, headquartered in Ningbo, Zhejiang` : `${esc(C.brand.slogan)} · 创立于${C.brand.founded}年，总部位于${esc(C.brand.hq)}`}</p>
         </div>
         <div class="footer-nav">
@@ -1405,7 +1405,7 @@
     d.innerHTML = `<div class="intro-stage">
         <div class="intro-logo-wrap">
           <svg class="intro-draw" viewBox="200 60 1140 1215" aria-hidden="true">${paths}</svg>
-          <img class="intro-official" src="img/logo-official-alpha.webp" alt="">
+          <img class="intro-official" src="img/logo-official-alpha-v2.png" alt="">
         </div>
         <div class="intro-name">${zh}</div>
         <div class="intro-en">ZHEJIANG SIJIYOU CULTURE &amp; TOURISM GROUP</div>

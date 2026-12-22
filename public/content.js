@@ -33,13 +33,13 @@ window.SITE_CONTENT = {
     {
       label: "业务架构", href: "#business",
       sub: [
-        { label: "同业服务", href: "#brand?id=tongye", logo: "img/brand-tongye-v1.webp" },
-        { label: "目的地接待", href: "#brand?id=mudidi", logo: "img/brand-mudidi-v1.webp" },
-        { label: "创新品牌", href: "#brand?id=chuangxin", logo: "img/brand-chuangxin-v1.webp" },
-        { label: "亲子品牌", href: "#brand?id=qinzi", logo: "img/brand-sijidou.webp" },
-        { label: "青年品牌", href: "#brand?id=qinnian", logo: "img/brand-qingyu.webp" },
-        { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji-v3.webp" },
-        { label: "TGO部门", href: "#brand?id=tgo", logo: "img/brand-tgo-v1.webp" }
+        { label: "同业服务", href: "#brand?id=tongye", logo: "img/brand-tongye-v2.png" },
+        { label: "目的地接待", href: "#brand?id=mudidi", logo: "img/brand-mudidi-v2.png" },
+        { label: "创新品牌", href: "#brand?id=chuangxin", logo: "img/brand-chuangxin-v2.png" },
+        { label: "亲子品牌", href: "#brand?id=qinzi", logo: "img/brand-sijidou-v2.png" },
+        { label: "青年品牌", href: "#brand?id=qinnian", logo: "img/brand-qingyu-v2.png" },
+        { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji-v4.png" },
+        { label: "TGO部门", href: "#brand?id=tgo", logo: "img/brand-tgo-v2.png" }
       ]
     },
     {
@@ -121,28 +121,28 @@ window.SITE_CONTENT = {
   business: [
     {
       id: "tongye", tier: "core", name: "同业服务", en: "WHOLESALE",
-      logo: "img/brand-tongye-v1.webp",
+      logo: "img/brand-tongye-v2.png",
       desc: "国内 · 轻旅 · 出境",
       detail: "深耕十余年的旅游综合批发商，一手地接、航空、景区资源，与国航、东航、南航、长龙、多彩贵州、九元等长期战略合作。",
       img: "img/7d5b9809ca.webp"
     },
     {
       id: "mudidi", tier: "core", name: "目的地接待", en: "DESTINATION",
-      logo: "img/brand-mudidi-v1.webp",
+      logo: "img/brand-mudidi-v2.png",
       desc: "贵州 · 四川 · 浙江 · 入境业务部",
       detail: "贵州、四川、浙江三地分公司联动，并设入境业务部 4Strip，提供从资源直采到落地执行的一站式地接服务。",
       img: "img/db2811ba4c-opt.webp"
     },
     {
       id: "chuangxin", tier: "brand", name: "创新品牌", en: "INNOVATION",
-      logo: "img/brand-chuangxin-v1.webp",
+      logo: "img/brand-chuangxin-v2.png",
       desc: "四季行迹",
       detail: "以体验为导向，打造有温度的旅游产品与目的地运营。",
       img: "img/c433245db3.webp"
     },
     {
       id: "qinzi", tier: "brand", name: "亲子品牌", en: "FAMILY",
-      logo: "img/brand-sijidou.webp",
+      logo: "img/brand-sijidou-v2.png",
       desc: "四季豆亲子 · 星期五行走课堂",
       detail: "跟着课本去旅行，在行走中打开孩子的世界。",
       img: "img/babcb93c80-opt.webp",
@@ -151,14 +151,14 @@ window.SITE_CONTENT = {
     },
     {
       id: "qinnian", tier: "brand", name: "青年品牌", en: "YOUTH",
-      logo: "img/brand-qingyu.webp",
+      logo: "img/brand-qingyu-v2.png",
       desc: "青遇",
       detail: "青年社交旅行，让旅途成为相遇的起点。",
       img: "img/789226f40c.webp"
     },
     {
       id: "leling", tier: "brand", name: "乐龄品牌", en: "GOLDEN YEARS",
-      logo: "img/brand-laoyouji-v3.webp",
+      logo: "img/brand-laoyouji-v4.png",
       desc: "老友记",
       detail: "老友记，老好玩儿——为乐龄朋友打造的高品质兴趣旅行俱乐部。",
       img: "img/ccaf860628.webp",
@@ -186,7 +186,7 @@ window.SITE_CONTENT = {
     },
     {
       id: "tgo", tier: "unit", name: "TGO部门", en: "TGO",
-      logo: "img/brand-tgo-v1.webp",
+      logo: "img/brand-tgo-v2.png",
       desc: "四季导行家",
       detail: "Travel Genial Organizer，文旅产业链跨角色执行节点。",
       img: "img/e13703cf15-opt.webp"
