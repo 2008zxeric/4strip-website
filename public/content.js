@@ -142,7 +142,9 @@ window.SITE_CONTENT = {
       id: "qinzi", tier: "brand", name: "亲子品牌", en: "FAMILY",
       desc: "番小茄 · 星期五行走课堂",
       detail: "跟着课本去旅行，在行走中打开孩子的世界。",
-      img: "img/babcb93c80-opt.webp"
+      img: "img/babcb93c80-opt.webp",
+      products: [],
+      weapp: { name: "番小茄", appId: "", ghId: "" }
     },
     {
       id: "qinnian", tier: "brand", name: "青年品牌", en: "YOUTH",
@@ -154,7 +156,28 @@ window.SITE_CONTENT = {
       id: "leling", tier: "brand", name: "乐龄品牌", en: "GOLDEN YEARS",
       desc: "老友记",
       detail: "老友记，老好玩儿——为乐龄朋友打造的高品质兴趣旅行俱乐部。",
-      img: "img/ccaf860628.webp"
+      img: "img/ccaf860628.webp",
+      weapp: { name: "老友记老好玩", appId: "wx9561ccfb728f7597", ghId: "" },
+      products: [
+        {
+          title: "示例线路（后台待替换）",
+          img: "img/c5ccb8cbdf.webp",
+          price: 0,
+          tagline: "示例卖点一句话，后台可编辑",
+          tags: ["周边", "2天1晚"],
+          weappPath: "pages/detail/index?id=REPLACE_WITH_ACTIVITY_ID",
+          qr: ""
+        },
+        {
+          title: "示例线路二（后台待替换）",
+          img: "img/c2feb9dab6.webp",
+          price: 0,
+          tagline: "示例卖点一句话，后台可编辑",
+          tags: ["亲子"],
+          weappPath: "pages/detail/index?id=REPLACE_WITH_ACTIVITY_ID",
+          qr: ""
+        }
+      ]
     },
     {
       id: "tgo", tier: "unit", name: "TGO部门", en: "TGO",

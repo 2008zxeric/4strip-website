@@ -820,6 +820,9 @@
         ${pg.lead ? `<p class="brand-lead">${esc(T(pg.lead, BRAND_LEAD_EN[b.id] || pg.lead))}</p>` : `<p class="brand-lead">${esc(bizText(b, 'detail'))}</p>`}
         ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
         ${quotes}
+      </div></section>
+      ${brandProductsSection(b)}
+      <section class="section"><div class="wrap brand-wrap">
         <div class="brand-actions">
           <a class="btn" href="#cooperation">${T('商务合作', 'Partner With Us')}</a>
           <a class="btn ghost dark" href="#contact">${T('联系我们', 'Contact Us')}</a>
@@ -834,6 +837,117 @@
             <em>${esc(bizText(x, 'desc'))}</em></span>
           </a>`).join('')}</div>
       </div></section>`;
+  }
+
+  /* ---------- 品牌页产品预订（拉起各品牌自己的小程序） ---------- */
+  const isWx = /MicroMessenger/i.test(navigator.userAgent);
+
+  function prodCard(t, i) {
+    const hasPrice = Number(t.price) > 0;
+    const price = hasPrice ? '¥' + t.price : T('价格详询', 'Ask for price');
+    const tags = (t.tags || []).map(x => `<span class="tour-tag">${esc(x)}</span>`).join('');
+    return `
+    <article class="tour-card rv">
+      <div class="tour-img"><img src="${t.img}" alt="${esc(t.title)}" loading="lazy"></div>
+      <div class="tour-body">
+        <h3 class="tour-title">${esc(t.title)}</h3>
+        ${t.tagline ? `<p class="tour-tagline">${esc(t.tagline)}</p>` : ''}
+        ${tags ? `<div class="tour-tags">${tags}</div>` : ''}
+        <div class="tour-foot">
+          <span class="tour-price">${price}<i>${hasPrice ? T(' 起/人', ' / person') : ''}</i></span>
+          <button class="btn-book" type="button" data-brand="${i.brand}" data-prod="${i.idx}">${T('立即报名', 'Book Now')}</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  // 品牌页内嵌「产品预订」区块（products 为空则不渲染）
+  function brandProductsSection(b) {
+    const list = b.products || [];
+    if (!list.length) return '';
+    const wname = (b.weapp && b.weapp.name) || b.name;
+    return `
+    <section class="section alt brand-prods"><div class="wrap">
+      ${secHead('BOOK ONLINE', '产品预订', `点击「立即报名」，直达「${wname}」小程序完成报名与支付`, null, 'Book Online', `Tap “Book Now” to register and pay in the “${wname}” mini program`)}
+      <div class="tour-grid${list.length <= 2 ? ' few' : ''}">${list.map((t, idx) => prodCard(t, { brand: b.id, idx })).join('')}</div>
+    </div></section>`;
+  }
+
+  function closeBookMask() {
+    const m = document.getElementById('bookMask');
+    if (m) m.remove();
+  }
+
+  function openBookModal(t, weapp) {
+    closeBookMask();
+    weapp = weapp || {};
+    const mask = document.createElement('div');
+    mask.className = 'book-mask';
+    mask.id = 'bookMask';
+    mask.innerHTML = `
+      <div class="book-modal" role="dialog" aria-modal="true">
+        <button class="book-close" type="button" aria-label="关闭">×</button>
+        <h3>${esc(t.title)}</h3>
+        ${t.qr ? `<img class="book-qr" src="${t.qr}" alt="小程序报名二维码">` : ''}
+        <p class="book-tip">${t.qr ? T('微信「扫一扫」或长按识别上方二维码，直达小程序报名', 'Scan or long-press the QR code in WeChat to go straight to the mini program.') : T('请在微信中搜索小程序「' + esc(weapp.name || '') + '」完成报名', 'Search for the “' + esc(weapp.name || '') + '” mini program in WeChat to register.')}</p>
+        <div class="book-launch"></div>
+      </div>`;
+    mask.addEventListener('click', (e) => {
+      if (e.target === mask || e.target.classList.contains('book-close')) closeBookMask();
+    });
+    document.body.append(mask);
+    // 微信内：注入开放标签直接拉起（需 ghId + 签名后端就绪；未就绪自动降级为二维码/搜索引导）
+    if (isWx && weapp.ghId && t.weappPath && window.wx) {
+      ensureWxConfig(weapp).then(() => {
+        try {
+          wx.ready(() => {
+            const el = document.createElement('wx-open-launch-weapp');
+            el.setAttribute('username', weapp.ghId);
+            el.setAttribute('appid', weapp.appId || '');
+            el.setAttribute('path', t.weappPath || '');
+            el.innerHTML = '<scr' + 'ipt type="text/wxbrowser-template"><button class="btn-book wide" type="button">' + T('进入小程序报名', 'Open mini program') + '</button></scr' + 'ipt>';
+            mask.querySelector('.book-launch').append(el);
+          });
+        } catch (_) {}
+      }).catch(() => {});
+    }
+  }
+
+  // 报名按钮事件委托（路由重渲染后无需重绑）；产品归属品牌，按品牌取各自的小程序配置
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.btn-book');
+    if (!b) return;
+    const brand = C.business.find(x => x.id === b.dataset.brand);
+    const t = brand && (brand.products || [])[Number(b.dataset.prod)];
+    if (t) { e.preventDefault(); openBookModal(t, brand.weapp); }
+  });
+
+  // 微信 JS-SDK 签名（按需懒加载：点报名时对目标小程序 appId 取签名；失败静默降级为二维码/搜索引导）
+  const wxCfgCache = {};
+  function ensureWxConfig(weapp) {
+    const appId = weapp.appId || '';
+    if (!isWx || !weapp.ghId || !appId || !window.wx) return Promise.reject(new Error('weapp-not-ready'));
+    if (wxCfgCache[appId]) return wxCfgCache[appId];
+    wxCfgCache[appId] = new Promise((resolve, reject) => {
+      fetch('/wxjssdk-sign?appId=' + encodeURIComponent(appId) + '&url=' + encodeURIComponent(location.href.split('#')[0]), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : Promise.reject(new Error('sign-' + r.status)))
+        .then(s => {
+          if (!s || !s.signature) return reject(new Error('no-signature'));
+          wx.config({
+            debug: false,
+            appId: s.appId || appId,
+            timestamp: s.timestamp,
+            nonceStr: s.nonceStr,
+            signature: s.signature,
+            jsApiList: [],
+            openTagList: ['wx-open-launch-weapp']
+          });
+          wx.error(() => { delete wxCfgCache[appId]; });
+          resolve();
+        })
+        .catch(reject);
+    });
+    return wxCfgCache[appId];
   }
 
   /* ---------- 路由 ---------- */

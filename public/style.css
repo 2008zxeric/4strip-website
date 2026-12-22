@@ -1616,3 +1616,39 @@ body{font-size:16px;line-height:1.8;letter-spacing:.01em}
 .partner-card{height:92px;display:grid;place-items:center;padding:14px 18px}
 .partner-card img{max-width:100%;max-height:52px;width:auto;height:auto;object-fit:contain}
 @media(max-width:640px){.partner-card{height:76px;padding:10px 12px}.partner-card img{max-height:42px}}
+
+
+/* ============ 品牌页产品预订（官网报名入口） ============ */
+.brand-prods .sec-head{text-align:left}
+.tour-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.tour-grid.few{grid-template-columns:repeat(auto-fit,minmax(320px,420px))}
+.tour-card{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;transition:transform .35s ease,box-shadow .35s ease}
+.tour-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.tour-img{aspect-ratio:4/3;overflow:hidden;background:var(--navy-deep)}
+.tour-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.tour-card:hover .tour-img img{transform:scale(1.05)}
+.tour-body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tour-title{font-family:var(--serif);font-size:21px;color:var(--navy-deep);line-height:1.4}
+.tour-tagline{font-size:14px;color:var(--ink-soft)}
+.tour-tags{display:flex;flex-wrap:wrap;gap:8px}
+.tour-tag{font-size:12px;color:var(--navy);background:rgba(18,57,91,.07);border-radius:999px;padding:3px 12px}
+.tour-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;border-top:1px solid var(--line)}
+.tour-price{font-family:var(--serif);font-size:22px;color:var(--gold);font-weight:600}
+.tour-price i{font-style:normal;font-size:12px;color:var(--ink-soft);font-weight:400}
+.btn-book{appearance:none;border:0;cursor:pointer;background:var(--gold);color:var(--navy-deep);font-size:16px;font-weight:600;padding:12px 26px;border-radius:999px;transition:background .25s ease,transform .25s ease}
+.btn-book:hover{background:var(--gold-light)}
+.btn-book:active{transform:scale(.96)}
+.btn-book.wide{width:100%;margin-top:14px;padding:14px 26px;font-size:17px}
+@media(max-width:900px){.tour-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.tour-grid{grid-template-columns:1fr}}
+
+/* 报名弹层 */
+.book-mask{position:fixed;inset:0;background:rgba(8,30,51,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:200;padding:24px}
+.book-modal{background:var(--white);border-radius:var(--radius);max-width:360px;width:100%;padding:30px 26px;text-align:center;position:relative;box-shadow:var(--shadow)}
+.book-modal h3{font-family:var(--serif);font-size:20px;color:var(--navy-deep);margin-bottom:16px;line-height:1.5}
+.book-close{position:absolute;top:10px;right:14px;background:none;border:0;font-size:26px;color:var(--ink-soft);cursor:pointer;line-height:1}
+.book-qr{width:200px;height:200px;margin:0 auto 14px;border-radius:12px;object-fit:cover;box-shadow:var(--shadow-sm)}
+.book-tip{font-size:14px;color:var(--ink-soft)}
+.book-launch{margin-top:6px}
+.book-launch wx-open-launch-weapp{display:block;width:100%}
+@media(max-width:600px){.book-mask{padding:16px}}
