@@ -48,7 +48,7 @@
   const ABOUT_EN = {
     lead: 'Founded in 2013 and headquartered in Ningbo, Zhejiang, Sijiyou Culture & Tourism Group has grown over more than a decade into a fully integrated tourism group spanning investment, design and operations, all-for-one tourism planning, destination services and travel product wholesale.',
     body: 'Today the group employs nearly 200 people, with branch companies in Guizhou and Sichuan, and has been honored as a Four-Star Travel Agency and one of the Top 100 Travel Agencies in Zhejiang Province. Our vision is to build a century-old culture and tourism brand, accompanying every journey with warm, heartfelt service.',
-    brandMatrix: 'Our brand portfolio includes Little Tomato family travel, Qingyu youth social travel, Sijiangjia bespoke travel and the Laoyouji Club, alongside Sijihuanlv outbound wholesale and 4Strip, our inbound destination brand based in Chengdu — serving every segment of the travel market with precision.',
+    brandMatrix: 'Our brand portfolio includes Beans Journey family travel, Qingyu youth social travel, Sijiangjia bespoke travel and the Laoyouji Club, alongside Sijihuanlv outbound wholesale and 4Strip, our inbound destination brand based in Chengdu — serving every segment of the travel market with precision.',
     philosophy: 'Guided by a people-first philosophy and a commitment to creating value for society, we combine digital, intelligent management with service that is both standardized and personal — quality, delivered consistently.'
   };
   const STATS_EN = ['Founded in Ningbo, Zhejiang', 'Travel professionals', 'Destination branches', 'Honors & credentials'];
@@ -61,7 +61,7 @@
     { group: 'Headquarters', items: ['Zhejiang Sijiyou Culture & Tourism Group (Ningbo HQ)'] },
     { group: 'Branch Companies', items: ['Sijiyou Guizhou', 'Sijiyou Sichuan', 'Sijiyou Zhejiang', 'Sijiyou Indonesia (in preparation)'] },
     { group: 'Business Centers', items: ['Travel Wholesale Center', 'Destination Services Center', 'Inbound Division · 4Strip', 'TGO Tour Companions'] },
-    { group: 'Brand Portfolio', items: ['Little Tomato Family Travel', 'Friday Walking Classroom', 'Qingyu Youth Social Travel', 'Laoyouji Club', 'Sijiangjia Bespoke Travel', 'Sijihuanlv Outbound', 'Sijiyou Trails'] }
+    { group: 'Brand Portfolio', items: ['Beans Journey', 'Friday Walking Classroom', 'Qingyu Youth Social Travel', 'Laoyouji Club', 'Sijiangjia Bespoke Travel', 'Sijihuanlv Outbound', 'Sijiyou Trails'] }
   ];
 
   const BIZ_EN = {
@@ -71,7 +71,7 @@
       detail: 'Branch companies in Guizhou, Sichuan and Zhejiang work in concert — with Indonesia in preparation — alongside our 4Strip inbound division, delivering one-stop destination services from direct resource sourcing to on-the-ground execution.' },
     chuangxin: { name: 'Innovation Brand', desc: 'Sijiyou Trails',
       detail: 'Experience-led travel products and destination operations, crafted with warmth.' },
-    qinzi: { name: 'Family Brand', desc: 'Little Tomato · Friday Walking Classroom',
+    qinzi: { name: 'Family Brand', desc: 'Beans Journey · Friday Walking Classroom',
       detail: 'Travel with the textbook — opening up a child\u2019s world, one journey at a time.' },
     qinnian: { name: 'Youth Brand', desc: 'Qingyu',
       detail: 'Social travel for the young, where every journey becomes the start of a meeting.' },
@@ -198,7 +198,7 @@
 
   const BRAND_LEAD_EN = {
     chuangxin: 'Traditional travel is crowded with standardized products that rarely answer the longing for depth and emotional resonance. Sijiyou Trails was created to break away from check-in sightseeing and conventional group tours — crafting personal journeys where every season holds a world, and every traveller a story.',
-    qinzi: 'Little Tomato family travel is part of Zhejiang Sijiyou Culture & Tourism Group. Travelling with kids has never been this easy: the Friday Walking Classroom moves the classroom into nature and the city.',
+    qinzi: 'Beans Journey is part of Zhejiang Sijiyou Culture & Tourism Group. Travelling with kids has never been this easy: the Friday Walking Classroom moves the classroom into nature and the city.',
     qinnian: 'Qingyu — looking forward to every meeting. \u201cFun is better together!\u201d We create and witness the encounters of youth through experience, entertainment and friendly competition: joyful, relaxed, trend-setting events led by seasoned young TGOs, so every young traveller steps into the happy world of Qingyu.',
     leling: 'The Laoyouji Life Club is created for the golden-years friends of Ningbo. Whether you have already begun retired life or are preparing for its next chapter, a rich calendar of activities is waiting for you here.',
     tgo: 'Sijiyou Tour Companions Co., Ltd. is a fast-growing subsidiary in which the group invests heavily, offering friendly, professional travel-companion services to diverse clients. Our pioneering TGO (Travel Gentle Organizer) concept rebuilds trust in travel agencies — making the value of our service visible through the people who deliver it.'
