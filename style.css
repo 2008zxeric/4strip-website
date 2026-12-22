@@ -1661,3 +1661,36 @@ body{font-size:16px;line-height:1.8;letter-spacing:.01em}
 .book-actions .btn-book{min-width:200px}
 .book-copy{border:0;background:none;color:var(--navy);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px 10px}
 @media(max-width:600px){.book-mask{padding:16px}}
+
+/* ===== v8.4 严格审计提升层 2026-12-22 ===== */
+/* Hero 指示器进度填充（与 6.5s 轮播同步） */
+.hero-dots button{overflow:hidden}
+.hero-dots button.active{background:rgba(255,255,255,.28)}
+.hero-dots button.active::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--gold,#BFA05F),#E8CF9A);transform-origin:left;animation:heroDotFill 6.5s linear forwards}
+@keyframes heroDotFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* 卡片悬停高级感：微升+品牌线描边+阴影加深 */
+.biz-card,.case-card,.news-card,.moment-card,.brand-card,.partner-card{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s,border-color .45s}
+@media(hover:hover){.biz-card:hover,.case-card:hover,.news-card:hover,.moment-card:hover,.brand-card:hover{transform:translateY(-6px);box-shadow:0 24px 48px -18px rgba(7,36,62,.35)}}
+/* 章节标题品牌线生长 */
+.sec-head .sec-rule,.chapter-rule{transform-origin:left}
+/* 图片统一柔和入场 */
+img{image-rendering:auto}
+.card-media img,.news-media img,.moment-media img{transition:transform .8s cubic-bezier(.22,1,.36,1)}
+@media(hover:hover){.card-media:hover img,.news-media:hover img,.moment-media:hover img{transform:scale(1.05)}}
+/* 页脚链接下划线动画 */
+.site-footer a{position:relative;text-decoration:none}
+.site-footer a::after{content:"";position:absolute;left:0;bottom:-2px;height:1px;width:100%;background:linear-gradient(90deg,#B23A5E,#BFA05F,#0A8AC0);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.site-footer a:hover::after{transform:scaleX(1)}
+/* 键盘焦点更醒目 */
+:focus-visible{outline:2px solid #0A8AC0;outline-offset:3px;border-radius:4px}
+/* 移动端安全区与点按反馈 */
+.bottom-bar{padding-bottom:env(safe-area-inset-bottom)}
+a,button{-webkit-tap-highlight-color:rgba(10,138,192,.15)}
+/* 选中文本品牌色 */
+::selection{background:rgba(10,138,192,.22)}
+/* 报名弹层入场 */
+.book-modal{animation:bookIn .38s cubic-bezier(.22,1,.36,1)}
+@keyframes bookIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+/* 打印友好 */
+@media print{.site-header,.bottom-bar,.to-top,.float-contact,.scroll-progress{display:none!important}body{background:#fff}}
+@media(prefers-reduced-motion:reduce){.hero-dots button.active::after{animation:none;transform:scaleX(1)}.book-modal{animation:none}}
