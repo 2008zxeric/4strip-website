@@ -31,7 +31,7 @@ window.SITE_CONTENT = {
       ]
     },
     {
-      label: "业务架构", href: "#business",
+      label: "业务平台", href: "#business",
       sub: [
         { label: "同业服务", href: "#brand?id=tongye", logo: "img/brand-tongye-v2.png" },
         { label: "目的地接待", href: "#brand?id=mudidi", logo: "img/brand-mudidi-v2.png" },
@@ -39,6 +39,7 @@ window.SITE_CONTENT = {
         { label: "亲子品牌", href: "#brand?id=qinzi", logo: "img/brand-sijidou-v2.png" },
         { label: "青年品牌", href: "#brand?id=qinnian", logo: "img/brand-qingyu-v2.png" },
         { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji-v4.png" },
+        { label: "博物馆精讲", href: "#brand?id=museum", logo: "img/brand-museum-v1.png" },
         { label: "TGO部门", href: "#brand?id=tgo", logo: "img/brand-tgo-v2.png" }
       ]
     },
@@ -118,28 +119,43 @@ window.SITE_CONTENT = {
     ]
   },
 
-  // 业务架构（img 使用无叠字的干净实拍图）
+  // 业务平台（img 使用无叠字的干净实拍图）
   business: [
     {
       id: "tongye", tier: "core", name: "同业服务", en: "WHOLESALE",
       logo: "img/brand-tongye-v2.png",
       desc: "国内 · 轻旅 · 出境",
       detail: "深耕十余年的旅游综合批发商，一手地接、航空、景区资源，与国航、东航、南航、长龙、多彩贵州、九元等长期战略合作。",
-      img: "img/7d5b9809ca.webp"
+      img: "img/7d5b9809ca.webp",
+      products: [
+        { title: "国内同业批发", tagline: "贵州出发，扩展四川、重庆、新疆、西藏、云南等国内目的地", tags: ["同业", "一手资源"], img: "img/7d5b9809ca.webp", price: 0 },
+        { title: "出境同业批发", tagline: "东南亚、海岛休闲、高端邮轮与日韩欧美澳非线路", tags: ["出境", "同业"], img: "img/3a52bcaee0.webp", price: 0 },
+        { title: "四季轻旅", tagline: "汽车线 · 高铁线 · 海岛线，华东与舟山全域接待", tags: ["轻旅", "天天发"], img: "img/c433245db3.webp", price: 0 }
+      ]
     },
     {
       id: "mudidi", tier: "core", name: "目的地接待", en: "DESTINATION",
       logo: "img/brand-mudidi-v2.png",
       desc: "贵州 · 四川 · 浙江 · 入境业务部",
       detail: "贵州、四川、浙江三地分公司联动，并设入境业务部 4Strip，提供从资源直采到落地执行的一站式地接服务。",
-      img: "img/db2811ba4c-opt.webp"
+      img: "img/db2811ba4c-opt.webp",
+      products: [
+        { title: "浙江目的地接待", tagline: "研学、亲子、商旅、海岛，长三角一站式地接", tags: ["浙江", "地接"], img: "img/9ff073b17b.webp", price: 0 },
+        { title: "贵州目的地接待", tagline: "深度游、红培、康养，贵州接待量排名前十的地接团队", tags: ["贵州", "地接"], img: "img/db2811ba4c-opt.webp", price: 0 },
+        { title: "四川目的地接待", tagline: "全川及西南线路地接，每团定制、品质线路", tags: ["四川", "地接"], img: "img/c2feb9dab6.webp", price: 0 },
+        { title: "入境业务部 4Strip", tagline: "四时中国，风景不同——向全球客户介绍中国旅行", tags: ["入境", "4Strip"], img: "img/c5ccb8cbdf.webp", price: 0 }
+      ]
     },
     {
       id: "chuangxin", tier: "brand", name: "创新品牌", en: "INNOVATION",
       logo: "img/brand-chuangxin-v2.png",
       desc: "四季行迹",
       detail: "以体验为导向，打造有温度的旅游产品与目的地运营。",
-      img: "img/c433245db3.webp"
+      img: "img/c433245db3.webp",
+      products: [
+        { title: "四季行迹 · 定制旅行", tagline: "一季一世界、一人一故事，不被定义的定制旅行", tags: ["定制", "体验"], img: "img/623704cf9c.webp", price: 0 },
+        { title: "目的地运营", tagline: "以体验为导向的产品与目的地运营共创", tags: ["运营", "共创"], img: "img/1e777e72ef.webp", price: 0 }
+      ]
     },
     {
       id: "qinzi", tier: "brand", name: "亲子品牌", en: "FAMILY",
@@ -147,15 +163,25 @@ window.SITE_CONTENT = {
       desc: "四季豆亲子 · 星期五行走课堂",
       detail: "跟着课本去旅行，在行走中打开孩子的世界。",
       img: "img/babcb93c80-opt.webp",
-      products: [],
-      weapp: { name: "四季豆亲子", appId: "", ghId: "" }
+      products: [
+        { title: "周边游", tagline: "短途深度游 / 特色周边游，亲测线路与酒店为家长避坑", tags: ["四季豆", "周边"], img: "img/43b9000c6b.webp", price: 0 },
+        { title: "冬夏令营", tagline: "自然观光 / 人文历史 / 科学探究 / 深度游学", tags: ["四季豆", "营地"], img: "img/babcb93c80-opt.webp", price: 0 },
+        { title: "半日 / 单日营", tagline: "博物通识 / 探索课堂 / 户外拓展 / 娱乐休闲", tags: ["星期五行走课堂"], img: "img/c433245db3.webp", price: 0 },
+        { title: "亲子定制游", tagline: "班级定制 / 生日派对 / 定制成长礼 / 定制旅行", tags: ["四季豆", "定制"], img: "img/1e777e72ef.webp", price: 0 }
+      ],
+      weapp: { name: "四季豆亲子", appId: "", ghId: "" }, productsFeed: "" // 小程序产品同步接口（JSON），填上后官网产品展示自动同步
     },
     {
       id: "qinnian", tier: "brand", name: "青年品牌", en: "YOUTH",
       logo: "img/brand-qingyu-v2.png",
       desc: "青遇",
       detail: "青年社交旅行，让旅途成为相遇的起点。",
-      img: "img/789226f40c.webp"
+      img: "img/789226f40c.webp",
+      products: [
+        { title: "青年活动定制", tagline: "班级团建 / 社团团建 / 粉丝见面会 / 市集 / 音乐节", tags: ["青遇", "活动"], img: "img/41c3a4c9ee.webp", price: 0 },
+        { title: "青年短途旅行", tagline: "两天一夜周边游，酒店 + 定制产品", tags: ["青遇", "短途"], img: "img/789226f40c.webp", price: 0 },
+        { title: "青年户外定制", tagline: "彩虹跑 / 城市定向 / 徒步 / 攀岩 / 桨板 / 骑行 / 溯溪", tags: ["青遇", "户外"], img: "img/c433245db3.webp", price: 0 }
+      ]
     },
     {
       id: "leling", tier: "brand", name: "乐龄品牌", en: "GOLDEN YEARS",
@@ -163,26 +189,25 @@ window.SITE_CONTENT = {
       desc: "老友记",
       detail: "老友记，老好玩儿——为乐龄朋友打造的高品质兴趣旅行俱乐部。",
       img: "img/ccaf860628.webp",
-      weapp: { name: "老友记老好玩", appId: "wx9561ccfb728f7597", ghId: "" },
+      weapp: { name: "老友记老好玩", appId: "wx9561ccfb728f7597", ghId: "" }, productsFeed: "", // 小程序产品同步接口（JSON），填上后官网产品展示自动同步
       products: [
-        {
-          title: "示例线路（后台待替换）",
-          img: "img/c5ccb8cbdf.webp",
-          price: 0,
-          tagline: "示例卖点一句话，后台可编辑",
-          tags: ["周边", "2天1晚"],
-          weappPath: "pages/detail/index?id=REPLACE_WITH_ACTIVITY_ID",
-          qr: ""
-        },
-        {
-          title: "示例线路二（后台待替换）",
-          img: "img/c2feb9dab6.webp",
-          price: 0,
-          tagline: "示例卖点一句话，后台可编辑",
-          tags: ["亲子"],
-          weappPath: "pages/detail/index?id=REPLACE_WITH_ACTIVITY_ID",
-          qr: ""
-        }
+        { title: "文化沙龙与主题讲座", tagline: "定期举办文化沙龙、主题艺术讲座与文艺活动", tags: ["老友记", "活动"], img: "img/ccaf860628.webp", price: 0 },
+        { title: "国内外文化旅游", tagline: "为老朋友定制组织国内外文化旅游，专业生活管家全程跟踪", tags: ["老友记", "出游"], img: "img/c5ccb8cbdf.webp", price: 0 },
+        { title: "旅居养生服务", tagline: "中高端商务酒店或度假型酒店，欢迎仪式与升级晚宴", tags: ["老友记", "旅居"], img: "img/c2feb9dab6.webp", price: 0 }
+      ]
+    },
+    {
+      id: "museum", tier: "brand", name: "博物馆精讲", en: "MUSEUM TALKS",
+      logo: "img/brand-museum-v1.png",
+      desc: "两小时，把一座博物馆讲成一部宁波史",
+      detail: "不是带客人进馆，而是把宁波的七千年，讲给他听。小团精讲，一馆一主线，2027 年陆续开放预约。",
+      img: "img/museum-talk-v1.webp",
+      products: [
+        { title: "宁波博物馆 · 城市与海丝", tagline: "瓦爿墙建筑 → 河姆渡文化 → 越窑青瓷 → 海上丝路", tags: ["精讲", "散客主力"], img: "img/museum-talk-v1.webp", price: 0 },
+        { title: "天一阁博物院 · 藏书与书香", tagline: "范钦与藏书智慧 · 450 年藏书传奇 · 碑林与园林", tags: ["精讲", "文化深度"], img: "img/1e777e72ef.webp", price: 0 },
+        { title: "河姆渡遗址博物馆 · 七千年前的江南", tagline: "稻作起源 · 干栏式建筑榫卯 · 双鸟朝阳", tags: ["精讲", "研学旗舰"], img: "img/c433245db3.webp", price: 0 },
+        { title: "宁波帮博物馆 · 商帮与家国", tagline: "宁波帮群像 · 创业史 · 桑梓情，企业与党建定制", tags: ["精讲", "B 端定制"], img: "img/3a52bcaee0.webp", price: 0 },
+        { title: "宁波一日史 · 三馆联线", tagline: "文明 — 藏书 — 城市 — 商帮，可单独听，也可串成一日", tags: ["联线", "定制"], img: "img/about-sea-group-opt.webp", price: 0 }
       ]
     },
     {
@@ -190,7 +215,12 @@ window.SITE_CONTENT = {
       logo: "img/brand-tgo-v2.png",
       desc: "四季导行家",
       detail: "Travel Genial Organizer，文旅产业链跨角色执行节点。",
-      img: "img/e13703cf15-opt.webp"
+      img: "img/e13703cf15-opt.webp",
+      products: [
+        { title: "翻译讲解", tagline: "多语种翻译和讲解服务", tags: ["TGO", "讲解"], img: "img/c9217b3602.webp", price: 0 },
+        { title: "政府与会务接待", tagline: "专业接待政府考察团与各类会议活动", tags: ["TGO", "接待"], img: "img/e13703cf15-opt.webp", price: 0 },
+        { title: "专业类派遣", tagline: "根据客户需求派遣专业人员，提供定制化服务", tags: ["TGO", "派遣"], img: "img/c433245db3.webp", price: 0 }
+      ]
     }
   ],
 
@@ -510,6 +540,33 @@ window.SITE_CONTENT = {
           "选用中高端商务酒店或度假型酒店",
           "特别安排欢迎仪式、升级欢迎晚宴",
           "亲测目的地线路，让活动安排更合理"
+        ] }
+      ]
+    },
+    museum: {
+      banner: "img/museum-talk-v1.webp",
+      heroText: { en: "MUSEUM TALKS", title: "博物馆精讲", sub: "不是带客人进馆，而是把宁波的七千年，讲给他听" },
+      lead: "两小时，把一座博物馆讲成一部宁波史。博物馆精讲是四季游 2027 年推出的新业务：小团制、一馆一主线、课程化讲稿，让亲子家庭听得懂、乐龄朋友听得深、企业与研学团队有主题、有落点。",
+      sections: [
+        { h: "四大场馆 · 四条主线", list: [
+          "宁波博物馆｜城市与海丝：王澍「瓦爿墙」建筑 · 河姆渡文化展 · 越窑青瓷 · 海上丝路",
+          "天一阁博物院｜藏书与书香：范钦与藏书智慧 · 450 年藏书传奇 · 碑林与园林",
+          "河姆渡遗址博物馆｜七千年前的江南：稻作起源 · 干栏式建筑榫卯 · 双鸟朝阳",
+          "宁波帮博物馆｜商帮与家国：宁波帮群像 · 创业史 · 桑梓情",
+          "文明 — 藏书 — 城市 — 商帮：可单独听，也可串成「宁波一日史」三馆联线"
+        ] },
+        { h: "适合谁", list: [
+          "亲子家庭：6–12 岁孩子的家长，要「孩子听得懂」",
+          "乐龄团队：讲得深、走得慢",
+          "企业党建 / 团建：有主题、有落点",
+          "研学机构 / 学校：课程化、有手册",
+          "外地深度自由行：本地人视角"
+        ] },
+        { h: "我们的讲法", p: [
+          "每馆一条主线、一套课程化讲稿、一个体验收尾；小团制，每团不超过 20 人，精讲约 1.5–2 小时。讲稿与高校老师共研，史实有据；讲师经培训认证后上岗，统一话术口径与服务规范。"
+        ], list: [
+          "2027 年陆续开放预约：先做深四大场馆，再逐季加厚产品线",
+          "后续点位：保国寺 · 慈城古县城 · 上林湖越窑 · 老外滩 Citywalk"
         ] }
       ]
     },

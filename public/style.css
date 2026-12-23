@@ -167,7 +167,7 @@ ul{list-style:none}
 .biz-tier-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(200,164,92,.55),rgba(255,255,255,.08))}
 .biz-tier-label:not(:first-child){margin-top:56px}
 .biz-core{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.biz-row{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.biz-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:24px}
 .core-card,.biz-card,.unit-card{position:relative;border-radius:24px;overflow:hidden;background:var(--navy-deep);box-shadow:0 22px 52px rgba(0,0,0,.32);isolation:isolate;transition:transform .45s cubic-bezier(.22,.8,.3,1),box-shadow .45s}
 .core-card{min-height:440px;display:flex;align-items:flex-end}
 .biz-card{min-height:400px;display:flex;align-items:flex-end}
@@ -1871,3 +1871,13 @@ html[data-font="2"] #app,html[data-font="2"] .site-footer{zoom:1.25}
   body.has-conv .to-top{bottom:calc(164px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.conv-bar,.conv-btn{transition:none}}
+
+/* v9.0 业务平台频道结构：01 品牌介绍 / 02 业务入口 / 03 产品展示 */
+.channel-steps{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+.channel-steps a{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;border:1px solid rgba(14,51,85,.16);background:rgba(255,255,255,.72);color:var(--navy,#0E3355);font-size:14px;font-weight:600;text-decoration:none;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.channel-steps a b{font-family:Georgia,serif;font-size:12px;letter-spacing:.08em;color:var(--gold,#BFA05F)}
+.channel-steps a:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(8,30,51,.12);border-color:rgba(191,160,95,.55)}
+.channel-anchor{scroll-margin-top:96px}
+.prod-sync-note{margin-top:18px;text-align:center;color:var(--muted,#6B7A86);font-size:13px}
+.btn-book{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:640px){.channel-steps{gap:8px}.channel-steps a{padding:8px 13px;font-size:13px}}

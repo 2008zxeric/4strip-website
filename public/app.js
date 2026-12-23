@@ -28,9 +28,9 @@
   const NAV_EN = {
     '#home': 'Home', '#about': 'About Us', '#about?sec=intro': 'Profile',
     '#about?sec=history': 'Milestones', '#about?sec=culture': 'Culture', '#about?sec=org': 'Organization',
-    '#business': 'Our Business', '#brand?id=tongye': 'Travel Wholesale', '#brand?id=mudidi': 'Destination Services',
+    '#business': 'Business Platform', '#brand?id=tongye': 'Travel Wholesale', '#brand?id=mudidi': 'Destination Services',
     '#brand?id=chuangxin': 'Innovation Brand', '#brand?id=qinzi': 'Family Brand', '#brand?id=qinnian': 'Youth Brand',
-    '#brand?id=leling': 'Golden Years Brand', '#brand?id=tgo': 'TGO Division',
+    '#brand?id=leling': 'Golden Years Brand', '#brand?id=museum': 'Museum Talks', '#brand?id=tgo': 'TGO Division',
     '#news': 'News', '#news?cat=info': 'Company News', '#news?cat=honor': 'Honors & Awards',
     '#cases': 'Case Studies', '#cases?cat=brand': 'Brand Campaigns', '#cases?cat=theme': 'Themed Events',
     '#moments': 'Moments', '#moments?cat=time': 'Good Times', '#moments?cat=charity': 'Public Welfare',
@@ -40,7 +40,7 @@
 
   const HERO_EN = [
     { title: 'Between Mountains & Sea · Travel in Every Season', sub: SLOGAN_EN },
-    { title: 'Nationwide Travel · Destination Services', sub: 'Guizhou · Sichuan · Zhejiang · Indonesia (in preparation) · Inbound Division' },
+    { title: 'Nationwide Travel · Destination Services', sub: 'Guizhou · Sichuan · Zhejiang · Inbound Division' },
     { title: 'Diverse Brands · An Innovative Future', sub: 'Family · Youth · Golden Years · Outbound · Inbound — one complete brand portfolio' }
   ];
   const heroText = (i) => (EN() && HERO_EN[i]) ? HERO_EN[i] : C.hero[i];
@@ -59,7 +59,7 @@
   ];
   const ORG_EN = [
     { group: 'Headquarters', items: ['Zhejiang Sijiyou Culture & Tourism Group (Ningbo HQ)'] },
-    { group: 'Branch Companies', items: ['Sijiyou Guizhou', 'Sijiyou Sichuan', 'Sijiyou Zhejiang', 'Sijiyou Indonesia (in preparation)'] },
+    { group: 'Branch Companies', items: ['Sijiyou Guizhou', 'Sijiyou Sichuan', 'Sijiyou Zhejiang', 'Sijiyou Zhejiang'] },
     { group: 'Business Centers', items: ['Travel Wholesale Center', 'Destination Services Center', 'Inbound Division · 4Strip', 'TGO Tour Companions'] },
     { group: 'Brand Portfolio', items: ['Beans Journey', 'Friday Walking Classroom', 'Qingyu Youth Social Travel', 'Laoyouji Club', 'Sijiangjia Bespoke Travel', 'Sijihuanlv Outbound', 'Sijiyou Trails'] }
   ];
@@ -67,7 +67,7 @@
   const BIZ_EN = {
     tongye: { name: 'Travel Wholesale', desc: 'Domestic · Light Travel · Outbound',
       detail: 'A travel wholesaler refined over more than a decade, with first-hand destination, airline and scenic-area resources and long-term strategic partnerships with Air China, China Eastern, China Southern, Loong Air, Colorful Guizhou Airlines, 9 Air and more.' },
-    mudidi: { name: 'Destination Services', desc: 'Guizhou · Sichuan · Zhejiang · Indonesia (in preparation) · Inbound Division',
+    mudidi: { name: 'Destination Services', desc: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
       detail: 'Branch companies in Guizhou, Sichuan and Zhejiang work in concert — with Indonesia in preparation — alongside our 4Strip inbound division, delivering one-stop destination services from direct resource sourcing to on-the-ground execution.' },
     chuangxin: { name: 'Innovation Brand', desc: 'Sijiyou Trails',
       detail: 'Experience-led travel products and destination operations, crafted with warmth.' },
@@ -77,6 +77,8 @@
       detail: 'Social travel for the young, where every journey becomes the start of a meeting.' },
     leling: { name: 'Golden Years Brand', desc: 'Laoyouji Club',
       detail: 'Laoyouji — great fun with old friends: a quality interest-travel club created for golden-years travellers.' },
+    museum: { name: 'Museum Talks', desc: 'Two hours, one museum, the whole story of Ningbo',
+      detail: 'Not just taking guests into a museum \u2014 telling them seven thousand years of Ningbo. Small-group expert talks, one storyline per venue, opening for booking through 2027.' },
     tgo: { name: 'TGO Division', desc: 'Sijiyou Tour Companions',
       detail: 'Travel Genial Organizer — the cross-role execution node of the culture & tourism value chain.' }
   };
@@ -114,6 +116,9 @@
     leling:   { name: '老友记老好玩儿', nameEn: 'Laoyouji · Great Fun with Old Friends',
                 slogan: '老友记，老好玩儿', sloganEn: 'Great fun, with old friends',
                 qr: 'img/qr-laoyouji.jpg', link: '#小程序://老友记好玩/qtzghwVtEjnjT1A', status: 'live', accent: '#B23A5E', featured: true },
+    museum:   { name: '博物馆精讲', nameEn: 'Museum Talks',
+                slogan: '把宁波的七千年，讲给他听', sloganEn: 'Seven thousand years of Ningbo, told well',
+                qr: '', link: '', status: 'soon', accent: '#9A6B2F' },
     tgo:      { name: '四季导行家独立入口', nameEn: 'TGO Tour Companions Portal',
                 slogan: '友善 · 专业 · 陪伴每一段旅程', sloganEn: 'Friendly, professional companions for every journey',
                 qr: '', link: '', status: 'soon', accent: '#8A6D3B' }
@@ -135,13 +140,13 @@
     const action = e.link
       ? `<button type="button" class="btn be-btn" data-mini-link="${esc(e.link)}">${T('打开小程序', 'Open Mini Program')} <i aria-hidden="true">→</i></button>`
       : (live ? '' : `<span class="btn be-btn is-disabled" aria-disabled="true">${T('入口筹备中', 'Coming Soon')}</span>`);
-    return `<aside class="brand-entrance rv${e.featured ? ' is-featured' : ''}${live ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#C8A45C')}" aria-label="${esc(name)}">
+    return `<aside id="channel-entrance" class="brand-entrance rv${e.featured ? ' is-featured' : ''}${live ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#C8A45C')}" aria-label="${esc(name)}">
         <div class="be-copy">
-          <div class="be-eyebrow"><span>${T('官方入口', 'Official Entrance')}</span><em>${T('微信小程序', 'WeChat Mini Program')}</em></div>
+          <div class="be-eyebrow"><span>${T('业务入口', 'Business Entrance')}</span><em>${T('微信小程序', 'WeChat Mini Program')}</em></div>
           <h3 class="be-name">${esc(name)}</h3>
           <p class="be-slogan">${esc(T(e.slogan, e.sloganEn || e.slogan))}</p>
           <p class="be-note">${live
-            ? T('品牌专属服务入口：活动报名、行程与会员服务，都在这里。', 'The brand\u2019s dedicated service entrance — events, itineraries and member services, all in one place.')
+            ? T('订购与报名在小程序完成：扫码进入，产品与班期以小程序实时信息为准。', 'Booking happens in the mini program — scan to enter; products and schedules there are always current.')
             : T('品牌专属小程序正在筹备，活动与服务入口将在这里开放，敬请期待。', 'The brand\u2019s Mini Program is in preparation — events and services will open here soon.')}</p>
           <div class="be-actions">${action}
             <span class="be-hint">${e.qr ? T('微信扫一扫，即可进入', 'Scan with WeChat to enter') : T('在微信中搜索小程序名，也可找到我们', 'Search the Mini Program name in WeChat to find us')}</span>
@@ -201,6 +206,7 @@
     qinzi: 'Beans Journey is part of Zhejiang Sijiyou Culture & Tourism Group. Travelling with kids has never been this easy: the Friday Walking Classroom moves the classroom into nature and the city.',
     qinnian: 'Qingyu — looking forward to every meeting. \u201cFun is better together!\u201d We create and witness the encounters of youth through experience, entertainment and friendly competition: joyful, relaxed, trend-setting events led by seasoned young TGOs, so every young traveller steps into the happy world of Qingyu.',
     leling: 'The Laoyouji Life Club is created for the golden-years friends of Ningbo. Whether you have already begun retired life or are preparing for its next chapter, a rich calendar of activities is waiting for you here.',
+    museum: 'Two hours, one museum, the whole story of Ningbo. Museum Talks is our new 2027 program: small groups, one storyline per venue and course-grade scripts \u2014 clear for families, deep for golden-years travellers, on-theme for corporate and study groups.',
     tgo: 'Sijiyou Tour Companions Co., Ltd. is a fast-growing subsidiary in which the group invests heavily, offering friendly, professional travel-companion services to diverse clients. Our pioneering TGO (Travel Gentle Organizer) concept rebuilds trust in travel agencies — making the value of our service visible through the people who deliver it.'
   };
   const BRAND_SEC_EN = {
@@ -214,6 +220,7 @@
     '活动亮点': 'Event Highlights', '三大定制': 'Three Signature Programs',
     '关于老友记': 'About Laoyouji', '经营理念': 'Our Philosophy',
     'TGO 标签的含义': 'What TGO Means', '释义 & 定位': 'Definition & Positioning',
+    '四大场馆 · 四条主线': 'Four Venues, Four Storylines', '适合谁': 'Who It Is For', '我们的讲法': 'How We Tell It',
     '派遣服务': 'Dispatch Services', '旅行社服务': 'Travel Agency Services',
     '运营合作': 'Operations Partnerships', '商务合作': 'Business Partnerships'
   };
@@ -394,7 +401,7 @@
       <p class="nf-code">404</p>
       <h1>${T('山海之间，暂时迷路', 'Lost between mountains and sea')}</h1>
       <p>${T('这一页不在四季的版图里。别担心，旅程从这里重新出发。', 'This page is not on our map of the four seasons. Your journey can restart from here.')}</p>
-      <div class="nf-actions"><a class="btn" href="#home">${T('回到首页', 'Back Home')}</a><a class="btn ghost dark" href="#business">${T('看看业务架构', 'Explore Business')}</a></div>
+      <div class="nf-actions"><a class="btn" href="#home">${T('回到首页', 'Back Home')}</a><a class="btn ghost dark" href="#business">${T('看看业务平台', 'Explore Business')}</a></div>
     </div></section>`;
   }
 
@@ -563,7 +570,7 @@
     <div class="wave-sep" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0,55 C240,95 480,10 720,45 C960,80 1200,15 1440,50 L1440,90 L0,90 Z"/></svg></div>
     <section class="section dark" id="business">
       <div class="wrap">
-        ${secHead('BUSINESS', '业务架构', '核心业务 + 品牌矩阵 + 执行部门，覆盖旅游全产业链', '02', 'Business Portfolio', 'Core business, brand portfolio and operations division — covering the entire travel value chain')}
+        ${secHead('BUSINESS PLATFORM', '业务平台', '核心业务 + 品牌矩阵 + 执行部门，覆盖旅游全产业链', '02', 'Business Platform', 'Core business, brand portfolio and operations division — covering the entire travel value chain')}
         ${bizBlocks()}
       </div>
     </section>
@@ -676,7 +683,7 @@
   /* ---------- 业务页 ---------- */
   function businessPage(q) {
     return `
-    ${pageHero(T('业务架构', 'Our Business'), T('业务架构', 'Business Portfolio'), 'BUSINESS')}
+    ${pageHero(T('业务平台', 'Business Platform'), T('业务平台', 'Business Platform'), 'BUSINESS PLATFORM')}
     <section class="section dark">
       <div class="wrap">
         ${bizBlocks()}
@@ -834,7 +841,7 @@
     return `<section class="brand-hero${pg.heroText ? ' is-text' : ''}">
         <img src="${pg.banner || b.img}" alt="${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}">
         <div class="brand-crumb"><div class="wrap">
-          <a href="#home">${T('首页', 'Home')}</a><i>/</i><a href="#business">${T('业务架构', 'Our Business')}</a><i>/</i><em>${esc(bizText(b, 'name'))}</em>
+          <a href="#home">${T('首页', 'Home')}</a><i>/</i><a href="#business">${T('业务平台', 'Business Platform')}</a><i>/</i><em>${esc(bizText(b, 'name'))}</em>
         </div></div>
         <div class="brand-hero-txt"><div class="wrap">
           ${b.logo ? `<span class="brand-mark"><img src="${esc(b.logo)}" alt="${esc(bizText(b, 'name'))} logo"></span>` : ''}
@@ -845,7 +852,13 @@
       </section>
       <section class="section brand-body"><div class="wrap brand-wrap">
         <h1 class="sr-only">${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}</h1>
+        <nav class="channel-steps" aria-label="${T('频道导航','Channel guide')}">
+          <a href="#brand?id=${b.id}" data-scroll-to="channel-intro"><b>01</b>${T('品牌介绍','About the Brand')}</a>
+          <a href="#brand?id=${b.id}" data-scroll-to="channel-entrance"><b>02</b>${T('业务入口','Business Entrance')}</a>
+          <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>03</b>${T('产品展示','Products')}</a>
+        </nav>
         ${brandEntrance(b)}
+        <div id="channel-intro" class="channel-anchor"></div>
         ${pg.lead ? `<p class="brand-lead">${esc(T(pg.lead, BRAND_LEAD_EN[b.id] || pg.lead))}</p>` : `<p class="brand-lead">${esc(bizText(b, 'detail'))}</p>`}
         ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
         ${quotes}
@@ -873,10 +886,17 @@
   const WX_API_BASE = 'https://admin.4strip.com';
   const wxReady = (t) => !!(t && t.weappPath && !/REPLACE_WITH/i.test(t.weappPath));
 
-  function prodCard(t, i) {
+  function prodCard(t, i, b) {
     const hasPrice = Number(t.price) > 0;
     const price = hasPrice ? '¥' + t.price : T('价格详询', 'Ask for price');
     const tags = (t.tags || []).map(x => `<span class="tour-tag">${esc(x)}</span>`).join('');
+    const ent = b ? BRAND_ENTRANCES[b.id] : null;
+    const miniReady = !!(b && b.weapp && b.weapp.appId && wxReady(t));
+    const cta = miniReady
+      ? `<button class="btn-book" type="button" data-brand="${i.brand}" data-idx="${i.idx}">${T('去小程序订购', 'Book in Mini Program')}</button>`
+      : (ent && ent.status === 'live'
+        ? `<button class="btn-book" type="button" data-scroll-to="channel-entrance">${T('微信扫码订购', 'Scan WeChat to Book')}</button>`
+        : `<a class="btn-book" href="#contact">${T('咨询预订', 'Enquire to Book')}</a>`);
     return `
     <article class="tour-card rv">
       <div class="tour-img"><img src="${t.img}" alt="${esc(t.title)}" loading="lazy"></div>
@@ -886,22 +906,52 @@
         ${tags ? `<div class="tour-tags">${tags}</div>` : ''}
         <div class="tour-foot">
           <span class="tour-price">${price}<i>${hasPrice ? T(' 起/人', ' / person') : ''}</i></span>
-          <button class="btn-book" type="button" data-brand="${i.brand}" data-idx="${i.idx}">${T('立即报名', 'Book Now')}</button>
+          ${cta}
         </div>
       </div>
     </article>`;
   }
 
-  // 品牌页内嵌「产品预订」区块（products 为空则不渲染）
+  // 频道「产品展示」：官网只展示，订购回小程序/咨询。
+  // 同步接口：content.js 给品牌填 productsFeed（JSON 数组或 {products:[...]}，
+  // 字段 title/tagline/tags/img/price/weappPath）后，本区自动以接口数据为准，
+  // 接口不可用时回退到 content.js 的展示清单，不会出现空白。
   function brandProductsSection(b) {
     const list = b.products || [];
-    if (!list.length) return '';
-    const wname = (b.weapp && b.weapp.name) || b.name;
+    if (!list.length && !b.productsFeed) return '';
+    const ent = BRAND_ENTRANCES[b.id];
+    const live = ent && ent.status === 'live';
+    const wname = (b.weapp && b.weapp.name) || (ent && ent.name) || b.name;
+    const subZh = live
+      ? `产品与班期在「${wname}」小程序持续更新，官网同步展示；订购与支付请进入小程序`
+      : '产品线一览，订购与定制请联系我们；小程序入口开通后将在上方业务入口点亮';
+    const subEn = live
+      ? `Products and schedules update in the \u201c${wname}\u201d mini program and are mirrored here; booking and payment happen in the mini program`
+      : 'Our product lines at a glance \u2014 contact us to book or customize; the mini program entrance above lights up when it opens';
     return `
-    <section class="section alt brand-prods"><div class="wrap">
-      ${secHead('BOOK ONLINE', '产品预订', `点击「立即报名」，直达「${wname}」小程序完成报名与支付`, null, 'Book Online', `Tap “Book Now” to register and pay in the “${wname}” mini program`)}
-      <div class="tour-grid${list.length <= 2 ? ' few' : ''}">${list.map((t, idx) => prodCard(t, { brand: b.id, idx })).join('')}</div>
+    <section class="section alt brand-prods" id="channel-products"><div class="wrap">
+      ${secHead('PRODUCTS', '产品展示', subZh, null, 'Products', subEn)}
+      <div class="tour-grid${list.length <= 2 ? ' few' : ''}" data-product-grid="${b.id}">${list.map((t, idx) => prodCard(t, { brand: b.id, idx }, b)).join('')}</div>
+      <p class="prod-sync-note" data-sync-note="${b.id}" hidden></p>
     </div></section>`;
+  }
+
+  function initProductFeed(path, q) {
+    if (path !== 'brand') return;
+    const b = C.business.find(x => x.id === (q.id || 'tongye'));
+    if (!b || !b.productsFeed) return;
+    const grid = document.querySelector('[data-product-grid="' + b.id + '"]');
+    const note = document.querySelector('[data-sync-note="' + b.id + '"]');
+    if (!grid) return;
+    fetch(b.productsFeed, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+      const list = Array.isArray(j) ? j : (j && j.products);
+      if (!list || !list.length) return;
+      b.products = list;
+      grid.className = 'tour-grid' + (list.length <= 2 ? ' few' : '');
+      grid.innerHTML = list.map((t, idx) => prodCard(t, { brand: b.id, idx }, b)).join('');
+      if (note) { note.hidden = false; note.textContent = T('已同步自小程序产品库', 'Synced from the mini program catalogue'); }
+      initReveal();
+    }).catch(() => {});
   }
 
   function closeBookMask() {
@@ -979,6 +1029,12 @@
 
   // 报名按钮事件委托（路由重渲染后无需重绑）；产品归属品牌，按品牌取各自的小程序配置
   document.addEventListener('click', (e) => {
+    const sc = e.target.closest('[data-scroll-to]');
+    if (sc) {
+      const target = document.getElementById(sc.dataset.scrollTo);
+      if (target) { e.preventDefault(); window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 86, behavior: 'smooth' }); }
+      return;
+    }
     const el = e.target.closest('.btn-book');
     if (!el) return;
     const brand = (C.business || []).find(x => x.id === el.dataset.brand);
@@ -1002,8 +1058,8 @@
     privacy: () => legalPage('privacy')
   };
 
-  const TITLES = { home: '', about: '集团介绍', business: '业务架构', news: '新闻资讯', cases: '活动案例', moments: '四季风采', cooperation: '商务合作', contact: '联系我们', statement: '网站声明', privacy: '隐私政策' };
-  const TITLES_EN = { home: '', about: 'About Us', business: 'Our Business', news: 'News', cases: 'Case Studies', moments: 'Moments', cooperation: 'Partnerships', contact: 'Contact', statement: 'Site Statement', privacy: 'Privacy Policy' };
+  const TITLES = { home: '', about: '集团介绍', business: '业务平台', news: '新闻资讯', cases: '活动案例', moments: '四季风采', cooperation: '商务合作', contact: '联系我们', statement: '网站声明', privacy: '隐私政策' };
+  const TITLES_EN = { home: '', about: 'About Us', business: 'Business Platform', news: 'News', cases: 'Case Studies', moments: 'Moments', cooperation: 'Partnerships', contact: 'Contact', statement: 'Site Statement', privacy: 'Privacy Policy' };
   function initTimeline() {
     const tl = document.getElementById('tlDyn'); if (!tl) return;
     const prog = tl.querySelector('.tl-progress');
@@ -1071,7 +1127,7 @@
     app.innerHTML = fn(q);
     app.classList.remove('route-in'); void app.offsetWidth; app.classList.add('route-in');
     const bb = C.business.find(x => x.id === (q.id || 'tongye'));
-    const bt = path === 'brand' ? (bb ? bizText(bb, 'name') : T('业务架构', 'Our Business')) : T(TITLES[path], TITLES_EN[path]);
+    const bt = path === 'brand' ? (bb ? bizText(bb, 'name') : T('业务平台', 'Business Platform')) : T(TITLES[path], TITLES_EN[path]);
     document.title = EN() ? (bt ? `${bt} · Sijiyou Group` : `${GROUP_EN} · ${SLOGAN_EN}`)
                            : (bt ? `${bt} · 四季游文旅集团` : '四季游文旅集团 · 用温暖陪伴每一段旅程');
     hookImages();
@@ -1079,7 +1135,7 @@
       const t = (a.getAttribute('href') || '').replace(/^#/, '');
       a.classList.toggle('active', t === path || (path === 'brand' && t === 'business'));
     });
-    initReveal(); initTimeline(); initV7(); updateConvBar(path, q);
+    initReveal(); initTimeline(); initV7(); updateConvBar(path, q); initProductFeed(path, q);
     // 导航高亮（一级）
     document.querySelectorAll('#nav > .nav-item').forEach(li => {
       const a = li.querySelector('a');
