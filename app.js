@@ -105,15 +105,15 @@
     qinzi:    { name: '四季豆亲子', nameEn: 'Beans Journey',
                 slogan: '带上课本去旅行', sloganEn: 'Travel with the textbook',
                 qr: 'img/qr-sijidou-v2.png', link: '', status: 'live', accent: '#6E8F4E',
-                /* 品牌直连（公众号 / 视频号 / 本品牌企业微信）：素材未到位，先占位。
-                 * 有真码后填 qr + status:'live'；不要画假二维码。
+                /* 品牌直连（公众号 / 视频号 / 品牌顾问微信）：素材到位已点亮。
+                 * kind:'personal' 表示二维码是顾问个人微信（文案写「微信联系」而非「企业微信联系」）。
                  * 配了 wecom 的品牌页才会出现「品牌直连」区。 */
-                wecom: { status: 'soon', label: '亲子品牌顾问', qr: '', link: '',
-                         note: '添加亲子品牌顾问，聊聊课程、营地和亲子定制。',
-                         noteEn: 'Chat with our family travel advisor about classes, camps and tailor-made trips.' },
+                wecom: { status: 'live', kind: 'personal', label: '亲子品牌顾问', qr: 'img/qr-sijidou-wecom.jpg', link: '',
+                         note: '扫码添加亲子品牌顾问，聊聊课程、营地和亲子定制。',
+                         noteEn: 'Scan to add our family travel advisor about classes, camps and tailor-made trips.' },
                 channels: {
-                  official: { status: 'soon', name: '四季豆亲子', qr: '', link: '' },
-                  video:    { status: 'soon', name: '四季豆亲子', qr: '', link: '' }
+                  official: { status: 'live', name: '四季豆亲子', qr: 'img/qr-sijidou-official.jpg', link: '' },
+                  video:    { status: 'live', name: '四季豆亲子游学', qr: 'img/qr-sijidou-video.jpg', link: '' }
                 } },
     qinnian:  { name: '青遇独立入口', nameEn: 'Qingyu Portal',
                 slogan: '好玩，才好遇见', sloganEn: 'Fun is better together',
@@ -195,17 +195,21 @@
     const wLabel = w.label || T('品牌顾问', 'Brand Advisor');
     const wNote = w.note ? T(w.note, w.noteEn || w.note)
       : T('添加本品牌顾问，一对一咨询。', 'Chat one-to-one with this brand\u2019s advisor.');
+    const wPersonal = w.kind === 'personal';
+    const wTitle = wPersonal ? T('微信联系', 'WeChat Contact') : T('企业微信联系', 'WeCom Contact');
     const wHint = wlive
-      ? T('微信扫码或点开，直接联系 ' + wLabel, 'Scan with WeChat or click to chat with ' + wLabel)
+      ? (w.link
+        ? T('微信扫码或点开，直接联系 ' + wLabel, 'Scan with WeChat or click to chat with ' + wLabel)
+        : T('微信扫码，添加 ' + wLabel, 'Scan with WeChat to add ' + wLabel))
       : T('二维码筹备中，先看本品牌其他入口', 'QR coming soon — explore this brand\u2019s channels');
     const wAction = w.link
       ? `<a class="bc-btn" href="${esc(w.link)}" target="_blank" rel="noopener">${T('点开对话', 'Open chat')} <i aria-hidden="true">→</i></a>`
       : (w.qr
-        ? `<button type="button" class="bc-btn" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${T('查看企业微信二维码', 'Show WeCom QR')} <i aria-hidden="true">→</i></button>`
+        ? `<button type="button" class="bc-btn" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${wPersonal ? T('查看微信二维码', 'Show WeChat QR') : T('查看企业微信二维码', 'Show WeCom QR')} <i aria-hidden="true">→</i></button>`
         : `<button type="button" class="bc-btn is-soft" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${T('了解开通进度', 'See what’s coming')} <i aria-hidden="true">→</i></button>`);
     const wBadge = wlive ? T('已开通', 'Available') : T('筹备中', 'Coming soon');
     const wQr = w.qr
-      ? `<img src="${esc(w.qr)}" alt="${esc(brand)} ${T('企业微信二维码', 'WeCom QR code')}" loading="lazy">`
+      ? `<img src="${esc(w.qr)}" alt="${esc(brand)} ${wPersonal ? T('微信二维码', 'WeChat QR code') : T('企业微信二维码', 'WeCom QR code')}" loading="lazy">`
       : `<span class="bc-qr-ph" aria-hidden="true">${BC_ICON.wecom}<em>${T('二维码<br>筹备中', 'QR<br>coming soon')}</em></span>`;
     const channelCard = (key, label, name, data) => {
       const live = data && data.status === 'live' && (data.qr || data.link);
@@ -223,17 +227,19 @@
         <div class="bc-head">
           <div class="bc-kicker"><span>BRAND DIRECT</span><em>${T('品牌直连', 'Brand Direct')}</em></div>
           <h3>${esc(T(brand + '的微信入口，与集团官网分开', brand + '\u2019s own WeChat channels'))}</h3>
-          <p>${T('小程序、公众号、视频号，以及本品牌的企业微信联系，都集中在这里。', 'Mini Program, Official Account, Video Channel and this brand\u2019s WeCom contact — all in one place.')}</p>
+          <p>${wPersonal
+            ? T('小程序、公众号、视频号，以及本品牌顾问的微信，都集中在这里。', 'Mini Program, Official Account, Video Channel and this brand\u2019s advisor on WeChat — all in one place.')
+            : T('小程序、公众号、视频号，以及本品牌的企业微信联系，都集中在这里。', 'Mini Program, Official Account, Video Channel and this brand\u2019s WeCom contact — all in one place.')}</p>
         </div>
         <div class="bc-grid">
           <article class="bc-wecom${wlive ? ' is-live' : ' is-soon'}">
             <div class="bc-wecom-copy">
-              <div class="bc-label"><span class="bc-seal" aria-hidden="true">${BC_ICON.wecom}</span><span>${T('本品牌企业微信', 'This Brand\u2019s WeCom')}</span><em>${wBadge}</em></div>
-              <h4><span class="bc-wecom-brand">${esc(brand)}</span><span class="bc-wecom-act">${T('企业微信联系', 'WeCom Contact')}</span></h4>
+              <div class="bc-label"><span class="bc-seal" aria-hidden="true">${BC_ICON.wecom}</span><span>${wPersonal ? T('本品牌微信联系', 'This Brand on WeChat') : T('本品牌企业微信', 'This Brand\u2019s WeCom')}</span><em>${wBadge}</em></div>
+              <h4><span class="bc-wecom-brand">${esc(brand)}</span><span class="bc-wecom-act">${wTitle}</span></h4>
               <p>${esc(wNote)}</p>
               <div class="bc-actions">${wAction}<span class="bc-hint">${esc(wHint)}</span></div>
             </div>
-            <button type="button" class="bc-wecom-qr" data-brand-channel="wecom" data-brand-id="${esc(b.id)}" aria-label="${esc(T('查看企业微信二维码', 'Show WeCom QR'))}">${wQr}</button>
+            <button type="button" class="bc-wecom-qr" data-brand-channel="wecom" data-brand-id="${esc(b.id)}" aria-label="${esc(wPersonal ? T('查看微信二维码', 'Show WeChat QR') : T('查看企业微信二维码', 'Show WeCom QR'))}">${wQr}</button>
           </article>
           <div class="bc-channels" role="group" aria-label="${T('品牌渠道', 'Brand channels')}">
             ${channelCard('mini', T('小程序', 'Mini Program'), brand, mini)}
@@ -256,7 +262,8 @@
     const e = BRAND_ENTRANCES[b.id];
     if (!e) return;
     const brand = T(e.name, e.nameEn || e.name);
-    const label = key === 'wecom' ? T('企业微信联系', 'WeCom Contact')
+    const wcKey = (e.wecom && e.wecom.kind === 'personal') ? T('微信联系', 'WeChat Contact') : T('企业微信联系', 'WeCom Contact');
+    const label = key === 'wecom' ? wcKey
       : key === 'mini' ? T('小程序', 'Mini Program')
       : key === 'official' ? T('公众号', 'Official Account')
       : T('视频号', 'Video Channel');
@@ -351,7 +358,7 @@
   }
 
   const BRAND_LEAD_EN = {
-    qinzi: 'Beans Journey is part of Zhejiang Sijiyou Culture & Tourism Group. Travelling with kids has never been this easy: the Friday Walking Classroom moves the classroom into nature and the city.',
+    qinzi: 'Beans Journey is part of Zhejiang Sijiyou Culture & Tourism Group. We walk alongside more families, writing one warm and empowering growth story after another. The Friday Walking Classroom moves the classroom into nature and the city, so children \u201clearn by doing\u201d together.',
     qinnian: 'Qingyu — looking forward to every meeting. \u201cFun is better together!\u201d We create and witness the encounters of youth through experience, entertainment and friendly competition: joyful, relaxed, trend-setting events led by seasoned young TGOs, so every young traveller steps into the happy world of Qingyu.',
     leling: 'The Laoyouji Life Club is created for the golden-years friends of Ningbo. Whether you have already begun retired life or are preparing for its next chapter, a rich calendar of activities is waiting for you here.',
     museum: 'Two hours, one museum, the whole story of Ningbo. Museum Talks is our new 2027 program: small groups, one storyline per venue and course-grade scripts \u2014 clear for families, deep for golden-years travellers, on-theme for corporate and study groups.',
@@ -364,7 +371,7 @@
     '目的地接待 · 四川四季游': 'Destination Services · Sichuan', '目的地接待 · 印度尼西亚四季游': 'Destination Services · Indonesia',
     '目的地接待 · 四季游入境业务部': 'Destination Services · Inbound Division',
     '我们的价值观': 'Our Values',
-    '品牌主张': 'Brand Proposition', '四大特色': 'Four Highlights', '四大产品': 'Four Product Lines',
+    '品牌主张': 'Brand Proposition', '品牌特色': 'Brand Features', '四大产品': 'Four Product Lines',
     '活动亮点': 'Event Highlights', '三大定制': 'Three Signature Programs',
     '关于老友记': 'About Laoyouji', '经营理念': 'Our Philosophy',
     'TGO 标签的含义': 'What TGO Means', '释义 & 定位': 'Definition & Positioning',

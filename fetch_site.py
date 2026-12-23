@@ -12,7 +12,7 @@ MAIN = ['index.html', 'content.js', 'app.js', 'style.css', 'sw.js',
         'img/logo.svg', 'img/logo-white.webp', 'img/logo-color.png',
         'img/favicon.png', 'img/apple-touch-icon.png',
         'img/brand-company.webp', 'img/brand-laoyouji-v2.webp', 'img/brand-sijidou.webp', 'img/brand-qingyu.webp', 'img/qr-sijidou.webp',
-        'img/qr-leling-wecom.png', 'img/qr-leling-mp.jpg', 'img/qr-leling-video.jpg',
+        'img/qr-leling-wecom.png', 'img/qr-leling-mp.jpg', 'img/qr-leling-video.jpg', 'img/qr-sijidou-official.jpg', 'img/qr-sijidou-video.jpg', 'img/qr-sijidou-wecom.jpg',
         'img/mapping.json']
 STAMP = str(os.getpid())
 
