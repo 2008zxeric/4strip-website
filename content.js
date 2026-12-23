@@ -35,7 +35,6 @@ window.SITE_CONTENT = {
       sub: [
         { label: "同业服务", href: "#brand?id=tongye", logo: "img/logo-official-alpha-v2.png" },
         { label: "目的地接待", href: "#brand?id=mudidi", logo: "img/logo-official-alpha-v2.png" },
-        { label: "创新品牌", href: "#brand?id=chuangxin", logo: "img/logo-official-alpha-v2.png" },
         { label: "亲子品牌", href: "#brand?id=qinzi", logo: "img/brand-sijidou-v2.png" },
         { label: "青年品牌", href: "#brand?id=qinnian", logo: "img/brand-qingyu-v2.png" },
         { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji-v4.png" },
@@ -115,7 +114,7 @@ window.SITE_CONTENT = {
       { group: "总部", items: ["浙江四季游文旅集团（宁波总部）"] },
       { group: "分公司", items: ["贵州四季游", "四川四季游", "浙江四季游"] },
       { group: "业务中心", items: ["同业服务中心", "目的地接待中心", "入境业务部 4Strip", "TGO 四季导行家"] },
-      { group: "品牌矩阵", items: ["四季豆亲子", "星期五行走课堂", "青遇青年社交旅行", "老友记俱乐部", "私享家高定旅行", "四季环旅", "四季行迹"] }
+      { group: "品牌矩阵", items: ["四季豆亲子", "星期五行走课堂", "青遇青年社交旅行", "老友记俱乐部", "私享家高定旅行", "四季环旅"] }
     ]
   },
 
@@ -144,17 +143,6 @@ window.SITE_CONTENT = {
         { title: "贵州目的地接待", tagline: "深度游、红培、康养，贵州接待量排名前十的地接团队", tags: ["贵州", "地接"], img: "img/db2811ba4c-opt.webp", price: 0 },
         { title: "四川目的地接待", tagline: "全川及西南线路地接，每团定制、品质线路", tags: ["四川", "地接"], img: "img/c2feb9dab6.webp", price: 0 },
         { title: "入境业务部 4Strip", tagline: "四时中国，风景不同——向全球客户介绍中国旅行", tags: ["入境", "4Strip"], img: "img/c5ccb8cbdf.webp", price: 0 }
-      ]
-    },
-    {
-      id: "chuangxin", tier: "brand", name: "创新品牌", en: "INNOVATION",
-      logo: "img/logo-official-alpha-v2.png",
-      desc: "四季行迹",
-      detail: "以体验为导向，打造有温度的旅游产品与目的地运营。",
-      img: "img/c433245db3.webp",
-      products: [
-        { title: "四季行迹 · 定制旅行", tagline: "一季一世界、一人一故事，不被定义的定制旅行", tags: ["定制", "体验"], img: "img/623704cf9c.webp", price: 0 },
-        { title: "目的地运营", tagline: "以体验为导向的产品与目的地运营共创", tags: ["运营", "共创"], img: "img/1e777e72ef.webp", price: 0 }
       ]
     },
     {
@@ -452,30 +440,6 @@ window.SITE_CONTENT = {
           "四季游旅行社入境业务部，依托在西南地区沉淀的深厚资源，凭借强大的运营操控能力，以“四时中国，风景不同”为主线，致力于向全球客户介绍并提供美好的中国旅行服务，打造独一无二、深入细致的优质旅游体验。",
           "我们以匠心独运的态度，精心雕琢每一条旅游线路，线路涵盖四川、西藏、云南、贵州、陕西、甘肃等地区，确保游客能尽情领略这些地方造化钟神秀的自然美景，深度感受源远流长的丰富文化。",
           "在接待服务上，我们秉持标准化的接待流程，坚持高标准服务，并具备灵活应变能力，满足不同游客的个性化需求。让每一位来自世界各国的游客，都能在旅途中收获一段刻骨铭心的美好回忆。"
-        ] }
-      ]
-    },
-    chuangxin: {
-      banner: "img/623704cf9c.webp",
-      photo: "img/1e777e72ef.webp",
-      lead: "传统旅游市场充斥着标准化产品，难以满足人们对深度体验与情感共鸣的渴望。创立「四季行迹」，致力于打破“打卡式旅行”和传统跟团游，打造“一季一世界、一人一故事”的个性化旅行服务。",
-      sections: [
-        { h: "我们的价值观", list: [
-          "用户至上：尊重个体独特性，拒绝“复制粘贴式旅行”",
-          "专业匠心：每一条路线由定制师、深耕目的地的体验师、专业旅行计调三方共创",
-          "创新突破：用AI大数据匹配需求，运用新媒体渠道直击客户，但永远保留“人”的温度",
-          "情感连接：旅行是人与世界、人与人的深度对话"
-        ] },
-        { h: "四季行迹 · 服务理念", list: [
-          "全流程“旅行管家”：从需求诊断到归途回访，1对1专属顾问全程响应",
-          "智能匹配系统：基于用户画像（兴趣、体力值、文化偏好）匹配最佳方案",
-          "风险兜底保障：旅行安全保障SOP、行程灵活调整机制",
-          "社群增值服务：旅行故事简报、四季旅咖会员私享沙龙、跨城市主题聚会"
-        ], quotes: [
-          { k: "品牌起源", v: "以四季为尺，丈量世界的温度" },
-          { k: "品牌愿景", v: "成为让客户满意的“定制旅行服务商”，让每一次出行成为生命中的印迹" },
-          { k: "品牌使命", v: "通过精准洞察与专业服务，重新定义旅行价值" },
-          { k: "品牌 slogan", v: "四季行迹，做不被定义的定制旅行" }
         ] }
       ]
     },
