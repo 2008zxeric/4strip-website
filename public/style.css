@@ -1948,7 +1948,9 @@ html[data-font="2"] #app,html[data-font="2"] .site-footer{zoom:1.25}
 .bc-btn i{font-style:normal;font-size:15px;line-height:1}
 .bc-btn.is-soft{background:rgba(255,255,255,.92)}
 .bc-hint{font-size:12.5px;line-height:1.55;color:rgba(255,255,255,.72)}
-.bc-wecom-qr{position:relative;z-index:1;flex-shrink:0}
+.bc-wecom-qr{position:relative;z-index:1;flex-shrink:0;display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:18px;transition:transform .2s ease}
+.bc-wecom-qr:hover{transform:translateY(-2px)}
+.bc-wecom-qr:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:4px}
 .bc-wecom-qr img,.bc-wecom-qr .bc-qr-ph{display:block;width:126px;height:126px;border-radius:18px;background:#fff;padding:9px;object-fit:contain;
   box-shadow:0 14px 30px -16px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.25)}
 .bc-wecom-qr .bc-qr-ph{display:flex}
@@ -2022,7 +2024,7 @@ html[data-font="2"] #app,html[data-font="2"] .site-footer{zoom:1.25}
 .bc-modal .bc-kicker{margin-bottom:7px}
 .bc-modal h3{margin:0 0 4px;font-family:var(--serif,Georgia,serif);font-size:24px;line-height:1.3;color:var(--navy,#0E3355)}
 .bc-stage{display:flex;justify-content:center;padding:18px 0 12px}
-.bc-modal-qr{display:block;width:224px;height:224px;object-fit:contain;padding:10px;border-radius:20px;background:#fff;
+.bc-modal-qr{display:block;width:auto;height:auto;max-width:260px;max-height:60vh;object-fit:contain;padding:10px;border-radius:20px;background:#fff;
   border:1px solid rgba(14,51,85,.1);box-shadow:0 16px 34px -20px rgba(8,30,51,.5)}
 .bc-qr-ph.is-large{width:224px;height:224px;padding:16px;border-radius:20px;gap:10px}
 .bc-qr-ph.is-large svg{width:64px;height:64px}
@@ -2037,6 +2039,7 @@ html[data-font="2"] #app,html[data-font="2"] .site-footer{zoom:1.25}
   .bc-mask{padding:14px}
   .bc-modal{padding:24px 16px 18px;border-radius:24px}
   .bc-modal h3{font-size:21px}
-  .bc-modal-qr,.bc-qr-ph.is-large{width:200px;height:200px}
+  .bc-modal-qr{max-width:210px;max-height:54vh}
+  .bc-qr-ph.is-large{width:200px;height:200px}
 }
 @media(prefers-reduced-motion:reduce){.bc-mask,.bc-modal,.bc-btn,.bc-channel{transition:none}}
