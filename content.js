@@ -444,7 +444,7 @@ window.SITE_CONTENT = {
       ]
     },
     qinzi: {
-      banner: "img/43b9000c6b.webp",
+      banner: "img/qinzi-banner-v2.webp",
       lead: "四季豆亲子游，隶属于浙江四季游文旅集团。致力于陪伴更多的家庭，一起书写一段段温暖而有力量的成长故事。",
       sections: [
         { h: "品牌主张", list: [
