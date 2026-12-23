@@ -331,7 +331,7 @@ window.SITE_CONTENT = {
     visit: "欢迎预约来访我们的总部或各地办事处：",
     address: "浙江省宁波市鄞州区广博国贸中心 19F06",
     hours: "周一至周五 8:40-17:30（需提前 1 天预约）",
-    customerService: "https://work.weixin.qq.com/kfid/kfc3608c360a8609fa3"
+    customerService: "https://work.weixin.qq.com/kfid/kfc7da9057eeb363997"
   },
 
   // 法务文本（2026-12 重写，替换旧站模板商残留文案）
