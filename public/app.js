@@ -1710,6 +1710,12 @@
   try { convDismissed = sessionStorage.getItem('sijiyou-conv-off') === '1'; } catch (e) {}
   function updateConvBar(path, q) {
     let bar = document.getElementById('convBar');
+    const onBrand = path === 'brand';
+    document.body.classList.toggle('is-brand', onBrand);
+    if (onBrand) {
+      const qc = document.getElementById('quickContact');
+      if (qc) { qc.classList.remove('open'); const qb = qc.querySelector('.qc-main'); if (qb) qb.setAttribute('aria-expanded', 'false'); }
+    }
     const b = path === 'brand' ? C.business.find(x => x.id === (q.id || 'tongye')) : null;
     document.body.classList.toggle('has-conv', !!b && !convDismissed);
     if (!b || convDismissed) { if (bar) bar.classList.remove('show'); return; }
