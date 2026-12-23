@@ -140,7 +140,7 @@ window.SITE_CONTENT = {
       detail: "贵州、四川、浙江三地分公司联动，并设入境业务部 4Strip，提供从资源直采到落地执行的一站式地接服务。",
       img: "img/db2811ba4c-opt.webp",
       products: [
-        { title: "浙江目的地接待", tagline: "研学、亲子、商旅、海岛，长三角一站式地接", tags: ["浙江", "地接"], img: "img/9ff073b17b.webp", price: 0 },
+        { title: "浙江目的地接待", tagline: "研学、亲子、商旅、海岛，长三角一站式地接", tags: ["浙江", "地接"], img: "img/mudidi-banner-v2.webp", price: 0 },
         { title: "贵州目的地接待", tagline: "深度游、红培、康养，贵州接待量排名前十的地接团队", tags: ["贵州", "地接"], img: "img/db2811ba4c-opt.webp", price: 0 },
         { title: "四川目的地接待", tagline: "全川及西南线路地接，每团定制、品质线路", tags: ["四川", "地接"], img: "img/c2feb9dab6.webp", price: 0 },
         { title: "入境业务部 4Strip", tagline: "四时中国，风景不同——向全球客户介绍中国旅行", tags: ["入境", "4Strip"], img: "img/c5ccb8cbdf.webp", price: 0 }
@@ -430,7 +430,7 @@ window.SITE_CONTENT = {
       ]
     },
     mudidi: {
-      banner: "img/9ff073b17b.webp",
+      banner: "img/mudidi-banner-v2.webp",
       sections: [
         { h: "目的地接待 · 浙江四季游", sub: "“从四季到一生的陪伴”", p: [
           "源于宁波，深耕长三角，浙江四季游作为浙江四星旅游社、省百强企业，一直致力于开发以研学、亲子、商旅、海岛为核心的产品，承接浙江及周边地区的地接业务。",
