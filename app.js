@@ -1046,14 +1046,17 @@
     const price = hasPrice ? '¥' + t.price : T('价格详询', 'Ask for price');
     const tags = (t.tags || []).map(x => `<span class="tour-tag">${esc(x)}</span>`).join('');
     const ent = b ? BRAND_ENTRANCES[b.id] : null;
+    const advisorLive = !!(ent && ent.wecom && ent.wecom.status === 'live' && (ent.wecom.qr || ent.wecom.link));
     const miniReady = !!(b && b.weapp && b.weapp.appId && wxReady(t));
     const cta = miniReady
       ? `<button class="btn-book" type="button" data-brand="${i.brand}" data-idx="${i.idx}">${T('去小程序订购', 'Book in Mini Program')}</button>`
-      : (ent && ent.status === 'live'
-        ? `<button class="btn-book" type="button" data-scroll-to="channel-entrance">${T('微信扫码订购', 'Scan WeChat to Book')}</button>`
-        : `<a class="btn-book" href="#contact">${T('咨询预订', 'Enquire to Book')}</a>`);
+      : (t.cta === 'wecom' && b && advisorLive
+        ? `<button class="btn-book" type="button" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${T('联系品牌顾问', 'Talk to the Brand Advisor')}</button>`
+        : ent && ent.status === 'live'
+          ? `<button class="btn-book" type="button" data-scroll-to="channel-entrance">${T('微信扫码订购', 'Scan WeChat to Book')}</button>`
+          : `<a class="btn-book" href="#contact">${T('咨询预订', 'Enquire to Book')}</a>`);
     return `
-    <article class="tour-card rv">
+    <article class="tour-card rv${t.poster ? ' is-poster' : ''}">
       <div class="tour-img"><img src="${t.img}" alt="${esc(t.title)}" loading="lazy"></div>
       <div class="tour-body">
         <h3 class="tour-title">${esc(t.title)}</h3>
@@ -1192,6 +1195,7 @@
     }
     const el = e.target.closest('.btn-book');
     if (!el) return;
+    if (el.hasAttribute('data-brand-channel')) return; // 品牌顾问按钮走下方品牌直连弹层
     const brand = (C.business || []).find(x => x.id === el.dataset.brand);
     const idx = Number(el.dataset.idx);
     const t = brand && (brand.products || [])[idx];

@@ -1632,6 +1632,11 @@ body{font-size:16px;line-height:1.8;letter-spacing:.01em}
 .tour-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
 .tour-img{aspect-ratio:4/3;overflow:hidden;background:var(--navy-deep)}
 .tour-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+/* 竖版海报卡（亲子冬令营线路）：整张海报原比例完整展示，不裁标题与底栏 */
+.tour-card.is-poster .tour-img{aspect-ratio:580/1000;background:#FBF7EC}
+.tour-card.is-poster .tour-img img{object-fit:contain}
+.tour-card.is-poster .tour-body{padding-top:18px}
+.tour-card.is-poster .tour-title{font-size:20px}
 .tour-card:hover .tour-img img{transform:scale(1.05)}
 .tour-body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
 .tour-title{font-family:var(--serif);font-size:21px;color:var(--navy-deep);line-height:1.4}
