@@ -1733,8 +1733,6 @@
         ${hasWecom
           ? `<button type="button" class="conv-btn is-main" data-conv-wecom>${T('品牌企微', 'Brand WeCom')}</button>`
           : `<a class="conv-btn is-main" href="${C.contact.customerService}" target="_blank" rel="noopener" data-conv-src="${esc(b.id)}">${T('集团官网客服', 'Group Support')}</a>`}
-        <a class="conv-btn" href="${telHref(C.contact.tel)}">${T('拨打电话', 'Call')}</a>
-        <a class="conv-btn is-mail" href="${mailHref(name)}">${T('邮件咨询', 'Email')}</a>
       </div>
       <button type="button" class="conv-close" aria-label="${T('关闭咨询条', 'Dismiss')}">×</button>`;
     bar.querySelector('.conv-close').addEventListener('click', () => {
