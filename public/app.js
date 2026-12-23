@@ -271,7 +271,7 @@
           const bid = (String(s.href).match(/[?&]id=([\w-]+)/) || [])[1];
           const menuAccent = { chuangxin: '#1F9E8E' }; // 与亲子绿区分
           const accent = (bid && (menuAccent[bid] || (BRAND_ENTRANCES[bid] && BRAND_ENTRANCES[bid].accent))) || subPalette[i % subPalette.length];
-          return `<li style="--sub-accent:${accent}"><a href="${s.href}"><span class="sub-dot" aria-hidden="true"></span>${s.logo ? `<img class="sub-logo" src="${esc(s.logo)}" alt="" width="20" height="20">` : ''}<span class="sub-label">${esc(navText(s))}</span><span class="sub-arrow" aria-hidden="true">›</span></a></li>`;
+          return `<li style="--sub-accent:${accent}"><a href="${s.href}"><span class="sub-dot" aria-hidden="true"></span>${s.logo ? `<span class="sub-logo-chip"><img class="sub-logo" src="${esc(s.logo)}" alt=""></span>` : ''}<span class="sub-label">${esc(navText(s))}</span><span class="sub-arrow" aria-hidden="true">›</span></a></li>`;
         }).join('')}</ul>
       </li>`;
     }).join('');

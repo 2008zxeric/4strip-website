@@ -33,14 +33,14 @@ window.SITE_CONTENT = {
     {
       label: "业务平台", href: "#business",
       sub: [
-        { label: "同业服务", href: "#brand?id=tongye", logo: "img/brand-tongye-v2.png" },
-        { label: "目的地接待", href: "#brand?id=mudidi", logo: "img/brand-mudidi-v2.png" },
-        { label: "创新品牌", href: "#brand?id=chuangxin", logo: "img/brand-chuangxin-v2.png" },
+        { label: "同业服务", href: "#brand?id=tongye", logo: "img/logo-official-alpha-v2.png" },
+        { label: "目的地接待", href: "#brand?id=mudidi", logo: "img/logo-official-alpha-v2.png" },
+        { label: "创新品牌", href: "#brand?id=chuangxin", logo: "img/logo-official-alpha-v2.png" },
         { label: "亲子品牌", href: "#brand?id=qinzi", logo: "img/brand-sijidou-v2.png" },
         { label: "青年品牌", href: "#brand?id=qinnian", logo: "img/brand-qingyu-v2.png" },
         { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji-v4.png" },
         { label: "博物馆精讲", href: "#brand?id=museum", logo: "img/brand-museum-v1.png" },
-        { label: "TGO部门", href: "#brand?id=tgo", logo: "img/brand-tgo-v2.png" }
+        { label: "TGO部门", href: "#brand?id=tgo", logo: "img/logo-official-alpha-v2.png" }
       ]
     },
     {
@@ -123,7 +123,7 @@ window.SITE_CONTENT = {
   business: [
     {
       id: "tongye", tier: "core", name: "同业服务", en: "WHOLESALE",
-      logo: "img/brand-tongye-v2.png",
+      logo: "img/logo-official-alpha-v2.png",
       desc: "国内 · 轻旅 · 出境",
       detail: "深耕十余年的旅游综合批发商，一手地接、航空、景区资源，与国航、东航、南航、长龙、多彩贵州、九元等长期战略合作。",
       img: "img/7d5b9809ca.webp",
@@ -135,7 +135,7 @@ window.SITE_CONTENT = {
     },
     {
       id: "mudidi", tier: "core", name: "目的地接待", en: "DESTINATION",
-      logo: "img/brand-mudidi-v2.png",
+      logo: "img/logo-official-alpha-v2.png",
       desc: "贵州 · 四川 · 浙江 · 入境业务部",
       detail: "贵州、四川、浙江三地分公司联动，并设入境业务部 4Strip，提供从资源直采到落地执行的一站式地接服务。",
       img: "img/db2811ba4c-opt.webp",
@@ -148,7 +148,7 @@ window.SITE_CONTENT = {
     },
     {
       id: "chuangxin", tier: "brand", name: "创新品牌", en: "INNOVATION",
-      logo: "img/brand-chuangxin-v2.png",
+      logo: "img/logo-official-alpha-v2.png",
       desc: "四季行迹",
       detail: "以体验为导向，打造有温度的旅游产品与目的地运营。",
       img: "img/c433245db3.webp",
@@ -212,7 +212,7 @@ window.SITE_CONTENT = {
     },
     {
       id: "tgo", tier: "unit", name: "TGO部门", en: "TGO",
-      logo: "img/brand-tgo-v2.png",
+      logo: "img/logo-official-alpha-v2.png",
       desc: "四季导行家",
       detail: "Travel Genial Organizer，文旅产业链跨角色执行节点。",
       img: "img/e13703cf15-opt.webp",
