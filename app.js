@@ -121,12 +121,15 @@
     leling:   { name: '老友记老好玩儿', nameEn: 'Laoyouji · Great Fun with Old Friends',
                 slogan: '老友记，老好玩儿', sloganEn: 'Great fun, with old friends',
                 qr: 'img/qr-laoyouji.jpg', link: '#小程序://老友记好玩/qtzghwVtEjnjT1A', status: 'live', accent: '#B23A5E', featured: true,
-                wecom: { status: 'soon', label: '乐龄品牌顾问', qr: '', link: '',
+                wecom: { status: 'live', label: '乐龄品牌顾问', qr: 'img/qr-leling-wecom.png',
+                         link: 'https://work.weixin.qq.com/kfid/kfc65c16b1c2d6a598a',
                          note: '添加乐龄品牌顾问，聊聊线路、团期和老友活动。',
                          noteEn: 'Chat with our golden-years advisor about routes, departure dates and club events.' },
                 channels: {
-                  official: { status: 'soon', name: '老友记', qr: '', link: '' },
-                  video:    { status: 'soon', name: '老友记', qr: '', link: '' }
+                  official: { status: 'live', name: '老友记', qr: 'img/qr-leling-mp.jpg',
+                              link: 'https://mp.weixin.qq.com/s/E1XrFABbcY-YdNf5bq7rBQ' },
+                  video:    { status: 'live', name: '老友会客厅.', qr: 'img/qr-leling-video.jpg',
+                              link: 'https://weixin.qq.com/sph/AmiuSUHAu' }
                 } },
     museum:   { name: '博物馆精讲', nameEn: 'Museum Talks',
                 slogan: '把宁波的七千年，讲给他听', sloganEn: 'Seven thousand years of Ningbo, told well',
@@ -193,10 +196,10 @@
     const wNote = w.note ? T(w.note, w.noteEn || w.note)
       : T('添加本品牌顾问，一对一咨询。', 'Chat one-to-one with this brand\u2019s advisor.');
     const wHint = wlive
-      ? T('微信扫码，直接添加 ' + wLabel, 'Scan with WeChat to add ' + wLabel)
+      ? T('微信扫码或点开，直接联系 ' + wLabel, 'Scan with WeChat or click to chat with ' + wLabel)
       : T('二维码筹备中，先看本品牌其他入口', 'QR coming soon — explore this brand\u2019s channels');
     const wAction = w.link
-      ? `<a class="bc-btn" href="${esc(w.link)}" target="_blank" rel="noopener">${T('点开添加', 'Add on WeCom')} <i aria-hidden="true">→</i></a>`
+      ? `<a class="bc-btn" href="${esc(w.link)}" target="_blank" rel="noopener">${T('点开对话', 'Open chat')} <i aria-hidden="true">→</i></a>`
       : (w.qr
         ? `<button type="button" class="bc-btn" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${T('查看企业微信二维码', 'Show WeCom QR')} <i aria-hidden="true">→</i></button>`
         : `<button type="button" class="bc-btn is-soft" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${T('了解开通进度', 'See what’s coming')} <i aria-hidden="true">→</i></button>`);
@@ -230,7 +233,7 @@
               <p>${esc(wNote)}</p>
               <div class="bc-actions">${wAction}<span class="bc-hint">${esc(wHint)}</span></div>
             </div>
-            <div class="bc-wecom-qr">${wQr}</div>
+            <button type="button" class="bc-wecom-qr" data-brand-channel="wecom" data-brand-id="${esc(b.id)}" aria-label="${esc(T('查看企业微信二维码', 'Show WeCom QR'))}">${wQr}</button>
           </article>
           <div class="bc-channels" role="group" aria-label="${T('品牌渠道', 'Brand channels')}">
             ${channelCard('mini', T('小程序', 'Mini Program'), brand, mini)}
@@ -262,7 +265,7 @@
       : ((e.channels || {})[key] || { status: 'soon' });
     const live = d.status === 'live' && (d.qr || d.link);
     const qrBox = live && d.qr
-      ? `<img class="bc-modal-qr" src="${esc(d.qr)}" alt="${esc(brand)} ${esc(label)} ${T('二维码', 'QR code')}" loading="lazy">`
+      ? `<img class="bc-modal-qr" src="${esc(d.qr)}" alt="${esc(brand)} ${esc(label)} ${T('二维码', 'QR code')}">`
       : `<div class="bc-qr-ph is-large" aria-hidden="true">${BC_ICON[key] || BC_ICON.wecom}<em>${T('二维码<br>筹备中', 'QR<br>coming soon')}</em></div>`;
     let tip;
     if (live) {
@@ -281,8 +284,10 @@
     const w = e.wecom || {};
     const wlive = w.status === 'live' && (w.qr || w.link);
     const extra = [];
-    if (key === 'wecom' && live && d.link) extra.push(`<a class="bc-btn" href="${esc(d.link)}" target="_blank" rel="noopener">${T('点开添加', 'Add on WeCom')}</a>`);
+    if (key === 'wecom' && live && d.link) extra.push(`<a class="bc-btn" href="${esc(d.link)}" target="_blank" rel="noopener">${T('点开对话', 'Open chat')}</a>`);
     if (key === 'mini' && d.link) extra.push(`<button type="button" class="bc-btn" data-mini-link="${esc(d.link)}">${T('打开小程序', 'Open Mini Program')}</button>`);
+    if (key === 'official' && live && d.link) extra.push(`<a class="bc-btn" href="${esc(d.link)}" target="_blank" rel="noopener">${T('阅读公众号文章', 'Read the article')}</a>`);
+    if (key === 'video' && live && d.link) extra.push(`<a class="bc-btn" href="${esc(d.link)}" target="_blank" rel="noopener">${T('打开视频号', 'Open Video Channel')}</a>`);
     if (key !== 'wecom' && !live && wlive) extra.push(`<button type="button" class="bc-btn" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${T('加本品牌企业微信', 'Add brand WeCom')}</button>`);
     const old = document.getElementById('bcMask');
     if (old) old.remove();
