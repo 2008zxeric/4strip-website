@@ -1867,7 +1867,6 @@ html[data-font="2"] #app,html[data-font="2"] .site-footer{zoom:1.25}
   .conv-txt b{font-size:15px}
   .conv-actions{margin-left:auto;gap:7px}
   .conv-btn{min-height:46px;padding:10px 14px;font-size:13.5px}
-  .conv-btn.is-mini{display:none}
   body.has-conv .quick-contact{display:none}
   body.has-conv .to-top{bottom:calc(164px + env(safe-area-inset-bottom))}
 }
