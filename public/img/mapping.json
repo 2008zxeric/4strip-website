@@ -219,5 +219,11 @@
  "henry/qr-sijidou-official": "/img/qr-sijidou-official.jpg",
  "henry/qr-sijidou-video": "/img/qr-sijidou-video.jpg",
  "henry/qr-sijidou-wecom": "/img/qr-sijidou-wecom.jpg",
- "henry/qinzi-banner-v2": "/img/qinzi-banner-v2.webp"
+ "henry/qinzi-banner-v2": "/img/qinzi-banner-v2.webp",
+ "henry/qinzi-prod-banna-v1": "/img/qinzi-prod-banna-v1.webp",
+ "henry/qinzi-prod-chongzuo-v1": "/img/qinzi-prod-chongzuo-v1.webp",
+ "henry/qinzi-prod-lingnan-v1": "/img/qinzi-prod-lingnan-v1.webp",
+ "henry/qinzi-prod-shimo-v1": "/img/qinzi-prod-shimo-v1.webp",
+ "henry/qinzi-prod-beijing-v1": "/img/qinzi-prod-beijing-v1.webp",
+ "henry/qinzi-prod-changbaishan-v1": "/img/qinzi-prod-changbaishan-v1.webp"
 }

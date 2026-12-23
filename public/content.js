@@ -151,11 +151,15 @@ window.SITE_CONTENT = {
       desc: "四季豆亲子 · 星期五行走课堂",
       detail: "跟着课本去旅行，在行走中打开孩子的世界。",
       img: "img/babcb93c80-opt.webp",
+      // 2026-12-23 按 ERIC 提供替换为冬令营海报线路（6 条）：竖版海报 poster:true，价格显「价格详询」，
+      // cta:"wecom" → 卡片按钮改「联系品牌顾问」直接拉起品牌直连的顾问微信码。
       products: [
-        { title: "周边游", tagline: "短途深度游 / 特色周边游，亲测线路与酒店为家长避坑", tags: ["四季豆", "周边"], img: "img/43b9000c6b.webp", price: 0 },
-        { title: "冬夏令营", tagline: "自然观光 / 人文历史 / 科学探究 / 深度游学", tags: ["四季豆", "营地"], img: "img/babcb93c80-opt.webp", price: 0 },
-        { title: "半日 / 单日营", tagline: "博物通识 / 探索课堂 / 户外拓展 / 娱乐休闲", tags: ["星期五行走课堂"], img: "img/c433245db3.webp", price: 0 },
-        { title: "亲子定制游", tagline: "班级定制 / 生日派对 / 定制成长礼 / 定制旅行", tags: ["四季豆", "定制"], img: "img/1e777e72ef.webp", price: 0 }
+        { title: "西双版纳-雨林秘境", tagline: "亲子旅程 | 雨林徒步 | 探秘野象谷 | 打卡星光夜市 | 探访曼听御花园", tags: ["四季豆冬令营", "西双版纳"], img: "img/qinzi-prod-banna-v1.webp", price: 0, poster: true, cta: "wecom" },
+        { title: "崇左秘境-北海追鲸", tagline: "亲子旅程 | 山水牧歌 | 伏那秘境 | 德天瀑布 | 观察白头叶猴", tags: ["四季豆冬令营", "崇左"], img: "img/qinzi-prod-chongzuo-v1.webp", price: 0, poster: true, cta: "wecom" },
+        { title: "惹味岭南-年味天花板", tagline: "亲子旅程 | 守护烧鹅 | 祖庙醒狮 | 龙舟划水 | 长隆乐园嗨翻天 | 过个闹腾年", tags: ["四季豆冬令营", "佛山"], img: "img/qinzi-prod-lingnan-v1.webp", price: 0, poster: true, cta: "wecom" },
+        { title: "童趣沙漠", tagline: "亲子旅程 | 贺兰山追踪 | 西夏陵探秘 | 回族非遗手作 | 沙漠星星酒店 | 趣玩沙坡头", tags: ["四季豆冬令营", "宁夏"], img: "img/qinzi-prod-shimo-v1.webp", price: 0, poster: true, cta: "wecom" },
+        { title: "魔法北京-环球版本", tagline: "亲子旅程 | 环球嗨体验 | 阅览世界文化遗产 | 走进清北 | 胡同文化体验 | 京味特色美食", tags: ["四季豆冬令营", "北京"], img: "img/qinzi-prod-beijing-v1.webp", price: 0, poster: true, cta: "wecom" },
+        { title: "雪境之巅-顶奢长白山", tagline: "亲子旅程 | 铛铛车漫游“小首尔” | 一站式玩转冰雪 | 长白山北坡深度游", tags: ["四季豆冬令营", "长白山"], img: "img/qinzi-prod-changbaishan-v1.webp", price: 0, poster: true, cta: "wecom" }
       ],
       weapp: { name: "四季豆亲子", appId: "", ghId: "" }, productsFeed: "" // 小程序产品同步接口（JSON），填上后官网产品展示自动同步
     },

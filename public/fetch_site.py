@@ -13,6 +13,8 @@ MAIN = ['index.html', 'content.js', 'app.js', 'style.css', 'sw.js',
         'img/favicon.png', 'img/apple-touch-icon.png',
         'img/brand-company.webp', 'img/brand-laoyouji-v2.webp', 'img/brand-sijidou.webp', 'img/brand-qingyu.webp', 'img/qr-sijidou.webp',
         'img/qr-leling-wecom.png', 'img/qr-leling-mp.jpg', 'img/qr-leling-video.jpg', 'img/qr-sijidou-official.jpg', 'img/qr-sijidou-video.jpg', 'img/qr-sijidou-wecom.jpg', 'img/qinzi-banner-v2.webp',
+        'img/qinzi-prod-banna-v1.webp', 'img/qinzi-prod-chongzuo-v1.webp', 'img/qinzi-prod-lingnan-v1.webp',
+        'img/qinzi-prod-shimo-v1.webp', 'img/qinzi-prod-beijing-v1.webp', 'img/qinzi-prod-changbaishan-v1.webp',
         'img/mapping.json']
 STAMP = str(os.getpid())
 
