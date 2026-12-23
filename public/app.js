@@ -29,7 +29,7 @@
     '#home': 'Home', '#about': 'About Us', '#about?sec=intro': 'Profile',
     '#about?sec=history': 'Milestones', '#about?sec=culture': 'Culture', '#about?sec=org': 'Organization',
     '#business': 'Business Platform', '#brand?id=tongye': 'Travel Wholesale', '#brand?id=mudidi': 'Destination Services',
-    '#brand?id=chuangxin': 'Innovation Brand', '#brand?id=qinzi': 'Family Brand', '#brand?id=qinnian': 'Youth Brand',
+    '#brand?id=qinzi': 'Family Brand', '#brand?id=qinnian': 'Youth Brand',
     '#brand?id=leling': 'Golden Years Brand', '#brand?id=museum': 'Museum Talks', '#brand?id=tgo': 'TGO Division',
     '#news': 'News', '#news?cat=info': 'Company News', '#news?cat=honor': 'Honors & Awards',
     '#cases': 'Case Studies', '#cases?cat=brand': 'Brand Campaigns', '#cases?cat=theme': 'Themed Events',
@@ -61,7 +61,7 @@
     { group: 'Headquarters', items: ['Zhejiang Sijiyou Culture & Tourism Group (Ningbo HQ)'] },
     { group: 'Branch Companies', items: ['Sijiyou Guizhou', 'Sijiyou Sichuan', 'Sijiyou Zhejiang', 'Sijiyou Zhejiang'] },
     { group: 'Business Centers', items: ['Travel Wholesale Center', 'Destination Services Center', 'Inbound Division · 4Strip', 'TGO Tour Companions'] },
-    { group: 'Brand Portfolio', items: ['Beans Journey', 'Friday Walking Classroom', 'Qingyu Youth Social Travel', 'Laoyouji Club', 'Sijiangjia Bespoke Travel', 'Sijihuanlv Outbound', 'Sijiyou Trails'] }
+    { group: 'Brand Portfolio', items: ['Beans Journey', 'Friday Walking Classroom', 'Qingyu Youth Social Travel', 'Laoyouji Club', 'Sijiangjia Bespoke Travel', 'Sijihuanlv Outbound'] }
   ];
 
   const BIZ_EN = {
@@ -69,8 +69,6 @@
       detail: 'A travel wholesaler refined over more than a decade, with first-hand destination, airline and scenic-area resources and long-term strategic partnerships with Air China, China Eastern, China Southern, Loong Air, Colorful Guizhou Airlines, 9 Air and more.' },
     mudidi: { name: 'Destination Services', desc: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
       detail: 'Branch companies in Guizhou, Sichuan and Zhejiang work in concert — with Indonesia in preparation — alongside our 4Strip inbound division, delivering one-stop destination services from direct resource sourcing to on-the-ground execution.' },
-    chuangxin: { name: 'Innovation Brand', desc: 'Sijiyou Trails',
-      detail: 'Experience-led travel products and destination operations, crafted with warmth.' },
     qinzi: { name: 'Family Brand', desc: 'Beans Journey · Friday Walking Classroom',
       detail: 'Travel with the textbook — opening up a child\u2019s world, one journey at a time.' },
     qinnian: { name: 'Youth Brand', desc: 'Qingyu',
@@ -104,18 +102,32 @@
     mudidi:   { name: '目的地接待独立入口', nameEn: 'Destination Services Portal',
                 slogan: '贵州 · 四川 · 浙江 · 入境业务部', sloganEn: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
                 qr: '', link: '', status: 'soon', accent: '#0A8AC0' },
-    chuangxin:{ name: '四季行迹独立入口', nameEn: 'Sijiyou Trails Portal',
-                slogan: '每一季，都有一个世界', sloganEn: 'Every season holds a world',
-                qr: '', link: '', status: 'soon', accent: '#6E8F4E' },
     qinzi:    { name: '四季豆亲子', nameEn: 'Beans Journey',
                 slogan: '带上课本去旅行', sloganEn: 'Travel with the textbook',
-                qr: 'img/qr-sijidou-v2.png', link: '', status: 'live', accent: '#6E8F4E' },
+                qr: 'img/qr-sijidou-v2.png', link: '', status: 'live', accent: '#6E8F4E',
+                /* 品牌直连（公众号 / 视频号 / 本品牌企业微信）：素材未到位，先占位。
+                 * 有真码后填 qr + status:'live'；不要画假二维码。
+                 * 配了 wecom 的品牌页才会出现「品牌直连」区。 */
+                wecom: { status: 'soon', label: '亲子品牌顾问', qr: '', link: '',
+                         note: '添加亲子品牌顾问，聊聊课程、营地和亲子定制。',
+                         noteEn: 'Chat with our family travel advisor about classes, camps and tailor-made trips.' },
+                channels: {
+                  official: { status: 'soon', name: '四季豆亲子', qr: '', link: '' },
+                  video:    { status: 'soon', name: '四季豆亲子', qr: '', link: '' }
+                } },
     qinnian:  { name: '青遇独立入口', nameEn: 'Qingyu Portal',
                 slogan: '好玩，才好遇见', sloganEn: 'Fun is better together',
                 qr: '', link: '', status: 'soon', accent: '#0566A8' },
     leling:   { name: '老友记老好玩儿', nameEn: 'Laoyouji · Great Fun with Old Friends',
                 slogan: '老友记，老好玩儿', sloganEn: 'Great fun, with old friends',
-                qr: 'img/qr-laoyouji.jpg', link: '#小程序://老友记好玩/qtzghwVtEjnjT1A', status: 'live', accent: '#B23A5E', featured: true },
+                qr: 'img/qr-laoyouji.jpg', link: '#小程序://老友记好玩/qtzghwVtEjnjT1A', status: 'live', accent: '#B23A5E', featured: true,
+                wecom: { status: 'soon', label: '乐龄品牌顾问', qr: '', link: '',
+                         note: '添加乐龄品牌顾问，聊聊线路、团期和老友活动。',
+                         noteEn: 'Chat with our golden-years advisor about routes, departure dates and club events.' },
+                channels: {
+                  official: { status: 'soon', name: '老友记', qr: '', link: '' },
+                  video:    { status: 'soon', name: '老友记', qr: '', link: '' }
+                } },
     museum:   { name: '博物馆精讲', nameEn: 'Museum Talks',
                 slogan: '把宁波的七千年，讲给他听', sloganEn: 'Seven thousand years of Ningbo, told well',
                 qr: '', link: '', status: 'soon', accent: '#9A6B2F' },
@@ -159,6 +171,138 @@
       </aside>`;
   }
 
+  /* ---------- 品牌直连（品牌自己的微信入口） ----------
+   * 只对 BRAND_ENTRANCES 里配了 wecom 的品牌渲染；先上亲子、乐龄。
+   * 拿不到真码时显示设计占位，绝不画假二维码；公众号/视频号按钮点击打开占位说明。
+   * 与官网统一的联系页分开：这里只讲本品牌，不用「客服」二字。 */
+  const BC_ICON = {
+    mini: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8.5a5.5 5.5 0 1 1 0 11"/><path d="M15 4.5a5.5 5.5 0 1 1 0 11"/><path d="M8 12h4M14 12h2"/></svg>`,
+    official: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg>`,
+    video: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>`,
+    wecom: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H8l-4 3V6Z"/><path d="M10 9h8a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-3"/></svg>`
+  };
+
+  function brandConnect(b) {
+    const e = BRAND_ENTRANCES[b.id];
+    if (!e || !e.wecom) return '';
+    const w = e.wecom;
+    const ch = e.channels || {};
+    const brand = T(e.name, e.nameEn || e.name);
+    const wlive = w.status === 'live' && (w.qr || w.link);
+    const wLabel = w.label || T('品牌顾问', 'Brand Advisor');
+    const wNote = w.note ? T(w.note, w.noteEn || w.note)
+      : T('添加本品牌顾问，一对一咨询。', 'Chat one-to-one with this brand\u2019s advisor.');
+    const wHint = wlive
+      ? T('微信扫码，直接添加 ' + wLabel, 'Scan with WeChat to add ' + wLabel)
+      : T('二维码筹备中，先看本品牌其他入口', 'QR coming soon — explore this brand\u2019s channels');
+    const wAction = w.link
+      ? `<a class="bc-btn" href="${esc(w.link)}" target="_blank" rel="noopener">${T('点开添加', 'Add on WeCom')} <i aria-hidden="true">→</i></a>`
+      : (w.qr
+        ? `<button type="button" class="bc-btn" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${T('查看企业微信二维码', 'Show WeCom QR')} <i aria-hidden="true">→</i></button>`
+        : `<button type="button" class="bc-btn is-soft" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${T('了解开通进度', 'See what’s coming')} <i aria-hidden="true">→</i></button>`);
+    const wBadge = wlive ? T('已开通', 'Available') : T('筹备中', 'Coming soon');
+    const wQr = w.qr
+      ? `<img src="${esc(w.qr)}" alt="${esc(brand)} ${T('企业微信二维码', 'WeCom QR code')}" loading="lazy">`
+      : `<span class="bc-qr-ph" aria-hidden="true">${BC_ICON.wecom}<em>${T('二维码<br>筹备中', 'QR<br>coming soon')}</em></span>`;
+    const channelCard = (key, label, name, data) => {
+      const live = data && data.status === 'live' && (data.qr || data.link);
+      return `<button type="button" class="bc-channel${live ? ' is-live' : ' is-soon'}" data-brand-channel="${key}" data-brand-id="${esc(b.id)}" aria-label="${esc(brand)} ${esc(label)} ${live ? T('已开通', 'available') : T('筹备中', 'coming soon')}">
+          <span class="bc-ch-ic" aria-hidden="true">${BC_ICON[key] || ''}</span>
+          <span class="bc-ch-copy"><b>${esc(label)}</b><em>${esc(name || brand)}</em></span>
+          <span class="bc-ch-state">${live ? T('已开通', 'Live') : T('筹备中', 'Soon')}</span>
+          <span class="bc-ch-arrow" aria-hidden="true">→</span>
+        </button>`;
+    };
+    const official = ch.official || { status: 'soon', name: brand };
+    const video = ch.video || { status: 'soon', name: brand };
+    const mini = { status: e.status, qr: e.qr, link: e.link };
+    return `<section id="brand-connect" class="brand-connect rv${wlive ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#B23A5E')}" data-brand-id="${esc(b.id)}" aria-label="${T('品牌直连', 'Brand Direct')}">
+        <div class="bc-head">
+          <div class="bc-kicker"><span>BRAND DIRECT</span><em>${T('品牌直连', 'Brand Direct')}</em></div>
+          <h3>${esc(T(brand + '的微信入口，与集团官网分开', brand + '\u2019s own WeChat channels'))}</h3>
+          <p>${T('小程序、公众号、视频号，以及本品牌的企业微信联系，都集中在这里。', 'Mini Program, Official Account, Video Channel and this brand\u2019s WeCom contact — all in one place.')}</p>
+        </div>
+        <div class="bc-grid">
+          <article class="bc-wecom${wlive ? ' is-live' : ' is-soon'}">
+            <div class="bc-wecom-copy">
+              <div class="bc-label"><span class="bc-seal" aria-hidden="true">${BC_ICON.wecom}</span><span>${T('本品牌企业微信', 'This Brand\u2019s WeCom')}</span><em>${wBadge}</em></div>
+              <h4><span class="bc-wecom-brand">${esc(brand)}</span><span class="bc-wecom-act">${T('企业微信联系', 'WeCom Contact')}</span></h4>
+              <p>${esc(wNote)}</p>
+              <div class="bc-actions">${wAction}<span class="bc-hint">${esc(wHint)}</span></div>
+            </div>
+            <div class="bc-wecom-qr">${wQr}</div>
+          </article>
+          <div class="bc-channels" role="group" aria-label="${T('品牌渠道', 'Brand channels')}">
+            ${channelCard('mini', T('小程序', 'Mini Program'), brand, mini)}
+            ${channelCard('official', T('公众号', 'Official Account'), official.name || brand, official)}
+            ${channelCard('video', T('视频号', 'Video Channel'), video.name || brand, video)}
+          </div>
+        </div>
+        <p class="bc-foot">${T('本区只对应本品牌；集团总机、邮箱和官网联系方式在「联系我们」。', 'This section is for this brand only. Group phone, email and website contact are under Contact.')}</p>
+      </section>`;
+  }
+
+  function closeBrandContact() {
+    const m = document.getElementById('bcMask');
+    if (!m) return;
+    m.classList.remove('show');
+    setTimeout(() => m.remove(), 180);
+  }
+
+  function openBrandContact(b, key) {
+    const e = BRAND_ENTRANCES[b.id];
+    if (!e) return;
+    const brand = T(e.name, e.nameEn || e.name);
+    const label = key === 'wecom' ? T('企业微信联系', 'WeCom Contact')
+      : key === 'mini' ? T('小程序', 'Mini Program')
+      : key === 'official' ? T('公众号', 'Official Account')
+      : T('视频号', 'Video Channel');
+    const d = key === 'wecom' ? (e.wecom || {})
+      : key === 'mini' ? { status: e.status, qr: e.qr, link: e.link }
+      : ((e.channels || {})[key] || { status: 'soon' });
+    const live = d.status === 'live' && (d.qr || d.link);
+    const qrBox = live && d.qr
+      ? `<img class="bc-modal-qr" src="${esc(d.qr)}" alt="${esc(brand)} ${esc(label)} ${T('二维码', 'QR code')}" loading="lazy">`
+      : `<div class="bc-qr-ph is-large" aria-hidden="true">${BC_ICON[key] || BC_ICON.wecom}<em>${T('二维码<br>筹备中', 'QR<br>coming soon')}</em></div>`;
+    let tip;
+    if (live) {
+      const actZh = key === 'wecom' ? '添加' + (e.wecom.label || T('品牌顾问', '品牌顾问'))
+        : key === 'mini' ? '进入小程序'
+        : key === 'official' ? '关注公众号' : '关注视频号';
+      const actEn = key === 'wecom' ? 'add ' + (e.wecom.label || 'the brand advisor')
+        : key === 'mini' ? 'open the Mini Program'
+        : key === 'official' ? 'follow the Official Account' : 'follow the Video Channel';
+      tip = isWx
+        ? T('长按识别二维码，' + actZh, 'Press and hold the QR code to ' + actEn)
+        : T('打开微信扫一扫，' + actZh, 'Open WeChat Scan to ' + actEn);
+    } else {
+      tip = T('该入口正在筹备中，二维码到位后会在这里开放。', 'This channel is being prepared — its QR code will open here soon.');
+    }
+    const w = e.wecom || {};
+    const wlive = w.status === 'live' && (w.qr || w.link);
+    const extra = [];
+    if (key === 'wecom' && live && d.link) extra.push(`<a class="bc-btn" href="${esc(d.link)}" target="_blank" rel="noopener">${T('点开添加', 'Add on WeCom')}</a>`);
+    if (key === 'mini' && d.link) extra.push(`<button type="button" class="bc-btn" data-mini-link="${esc(d.link)}">${T('打开小程序', 'Open Mini Program')}</button>`);
+    if (key !== 'wecom' && !live && wlive) extra.push(`<button type="button" class="bc-btn" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${T('加本品牌企业微信', 'Add brand WeCom')}</button>`);
+    const old = document.getElementById('bcMask');
+    if (old) old.remove();
+    const mask = document.createElement('div');
+    mask.id = 'bcMask';
+    mask.className = 'bc-mask';
+    mask.style.setProperty('--accent', e.accent || '#B23A5E');
+    mask.innerHTML = `<div class="bc-modal" role="dialog" aria-modal="true" aria-labelledby="bcTitle">
+        <button type="button" class="bc-close" data-bc-close aria-label="${T('关闭', 'Close')}">×</button>
+        <div class="bc-kicker"><span>${key === 'wecom' ? 'BRAND WECOM' : 'BRAND CHANNEL'}</span><em>${T('品牌直连', 'Brand Direct')}</em></div>
+        <h3 id="bcTitle">${esc(brand)} · ${esc(label)}</h3>
+        <div class="bc-stage">${qrBox}</div>
+        <p class="bc-tip">${esc(tip)}</p>
+        <div class="bc-modal-actions">${extra.join('')}<button type="button" class="bc-ghost" data-bc-close>${T('关闭', 'Close')}</button></div>
+      </div>`;
+    document.body.appendChild(mask);
+    requestAnimationFrame(() => mask.classList.add('show'));
+    const closeOnMask = (ev) => { if (ev.target === mask) closeBrandContact(); };
+    mask.addEventListener('click', closeOnMask);
+  }
 
   /* ---------- 四季游服务平台（集团唯一主入口 · 筹备预告） ----------
    * Eric 愿景：官网是所有子品牌展示与业务订单的唯一主入口；
@@ -202,7 +346,6 @@
   }
 
   const BRAND_LEAD_EN = {
-    chuangxin: 'Traditional travel is crowded with standardized products that rarely answer the longing for depth and emotional resonance. Sijiyou Trails was created to break away from check-in sightseeing and conventional group tours — crafting personal journeys where every season holds a world, and every traveller a story.',
     qinzi: 'Beans Journey is part of Zhejiang Sijiyou Culture & Tourism Group. Travelling with kids has never been this easy: the Friday Walking Classroom moves the classroom into nature and the city.',
     qinnian: 'Qingyu — looking forward to every meeting. \u201cFun is better together!\u201d We create and witness the encounters of youth through experience, entertainment and friendly competition: joyful, relaxed, trend-setting events led by seasoned young TGOs, so every young traveller steps into the happy world of Qingyu.',
     leling: 'The Laoyouji Life Club is created for the golden-years friends of Ningbo. Whether you have already begun retired life or are preparing for its next chapter, a rich calendar of activities is waiting for you here.',
@@ -215,7 +358,7 @@
     '目的地接待 · 浙江四季游': 'Destination Services · Zhejiang', '目的地接待 · 贵州四季游': 'Destination Services · Guizhou',
     '目的地接待 · 四川四季游': 'Destination Services · Sichuan', '目的地接待 · 印度尼西亚四季游': 'Destination Services · Indonesia',
     '目的地接待 · 四季游入境业务部': 'Destination Services · Inbound Division',
-    '我们的价值观': 'Our Values', '四季行迹 · 服务理念': 'Sijiyou Trails · Service Philosophy',
+    '我们的价值观': 'Our Values',
     '品牌主张': 'Brand Proposition', '四大特色': 'Four Highlights', '四大产品': 'Four Product Lines',
     '活动亮点': 'Event Highlights', '三大定制': 'Three Signature Programs',
     '关于老友记': 'About Laoyouji', '经营理念': 'Our Philosophy',
@@ -269,8 +412,7 @@
         <a href="${n.href}" class="sub-toggle">${esc(navText(n))}<i class="caret"></i></a>
         <ul class="submenu"><span class="sub-drop" aria-hidden="true"></span>${n.sub.map((s, i) => {
           const bid = (String(s.href).match(/[?&]id=([\w-]+)/) || [])[1];
-          const menuAccent = { chuangxin: '#1F9E8E' }; // 与亲子绿区分
-          const accent = (bid && (menuAccent[bid] || (BRAND_ENTRANCES[bid] && BRAND_ENTRANCES[bid].accent))) || subPalette[i % subPalette.length];
+          const accent = (bid && BRAND_ENTRANCES[bid] && BRAND_ENTRANCES[bid].accent) || subPalette[i % subPalette.length];
           return `<li style="--sub-accent:${accent}"><a href="${s.href}"><span class="sub-dot" aria-hidden="true"></span>${s.logo ? `<span class="sub-logo-chip"><img class="sub-logo" src="${esc(s.logo)}" alt=""></span>` : ''}<span class="sub-label">${esc(navText(s))}</span><span class="sub-arrow" aria-hidden="true">›</span></a></li>`;
         }).join('')}</ul>
       </li>`;
@@ -858,6 +1000,7 @@
           <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>03</b>${T('产品展示','Products')}</a>
         </nav>
         ${brandEntrance(b)}
+        ${brandConnect(b)}
         <div id="channel-intro" class="channel-anchor"></div>
         ${pg.lead ? `<p class="brand-lead">${esc(T(pg.lead, BRAND_LEAD_EN[b.id] || pg.lead))}</p>` : `<p class="brand-lead">${esc(bizText(b, 'detail'))}</p>`}
         ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
@@ -1091,13 +1234,25 @@
   }
 
 
+  // 品牌直连：打开本品牌渠道弹层（小程序码 / 公众号 / 视频号 / 企业微信）
+  document.addEventListener('click', function (ev) {
+    var closer = ev.target.closest && ev.target.closest('[data-bc-close]');
+    if (closer) { closeBrandContact(); return; }
+    var channel = ev.target.closest && ev.target.closest('[data-brand-channel]');
+    if (!channel) return;
+    var bid = channel.getAttribute('data-brand-id');
+    var b = C.business.find(function (x) { return x.id === bid; });
+    if (!b) return;
+    openBrandContact(b, channel.getAttribute('data-brand-channel'));
+  });
+
   // 小程序入口：微信内直接跳；普通浏览器复制链接+提示扫码（#小程序:// 协议浏览器无法打开）
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-mini-link]');
     if (!b) return;
     var link = b.getAttribute('data-mini-link');
     if (/MicroMessenger/i.test(navigator.userAgent)) { location.href = link; return; }
-    var done = function () { toast(T('链接已复制，请在微信中打开；或用微信扫右侧小程序码', 'Link copied — open it in WeChat, or scan the QR code')); };
+    var done = function () { toast(T('链接已复制，请在微信中打开；或用微信扫码', 'Link copied — open it in WeChat, or scan the QR code')); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, done);
     else done();
   });
@@ -1556,14 +1711,17 @@
     if (!bar) { bar = document.createElement('div'); bar.id = 'convBar'; bar.className = 'conv-bar'; document.body.appendChild(bar); }
     const ent = BRAND_ENTRANCES[b.id];
     const live = ent && ent.status === 'live' && (ent.qr || ent.link);
+    const hasWecom = !!(ent && ent.wecom);
     const name = bizText(b, 'name');
     bar.style.setProperty('--accent', (ent && ent.accent) || '#C8A45C');
-    bar.setAttribute('aria-label', T(name + ' 咨询入口', name + ' contact'));
+    bar.setAttribute('aria-label', T(name + ' 品牌入口', name + ' brand contact'));
     bar.innerHTML = `
       <div class="conv-txt"><b>${esc(name)}</b><span>${esc(bizText(b, 'desc'))}</span></div>
       <div class="conv-actions">
         ${live ? `<button type="button" class="conv-btn is-mini" data-conv-mini>${T('小程序报名', 'Mini Program')}</button>` : ''}
-        <a class="conv-btn is-main" href="${C.contact.customerService}" target="_blank" rel="noopener" data-conv-src="${esc(b.id)}">${T('在线咨询', 'Chat Now')}</a>
+        ${hasWecom
+          ? `<button type="button" class="conv-btn is-main" data-conv-wecom>${T('品牌企微', 'Brand WeCom')}</button>`
+          : `<a class="conv-btn is-main" href="${C.contact.customerService}" target="_blank" rel="noopener" data-conv-src="${esc(b.id)}">${T('集团官网客服', 'Group Support')}</a>`}
         <a class="conv-btn" href="${telHref(C.contact.tel)}">${T('拨打电话', 'Call')}</a>
         <a class="conv-btn is-mail" href="${mailHref(name)}">${T('邮件咨询', 'Email')}</a>
       </div>
@@ -1576,6 +1734,13 @@
     const mini = bar.querySelector('[data-conv-mini]');
     if (mini) mini.addEventListener('click', () => {
       const el = document.querySelector('.brand-entrance');
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: 'smooth' });
+    });
+    const wbtn = bar.querySelector('[data-conv-wecom]');
+    if (wbtn) wbtn.addEventListener('click', () => {
+      const w = ent.wecom || {};
+      if (w.status === 'live' && (w.qr || w.link)) { openBrandContact(b, 'wecom'); return; }
+      const el = document.getElementById('brand-connect');
       if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: 'smooth' });
     });
     onConvScroll();
@@ -1623,7 +1788,7 @@
     if (!qc) { qc = document.createElement('div'); qc.id = 'quickContact'; qc.className = 'quick-contact'; document.body.appendChild(qc); }
     qc.innerHTML = `
       <div class="qc-actions" role="group" aria-label="${T('快捷联系','Quick contact')}">
-        <a class="qc-item" href="${C.contact.customerService}" target="_blank" rel="noopener"><span>${T('在线客服','Customer service')}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg></i></a>
+        <a class="qc-item" href="${C.contact.customerService}" target="_blank" rel="noopener"><span>${T('官网客服','Website Support')}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg></i></a>
         <a class="qc-item" href="${telHref(C.contact.tel)}"><span>${T('拨打电话','Call us')}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h4l1.5 4.5L8 10.5a13 13 0 0 0 5.5 5.5l2-2.5L20 15v4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/></svg></i></a>
         <a class="qc-item" href="${mailHref()}"><span>${T('发送邮件','Email us')}</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></i></a>
       </div>
@@ -1636,7 +1801,7 @@
       qc.querySelector('.qc-main').setAttribute('aria-expanded', String(now));
     });
   }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { const qc = document.getElementById('quickContact'); if (qc) { qc.classList.remove('open'); const b = qc.querySelector('.qc-main'); if (b) b.setAttribute('aria-expanded','false'); } } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeBrandContact(); const qc = document.getElementById('quickContact'); if (qc) { qc.classList.remove('open'); const b = qc.querySelector('.qc-main'); if (b) b.setAttribute('aria-expanded','false'); } } });
   function setLang(lang) {
     if (lang === LANG) return;
     LANG = lang;
