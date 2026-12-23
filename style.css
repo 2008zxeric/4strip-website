@@ -1881,3 +1881,30 @@ html[data-font="2"] #app,html[data-font="2"] .site-footer{zoom:1.25}
 .prod-sync-note{margin-top:18px;text-align:center;color:var(--muted,#6B7A86);font-size:13px}
 .btn-book{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:640px){.channel-steps{gap:8px}.channel-steps a{padding:8px 13px;font-size:13px}}
+
+/* ===== v9.1 下拉菜单整齐化 + 点开过渡 2026-12-23 (Eric: 图案大小不一/排版乱/要过渡特效) ===== */
+.submenu{min-width:256px;transform:translate(-50%,14px) scale(.94);filter:blur(6px);
+  transition:opacity .3s ease,transform .45s cubic-bezier(.22,1.25,.36,1),filter .35s ease,visibility .3s}
+.nav-item.has-sub:hover > .submenu,.nav-item.has-sub:focus-within > .submenu{transform:translate(-50%,0) scale(1);filter:blur(0)}
+.submenu a{height:48px;padding:0 12px 0 14px;box-sizing:border-box}
+.sub-logo-chip{width:54px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;
+  border-radius:9px;background:rgba(255,255,255,.72);border:1px solid rgba(14,51,85,.08);
+  box-shadow:0 4px 12px -6px rgba(7,36,62,.35);transition:transform .35s cubic-bezier(.3,1.4,.35,1),box-shadow .35s ease}
+.sub-logo{height:auto;width:auto;max-width:46px;max-height:26px;padding:0;background:none;border:none;box-shadow:none;object-fit:contain}
+.submenu a:hover .sub-logo{transform:none;box-shadow:none}
+.submenu a:hover .sub-logo-chip{transform:scale(1.08) rotate(-2deg);
+  box-shadow:0 8px 18px -8px color-mix(in srgb,var(--sub-accent,#0A8AC0) 70%,transparent)}
+.sub-label{flex:1}
+.sub-drop{height:48px}
+@keyframes subIn2{from{opacity:0;transform:translateX(-14px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.nav-item.has-sub:hover .submenu a,.nav-item.has-sub:focus-within .submenu a,.nav-item.open .submenu a{
+  animation:subIn2 .5s cubic-bezier(.22,1,.36,1) both}
+.submenu li:nth-child(9) a{animation-delay:.35s}
+@media(max-width:1024px){
+  .submenu{transform:none;filter:none}
+  .nav-item.open > .submenu{animation:subPanelIn .45s cubic-bezier(.22,1.15,.36,1) both;transform-origin:top left}
+  .submenu a{height:50px}
+  .sub-logo-chip{background:rgba(255,255,255,.94)}
+}
+@keyframes subPanelIn{from{opacity:0;transform:translateY(-10px) scale(.97);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.submenu,.nav-item.open > .submenu{animation:none;filter:none;transition:none}}
