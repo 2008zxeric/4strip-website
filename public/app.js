@@ -142,8 +142,8 @@
     touyun:   { name: '投运代表项目', nameEn: 'Signature Investment Projects',
                 slogan: '峡谷 · 溶洞 · 雨林', sloganEn: 'Canyons · Caves · Rainforest',
                 qr: '', link: '', status: 'soon', accent: '#B07C3A', hideEntrance: true,
-                connectTitle: '联系人企业微信，与官网总机分开', connectTitleEn: 'Talk to our projects team on WeCom',
-                connectSub: '项目考察、合作与投资，添加企业微信直接沟通；二维码筹备中，素材到位即点亮。',
+                connectTitle: '联系投运项目团队', connectTitleEn: 'Talk to our projects team on WeCom',
+                connectSub: '项目考察、合作与投资，添加企业微信直接沟通。二维码筹备中，素材到位即点亮。',
                 connectSubEn: 'Reach our projects contact directly on WeCom for site visits, partnerships and investment — QR coming soon.',
                 /* 联系人企业微信：素材到位后把 wecom.status 改 live、填 qr（或 link）即点亮。 */
                 wecom: { status: 'soon', label: '投运项目合作联系人', qr: '', link: '',
