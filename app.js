@@ -1120,7 +1120,7 @@
       const idx = String(i + 1).padStart(2, '0');
       const media = p.video
         ? `<video class="proj-video" src="${esc(p.video)}" poster="${esc(p.img)}" controls playsinline preload="metadata"></video>`
-        : `<a class="proj-zoom" href="${esc(p.img)}" data-zoom="${esc(name)}${loc ? ' · ' + esc(loc) : ''}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="${esc(p.img)}" alt="${esc(name)} · ${esc(sub)}" loading="lazy"><span class="zoom-ic" aria-hidden="true">⤢</span></a>`;
+        : `<a class="proj-zoom" href="${esc(p.img)}" data-zoom="${esc(name)}${loc ? ' · ' + esc(loc) : ''}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="${esc(p.img)}" alt="${esc(name)} · ${esc(sub)}" loading="lazy"><span class="zoom-ic" aria-hidden="true">⤢<b>${T('看大图', 'Zoom')}</b></span></a>`;
       return `<article class="proj-card rv${i % 2 ? ' is-alt' : ''}" style="--accent:${esc(ent.accent || 'var(--gold)')}">
         <figure class="proj-media">
           ${media}
@@ -1952,33 +1952,62 @@
   // Service Worker：重复访问秒开；版本随发布递增，旧缓存自动清（见 sw.js）
   /* ---------- 代表项目：点主图看大图（灯箱） ---------- */
   (function zoomBox() {
-    let box = null, img = null, cap = null;
+    let box = null, img = null, cap = null, num = null;
+    let list = [], at = 0;
     const ensure = () => {
       if (box) return;
       box = document.createElement('div');
       box.className = 'zoom-box';
       box.setAttribute('role', 'dialog');
       box.setAttribute('aria-modal', 'true');
-      box.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure><button type="button" class="zoom-x" aria-label="关闭">×</button>';
+      box.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>'
+        + '<button type="button" class="zoom-x" aria-label="关闭">×</button>'
+        + '<button type="button" class="zoom-rot" aria-label="旋转查看">↻ ' + T('旋转看图', 'Rotate') + '</button>'
+        + '<div class="zoom-nav"><button type="button" class="zoom-prev" aria-label="上一张">‹</button>'
+        + '<span class="zoom-num"></span>'
+        + '<button type="button" class="zoom-next" aria-label="下一张">›</button></div>';
       document.body.appendChild(box);
-      img = box.querySelector('img'); cap = box.querySelector('figcaption');
-      box.addEventListener('click', (e) => { if (e.target !== img) close(); });
+      img = box.querySelector('img'); cap = box.querySelector('figcaption'); num = box.querySelector('.zoom-num');
+      box.querySelector('.zoom-x').addEventListener('click', close);
+      box.querySelector('.zoom-prev').addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+      box.querySelector('.zoom-next').addEventListener('click', (e) => { e.stopPropagation(); step(1); });
+      box.querySelector('.zoom-rot').addEventListener('click', (e) => { e.stopPropagation(); box.classList.toggle('rot'); });
+      box.addEventListener('click', (e) => { if (e.target === box || e.target.tagName === 'FIGURE' || e.target.tagName === 'FIGCAPTION') close(); });
+      // 触摸端：左右滑动切换
+      let sx = 0, sy = 0, moved = false;
+      box.addEventListener('touchstart', (e) => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; moved = false; }, { passive: true });
+      box.addEventListener('touchend', (e) => {
+        const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) { step(dx < 0 ? 1 : -1); moved = true; }
+      }, { passive: true });
     };
-    const close = () => { if (!box) return; box.classList.remove('open'); document.documentElement.style.overflow = ''; };
-    const open = (src, t) => {
-      ensure();
-      img.src = src; img.alt = t || '';
-      cap.textContent = t || ''; cap.style.display = t ? '' : 'none';
-      box.classList.add('open');
-      document.documentElement.style.overflow = 'hidden';
+    const show = () => {
+      const it = list[at]; if (!it) return;
+      img.src = it.src; img.alt = it.t || '';
+      cap.textContent = it.t || ''; cap.style.display = it.t ? '' : 'none';
+      num.textContent = (at + 1) + ' / ' + list.length;
+      box.classList.toggle('multi', list.length > 1);
+      box.classList.remove('rot');
     };
+    const step = (d) => { if (!list.length) return; at = (at + d + list.length) % list.length; show(); };
+    const close = () => { if (!box) return; box.classList.remove('open', 'rot'); document.documentElement.style.overflow = ''; };
     document.addEventListener('click', (e) => {
       const a = e.target.closest && e.target.closest('a.proj-zoom');
       if (!a) return;
       e.preventDefault();
-      open(a.getAttribute('href'), a.getAttribute('data-zoom'));
+      ensure();
+      list = [...document.querySelectorAll('a.proj-zoom')].map(n => ({ src: n.getAttribute('href'), t: n.getAttribute('data-zoom') }));
+      at = Math.max(0, list.findIndex(n => n.src === a.getAttribute('href')));
+      show();
+      box.classList.add('open');
+      document.documentElement.style.overflow = 'hidden';
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    document.addEventListener('keydown', (e) => {
+      if (!box || !box.classList.contains('open')) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight') step(1);
+      else if (e.key === 'ArrowLeft') step(-1);
+    });
   })();
 
   /* ---------- 投资指南入口：站内 /invest/ 未就绪时自动回落到 invest.4strip.com ---------- */
