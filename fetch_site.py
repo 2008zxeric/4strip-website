@@ -2,7 +2,7 @@
 # 在服务器上运行：从 GitHub Pages 拉取新版官网静态文件
 # v6：图片本地已存在且大小>0 时跳过下载（增量同步，境内拉图慢也不怕）；
 #     单张图片失败不中断整批，结尾报告失败清单；主文件照常全量拉取。
-import os, json, time, urllib.request, concurrent.futures
+import os, json, time, urllib.request, urllib.parse, concurrent.futures
 
 BASE = 'https://2008zxeric.github.io/4strip-website'
 ROOT = '/opt/4strip-new-site/public'
@@ -16,11 +16,11 @@ MAIN = ['index.html', 'content.js', 'app.js', 'style.css', 'sw.js',
         'img/qinzi-prod-banna-v1.webp', 'img/qinzi-prod-chongzuo-v1.webp', 'img/qinzi-prod-lingnan-v1.webp',
         'img/qinzi-prod-shimo-v1.webp', 'img/qinzi-prod-beijing-v1.webp', 'img/qinzi-prod-changbaishan-v1.webp',
         'img/touyun-banner-v1.webp', 'img/touyun-shuangshidong-v1.webp', 'img/touyun-kuwanmijing-v1.webp', 'img/touyun-jinuoshan-v1.webp',
-        'img/mapping.json']
+        'img/mapping.json', 'invest/index.html']
 STAMP = str(os.getpid())
 
 def fetch(rel, cache_bust=False):
-    url = BASE + '/' + rel + ('?t=' + STAMP if cache_bust else '')
+    url = BASE + '/' + urllib.parse.quote(rel) + ('?t=' + STAMP if cache_bust else '')
     data = urllib.request.urlopen(url, timeout=60).read()
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)

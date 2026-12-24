@@ -2085,3 +2085,38 @@ html[lang="en"] .proj-body h3{letter-spacing:.01em}
   .brand-actions{flex-direction:column;align-items:stretch}
   .brand-actions .btn{flex:0 0 auto;width:100%}
 }
+
+/* 代表项目 v2：可点大图 + 指南入口横幅（20261224c） */
+.proj-zoom{position:absolute;inset:0;display:block;cursor:zoom-in;z-index:1}
+.zoom-ic{position:absolute;right:18px;bottom:16px;z-index:3;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;background:rgba(8,30,51,.55);border:1px solid rgba(228,200,138,.5);backdrop-filter:blur(6px);opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
+.proj-card:hover .zoom-ic,.proj-zoom:focus-visible .zoom-ic{opacity:1;transform:none}
+@media(hover:none){.zoom-ic{opacity:1;transform:none}}
+.guide-banner{margin-top:44px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:30px;padding:34px 38px;border-radius:24px;background:linear-gradient(115deg,#0B2238 0%,#12395B 58%,#1C4F7C 100%);color:#fff;box-shadow:0 18px 44px rgba(8,30,51,.22);position:relative;overflow:hidden}
+.guide-banner::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 220px at 88% -10%,rgba(228,200,138,.26),transparent 70%);pointer-events:none}
+.guide-pages{position:relative;z-index:1;width:96px;height:124px;border-radius:10px 16px 16px 10px;background:linear-gradient(150deg,#C8A45C,#E4C88A 55%,#B08B44);color:#0B2238;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(0,0,0,.35),inset 6px 0 0 rgba(0,0,0,.12)}
+.guide-pages b{font:700 44px/1 var(--serif);letter-spacing:.02em}
+.guide-pages em{font-style:normal;font-size:11px;letter-spacing:.26em;font-weight:700;margin-top:6px}
+.guide-txt{position:relative;z-index:1}
+.guide-en{display:block;font-size:11px;letter-spacing:.26em;color:var(--gold-light);font-weight:700;margin-bottom:10px}
+.guide-txt h3{font-family:var(--serif);font-size:clamp(22px,2.1vw,30px);margin:0 0 10px;letter-spacing:.04em;color:#fff}
+.guide-txt p{margin:0;font-size:14px;line-height:1.7;color:rgba(255,255,255,.76);letter-spacing:.03em}
+.guide-btn{position:relative;z-index:1;flex:0 0 auto;background:linear-gradient(135deg,#E4C88A,#C8A45C);color:#0B2238;border:0;font-weight:700;padding:16px 28px;white-space:nowrap}
+.guide-btn:hover{filter:brightness(1.06)}
+html[lang="en"] .guide-txt h3{letter-spacing:.01em}
+@media(max-width:900px){
+  .guide-banner{grid-template-columns:auto 1fr;gap:20px;padding:26px 24px}
+  .guide-btn{grid-column:1/-1;justify-content:center;width:100%}
+}
+@media(max-width:560px){
+  .guide-banner{grid-template-columns:1fr;justify-items:start}
+  .guide-pages{width:74px;height:96px}
+  .guide-pages b{font-size:34px}
+}
+/* 大图灯箱 */
+.zoom-box{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:4vh 4vw;background:rgba(6,18,30,.94);backdrop-filter:blur(4px)}
+.zoom-box.open{display:flex}
+.zoom-box figure{margin:0;max-width:94vw;max-height:92vh;display:flex;flex-direction:column;align-items:center}
+.zoom-box img{max-width:94vw;max-height:84vh;width:auto;height:auto;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.55);object-fit:contain;cursor:default}
+.zoom-box figcaption{margin-top:16px;font-size:14px;letter-spacing:.16em;color:rgba(255,255,255,.82);font-weight:600}
+.zoom-x{position:absolute;right:22px;top:18px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.08);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.zoom-x:hover{background:rgba(255,255,255,.18)}

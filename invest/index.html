@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>四季游 · 战略投资合作指南 | 浙江四季游文旅集团</title>
+<link rel="preconnect" href="https://fonts.googleapis.cn">
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin>
+<link href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141414;--card:#1c1c1c;--gold:#d4af6a;--gold-dim:rgba(212,175,106,0.5);--gold-faint:rgba(212,175,106,0.18);--gold-glow:rgba(212,175,106,0.1);--text:#ececec;--muted:#b3b3b3;--white:#fff;--border:rgba(212,175,106,0.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100vh;height:100dvh;width:100vw;position:fixed;overscroll-behavior:none;-webkit-overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+.f-serif{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;font-weight:700;letter-spacing:.5px;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.f-mono{font-family:"JetBrains Mono","SF Mono","Menlo","Consolas",monospace;letter-spacing:.5px}
+
+#loading{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s}
+#loading.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#loading .logo{font-size:26px;font-weight:700;color:var(--gold);letter-spacing:8px;margin-bottom:24px}
+#loading .ring{width:40px;height:40px;border:2px solid var(--gold-dim);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+#loading .cnt{margin-top:16px;font-size:13px;color:var(--muted);letter-spacing:3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.bg-decor{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 20% 40%,rgba(197,160,89,0.06) 0%,transparent 50%),radial-gradient(ellipse at 80% 60%,rgba(197,160,89,0.04) 0%,transparent 50%)}
+
+#app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+.book-stage{position:relative;width:min(94vw,1250px);height:min(86vh,820px);perspective:2200px;display:flex;align-items:center;justify-content:center;touch-action:pan-y;overscroll-behavior:none;-webkit-overscroll-behavior:none}
+.book{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+
+.page-slot{position:absolute;width:100%;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.4,0,.2,1);will-change:transform}
+.page-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px;overflow:hidden;overflow-y:auto;box-shadow:0 6px 40px rgba(0,0,0,.3),0 16px 80px rgba(0,0,0,.2)}
+.page-face.front{z-index:2;transform:rotateY(0)}
+.page-face.back{z-index:1;transform:rotateY(180deg)}
+
+.page-content{min-height:100%;background:var(--card);border:1px solid var(--gold-faint);padding:50px 56px;display:flex;flex-direction:column;position:relative}
+.page-content.has-bg::before{content:'';position:absolute;inset:0;z-index:0;opacity:.45;background-size:cover;background-position:center;pointer-events:none;filter:blur(1px) brightness(1.05);background-image:var(--bg-url)}
+.page-content>*{position:relative;z-index:1}
+/* 低调页脚 logo 角标 */
+.page-content>.page-logo-watermark{position:absolute;top:58px;right:22px;height:24px;width:auto;opacity:.3;z-index:5;pointer-events:none;-webkit-user-drag:none;user-select:none;filter:brightness(0) invert(1) drop-shadow(0 0 7px rgba(197,160,89,.5));transition:opacity .3s}
+
+.page-header{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-family:"JetBrains Mono","SF Mono",monospace;color:var(--gold);border-bottom:1px solid var(--gold-faint);padding-bottom:16px;margin-bottom:28px;letter-spacing:1.5px}
+.page-footer{font-size:12px;font-family:"JetBrains Mono","SF Mono",monospace;color:var(--muted);border-top:1px solid var(--gold-faint);padding-top:16px;margin-top:auto;display:flex;justify-content:space-between}
+.page-body{flex:1;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;background:rgba(255,255,255,.07);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:26px 28px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 30px rgba(212,175,106,.06),0 0 0 1px rgba(212,175,106,.07)}
+
+.cover-page{justify-content:center;align-items:center;text-align:center}
+.cover-brand{position:absolute;top:40px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2}
+.cover-brand img{height:84px;width:auto;filter:drop-shadow(0 2px 12px rgba(0,0,0,.35));object-fit:contain}
+.cover-domain{font-family:"JetBrains Mono","SF Mono",monospace;font-size:12px;color:var(--gold);letter-spacing:3px;text-transform:lowercase;opacity:.9;cursor:pointer;text-decoration:none;transition:opacity .25s,text-shadow .25s}
+.cover-domain:hover{opacity:1;text-shadow:0 0 12px var(--gold-dim)}
+.cover-site{margin-top:18px;text-align:center}
+.cover-site a,.cover-site-big a{color:var(--gold);text-decoration:none;font-family:"JetBrains Mono","SF Mono",monospace;letter-spacing:2px;transition:opacity .25s,text-shadow .25s;cursor:pointer}
+.cover-site a{font-size:13px;opacity:.85}
+.cover-site a:hover,.cover-site-big a:hover{opacity:1;text-shadow:0 0 14px var(--gold-dim)}
+.cover-site-big{margin-top:14px;text-align:center}
+.cover-site-big a{font-size:30px;letter-spacing:3px;text-transform:lowercase;font-weight:700}
+.cover-mail{color:var(--gold);text-decoration:none;cursor:pointer;transition:opacity .25s}
+.cover-mail:hover{opacity:.8;text-decoration:underline}
+.cover-mail-note{color:var(--gold);opacity:.72;font-size:11px;letter-spacing:2px;margin-top:8px;text-align:center}
+.cover-badge{display:inline-block;padding:8px 20px;background:rgba(255,255,255,.05);border:1px solid var(--gold-faint);color:var(--gold);font-size:12px;letter-spacing:4px;margin-bottom:32px}
+.cover-title{font-size:clamp(28px,4.8vw,52px);font-weight:900;color:var(--white);margin-bottom:14px;letter-spacing:2px}
+.cover-sub{font-size:clamp(20px,3.5vw,34px);font-weight:700;color:var(--gold);margin-bottom:28px;letter-spacing:3px}
+.cover-quote{border:1px solid var(--gold-faint);border-radius:10px;padding:24px 32px;max-width:520px;margin:0 auto;background:rgba(197,160,89,.05)}
+.cover-quote p{font-size:18px;color:var(--white);font-style:italic}
+.cover-info{display:flex;justify-content:space-between;width:100%;font-size:12px;color:var(--muted);margin-top:44px}
+
+.page-section-label{font-size:12px;color:var(--gold);letter-spacing:3px;margin-bottom:6px}
+.page-title{font-size:28px;font-weight:700;color:var(--white);margin-bottom:24px;letter-spacing:1.5px}
+
+/* 中英双语 */
+.ph-right{display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1.35}
+.en-sub{display:block;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px;opacity:.8}
+.toc-en{display:block;font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:1px;opacity:.75}
+.cover-en{font-size:14px;color:var(--gold);letter-spacing:2px;margin:2px 0 16px;opacity:.9}
+.eng-title{font-size:13px;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-top:8px;opacity:.85}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat-card{background:rgba(17,17,17,.85);backdrop-filter:blur(8px);border:1px solid var(--gold-faint);border-radius:8px;padding:18px 14px;text-align:center}
+.stat-value{font-size:36px;font-weight:900;color:var(--gold);margin-bottom:6px}
+.stat-label{font-size:14px;font-weight:700;color:var(--white)}
+.stat-desc{font-size:12px;color:var(--muted);margin-top:5px}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.info-grid.col3{grid-template-columns:repeat(3,1fr)}
+.info-card{background:rgba(17,17,17,.85);backdrop-filter:blur(8px);border:1px solid var(--gold-faint);border-radius:8px;padding:18px}
+.info-card .num{font-size:28px;font-weight:900;color:var(--gold)}
+.info-card h4{font-size:18px;font-weight:700;color:var(--white);margin:10px 0 5px}
+.info-card .tag{font-size:11px;color:var(--gold);margin-bottom:8px}
+.info-card p{font-size:14px;color:var(--muted);line-height:1.7}
+
+.list-item{background:rgba(17,17,17,.85);backdrop-filter:blur(8px);border:1px solid var(--gold-faint);border-radius:8px;padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.list-item .icon{flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(197,160,89,.1);display:flex;align-items:center;justify-content:center;font-size:16px}
+.list-item h4{font-size:15px;font-weight:700;color:var(--white)}
+.list-item p{font-size:13px;color:var(--muted)}
+
+.quote-block{border:1px solid var(--gold-faint);border-radius:10px;padding:24px;text-align:center;background:rgba(197,160,89,.06);margin-top:20px}
+.quote-block blockquote{font-size:17px;color:var(--white);font-style:italic;margin-bottom:10px}
+.quote-block .author{font-size:12px;color:var(--gold)}
+
+.team-hero{display:flex;align-items:center;gap:24px;background:rgba(17,17,17,.85);backdrop-filter:blur(8px);border:1px solid var(--gold);border-radius:10px;padding:28px;margin-bottom:18px}
+.team-hero .avatar{width:130px;height:130px;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid var(--gold);flex-shrink:0;background:#1a1a1a}
+.team-hero .info{flex:1}
+.team-hero .badge{font-size:11px;color:var(--gold);letter-spacing:3px;margin-bottom:6px}
+.team-hero h3{font-size:24px;font-weight:900;color:var(--white);margin-bottom:6px}
+.team-hero .role{font-size:14px;color:var(--gold);margin-bottom:6px}
+.team-hero .bio{font-size:14px;color:var(--muted);line-height:1.6}
+.team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.team-card{background:rgba(17,17,17,.85);backdrop-filter:blur(8px);border:1px solid var(--gold-faint);border-radius:10px;padding:18px;display:flex;align-items:center;gap:14px}
+.team-card .avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold-dim);flex-shrink:0;background:#1a1a1a}
+.team-card h4{font-size:16px;font-weight:700;color:var(--white);margin-bottom:2px}
+.team-card .role{font-size:12px;color:var(--gold);margin-bottom:3px}
+.team-card .bio{font-size:12px;color:var(--muted);line-height:1.5}
+
+.tag-row{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;padding:5px 12px;border-radius:5px;border:1px solid var(--gold-faint);color:var(--gold);background:rgba(197,160,89,.08)}
+
+.contact-card{background:rgba(17,17,17,.85);backdrop-filter:blur(8px);border:1px solid var(--gold);border-radius:10px;padding:32px;text-align:center;max-width:460px;margin:0 auto}
+.contact-card .items{text-align:left;font-size:15px;line-height:2.4}
+.contact-card .items .k{color:var(--muted)}
+.contact-card .items .v{color:var(--white)}
+.contact-qr{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:28px;padding:18px;background:rgba(255,255,255,.04);border:1px solid var(--gold-faint);border-radius:12px;backdrop-filter:blur(8px)}
+.contact-qr img{width:120px;height:120px;border-radius:8px;background:#fff;padding:6px;object-fit:contain}
+.contact-qr span{font-size:13px;color:var(--gold);letter-spacing:1px}
+
+.project-img{width:100%;height:140px;object-fit:cover;border-radius:6px;margin-bottom:10px;opacity:.8}
+
+.nav-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:20;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.06);backdrop-filter:blur(8px);border:.5px solid rgba(255,255,255,.1);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;opacity:.6}
+.nav-arrow:hover{opacity:1;background:rgba(255,255,255,.14);transform:translateY(-50%) scale(1.08)}
+.nav-arrow.prev{left:max(-60px,calc((100vw - 1250px)/2 - 70px))}
+.nav-arrow.next{right:max(-60px,calc((100vw - 1250px)/2 - 70px))}
+.nav-arrow:disabled{opacity:.08;cursor:default;pointer-events:none}
+@media(max-width:1300px){.nav-arrow.prev{left:8px}.nav-arrow.next{right:8px}}
+
+.controls-bar{position:fixed;bottom:0;left:0;right:0;z-index:30;padding:14px 24px calc(22px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:16px;background:linear-gradient(to top,rgba(8,8,8,.97) 60%,transparent)}
+.page-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.15);cursor:pointer;transition:all .25s}
+.page-dot:hover{background:rgba(255,255,255,.45)}
+.page-dot.active{background:var(--gold);width:20px;border-radius:3px}
+.page-num{font-size:13px;color:var(--muted);letter-spacing:3px;min-width:70px;text-align:center}
+.action-btn{width:36px;height:36px;border-radius:7px;background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.1);color:var(--muted);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.action-btn:hover{background:rgba(255,255,255,.12);color:var(--text)}
+.action-btn.active{background:rgba(197,160,89,.2);color:var(--gold);border-color:rgba(197,160,89,.4)}
+.action-btn .pause{display:none}
+.action-btn.active .play{display:none}
+.action-btn.active .pause{display:block}
+
+/* 100% 全屏模式：书填满整个视口（类驱动，iOS 也生效） + 原生全屏（桌面/安卓） */
+body.fs-active .book-stage{width:100vw;height:100vh;height:100dvh;perspective:2600px;touch-action:pan-y}
+body.fs-active .page-content{padding:clamp(28px,4.5vw,64px) clamp(22px,4.5vw,64px)}
+body.fs-active .nav-arrow.prev{left:18px}
+body.fs-active .nav-arrow.next{right:18px}
+/* 全屏时控制栏自动隐藏，交互时浮现 */
+body.fs-active .controls-bar{opacity:0;transition:opacity .4s}
+body.fs-active .controls-bar.show{opacity:1}
+/* 全屏按钮图标：展开 / 收起 */
+#btnFullscreen .fs-compress{display:none}
+#btnFullscreen.active .fs-expand{display:none}
+#btnFullscreen.active .fs-compress{display:block}
+
+/* 右下角常驻「返回主页」 */
+.home-return{position:fixed;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:28;font-family:"JetBrains Mono","SF Mono",monospace;font-size:12px;letter-spacing:1px;color:var(--gold);text-decoration:none;padding:7px 14px;border-radius:8px;background:rgba(255,255,255,.05);border:.5px solid rgba(212,175,106,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:.6;transition:opacity .25s,background .25s,transform .25s;cursor:pointer;pointer-events:auto}
+.home-return:hover{opacity:1;background:rgba(197,160,89,.16);transform:translateY(-1px)}
+
+#toc-overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .3s}
+#toc-overlay.open{opacity:1;visibility:visible}
+.toc-panel{background:var(--card);border:1px solid var(--gold-faint);border-radius:14px;padding:32px;max-width:420px;width:90vw;max-height:70vh;overflow-y:auto;transform:translateY(10px);transition:transform .3s}
+#toc-overlay.open .toc-panel{transform:translateY(0)}
+.toc-panel h3{font-size:20px;color:var(--white);margin-bottom:4px}
+.toc-panel .sub{font-size:11px;color:var(--muted);letter-spacing:3px;margin-bottom:22px}
+.toc-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:7px;cursor:pointer;transition:all .15s;color:var(--muted);font-size:14px}
+.toc-item:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.toc-item .num{width:28px;height:28px;border-radius:5px;background:rgba(197,160,89,.1);color:var(--gold);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.hint-text{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:14px;color:var(--muted);letter-spacing:4px;pointer-events:none;z-index:0;opacity:0;transition:opacity .5s;text-align:center;width:90%}
+.hint-text.show{opacity:.5}
+
+.page-face::-webkit-scrollbar{width:4px}
+.page-face::-webkit-scrollbar-track{background:transparent}
+.page-face::-webkit-scrollbar-thumb{background:rgba(197,160,89,.2);border-radius:2px}
+
+.steps-5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:768px){
+.book-stage{width:100vw;height:calc(100vh - 104px);height:calc(100dvh - 104px);perspective:1600px;touch-action:pan-y;overscroll-behavior:none;-webkit-overscroll-behavior:none}
+.page-content{padding:28px 20px}
+.page-body{padding:16px 14px;border-radius:12px}
+.page-content>.page-logo-watermark{top:48px;right:16px;height:20px;opacity:.26}
+.cover-title{font-size:26px;letter-spacing:2px}.cover-sub{font-size:19px;letter-spacing:3px}
+.cover-badge{font-size:11px;letter-spacing:3px;padding:7px 16px;margin-bottom:24px}
+.cover-quote{padding:18px 20px}.cover-quote p{font-size:15px}
+.page-title{font-size:21px;margin-bottom:18px}
+.page-header{font-size:11px;letter-spacing:1px;margin-bottom:20px;padding-bottom:12px}
+.team-hero{flex-direction:column;text-align:center;padding:20px;gap:14px}
+.team-hero .avatar{width:94px;height:94px}
+.team-hero .info .tag-row{justify-content:center}
+.team-hero .bio{font-size:13.5px}
+.team-grid{grid-template-columns:1fr}
+.team-card{flex-direction:column;text-align:center;gap:10px;padding:16px}
+.team-card .bio{max-width:280px;margin:0 auto}
+.team-card h4{font-size:15px}
+.info-grid,.info-grid.col3{grid-template-columns:1fr}
+.info-card{padding:16px}
+.info-card p{font-size:14px;line-height:1.65}
+.info-card .num{font-size:24px}
+.list-item{padding:12px 14px;gap:10px}
+.list-item p{font-size:13.5px}
+.stat-grid{grid-template-columns:repeat(2,1fr)}
+.stat-value{font-size:30px}
+.steps-5{grid-template-columns:1fr;gap:8px}
+.page-indicator{display:none}
+.controls-bar{gap:14px;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+.nav-arrow{width:38px;height:38px;font-size:14px;opacity:.85}
+.project-img{height:120px}
+.contact-card{padding:24px 18px}
+.contact-card .items{font-size:14px;line-height:2.2}
+.contact-qr{padding:14px;margin-top:22px}
+.contact-qr img{width:100px;height:100px}
+.cover-brand{top:28px;gap:8px}
+.cover-brand img{height:68px}
+.cover-domain{font-size:11px}
+.cover-site-big a{font-size:24px}
+.hint-text{font-size:12px;letter-spacing:2px}
+.en-sub{font-size:9px;margin-top:3px}
+.cover-en{font-size:11px;margin:2px 0 12px}
+}
+@media(max-width:480px){
+.book-stage{width:100vw;height:calc(100vh - 92px);height:calc(100dvh - 92px);touch-action:pan-y;overscroll-behavior:none;-webkit-overscroll-behavior:none}
+.page-content{padding:24px 15px}
+.cover-title{font-size:23px}.cover-sub{font-size:16px}
+.page-title{font-size:19px}
+.stat-value{font-size:26px}
+.team-hero h3{font-size:21px}
+.nav-arrow{width:34px;height:34px}
+.controls-bar{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.cover-brand{top:22px}
+.cover-brand img{height:54px}
+.cover-domain{font-size:10px;letter-spacing:2px}
+.cover-site-big a{font-size:20px}
+.contact-qr img{width:86px;height:86px}
+.contact-qr span{font-size:12px}
+}
+
+/* bgimg helper */
+.bg-overlay{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.1;background-size:cover;background-position:center}
+.page-content.cover-bg-mountain{--bg-url:url(photos/bg-mountain.jpg)}
+.page-content.cover-bg-river{--bg-url:url(photos/bg-river.jpg)}
+.page-content.cover-bg-forest{--bg-url:url(photos/bg-forest.jpg)}
+.page-content.cover-bg-terrace{--bg-url:url(photos/bg-terrace.jpg)}
+.page-content.cover-bg-canyon{--bg-url:url(photos/bg-canyon.jpg)}
+.page-content.cover-bg-snow{--bg-url:url(photos/bg-snow.jpg)}
+.page-content.cover-bg-beach{--bg-url:url(photos/bg-beach.jpg)}
+.page-content.cover-bg-desert{--bg-url:url(photos/bg-desert.jpg)}
+.page-content.cover-bg-farm{--bg-url:url(photos/bg-farm.jpg)}
+.page-content.cover-bg-city{--bg-url:url(photos/bg-city.jpg)}
+.page-content.cover-bg-stars{--bg-url:url(photos/bg-stars.jpg)}
+.page-content.cover-bg-sunrise{--bg-url:url(photos/bg-sunrise.jpg)}
+.page-content.cover-bg-lake{--bg-url:url(photos/bg-lake.jpg)}
+.page-content.cover-bg-village{--bg-url:url(photos/bg-village.jpg)}
+.page-content.cover-bg-green{--bg-url:url(photos/bg-green.jpg)}
+.page-content.cover-bg-cave{--bg-url:url(photos/bg-cave.jpg)}
+.page-content.cover-bg-jungle{--bg-url:url(photos/bg-jungle.jpg)}
+.page-content.cover-bg-hotel{--bg-url:url(photos/bg-hotel.jpg)}
+
+.image-lightbox{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .35s;cursor:pointer}
+.image-lightbox.open{opacity:1;visibility:visible}
+.image-lightbox img{max-width:90vw;max-height:85vh;border-radius:12px;box-shadow:0 20px 80px rgba(0,0,0,.6);transform:scale(.85);transition:transform .35s cubic-bezier(.4,0,.2,1);object-fit:contain}
+.image-lightbox.open img{transform:scale(1)}
+.image-lightbox .lb-close{position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:201;transition:all .2s}
+.image-lightbox .lb-close:hover{background:rgba(255,255,255,.2);transform:scale(1.08)}
+.image-lightbox .lb-caption{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--gold);letter-spacing:2px;background:rgba(0,0,0,.6);padding:8px 20px;border-radius:20px}
+.avatar.zoomable,.project-img.zoomable{cursor:zoom-in;transition:transform .25s,box-shadow .25s}
+.avatar.zoomable:hover,.project-img.zoomable:hover{transform:scale(1.06);box-shadow:0 8px 25px rgba(197,160,89,.2)}
+.team-hero .avatar.zoomable:hover{transform:scale(1.04)}
+
+.proj-grid{display:grid;grid-template-columns:1.22fr 1fr;gap:14px;align-items:stretch}
+@media(max-width:900px){.proj-grid{grid-template-columns:1fr}}
+
+/* 三张重点项目页（15–17）：内容较多，压缩留白保证一屏 16:9 不截断 */
+.page-content.proj-compact{padding:32px 46px}
+.proj-compact .page-header{margin-bottom:14px;padding-bottom:10px}
+.proj-compact .page-body{padding:16px 18px}
+.proj-compact .info-card{padding:14px}
+.proj-compact .info-card img.project-img{height:186px!important}
+.proj-compact .list-item{padding:9px 14px;margin-bottom:6px;gap:11px}
+.proj-compact .list-item p{font-size:12px;line-height:1.55}
+.proj-compact .stat-card{padding:10px 12px}
+.proj-compact .stat-value{font-size:26px;margin-bottom:2px}
+.proj-compact .stat-label{font-size:12.5px}
+.proj-compact .stat-desc{font-size:11px;margin-top:3px}
+.proj-compact .tag{font-size:11px;padding:3px 10px}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="logo f-serif">四季游投资合作指南</div><div class="ring"></div><div class="cnt" id="load-status">加载中…</div></div>
+<div class="bg-decor"></div>
+
+<div id="app">
+  <div class="book-stage" id="bookStage">
+    <div class="book" id="book"></div>
+  </div>
+  <button class="nav-arrow prev" id="btnPrev" disabled aria-label="上一页"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+  <button class="nav-arrow next" id="btnNext" aria-label="下一页"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+  <div class="hint-text show" id="hintText">← 点击或滑动翻页 →</div>
+  <div class="controls-bar" id="controlsBar">
+    <button class="action-btn" id="btnToc" title="目录"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+    <div class="page-indicator" id="pageDots"></div>
+    <span class="page-num" id="pageNumber">1 / 25</span>
+    <button class="action-btn" id="btnAutoPlay" title="自动翻页">
+      <svg class="play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </button>
+    <button class="action-btn" id="btnFullscreen" title="全屏 / 退出全屏"><svg class="fs-expand" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><svg class="fs-compress" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="14 3 9 3 9 8"/><polyline points="10 21 15 21 15 16"/><line x1="9" y1="3" x2="16" y2="10"/><line x1="15" y1="21" x2="8" y2="14"/></svg></button>
+  </div>
+</div>
+
+<a class="home-return" id="homeReturn" href="https://4strip.com" target="_blank" rel="noopener">返回主页 ↗</a>
+
+<div id="toc-overlay">
+  <div class="toc-panel" style="position:relative">
+    <button class="action-btn" id="btnTocClose" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%">✕</button>
+    <h3 class="f-serif">目录</h3><p class="sub f-mono">TABLE OF CONTENTS</p>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<div class="image-lightbox" id="imageLightbox">
+  <div class="lb-close" id="lbClose">✕</div>
+  <img id="lbImage" src="" alt="">
+  <div class="lb-caption f-mono" id="lbCaption"></div>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const PHOTOS='photos/';
+
+const EN={
+  '封面':'COVER','目录':'CONTENTS','集团概览':'GROUP OVERVIEW','分子公司布局':'SUBSIDIARY NETWORK','愿景 · 使命 · 价值观':'VISION · MISSION · VALUES','品牌矩阵':'BRAND MATRIX','集团战略：四化一可':'GROUP STRATEGY','文旅产业 3.0 时代':'TRAVEL 3.0 ERA','文旅产业 3.0 时代的结构性机会':'STRUCTURAL OPPORTUNITY IN TRAVEL 3.0 ERA','3.0 时代的两大核心机会':'TWO CORE OPPORTUNITIES IN 3.0 ERA','第二增长曲线：文旅产业投资平台':"2ND GROWTH CURVE: INVESTMENT PLATFORM",'为什么做平台':'WHY A PLATFORM','为什么做平台，而不是做更大的旅行社':'WHY A PLATFORM, NOT A BIGGER AGENCY','差异化壁垒：TGO 旅行伙伴体系':'DIFFERENTIATED MOAT: TGO PARTNER SYSTEM','TGO 四级分级体系':'TGO 4-TIER SYSTEM','TGO 四级分级体系与被投赋能':'TGO 4-TIER SYSTEM & PORTFOLIO EMPOWERMENT','产业布局':'FOOTPRINT','产业布局：立足西南 · 辐射全国':'FOOTPRINT: ROOTED IN SW · CHINA-WIDE','标杆案例：贵州贵阳酷玩秘境':'FLAGSHIP CASE: KUWAN SECRET REALM','代表投资项目一览':'REPRESENTATIVE PORTFOLIO','重点项目：贵州兴义双狮洞':'KEY PROJECT: SHUANGSHI CAVE, XINGYI GUIZHOU','重点项目：贵州贵阳酷玩秘境':'KEY PROJECT: KUWAN SECRET REALM, GUIYANG GUIZHOU','重点项目：云南西双版纳基诺山雨林徒步':'KEY PROJECT: JINUO MOUNTAIN RAINFOREST TREK, XISHUANGBANNA','其他代表项目':'OTHER REPRESENTATIVE PROJECTS','综合实力':'COMPREHENSIVE STRENGTH','综合实力：稳健经营 · 持续增长':'COMPREHENSIVE STRENGTH: STEADY & SUSTAINABLE GROWTH','集团荣誉':'GROUP HONORS','集团荣誉：行业认可 · 平台价值':'GROUP HONORS: RECOGNITION & PLATFORM VALUE','社会责任':'SOCIAL RESPONSIBILITY','社会责任：商业向善 · 与产业共生':'SOCIAL RESPONSIBILITY: BUSINESS FOR GOOD','合作模式':'COOPERATION MODELS','合作模式：四种灵活方式':'COOPERATION MODELS: FOUR FLEXIBLE WAYS','标准合作流程':'STANDARD PROCESS','标准合作流程：五步闭环':'STANDARD PROCESS: A FIVE-STEP CLOSED LOOP','核心团队（上）':'CORE TEAM I','核心团队（下）':'CORE TEAM II','核心团队：发起人与联合发起人':'CORE TEAM: FOUNDERS & CO-FOUNDERS','核心团队：战略合伙人':'CORE TEAM: STRATEGIC PARTNERS','合作联系':'CONTACT','与四季游同行':'WALK WITH SEASONS','封底':'BACK COVER'
+};
+
+function injectBilingual(){
+  document.querySelectorAll('.page-header').forEach(h=>{
+    const spans=h.querySelectorAll('span');
+    if(spans.length<2)return;
+    const right=spans[spans.length-1];
+    const key=right.textContent.trim();
+    if(EN[key]){
+      right.classList.add('ph-right');
+      right.innerHTML=key+'<span class="en-sub">'+EN[key]+'</span>';
+    }
+  });
+}
+
+function injectLogoWatermark(){
+  document.querySelectorAll('.page-content:not(.cover-page)').forEach(pc=>{
+    if(pc.querySelector('.page-logo-watermark'))return;
+    const img=document.createElement('img');
+    img.className='page-logo-watermark';
+    img.src=PHOTOS+'logo.png';
+    img.alt='';
+    img.setAttribute('aria-hidden','true');
+    pc.appendChild(img);
+  });
+}
+
+const pages=[
+  {id:'cover',section:'01 / 27',title:'封面',type:'cover',bg:'mountain',content:`
+    <div class="page-content cover-page has-bg cover-bg-mountain">
+      <div class="cover-brand">
+        <img src="${PHOTOS}logo.png" alt="四季游 Logo">
+        <a class="cover-domain" href="https://4strip.com" target="_blank" rel="noopener" onclick="event.stopPropagation()">4strip.com</a>
+      </div>
+      <div class="cover-badge f-mono">STRATEGIC INVESTMENT COOPERATION GUIDE</div>
+      <h1 class="cover-title f-serif">浙江四季游文旅集团有限公司</h1>
+      <div class="cover-en f-mono">ZHEJIANG FOUR SEASONS TRAVEL &amp; CULTURE GROUP CO., LTD.</div>
+      <h2 class="cover-sub f-serif">战略投资合作指南</h2>
+      <div class="cover-quote"><p class="f-serif">" 与最具长期主义精神的文旅产业平台同行 "</p></div>
+      <div class="cover-info f-mono"><span>2026 · 宁波 HQ</span><span>浙江四季游文旅集团有限公司</span></div>
+      <div class="cover-site"><a href="https://4strip.com" target="_blank" rel="noopener" onclick="event.stopPropagation()">官网 · 4strip.com ↗</a></div>
+    </div>`
+  },
+  {id:'agenda',section:'02 / 27',title:'目录',bg:'river',content:`
+    <div class="page-content has-bg cover-bg-river"><div class="page-header f-mono"><span>02 / 27 · AGENDA</span><span>目录</span></div>
+    <div class="page-body"><div class="info-grid">
+      <div class="info-card"><span class="num f-mono">01</span><h4 class="f-serif">集团基本面</h4><p>集团概览 · 分子公司 · 愿景使命价值观 · 品牌矩阵 · 四化一可战略</p></div>
+      <div class="info-card"><span class="num f-mono">02</span><h4 class="f-serif">行业与投资平台</h4><p>行业洞察 · 投资平台定位 · TGO 旅行伙伴体系</p></div>
+      <div class="info-card"><span class="num f-mono">03</span><h4 class="f-serif">产业布局与项目</h4><p>产业布局 · 标杆案例 · 代表项目 · 综合实力 · 荣誉 · 社会责任</p></div>
+      <div class="info-card"><span class="num f-mono">04</span><h4 class="f-serif">合作与团队</h4><p>合作模式 · 合作流程 · 核心团队 · 联系方式</p></div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>02 / 27</span></div></div>`
+  },
+  {id:'profile',section:'03 / 27',title:'集团概览',bg:'city',content:`
+    <div class="page-content has-bg cover-bg-city"><div class="page-header f-mono"><span>03 / 27 · CHAPTER 01</span><span>集团概览</span></div>
+    <div class="page-body"><p style="font-size:15px;line-height:1.8;margin-bottom:24px;background:rgba(17,17,17,.85);backdrop-filter:blur(8px);padding:20px;border-radius:8px;border:1px solid var(--gold-faint)">浙江四季游文旅集团成立于<b style="color:var(--gold)">2013</b>年，总部位于宁波。历经十三年深耕，已发展为横跨文旅项目投资运营与旅游服务的综合性文旅产业集团。</p>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-value f-serif">2013</div><div class="stat-label f-mono">成立时间</div></div>
+      <div class="stat-card"><div class="stat-value f-serif">200+</div><div class="stat-label f-mono">员工规模</div></div>
+      <div class="stat-card"><div class="stat-value f-serif">4亿+</div><div class="stat-label f-mono">年营收 (2025)</div></div>
+      <div class="stat-card"><div class="stat-value f-serif">40万+</div><div class="stat-label f-mono">年接待游客</div></div>
+      <div class="stat-card"><div class="stat-value f-serif">500万+</div><div class="stat-label f-mono">累计接待游客</div></div>
+      <div class="stat-card"><div class="stat-value f-serif">1.2亿+</div><div class="stat-label f-mono">累计产业投资</div></div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>03 / 27</span></div></div>`
+  },
+  {id:'subsidiaries',section:'04 / 27',title:'分子公司布局',bg:'terrace',content:`
+    <div class="page-content has-bg cover-bg-terrace"><div class="page-header f-mono"><span>04 / 27 · SUBSIDIARIES</span><span>分子公司布局</span></div>
+    <div class="page-body"><div class="info-grid col3">
+      ${[{n:'浙江四季游',t:'B端疗休养与同业批发',a:'立足长三角，构建稳固的现金流盘与品牌口碑',tag:'集团主力'},{n:'四川四季游',t:'产业研发基地',a:'依托天府之国，聚焦创新型定制游产品研发',tag:'西南布局'},{n:'贵州四季游',t:'大体量地接+投资落地',a:'深耕喀斯特地貌，落地现象级极限酷玩项目',tag:'西南布局'},{n:'新疆四季游',t:'稀缺目的地资源',a:'掌控雪山草原稀缺线路，打造顶级野奢体验',tag:'西北布局'},{n:'启程未来',t:'亲子游品牌',a:'四季豆+私享家，高品质家庭与高净值定制',tag:'亲子游'},{n:'老友记文旅',t:'银发游品牌',a:'银龄菁英文体旅融合，会员制+社群关怀',tag:'银发游'}].map(b=>`<div class="info-card"><div style="display:flex;justify-content:space-between;align-items:center"><h4 class="f-serif" style="margin:0;font-size:16px">${b.n}</h4><span class="tag">${b.tag}</span></div><p style="color:var(--gold);font-size:12px;margin:8px 0">${b.t}</p><p>${b.a}</p></div>`).join('')}
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>04 / 27</span></div></div>`
+  },
+  {id:'culture',section:'05 / 27',title:'愿景 · 使命 · 价值观',bg:'sunrise',content:`
+    <div class="page-content has-bg cover-bg-sunrise"><div class="page-header f-mono"><span>05 / 27 · CULTURE</span><span>愿景 · 使命 · 价值观</span></div>
+    <div class="page-body"><div class="info-grid">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="info-card"><div class="f-mono" style="font-size:11px;color:var(--gold);letter-spacing:3px;margin-bottom:10px">愿 景</div><h4 class="f-serif" style="font-size:20px">成为文旅产业最具价值的平台型投资运营集团</h4></div>
+        <div class="info-card"><div class="f-mono" style="font-size:11px;color:var(--gold);letter-spacing:3px;margin-bottom:10px">使 命</div><h4 class="f-serif" style="font-size:20px">以文旅为媒，创造美好生活新场景</h4></div>
+      </div>
+      <div class="info-card"><div class="f-mono" style="font-size:11px;color:var(--gold);letter-spacing:3px;margin-bottom:14px">价 值 观</div>
+      ${[{t:'长期主义',d:'不追风口、不卷价格，做难而正确的事。'},{t:'专业赋能',d:'用多年产业沉淀为合作伙伴全面赋能。'},{t:'务实创新',d:'从真实需求出发，把创新落到可交付的产品。'},{t:'成人之美',d:'成就伙伴、成就员工、成就客户，方能成就自己。'}].map(v=>`<div style="border-bottom:1px solid var(--gold-faint);padding:12px 0"><div class="f-serif" style="font-size:16px;font-weight:700;color:var(--gold);margin-bottom:4px">${v.t}</div><div style="font-size:14px;color:var(--muted)">${v.d}</div></div>`).join('')}
+      </div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>05 / 27</span></div></div>`
+  },
+  {id:'brands',section:'06 / 27',title:'品牌矩阵',bg:'forest',content:`
+    <div class="page-content has-bg cover-bg-forest"><div class="page-header f-mono"><span>06 / 27 · BRAND MATRIX</span><span>品牌矩阵</span></div>
+    <div class="page-body"><div class="info-grid col3">
+      ${[{n:'四季豆',t:'亲子旅行，陪伴孩子成长',a:'客群: 有3-15岁儿童的优质家庭'},{n:'青遇',t:'青年文旅，社交旅行',a:'客群: Z世代、职场白领、徒步社交爱好者'},{n:'私享家',t:'高定旅行，深度体验',a:'客群: 企业高管、私享定制客群'},{n:'老友记',t:'银发旅行，文体旅融合+会员制',a:'客群: 活力退休族、高品质长者会员'},{n:'四季环旅',t:'出境旅行，出境旅行批发',a:'客群: 全球出境游、国际展会与自由行'},{n:'4Strip',t:'入境游，以成都为港口',a:'客群: 海外来华游客、国际文化交流团'}].map(b=>`<div class="info-card"><h4 class="f-serif" style="font-size:16px">${b.n}</h4><p style="color:var(--gold);font-size:12px;margin:8px 0">${b.t}</p><p>${b.a}</p></div>`).join('')}
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>06 / 27</span></div></div>`
+  },
+  {id:'strategy',section:'07 / 27',title:'集团战略：四化一可',bg:'stars',content:`
+    <div class="page-content has-bg cover-bg-stars"><div class="page-header f-mono"><span>07 / 27 · STRATEGY</span><span>集团战略：四化一可</span></div>
+    <div class="page-body"><div class="info-grid">
+      <div class="info-card"><p style="font-size:15px;line-height:1.7;color:var(--text);margin-bottom:14px"><i class="f-serif">面对文旅产业 3.0 时代的结构性机会，四季游正式发布"四化一可"战略，作为集团所有业务板块的统一行动纲领。</i></p><div style="font-size:12px;color:var(--muted);background:rgba(0,0,0,.35);padding:10px;border-radius:5px;border:1px solid var(--gold-faint)">"四化"对应集团核心抓手，"一可"贯穿底层运营标准。</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${[{l:'规模化',d:'持续稳健扩大营收与利润规模，做细分领域头部分子。'},{l:'智能化',d:'结合 AI 智能管理，搭建内容中台+数据中台+智能体。'},{l:'平台化',d:'推行员工合伙人计划，构建文旅产业投资平台。'},{l:'差异化',d:'以 TGO 亲密伙伴服务，打造高品质服务标准与温度。'},{l:'可持续性',d:'环保理念、社区共生，未来10年文旅产业入场券。'}].map(s=>`<div class="list-item"><span style="font-size:12px;font-weight:700;color:var(--gold);min-width:70px;flex-shrink:0">${s.l}</span><p>${s.d}</p></div>`).join('')}
+      </div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>07 / 27</span></div></div>`
+  },
+  {id:'industry3',section:'08 / 27',title:'文旅产业 3.0 时代',bg:'desert',content:`
+    <div class="page-content has-bg cover-bg-desert"><div class="page-header f-mono"><span>08 / 27 · INSIGHT</span><span>文旅产业 3.0 时代的结构性机会</span></div>
+    <div class="page-body"><div class="info-grid">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="info-card" style="opacity:.7"><div class="f-serif" style="font-size:16px;font-weight:700;color:var(--gold);margin-bottom:6px">1.0 时代 · 跟团游</div><p>游客→组团社→批发商→地接社→资源，信息差与渠道为王。</p></div>
+        <div class="info-card" style="opacity:.7"><div class="f-serif" style="font-size:16px;font-weight:700;color:var(--gold);margin-bottom:6px">2.0 时代 · OTA 平台</div><p>游客→OTA→地接社/资源，平台流量重构供应链。</p></div>
+        <div class="info-card" style="border-color:var(--gold)"><div class="f-serif" style="font-size:16px;font-weight:700;color:var(--gold);margin-bottom:6px">3.0 时代 · 兴趣+资源双驱动</div><p style="color:var(--text)">游客兴趣深度细分 + 优质资源直连，对手越来越专业。</p></div>
+      </div>
+      <div class="info-card" style="border-color:var(--gold-dim)">
+        <h4 class="f-serif" style="font-size:18px;color:var(--white);margin-bottom:14px">为什么现在是入场最佳时机？</h4>
+        ${['国民旅游消费升级，体验型需求年增 25%+','存量优质资源重估，价格回归理性','地方政府对优质文旅补贴与税收优惠','AI 智能化技术重塑文旅运营效率'].map(t=>`<div style="font-size:14px;color:var(--text);line-height:2.2">• ${t}</div>`).join('')}
+      </div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>08 / 27</span></div></div>`
+  },
+  {id:'opportunities',section:'09 / 27',title:'3.0 时代的两大核心机会',bg:'lake',content:`
+    <div class="page-content has-bg cover-bg-lake"><div class="page-header f-mono"><span>09 / 27 · OPPORTUNITIES</span><span>3.0 时代的两大核心机会</span></div>
+    <div class="page-body"><div class="info-grid">
+      <div class="info-card" style="border-color:var(--gold-dim)"><div class="f-mono" style="font-size:11px;color:var(--gold);margin-bottom:8px">机会一</div><h4 class="f-serif" style="font-size:20px;margin-bottom:10px">人群与兴趣的深度细分</h4><p>按年龄/兴趣/价值观的细分品牌成为新流量入口。</p></div>
+      <div class="info-card" style="border-color:var(--gold-dim)"><div class="f-mono" style="font-size:11px;color:var(--gold);margin-bottom:8px">机会二</div><h4 class="f-serif" style="font-size:20px;margin-bottom:10px">目的地优质资源的投资与运营</h4><p>真正稀缺的是优质目的地资源，掌握资源即掌握定价权。</p></div>
+    </div>
+    <div class="quote-block"><blockquote class="f-serif">" 文旅行业最终的逻辑就是服务。打造一个优秀的拥有服务能力的团队，高于一切。 "</blockquote><div class="author f-mono">—— 孙华强 / 四季游文旅集团董事长</div></div>
+    </div><div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>09 / 27</span></div></div>`
+  },
+  {id:'platform',section:'10 / 27',title:'第二增长曲线：文旅产业投资平台',bg:'city',content:`
+    <div class="page-content has-bg cover-bg-city"><div class="page-header f-mono"><span>10 / 27 · PLATFORM</span><span>第二增长曲线：文旅产业投资平台</span></div>
+    <div class="page-body"><div class="info-grid">
+      <div class="info-card" style="border-color:var(--gold-dim)"><h4 class="f-serif" style="font-size:18px;color:var(--gold);margin-bottom:14px">四季游文旅产业投资平台 =</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        ${[{t:'资本平台',d:'集团资金+战略资本'},{t:'资源平台',d:'标的↔人才↔流量'},{t:'合伙人平台',d:'共建生态 共享收益'},{t:'赋能平台',d:'品牌/TGO/流量赋能'}].map(p=>`<div style="background:rgba(0,0,0,.35);padding:12px;border-radius:5px;border:1px solid var(--gold-faint)"><div class="f-serif" style="font-size:15px;font-weight:700;color:var(--white);margin-bottom:4px">${p.t}</div><div style="font-size:11px;color:var(--muted)">${p.d}</div></div>`).join('')}
+      </div></div>
+      <div class="info-card" style="border-color:var(--gold-dim);display:flex;flex-direction:column;justify-content:center"><h4 class="f-serif" style="font-size:20px;color:var(--white);margin-bottom:10px">用"投资+共建"重构供给侧</h4><p style="font-size:14px;line-height:1.7">真正稀缺的是优质资源、产品能力与服务标准。靠一家公司做不完，必须靠产业级合伙人网络。</p></div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>10 / 27</span></div></div>`
+  },
+  {id:'why-platform',section:'11 / 27',title:'为什么做平台',bg:'river',content:`
+    <div class="page-content has-bg cover-bg-river"><div class="page-header f-mono"><span>11 / 27 · WHY</span><span>为什么做平台，而不是做更大的旅行社</span></div>
+    <div class="page-body"><div class="info-grid">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="info-card" style="opacity:.7"><h4 class="f-serif" style="font-size:18px;color:var(--white);margin-bottom:6px">旅行社模式</h4><p>卖别人的产品，信息差价值变薄，内卷严重。</p></div>
+        <div class="info-card" style="border-color:var(--gold)"><h4 class="f-serif" style="font-size:18px;color:var(--gold);margin-bottom:6px">平台模式</h4><p style="color:var(--text)">共建自己的生态，掌握稀缺资源与定价权。</p></div>
+      </div>
+      <div class="info-card" style="border-color:var(--gold-dim)"><div class="f-mono" style="font-size:11px;color:var(--gold);margin-bottom:12px">平台模式四大稀缺能力</div>
+        ${['优质目的地资源 (酒店/景区/营地)','差异化产品能力 (现象级内容体验)','高品质服务标准 (TGO 体系输出)','持续流量入口 (每年 40万+ 游客)'].map((t,i)=>`<div style="background:rgba(0,0,0,.35);padding:12px;border-radius:5px;border:1px solid var(--gold-faint);margin-bottom:8px;font-size:14px;color:var(--white)">${i+1}. ${t}</div>`).join('')}
+      </div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>11 / 27</span></div></div>`
+  },
+  {id:'tgo',section:'12 / 27',title:'差异化壁垒：TGO 旅行伙伴体系',bg:'sunrise',content:`
+    <div class="page-content has-bg cover-bg-sunrise"><div class="page-header f-mono"><span>12 / 27 · TGO</span><span>差异化壁垒：TGO 旅行伙伴体系</span></div>
+    <div class="page-body"><div class="info-grid">
+      <div class="info-card" style="border-color:var(--gold-dim)"><h4 class="f-serif" style="font-size:20px;color:var(--gold);margin-bottom:10px">TGO (Travel Gentle Organizer)</h4><p style="font-size:14px;line-height:1.7">由董事长孙华强于 2018 年命名实践，国内首个系统化"服务标准+品牌温度"双轨体系。</p></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        ${['预见性关怀','知识与讲解','超预期创造','场控与应变','应急处理','情感连接'].map(c=>`<div class="info-card" style="padding:14px"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);margin-bottom:4px">${c}</div><div style="font-size:11px;color:var(--muted)">${c==='预见性关怀'?'提前识别客户需求':c==='知识与讲解'?'深度目的地知识储备':c==='超预期创造'?'超越预期的惊喜体验':c==='场控与应变'?'全程节奏精准掌控':c==='应急处理'?'突发事件快速响应':'建立深厚信任与口碑'}</div></div>`).join('')}
+      </div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>12 / 27</span></div></div>`
+  },
+  {id:'tgo-levels',section:'13 / 27',title:'TGO 四级分级体系',bg:'stars',content:`
+    <div class="page-content has-bg cover-bg-stars"><div class="page-header f-mono"><span>13 / 27 · TGO LEVELS</span><span>TGO 四级分级体系与被投赋能</span></div>
+    <div class="page-body"><div class="info-grid">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="f-mono" style="font-size:11px;color:var(--gold);margin-bottom:6px">TGO 四级分级体系</div>
+        ${[{l:'L1',t:'铜牌 TGO',d:'基础达标 · 入门级'},{l:'L2',t:'银牌 TGO',d:'熟练运用 · 含客人画像卡'},{l:'L3',t:'金牌 TGO',d:'创新引领 · 个性化定制'},{l:'L4',t:'钻石 TGO',d:'制定标准 · 体系输出/内训师'}].map(lv=>`<div class="list-item"><span style="width:32px;height:32px;border-radius:5px;background:rgba(197,160,89,.1);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gold);flex-shrink:0">${lv.l}</span><div><h4 class="f-serif">${lv.t}</h4><p>${lv.d}</p></div></div>`).join('')}
+      </div>
+      <div class="info-card" style="border-color:var(--gold-dim)"><div class="f-mono" style="font-size:11px;color:var(--gold);margin-bottom:12px">对被投项目赋能</div>
+        ${['服务标准输出 (28个触点 SOP)','TGO 人才输送 (团队全套配置)','服务剧本库 (10+ 场景覆盖)','服务质量监控 (神秘客评估)'].map(t=>`<div style="background:rgba(0,0,0,.35);padding:12px;border-radius:5px;border:1px solid var(--gold-faint);margin-bottom:8px;font-size:14px;color:var(--text)">${t}</div>`).join('')}
+      </div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>13 / 27</span></div></div>`
+  },
+  {id:'layout',section:'14 / 27',title:'产业布局',bg:'terrace',content:`
+    <div class="page-content has-bg cover-bg-terrace"><div class="page-header f-mono"><span>14 / 27 · LAYOUT</span><span>产业布局：立足西南 · 辐射全国</span></div>
+    <div class="page-body"><div class="info-grid">
+      <div class="info-card" style="border-color:var(--gold-dim);display:flex;align-items:center;justify-content:center;text-align:center"><div><div class="f-serif" style="font-size:20px;font-weight:700;color:var(--white);margin-bottom:18px">围绕"流量入口+优质资源+战略枢纽"三轴展开</div><div style="font-size:12px;color:var(--gold);border-top:1px solid var(--gold-faint);padding-top:14px">只投"长期主义+价值共生"的产业合伙人</div></div></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${[{c:'宁波（总部）',d:'集团总部、6大 To C 品牌、投资平台',t:'战略+品牌+流量'},{c:'四川',d:'定制化品质旅行产品试验田',t:'产品研发基地'},{c:'贵州',d:'贵州四季游 + 多个被投项目',t:'大体量地接+投资落地'},{c:'云南',d:'基诺山雨林探秘等被投项目',t:'深度体验目的地'},{c:'新疆',d:'昆仑山秘境酒店等被投项目',t:'稀缺目的地资源'}].map(l=>`<div class="list-item"><div style="flex:1"><h4 class="f-serif">${l.c}</h4><p>${l.d}</p></div><span class="tag">${l.t}</span></div>`).join('')}
+      </div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>14 / 27</span></div></div>`
+  },
+  {id:'proj-shuangshidong',section:'15 / 27',title:'重点项目：贵州兴义双狮洞',bg:'cave',content:`
+    <div class="page-content has-bg proj-compact cover-bg-cave"><div class="page-header f-mono"><span>15 / 27 · PROJECT 01</span><span>重点项目：贵州兴义双狮洞</span></div>
+    <div class="page-body"><div class="proj-grid">
+      <div class="info-card" style="display:flex;flex-direction:column">
+        <img src="${PHOTOS}shuangshidong-v2.jpg" class="project-img zoomable" style="height:236px" alt="双狮洞">
+        <h4 class="f-serif" style="font-size:23px;color:var(--white);margin:2px 0 4px">双狮洞</h4>
+        <p style="color:var(--gold);font-size:12px;margin-bottom:10px">贵州兴义 · 兴义唯一开放的瀑布化石洞</p>
+        <p style="line-height:1.75;font-size:13.5px;color:var(--muted)">藏于“板栗之乡”仓更镇，紧邻泥凼石林，与万峰林、万峰湖相依。双层溶洞结构：上层旱洞观光、下层静水暗河；洞厅天窗光柱与洞穴瀑布同框，岩壁留存古海洋生物化石群。全程不设人工照明，以头灯为径，还原最原始的探洞体验。</p>
+        <div class="tag-row" style="margin-top:12px"><span class="tag">喀斯特溶洞</span><span class="tag">洞穴飞拉达</span><span class="tag">暗河桨板</span><span class="tag">化石科普</span></div>
+        <p style="margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6">抵达：贵阳北高铁至兴义南 / 自驾贵阳约 380 公里、约 5 小时 / 兴义万峰林机场</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">差异化定位</div><p>兴义唯一化石瀑布溶洞，距兴义市区约 40 公里，与万峰林、万峰湖、泥凼石林同处喀斯特核心腹地</p></div>
+<div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">核心玩法</div><p>洞穴徒步 1.5 公里（路线平缓，小朋友也能轻松驾驭）、洞内飞拉达、暗河桨板、天窗瀑布打卡</p></div>
+<div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">原生态开发</div><p>摒弃人工炫彩灯光，仅靠头灯与自然微光，保留钟乳石原始肌理与古海洋化石岩壁</p></div>
+<div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">运营保障</div><p>教练与队员 1:5 配比、每场限 30 人、9:00–18:00 每小时一场；6–8 岁起（身高 120cm 以上）至 60 岁</p></div>
+        <div class="stat-grid" style="grid-template-columns:repeat(2,1fr);margin-top:4px"><div class="stat-card"><div class="stat-value f-serif">1.5 km</div><div class="stat-label">洞内徒步全程</div><div class="stat-desc">路线平缓 · 亲子可玩</div></div>
+<div class="stat-card"><div class="stat-value f-serif">798 元</div><div class="stat-label">体验价（大小同价）</div><div class="stat-desc">含装备包与保险</div></div>
+<div class="stat-card"><div class="stat-value f-serif">1 : 5</div><div class="stat-label">教练配比</div><div class="stat-desc">全程专业向导</div></div>
+<div class="stat-card"><div class="stat-value f-serif">30 人</div><div class="stat-label">单场限流</div><div class="stat-desc">每小时一场次</div></div></div>
+      </div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>15 / 27</span></div></div>`
+  },
+  {id:'proj-kuwanmijing',section:'16 / 27',title:'重点项目：贵州贵阳酷玩秘境',bg:'canyon',content:`
+    <div class="page-content has-bg proj-compact cover-bg-canyon"><div class="page-header f-mono"><span>16 / 27 · PROJECT 02</span><span>重点项目：贵州贵阳酷玩秘境</span></div>
+    <div class="page-body"><div class="proj-grid">
+      <div class="info-card" style="display:flex;flex-direction:column">
+        <img src="${PHOTOS}kuwanmijing.jpg" class="project-img zoomable" style="height:236px" alt="酷玩秘境">
+        <h4 class="f-serif" style="font-size:23px;color:var(--white);margin:2px 0 4px">酷玩秘境 · 峡谷探险公园</h4>
+        <p style="color:var(--gold);font-size:12px;margin-bottom:10px">贵州贵阳 · 2026 年 7 月正式开业</p>
+        <p style="line-height:1.75;font-size:13.5px;color:var(--muted)">原生峡谷中的百米瀑布、巨型岩柱与遮天植被，被称作“贵州峡谷天花板 · 全国玩法最丰富的峡谷探险公园”。由平台联合发起人任鹏团队主导，集团提供资金 + 品牌 + TGO 服务 + 渠道流量赋能，开业即成为贵州爆款。</p>
+        <div class="tag-row" style="margin-top:12px"><span class="tag">峡谷皮划艇</span><span class="tag">崖壁天梯</span><span class="tag">飞拉达</span><span class="tag">钢缆横渡</span><span class="tag">溯溪跳潭</span></div>
+        
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">空中探秘线</div><p>20 个体验节点，4–5 小时，全程不湿身；适合怕水人群、户外零基础新手与亲子家庭</p></div>
+<div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">飞索溯溪线</div><p>15 个体验节点，4 小时左右，全程涉水湿身；适合玩水爱好者、年轻情侣、好友组队</p></div>
+<div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">峡谷征途 · 大环线</div><p>25 个全域体验节点，7–8 小时一票通玩；适合硬核玩家、深度出游与团队团建</p></div>
+<div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">集团赋能</div><p>任鹏团队主导运营，集团资金 + 品牌 + TGO 服务 + 渠道流量赋能，六大 To C 品牌矩阵预热引流</p></div>
+        <div class="stat-grid" style="grid-template-columns:repeat(2,1fr);margin-top:4px"><div class="stat-card"><div class="stat-value f-serif">3 条</div><div class="stat-label">主题线路</div><div class="stat-desc">空中 / 溯溪 / 大环线</div></div>
+<div class="stat-card"><div class="stat-value f-serif">25 个</div><div class="stat-label">全域体验节点</div><div class="stat-desc">一票通玩无遗漏</div></div>
+<div class="stat-card"><div class="stat-value f-serif">4–8 h</div><div class="stat-label">游玩时长</div><div class="stat-desc">半日至全日</div></div>
+<div class="stat-card"><div class="stat-value f-serif">NPS 90+</div><div class="stat-label">服务标准</div><div class="stat-desc">全流程 TGO 体系</div></div></div>
+      </div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>16 / 27</span></div></div>`
+  },
+  {id:'proj-jinuoshan',section:'17 / 27',title:'重点项目：云南西双版纳基诺山雨林徒步',bg:'jungle',content:`
+    <div class="page-content has-bg proj-compact cover-bg-jungle"><div class="page-header f-mono"><span>17 / 27 · PROJECT 03</span><span>重点项目：云南西双版纳基诺山雨林徒步</span></div>
+    <div class="page-body"><div class="proj-grid">
+      <div class="info-card" style="display:flex;flex-direction:column">
+        <img src="${PHOTOS}jinuoshan.jpg" class="project-img zoomable" style="height:236px" alt="基诺山雨林徒步">
+        <h4 class="f-serif" style="font-size:23px;color:var(--white);margin:2px 0 4px">基诺山 56 号雨林徒步</h4>
+        <p style="color:var(--gold);font-size:12px;margin-bottom:10px">云南西双版纳 ·「56号营地」雨林徒步一日游</p>
+        <p style="line-height:1.75;font-size:13.5px;color:var(--muted)">藏在版纳的恒温秘境，景洪出发一小时直达。北纬 21° 的绞杀榕、溪流与藤蔓交织成一条绿色路径，全程 4–5 小时沉浸式穿越：绞杀榕攀爬、树冠秋千、溯溪踏水，用一场雨林大餐唤醒味蕾，由基诺族本地向导全程陪同，讲解一草一木的故事。</p>
+        <div class="tag-row" style="margin-top:12px"><span class="tag">雨林徒步</span><span class="tag">树冠秋千</span><span class="tag">雨林溯溪</span><span class="tag">雨林大餐</span><span class="tag">宠物友好</span></div>
+        
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">产品定位</div><p>「56号营地」招牌线路，西双版纳出游首选，藏在版纳的恒温秘境</p></div>
+<div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">行程体验</div><p>景洪出发 1 小时直达；河道开场、瀑布高潮、营地休憩，沿途惊喜藏在胜景与溪流渔获中</p></div>
+<div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">服务保障</div><p>接送 + 向导 + 大餐全流程服务，空着手就能出发；本地基诺族向导全程陪同</p></div>
+<div class="list-item"><div class="f-serif" style="font-size:14px;font-weight:700;color:var(--gold);min-width:96px">客群覆盖</div><p>3–65 岁全龄友好，亲子、闺蜜、情侣、团建、品牌活动全能适配；宠物友好，可独立成团</p></div>
+        <div class="stat-grid" style="grid-template-columns:repeat(2,1fr);margin-top:4px"><div class="stat-card"><div class="stat-value f-serif">4–5 h</div><div class="stat-label">沉浸式穿越</div><div class="stat-desc">一日往返</div></div>
+<div class="stat-card"><div class="stat-value f-serif">3–65 岁</div><div class="stat-label">全龄友好</div><div class="stat-desc">亲子到长辈</div></div>
+<div class="stat-card"><div class="stat-value f-serif">24℃</div><div class="stat-label">平均气温</div><div class="stat-desc">四季恒温秘境</div></div>
+<div class="stat-card"><div class="stat-value f-serif">1 h</div><div class="stat-label">景洪直达</div><div class="stat-desc">接送全流程</div></div></div>
+      </div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>17 / 27</span></div></div>`
+  },
+  {id:'portfolio',section:'18 / 27',title:'其他代表项目',bg:'jungle',content:`
+    <div class="page-content has-bg cover-bg-jungle"><div class="page-header f-mono"><span>18 / 27 · PORTFOLIO</span><span>其他代表项目</span></div>
+    <div class="page-body"><div class="info-grid">
+      ${[{n:'新疆昆仑山秘境酒店',t:'稀缺雪山目的地',img:'photos/bg-snow.jpg'},{n:'贵州西江·蝶菲酒店',t:'民族文化+精品酒店',img:'photos/bg-hotel.jpg'},{n:'贵州猴耳天坑·超级大秋千',t:'破界型极限体验产品',img:'photos/houertiankeng.jpg'},{n:'宁波横溪蘑菇农场',t:'乡村文旅振兴',img:'photos/bg-farm.jpg'}].map(p=>`<div class="info-card"><img src="${p.img}" class="project-img zoomable" alt="${p.n}" style="height:160px"><h4 class="f-serif" style="font-size:16px">${p.n}</h4><p style="color:var(--gold);font-size:12px;margin-top:4px">${p.t}</p></div>`).join('')}
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>18 / 27</span></div></div>`
+  },
+  {id:'strength',section:'19 / 27',title:'综合实力',bg:'mountain',content:`
+    <div class="page-content has-bg cover-bg-mountain"><div class="page-header f-mono"><span>19 / 27 · STRENGTH</span><span>综合实力：稳健经营 · 持续增长</span></div>
+    <div class="page-body"><div style="background:rgba(17,17,17,.85);backdrop-filter:blur(8px);padding:20px;border-radius:8px;border:1px solid var(--gold-faint);margin-bottom:24px;font-size:14px;line-height:1.7">四季游文旅集团坚持"长期主义+稳健经营"的发展理念，连续多年保持营收与利润双增长，财务结构健康、现金流充裕。</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-value f-serif">4亿+</div><div class="stat-label">2025年营收</div><div class="stat-desc">营收规模稳健增长</div></div>
+      <div class="stat-card"><div class="stat-value f-serif">500万+</div><div class="stat-label">累计游客接待</div><div class="stat-desc">服务口碑持续沉淀</div></div>
+      <div class="stat-card"><div class="stat-value f-serif">1.2亿+</div><div class="stat-label">累计产业投资</div><div class="stat-desc">投资平台初具规模</div></div>
+    </div>
+    <div style="text-align:center;margin-top:20px;font-size:12px;color:var(--gold);background:rgba(17,17,17,.85);backdrop-filter:blur(8px);padding:14px;border-radius:8px;border:1px solid var(--gold-faint)">核心经营逻辑：以 C 端流量为入口，以产业投资为放大器，形成"流量→产品→投资→赋能→流量"闭环。</div>
+    </div><div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>19 / 27</span></div></div>`
+  },
+  {id:'honors',section:'20 / 27',title:'集团荣誉',bg:'stars',content:`
+    <div class="page-content has-bg cover-bg-stars"><div class="page-header f-mono"><span>20 / 27 · HONORS</span><span>集团荣誉：行业认可 · 平台价值</span></div>
+    <div class="page-body"><div class="info-grid col3">
+      ${['抖音年度文旅行业 TOP1','飞猪年度金奖旅行社','携程·去哪儿·抖音多榜第一','国家级体育旅游精品项目','中国旅游研究院战略合作单位','黑松露度假指南年度推荐','浙江省四星级旅行社','浙江省百强旅行社','宁波市五十强旅行社'].map(h=>`<div class="info-card" style="text-align:center;padding:16px 12px"><h4 class="f-serif" style="font-size:14px">${h}</h4></div>`).join('')}
+    </div>
+    <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--gold);background:rgba(17,17,17,.85);padding:12px;border-radius:8px;border:1px solid var(--gold-faint)">★ 荣誉覆盖 OTA 平台、国家体育总局、省级文旅厅及行业协会，验证全链路服务能力。</div>
+    </div><div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>20 / 27</span></div></div>`
+  },
+  {id:'csr',section:'21 / 27',title:'社会责任',bg:'green',content:`
+    <div class="page-content has-bg cover-bg-green"><div class="page-header f-mono"><span>21 / 27 · CSR</span><span>社会责任：商业向善 · 与产业共生</span></div>
+    <div class="page-body"><div style="display:flex;flex-direction:column;gap:12px">
+      <div class="info-card"><h4 class="f-serif" style="font-size:18px;color:var(--gold);margin-bottom:6px">助力乡村文旅振兴</h4><p>优先雇佣当地员工，苗寨项目提供 100+ 直接就业，带动 500+ 家庭增收。</p></div>
+      <div class="info-card"><h4 class="f-serif" style="font-size:18px;color:var(--gold);margin-bottom:6px">推动非遗文化传承</h4><p>深度融合非遗手工艺、民俗文化、传统美食，让小众目的地成为有温度的旅行。</p></div>
+      <div class="info-card"><h4 class="f-serif" style="font-size:18px;color:var(--gold);margin-bottom:6px">践行绿色低碳理念</h4><p>新建项目按绿色建筑标准设计，推广无纸化运营与生态保护。</p></div>
+      <div style="background:rgba(0,0,0,.35);padding:14px;border-radius:8px;border:1px solid var(--gold-faint);font-size:14px;color:var(--text)">未来承诺：2027 年前项目 100% 通过绿色运营认证；2030 年碳排放强度下降 30%。</div>
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>21 / 27</span></div></div>`
+  },
+  {id:'coop-modes',section:'22 / 27',title:'合作模式',bg:'river',content:`
+    <div class="page-content has-bg cover-bg-river"><div class="page-header f-mono"><span>22 / 27 · COOPERATION</span><span>合作模式：四种灵活方式</span></div>
+    <div class="page-body"><div class="info-grid">
+      ${[{n:'01',t:'股权投资',c:'适用：优质项目方',d:'集团资金注入 + 全链路赋能 + 收益共享'},{n:'02',t:'战略合作',c:'适用：产业上下游伙伴',d:'资源互补 + 联合产品 + 渠道互通'},{n:'03',t:'联合投资',c:'适用：财务投资方 / 产业资本',d:'共同发掘项目 + 共担风险 + 共享收益'},{n:'04',t:'政府合作',c:'适用：地方政府 / 开发区',d:'产业导入 + 项目落地 + 持续运营'}].map(m=>`<div class="info-card"><span class="num f-mono">${m.n}</span><h4 class="f-serif">${m.t}</h4><p class="tag">${m.c}</p><p>${m.d}</p></div>`).join('')}
+    </div></div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>22 / 27</span></div></div>`
+  },
+  {id:'coop-process',section:'23 / 27',title:'标准合作流程',bg:'sunrise',content:`
+    <div class="page-content has-bg cover-bg-sunrise"><div class="page-header f-mono"><span>23 / 27 · PROCESS</span><span>标准合作流程：五步闭环</span></div>
+    <div class="page-body"><div class="info-grid steps-5">
+      ${[{n:'01',t:'初步接洽',d:'电话/邮件沟通',w:'1-2 周'},{n:'02',t:'深度调研',d:'互访与实地考察',w:'2-4 周'},{n:'03',t:'框架协议',d:'明确合作模式权责',w:'1-2 周'},{n:'04',t:'项目落地',d:'联合推进具体项目',w:'4-8 周'},{n:'05',t:'持续赋能',d:'投后管理与资源对接',w:'长期'}].map(s=>`<div class="info-card" style="text-align:center"><span class="num f-mono" style="display:block;text-align:center;margin-bottom:10px">${s.n}</span><h4 class="f-serif" style="font-size:14px;margin-bottom:6px">${s.t}</h4><p style="font-size:11px;margin-bottom:10px">${s.d}</p><span class="tag">${s.w}</span></div>`).join('')}
+    </div>
+    <div class="quote-block"><blockquote class="f-serif">" 我们不追风口，不卷价格，只和长期主义的伙伴共建生态。投资是手段，共赢是目的。 "</blockquote><div class="author f-mono">—— 孙华强 / 四季游文旅集团董事长</div></div>
+    </div><div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>23 / 27</span></div></div>`
+  },
+  {id:'team-1',section:'24 / 27',title:'核心团队（上）',bg:'stars',content:`
+    <div class="page-content has-bg cover-bg-stars"><div class="page-header f-mono"><span>24 / 27 · CORE TEAM</span><span>核心团队：发起人与联合发起人</span></div>
+    <div class="page-body">
+      <div class="team-hero">
+        <img class="avatar zoomable" src="${PHOTOS}team-sunhuaqiang.jpg" alt="孙华强" onerror="this.style.display='none'">
+        <div class="info">
+          <div class="badge f-mono">发起人 / FOUNDER</div>
+          <h3 class="f-serif">孙华强</h3>
+          <div class="role f-mono">战略与资本架构专家 · 集团董事长</div>
+          <div class="bio">四季游文旅集团创始人，深耕文旅十余年，投资理念源于高瓴资本张磊"长期主义"哲学，以产业平台思维整合上下游资源。创立国内首个 TGO 服务体系。</div>
+          <div class="tag-row" style="margin-top:8px"><span class="tag">集团董事长</span><span class="tag">TGO体系创始人</span><span class="tag">宁波市福建商会秘书长</span></div>
+        </div>
+      </div>
+      <div class="team-grid">
+        <div class="team-card">
+          <img class="avatar zoomable" src="${PHOTOS}team-renpeng.jpg" alt="任鹏" onerror="this.style.display='none'">
+          <div><h4 class="f-serif">任鹏</h4><div class="role f-mono">内容产品创新专家 · 联合发起人</div><div class="bio">山海计划创始人，贵州爆款操盘手。策划猴耳天坑、酷玩森林等多个现象级目的地产品。</div><div class="tag-row" style="margin-top:4px"><span class="tag">飞猪2024全国冠军</span><span class="tag">体育旅游协会副会长</span></div></div>
+        </div>
+        <div class="team-card">
+          <img class="avatar zoomable" src="${PHOTOS}team-yingyinwei.png" alt="应银伟" onerror="this.style.display='none'">
+          <div><h4 class="f-serif">应银伟</h4><div class="role f-mono">业态设计与项目孵化专家 · 联合发起人</div><div class="bio">15年文旅设计实战，主持设计大型公园、野奢度假区，与葡萄牙Proap、伊东丰雄等国际大师合作。</div></div>
+        </div>
+        <div class="team-card">
+          <img class="avatar zoomable" src="${PHOTOS}team-zhouxiang.jpg" alt="周祥" onerror="this.style.display='none'">
+          <div><h4 class="f-serif">周祥</h4><div class="role f-mono">文旅O2O（线上/线下）整合专家 · 集团 CEO</div><div class="bio">28年文旅会展经验，前驴妈妈主管、途牛负责人，十余国海外项目实操。</div><div class="tag-row" style="margin-top:4px"><span class="tag">宁波十佳旅游工作者</span><span class="tag">跨国复合型操盘手</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>24 / 27</span></div></div>`
+  },
+  {id:'team-2',section:'25 / 27',title:'核心团队（下）',bg:'stars',content:`
+    <div class="page-content has-bg cover-bg-stars"><div class="page-header f-mono"><span>25 / 27 · CORE TEAM</span><span>核心团队：战略合伙人</span></div>
+    <div class="page-body">
+      <div class="team-grid">
+        <div class="team-card">
+          <img class="avatar zoomable" src="${PHOTOS}team-zhangyin.jpg" alt="张寅" onerror="this.style.display='none'">
+          <div><h4 class="f-serif">张寅</h4><div class="role f-mono">目的地深度体验专家</div><div class="bio">基诺山雨林探秘创始人，将民俗文化与户外运动无缝结合，开创西南深度体验新范式。</div></div>
+        </div>
+        <div class="team-card">
+          <img class="avatar zoomable" src="${PHOTOS}team-chenlvji.jpg" alt="陈律冀" onerror="this.style.display='none'">
+          <div><h4 class="f-serif">陈律冀</h4><div class="role f-mono">投资平台专家 · 资深运营专家</div><div class="bio">十余年文旅资深专家，拥有项目从0-1搭建、策划、运营全链路能力，主导多个重点投资落地。</div></div>
+        </div>
+        <div class="team-card">
+          <img class="avatar zoomable" src="${PHOTOS}team-baoyintao.png" alt="鲍银涛" onerror="this.style.display='none'">
+          <div><h4 class="f-serif">鲍银涛</h4><div class="role f-mono">体育科技与赛事专家 · "满坐圈"创始人</div><div class="bio">主导开发赛事全流程运营平台，深耕政府大型活动与赛事全生命周期财务风控。</div></div>
+        </div>
+        <div class="team-card">
+          <img class="avatar zoomable" src="${PHOTOS}team-zhuxiaoqian.jpg" alt="朱晓倩" onerror="this.style.display='none'">
+          <div><h4 class="f-serif">朱晓倩</h4><div class="role f-mono">品牌与公共关系专家 · 贵阳市青联副秘书长</div><div class="bio">深耕贵州文旅产业，兼具学术高度、行业资源与公众影响力。体育旅游与目的地营销集大成者。</div></div>
+        </div>
+        <div class="team-card">
+          <img class="avatar zoomable" src="${PHOTOS}team-zhangxin.jpg" alt="张鑫" onerror="this.style.display='none'">
+          <div><h4 class="f-serif">张鑫</h4><div class="role f-mono">资深设计师 · 品牌视觉</div><div class="bio">八年设计实战，主持多个大型建筑设计，获2026年宁波市优秀工程设计二等奖。</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>25 / 27</span></div></div>`
+  },
+  {id:'contact',section:'26 / 27',title:'合作联系',bg:'beach',content:`
+    <div class="page-content has-bg cover-bg-beach" style="align-items:center;text-align:center">
+      <div class="page-header f-mono" style="width:100%"><span>26 / 27 · CONTACT</span><span>与四季游同行</span></div>
+      <div class="page-body" style="align-items:center;padding:20px 0">
+        <h2 class="f-serif" style="font-size:36px;font-weight:900;color:var(--white);margin-bottom:10px">与四季游同行</h2>
+        <div class="eng-title f-mono">WALK WITH SEASONS</div>
+        <p class="f-serif" style="font-size:20px;color:var(--gold);margin-bottom:20px;letter-spacing:4px">投资是手段，共赢是目的。</p>
+        <p style="font-size:14px;color:var(--muted);max-width:400px;margin-bottom:28px">我们期待与志同道合的政府机构、文旅资源方、产业资本及优秀创业者展开对话。</p>
+        <div class="contact-card">
+          <div class="items f-mono">
+            <div><span class="k">集团全称：</span><span class="v">浙江四季游文旅集团有限公司</span></div>
+            <div><span class="k">总部地址：</span><span class="v">浙江省宁波市</span></div>
+            <div><span class="k">合作邮箱（投资 &amp; 运营接洽）：</span><span class="v" style="color:var(--gold)">invest@4strip.com</span></div>
+            <div><span class="k">合作专线：</span><span class="v" style="color:var(--gold)">周女士 18815272494</span></div>
+          </div>
+        </div>
+        <div class="contact-qr">
+          <img src="${PHOTOS}qrcode.jpg" alt="四季游官方公众号二维码">
+          <span>扫码关注「四季游」官方公众号</span>
+        </div>
+      </div>
+      <div class="page-footer f-mono" style="width:100%"><span>2026 · 宁波</span><span>26 / 27</span></div></div>`
+  },
+  {id:'back',section:'27 / 27',title:'封底',bg:'sunrise',content:`
+    <div class="page-content cover-page has-bg cover-bg-sunrise">
+      <div class="cover-badge f-mono">THANK YOU</div>
+      <h1 class="cover-title f-serif">期待与您同行</h1>
+      <div class="cover-en f-mono">LOOKING FORWARD TO WALKING WITH YOU</div>
+      <h2 class="cover-sub f-serif">从四季到一生的陪伴</h2>
+      <div class="cover-quote"><p class="f-serif">浙江四季游文旅集团</p></div>
+      <div class="cover-site-big"><a href="https://4strip.com" target="_blank" rel="noopener" onclick="event.stopPropagation()">4strip.com ↗</a></div>
+      <div class="cover-mail-note f-mono">投资 &amp; 运营接洽</div>
+      <div class="cover-info f-mono"><span>© 2026 浙江四季游文旅集团</span><a class="cover-mail" href="mailto:invest@4strip.com" onclick="event.stopPropagation()">invest@4strip.com</a></div>
+    </div>`
+  }
+];
+
+const TOTAL=pages.length;
+let currentPage=0,isFlipping=false,touchStartX=0,touchStartY=0;
+let pageSlots=[],bookEl,btnPrev,btnNext,pageDots,pageNum,hintText;
+let autoPlayTimer=null,autoPlayOn=false;
+const AUTO_PLAY_DELAY=5000;
+
+function buildAll(){
+  bookEl=$('#book');btnPrev=$('#btnPrev');btnNext=$('#btnNext');
+  pageDots=$('#pageDots');pageNum=$('#pageNumber');hintText=$('#hintText');
+
+  bookEl.innerHTML='';
+  pageSlots=[];
+  pages.forEach((p,i)=>{
+    const slot=document.createElement('div');
+    slot.className='page-slot';
+    slot.dataset.index=i;
+    const front=document.createElement('div');
+    front.className='page-face front';
+    front.innerHTML=p.content;
+    const back=document.createElement('div');
+    back.className='page-face back';
+    if(i<TOTAL-1) back.innerHTML=pages[i+1].content;
+    slot.appendChild(front);slot.appendChild(back);
+    bookEl.appendChild(slot);
+    pageSlots.push(slot);
+  });
+
+  pageDots.innerHTML='';
+  pages.forEach((p,i)=>{
+    const dot=document.createElement('span');
+    dot.className='page-dot'+(i===0?' active':'');
+    dot.title=p.title;
+    dot.addEventListener('click',()=>{
+      if(isFlipping||i===currentPage)return;
+      const d=Math.abs(i-currentPage);
+      if(d<=2){for(let s=0;s<d;s++)setTimeout(()=>flipPage(i>currentPage?1:-1),s*700)}
+      else jumpToPage(i);
+    });
+    pageDots.appendChild(dot);
+  });
+
+  $('#tocList').innerHTML=pages.map((p,i)=>`<div class="toc-item" data-idx="${i}"><span class="num f-mono">${String(i+1).padStart(2,'0')}</span><span class="toc-text">${p.title}<span class="toc-en">${EN[p.title]||''}</span></span></div>`).join('');
+  document.querySelectorAll('.toc-item').forEach(el=>el.addEventListener('click',()=>{
+    const idx=parseInt(el.dataset.idx);
+    jumpToPage(idx);
+    $('#toc-overlay').classList.remove('open');
+  }));
+
+  injectBilingual();
+  injectLogoWatermark();
+  showPage(0);
+  updateBackgrounds();
+  bindEvents();
+  updateUI();
+  updateAutoPlayBtn();
+  setTimeout(()=>{$('#loading').classList.add('hidden');setTimeout(()=>hintText.classList.add('show'),500);setTimeout(()=>hintText.classList.remove('show'),5000)},300);
+}
+
+function showPage(idx){
+  pageSlots.forEach((s,i)=>{
+    s.classList.remove('flipping-forward','flipping-backward');
+    s.style.transform='';s.style.transition='none';
+    s.style.zIndex=i===idx?2:0;
+    s.style.visibility=i===idx?'visible':'hidden';
+    s.style.pointerEvents=i===idx?'auto':'none';
+  });
+}
+
+// 按当前页就近渲染：currentPage±2 的槽位保留在渲染树并加载背景，
+// 其余槽位 display:none 彻底移出渲染树 —— 释放 3D 图层与背景纹理解码内存，
+// 从 25 层降到约 5 层，根治移动端翻页途中内存爆掉被系统杀标签重载回首页。
+// 激活时同步清掉旧的内联 visibility:hidden，避免远页恢复后被卡成隐形。
+function updateBackgrounds(){
+  for(let i=0;i<pageSlots.length;i++){
+    const active=i>=currentPage-2 && i<=currentPage+2;
+    const slot=pageSlots[i];
+    slot.style.display=active?'':'none';
+    if(active) slot.style.visibility='';
+    slot.querySelectorAll('.page-content').forEach(pc=>{
+      if(active) pc.style.removeProperty('--bg-url');
+      else pc.style.setProperty('--bg-url','none');
+    });
+  }
+}
+
+function flipPage(dir){
+  if(isFlipping)return;
+  if(autoPlayOn)stopAutoPlay();
+  const target=currentPage+dir;
+  if(target<0||target>=TOTAL)return;
+  isFlipping=true;
+  const old=currentPage,nu=target;
+  currentPage=nu;
+  updateBackgrounds();
+  const oldSlot=pageSlots[old],newSlot=pageSlots[nu];
+
+  if(dir===1){
+    oldSlot.style.visibility='visible';oldSlot.style.pointerEvents='auto';
+    oldSlot.style.zIndex=10;oldSlot.style.transformOrigin='left center';
+    oldSlot.style.transition='transform .65s cubic-bezier(.4,0,.2,1)';
+    newSlot.style.visibility='visible';newSlot.style.pointerEvents='auto';
+    newSlot.style.zIndex=9;newSlot.style.transform='rotateY(0deg)';newSlot.style.transition='none';
+    requestAnimationFrame(()=>{oldSlot.style.transform='rotateY(-180deg)'});
+  }else{
+    oldSlot.style.visibility='visible';oldSlot.style.pointerEvents='auto';
+    oldSlot.style.zIndex=10;oldSlot.style.transformOrigin='right center';
+    oldSlot.style.transition='transform .65s cubic-bezier(.4,0,.2,1)';
+    newSlot.style.visibility='visible';newSlot.style.pointerEvents='auto';
+    newSlot.style.zIndex=9;newSlot.style.transform='rotateY(0deg)';newSlot.style.transition='none';
+    requestAnimationFrame(()=>{oldSlot.style.transform='rotateY(180deg)'});
+  }
+
+  setTimeout(()=>{
+    oldSlot.style.visibility='hidden';oldSlot.style.pointerEvents='none';
+    oldSlot.style.zIndex=0;oldSlot.style.transition='none';oldSlot.style.transform='';
+    newSlot.style.zIndex=2;newSlot.style.transform='rotateY(0deg)';newSlot.style.transition='none';
+    pageSlots.forEach((s,i)=>{if(i!==nu){s.style.visibility='hidden';s.style.pointerEvents='none';s.style.zIndex=0}});
+    isFlipping=false;updateUI();
+  },700);
+}
+
+function jumpToPage(target){
+  if(isFlipping)return;
+  if(autoPlayOn)stopAutoPlay();
+  isFlipping=true;
+  pageSlots.forEach((s,i)=>{
+    s.style.visibility='hidden';s.style.pointerEvents='none';
+    s.style.zIndex=0;s.style.transform='';s.style.transition='none';
+  });
+  currentPage=target;
+  updateBackgrounds();
+  const ns=pageSlots[target];
+  ns.style.visibility='visible';ns.style.pointerEvents='auto';ns.style.zIndex=2;
+  ns.style.transform='rotateY(0deg)';ns.style.transition='none';
+  updateUI();isFlipping=false;
+}
+
+function updateUI(){
+  pageNum.textContent=(currentPage+1)+' / '+TOTAL;
+  pageDots.querySelectorAll('.page-dot').forEach((d,i)=>d.classList.toggle('active',i===currentPage));
+  btnPrev.disabled=currentPage===0;
+  btnNext.disabled=currentPage===TOTAL-1;
+}
+
+function updateAutoPlayBtn(){
+  const btn=$('#btnAutoPlay');
+  if(!btn)return;
+  btn.classList.toggle('active',autoPlayOn);
+  btn.title=autoPlayOn?'暂停自动翻页':'自动翻页';
+}
+
+function startAutoPlay(){
+  if(autoPlayTimer)clearInterval(autoPlayTimer);
+  autoPlayOn=true;updateAutoPlayBtn();
+  autoPlayTimer=setInterval(()=>{
+    if(currentPage>=TOTAL-1) jumpToPage(0);
+    else flipPage(1);
+  },AUTO_PLAY_DELAY);
+}
+
+function stopAutoPlay(){
+  if(autoPlayTimer){clearInterval(autoPlayTimer);autoPlayTimer=null}
+  autoPlayOn=false;updateAutoPlayBtn();
+}
+
+function toggleAutoPlay(){autoPlayOn?stopAutoPlay():startAutoPlay();}
+
+function bindEvents(){
+  btnPrev.addEventListener('click',()=>flipPage(-1));
+  btnNext.addEventListener('click',()=>flipPage(1));
+  $('#btnAutoPlay').addEventListener('click',toggleAutoPlay);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();flipPage(-1)}
+    else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();flipPage(1)}
+    else if(e.key==='Home'){e.preventDefault();jumpToPage(0)}
+    else if(e.key==='End'){e.preventDefault();jumpToPage(TOTAL-1)}
+    else if(e.key==='Escape'){$('#toc-overlay').classList.remove('open')}
+  });
+  const stage=$('#bookStage');
+  stage.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY},{passive:true});
+  stage.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-touchStartX,dy=e.changedTouches[0].clientY-touchStartY;
+    if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>50){if(autoPlayOn)stopAutoPlay();flipPage(dx<0?1:-1)}
+  });
+  // 阻止移动端浏览器边缘横滑"返回/重载"手势（iOS Safari 左缘返回、Chrome 边缘返回、下拉刷新）
+  stage.addEventListener('touchmove',e=>{
+    if(!e.cancelable)return;
+    const dx=e.touches[0].clientX-touchStartX,dy=e.touches[0].clientY-touchStartY;
+    if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>8)e.preventDefault();
+  },{passive:false});
+  stage.addEventListener('click',e=>{
+    if(isFlipping||e.target.closest('.nav-arrow')||e.target.closest('#toc-overlay')||e.target.closest('.zoomable')||e.target.closest('a'))return;
+    const rect=stage.getBoundingClientRect(),x=e.clientX-rect.left;
+    if(x<rect.width*.25)flipPage(-1);
+    else if(x>rect.width*.75)flipPage(1);
+  });
+  $('#btnToc').addEventListener('click',()=>$('#toc-overlay').classList.add('open'));
+  $('#btnTocClose').addEventListener('click',()=>$('#toc-overlay').classList.remove('open'));
+  $('#toc-overlay').addEventListener('click',e=>{if(e.target===$('#toc-overlay'))$('#toc-overlay').classList.remove('open')});
+  // 全屏：类驱动（iOS 也生效）+ 原生全屏（桌面/安卓），控制栏进入后自动隐藏
+  const fsBtn=$('#btnFullscreen');
+  const controlsBar=$('#controlsBar');
+  const nativeFsSupported=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+  let fsHideTimer=null;
+  function syncFsUI(){
+    const active=document.body.classList.contains('fs-active');
+    fsBtn.classList.toggle('active',active);
+    if(active){
+      controlsBar.classList.add('show');
+      clearTimeout(fsHideTimer);
+      fsHideTimer=setTimeout(()=>controlsBar.classList.remove('show'),2600);
+    }else{
+      clearTimeout(fsHideTimer);
+      controlsBar.classList.remove('show');
+    }
+  }
+  function toggleFs(){
+    if(document.body.classList.contains('fs-active')){
+      document.body.classList.remove('fs-active');
+      if(nativeFsSupported){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+    }else{
+      document.body.classList.add('fs-active');
+      if(nativeFsSupported){
+        const el=document.documentElement;
+        const req=el.requestFullscreen||el.webkitRequestFullscreen;
+        const p=req.call(el);if(p&&p.catch)p.catch(()=>{});
+      }
+    }
+    syncFsUI();
+  }
+  function revealControls(){
+    if(!document.body.classList.contains('fs-active'))return;
+    controlsBar.classList.add('show');
+    clearTimeout(fsHideTimer);
+    fsHideTimer=setTimeout(()=>controlsBar.classList.remove('show'),2600);
+  }
+  fsBtn.addEventListener('click',toggleFs);
+  ['mousemove','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,revealControls,{passive:true}));
+  if(nativeFsSupported){
+    const onFsChange=()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)){document.body.classList.remove('fs-active');syncFsUI();}};
+    document.addEventListener('fullscreenchange',onFsChange);
+    document.addEventListener('webkitfullscreenchange',onFsChange);
+  }
+  document.addEventListener('wheel',e=>{if(e.shiftKey){e.preventDefault();flipPage(e.deltaY>30?1:e.deltaY<-30?-1:0)}},{passive:false});
+
+  // Lightbox: delegate click on any .avatar.zoomable or .project-img.zoomable
+  $('#bookStage').addEventListener('click',e=>{
+    const img=e.target.closest('.zoomable');
+    if(!img||!['IMG'].includes(img.tagName))return;
+    if(isFlipping)return;
+    const lb=$('#imageLightbox'),lbImg=$('#lbImage'),lbCap=$('#lbCaption');
+    lbImg.src=img.src;
+    lbCap.textContent=img.alt||'';
+    lb.classList.add('open');
+  });
+  $('#lbClose').addEventListener('click',e=>{e.stopPropagation();$('#imageLightbox').classList.remove('open')});
+  $('#imageLightbox').addEventListener('click',e=>{if(e.target===$('#imageLightbox')||e.target===$('#lbImage'))$('#imageLightbox').classList.remove('open')});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#imageLightbox').classList.remove('open')}});
+}
+
+buildAll();
+})();
+</script>
+</body>
+</html>

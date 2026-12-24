@@ -18,14 +18,14 @@ fetch_retry() { # url dest
 }
 # 前台：比对 5 个主文件哈希，有变化才同步
 CHANGED=0
-for f in index.html content.js app.js style.css img/mapping.json; do
+for f in index.html content.js app.js style.css img/mapping.json invest/index.html; do
   R=$(curl -sL --max-time 60 --retry 3 "$BASE/$f?t=$(date +%s)" | md5sum | cut -d' ' -f1)
   L=$(md5sum "$ROOT/$f" 2>/dev/null | cut -d' ' -f1)
   [ "$R" != "$L" ] && { echo "front changed: $f"; CHANGED=1; }
 done
 if [ "$CHANGED" = 1 ]; then
   OK=1
-  for f in index.html content.js app.js style.css fetch_site.py img/mapping.json img/logo.svg img/logo-white.webp img/logo-color.png img/favicon.png img/apple-touch-icon.png; do
+  for f in index.html content.js app.js style.css fetch_site.py img/mapping.json invest/index.html img/logo.svg img/logo-white.webp img/logo-color.png img/favicon.png img/apple-touch-icon.png; do
     mkdir -p "$ROOT/$(dirname "$f")"
     fetch_retry "$BASE/$f" "$ROOT/$f" || { echo "FAILED $f"; OK=0; }
   done
@@ -37,6 +37,7 @@ m=json.load(open(root+'/img/mapping.json'))
 for r in sorted(set(m.values())):
     p=root+r
     if os.path.exists(p) and os.path.getsize(p)>0: continue
+    os.makedirs(os.path.dirname(p),exist_ok=True)
     for attempt in range(3):
         try:
             data=urllib.request.urlopen('https://2008zxeric.github.io/4strip-website'+r,timeout=60).read()

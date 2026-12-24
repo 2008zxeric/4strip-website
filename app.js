@@ -34,7 +34,7 @@
     '#news': 'News', '#news?cat=info': 'Company News', '#news?cat=honor': 'Honors & Awards',
     '#cases': 'Case Studies', '#cases?cat=brand': 'Brand Campaigns', '#cases?cat=theme': 'Themed Events',
     '#moments': 'Moments', '#moments?cat=time': 'Good Times', '#moments?cat=charity': 'Public Welfare',
-    '#cooperation': 'Partnerships', 'https://invest.4strip.com': 'Investment & Operations', '#contact': 'Contact'
+    '#cooperation': 'Partnerships', 'https://invest.4strip.com': 'Investment & Operations', '#brand?id=touyun': 'Investment & Operations', '#contact': 'Contact'
   };
   const navText = (n) => (EN() && NAV_EN[n.href]) || n.label;
 
@@ -1035,7 +1035,8 @@
           <a href="#brand?id=${b.id}" data-scroll-to="channel-intro"><b>01</b>${T('品牌介绍','About the Brand')}</a>
           ${isProj
             ? `<a href="#brand?id=${b.id}" data-scroll-to="brand-connect"><b>02</b>${T('企业微信联系','WeCom Contact')}</a>
-               <a href="#brand?id=${b.id}" data-scroll-to="channel-projects"><b>03</b>${T('代表项目','Projects')}</a>`
+               <a href="#brand?id=${b.id}" data-scroll-to="channel-projects"><b>03</b>${T('代表项目','Projects')}</a>
+               <a href="/invest/" target="_blank" rel="noopener"><b>04</b>${T('完整指南','Full Guide')}</a>`
             : `<a href="#brand?id=${b.id}" data-scroll-to="channel-entrance"><b>02</b>${T('业务入口','Business Entrance')}</a>
                <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>03</b>${T('产品展示','Products')}</a>`}
         </nav>
@@ -1052,7 +1053,7 @@
         <div class="brand-actions">
           <a class="btn" href="#cooperation">${T('商务合作', 'Partner With Us')}</a>
           <a class="btn ghost dark" href="#contact">${T('联系我们', 'Contact Us')}</a>
-          ${isProj ? `<a class="btn ghost dark" href="https://invest.4strip.com" target="_blank" rel="noopener">${T('投资运营频道', 'Investment Guide')} <i aria-hidden="true">↗</i></a>` : ''}
+          ${isProj ? `<a class="btn ghost dark" href="/invest/" target="_blank" rel="noopener">${T('查看完整投资指南', 'Full Investment Guide')} <i aria-hidden="true">↗</i></a>` : ''}
         </div>
       </div></section>
       <section class="section alt"><div class="wrap">
@@ -1119,7 +1120,7 @@
       const idx = String(i + 1).padStart(2, '0');
       const media = p.video
         ? `<video class="proj-video" src="${esc(p.video)}" poster="${esc(p.img)}" controls playsinline preload="metadata"></video>`
-        : `<img src="${esc(p.img)}" alt="${esc(name)} · ${esc(sub)}" loading="lazy">`;
+        : `<a class="proj-zoom" href="${esc(p.img)}" data-zoom="${esc(name)}${loc ? ' · ' + esc(loc) : ''}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="${esc(p.img)}" alt="${esc(name)} · ${esc(sub)}" loading="lazy"><span class="zoom-ic" aria-hidden="true">⤢</span></a>`;
       return `<article class="proj-card rv${i % 2 ? ' is-alt' : ''}" style="--accent:${esc(ent.accent || 'var(--gold)')}">
         <figure class="proj-media">
           ${media}
@@ -1140,6 +1141,15 @@
         ${secHead('PROJECTS', '代表项目', '每一个都在真实运营 — 更多项目陆续加入', null, 'Signature Projects', 'All in live operation — with more to come')}
         <div class="proj-list">${cards}</div>
         <p class="proj-more">${T('更多投运项目陆续加入中，欢迎联系洽谈合作。', 'More projects are joining soon — reach out to talk partnership.')}</p>
+        <div class="guide-banner rv">
+          <div class="guide-pages" aria-hidden="true"><b>27</b><em>${T('页', 'PAGES')}</em></div>
+          <div class="guide-txt">
+            <span class="guide-en">STRATEGIC INVESTMENT GUIDE</span>
+            <h3>${T('《战略投资合作指南》完整版', 'Strategic Investment Guide · Full Edition')}</h3>
+            <p>${T('集团基本面 · 行业与投资平台 · 产业布局与项目 · 合作与团队', 'Group overview · Industry & investment platform · Portfolio & projects · Partnership & team')}</p>
+          </div>
+          <a class="btn guide-btn" href="/invest/" target="_blank" rel="noopener">${T('打开完整指南', 'Open the Guide')} <i aria-hidden="true">↗</i></a>
+        </div>
       </div></section>`;
   }
 
@@ -1940,6 +1950,37 @@
       const y = window.scrollY; renderNav(); renderFooter(); render(); window.scrollTo(0, y); } })
     .catch(() => {});
   // Service Worker：重复访问秒开；版本随发布递增，旧缓存自动清（见 sw.js）
+  /* ---------- 代表项目：点主图看大图（灯箱） ---------- */
+  (function zoomBox() {
+    let box = null, img = null, cap = null;
+    const ensure = () => {
+      if (box) return;
+      box = document.createElement('div');
+      box.className = 'zoom-box';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure><button type="button" class="zoom-x" aria-label="关闭">×</button>';
+      document.body.appendChild(box);
+      img = box.querySelector('img'); cap = box.querySelector('figcaption');
+      box.addEventListener('click', (e) => { if (e.target !== img) close(); });
+    };
+    const close = () => { if (!box) return; box.classList.remove('open'); document.documentElement.style.overflow = ''; };
+    const open = (src, t) => {
+      ensure();
+      img.src = src; img.alt = t || '';
+      cap.textContent = t || ''; cap.style.display = t ? '' : 'none';
+      box.classList.add('open');
+      document.documentElement.style.overflow = 'hidden';
+    };
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a.proj-zoom');
+      if (!a) return;
+      e.preventDefault();
+      open(a.getAttribute('href'), a.getAttribute('data-zoom'));
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  })();
+
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }

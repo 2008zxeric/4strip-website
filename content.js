@@ -65,7 +65,7 @@ window.SITE_CONTENT = {
       ]
     },
     { label: "商务合作", href: "#cooperation" },
-    { label: "投资运营", href: "https://invest.4strip.com", ext: true },
+    { label: "投资运营", href: "#brand?id=touyun" },
     { label: "联系我们", href: "#contact" }
   ],
 
@@ -656,7 +656,7 @@ window.SITE_CONTENT = {
     icp: "浙ICP备2025176588号-1",
     police: "浙公网安备33021202000871号",
     links: [
-      { label: "投资运营", url: "https://invest.4strip.com" },
+      { label: "投资运营", url: "#brand?id=touyun" },
       { label: "网站声明", url: "#statement" },
       { label: "隐私政策", url: "#privacy" }
     ]
