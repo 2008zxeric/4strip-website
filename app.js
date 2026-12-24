@@ -78,7 +78,9 @@
     museum: { name: 'Museum Talks', desc: 'Two hours, one museum, the whole story of Ningbo',
       detail: 'Not just taking guests into a museum \u2014 telling them seven thousand years of Ningbo. Small-group expert talks, one storyline per venue, opening for booking through 2027.' },
     tgo: { name: 'TGO Division', desc: 'Sijiyou Tour Companions',
-      detail: 'Travel Genial Organizer — the cross-role execution node of the culture & tourism value chain.' }
+      detail: 'Travel Genial Organizer — the cross-role execution node of the culture & tourism value chain.' },
+    touyun: { name: 'Signature Investment Projects', desc: 'From the canyons and caves of Guizhou to the rainforest camps of Xishuangbanna',
+      detail: 'The destinations the group invests in and operates — with funding, brand, TGO services and channel traffic, walking every project from zero to one.' }
   };
   const bizText = (b, k) => (EN() && BIZ_EN[b.id] && BIZ_EN[b.id][k]) || b[k];
 
@@ -136,12 +138,27 @@
                 qr: '', link: '', status: 'soon', accent: '#9A6B2F' },
     tgo:      { name: '四季导行家独立入口', nameEn: 'TGO Tour Companions Portal',
                 slogan: '友善 · 专业 · 陪伴每一段旅程', sloganEn: 'Friendly, professional companions for every journey',
-                qr: '', link: '', status: 'soon', accent: '#8A6D3B' }
+                qr: '', link: '', status: 'soon', accent: '#8A6D3B' },
+    touyun:   { name: '投运代表项目', nameEn: 'Signature Investment Projects',
+                slogan: '峡谷 · 溶洞 · 雨林', sloganEn: 'Canyons · Caves · Rainforest',
+                qr: '', link: '', status: 'soon', accent: '#B07C3A', hideEntrance: true,
+                connectTitle: '联系人企业微信，与官网总机分开', connectTitleEn: 'Talk to our projects team on WeCom',
+                connectSub: '项目考察、合作与投资，添加企业微信直接沟通；二维码筹备中，素材到位即点亮。',
+                connectSubEn: 'Reach our projects contact directly on WeCom for site visits, partnerships and investment — QR coming soon.',
+                /* 联系人企业微信：素材到位后把 wecom.status 改 live、填 qr（或 link）即点亮。 */
+                wecom: { status: 'soon', label: '投运项目合作联系人', qr: '', link: '',
+                         note: '添加投运项目合作联系人，聊聊项目考察、合作与投资。',
+                         noteEn: 'Add our investment-projects contact to talk visits, partnerships and investment.' },
+                channels: {
+                  mini: false,
+                  official: { status: 'soon', name: '四季游文旅集团' },
+                  video:    { status: 'soon', name: '四季游文旅集团' }
+                } }
   };
 
   function brandEntrance(b) {
     const e = BRAND_ENTRANCES[b.id];
-    if (!e) return '';
+    if (!e || e.hideEntrance) return '';
     const live = e.status === 'live' && (e.qr || e.link);
     const name = T(e.name, e.nameEn || e.name);
     const qrBox = e.qr
@@ -223,13 +240,18 @@
     const official = ch.official || { status: 'soon', name: brand };
     const video = ch.video || { status: 'soon', name: brand };
     const mini = { status: e.status, qr: e.qr, link: e.link };
+    const miniOn = ch.mini !== false;
+    const cTitle = e.connectTitle ? T(e.connectTitle, e.connectTitleEn || e.connectTitle)
+      : T(brand + '的微信入口，与集团官网分开', brand + '\u2019s own WeChat channels');
+    const cSub = e.connectSub ? T(e.connectSub, e.connectSubEn || e.connectSub)
+      : (wPersonal
+        ? T('小程序、公众号、视频号，以及本品牌顾问的微信，都集中在这里。', 'Mini Program, Official Account, Video Channel and this brand\u2019s advisor on WeChat — all in one place.')
+        : T('小程序、公众号、视频号，以及本品牌的企业微信联系，都集中在这里。', 'Mini Program, Official Account, Video Channel and this brand\u2019s WeCom contact — all in one place.'));
     return `<section id="brand-connect" class="brand-connect rv${wlive ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#B23A5E')}" data-brand-id="${esc(b.id)}" aria-label="${T('品牌直连', 'Brand Direct')}">
         <div class="bc-head">
           <div class="bc-kicker"><span>BRAND DIRECT</span><em>${T('品牌直连', 'Brand Direct')}</em></div>
-          <h3>${esc(T(brand + '的微信入口，与集团官网分开', brand + '\u2019s own WeChat channels'))}</h3>
-          <p>${wPersonal
-            ? T('小程序、公众号、视频号，以及本品牌顾问的微信，都集中在这里。', 'Mini Program, Official Account, Video Channel and this brand\u2019s advisor on WeChat — all in one place.')
-            : T('小程序、公众号、视频号，以及本品牌的企业微信联系，都集中在这里。', 'Mini Program, Official Account, Video Channel and this brand\u2019s WeCom contact — all in one place.')}</p>
+          <h3>${esc(cTitle)}</h3>
+          <p>${esc(cSub)}</p>
         </div>
         <div class="bc-grid">
           <article class="bc-wecom${wlive ? ' is-live' : ' is-soon'}">
@@ -242,7 +264,7 @@
             <button type="button" class="bc-wecom-qr" data-brand-channel="wecom" data-brand-id="${esc(b.id)}" aria-label="${esc(wPersonal ? T('查看微信二维码', 'Show WeChat QR') : T('查看企业微信二维码', 'Show WeCom QR'))}">${wQr}</button>
           </article>
           <div class="bc-channels" role="group" aria-label="${T('品牌渠道', 'Brand channels')}">
-            ${channelCard('mini', T('小程序', 'Mini Program'), brand, mini)}
+            ${miniOn ? channelCard('mini', T('小程序', 'Mini Program'), brand, mini) : ''}
             ${channelCard('official', T('公众号', 'Official Account'), official.name || brand, official)}
             ${channelCard('video', T('视频号', 'Video Channel'), video.name || brand, video)}
           </div>
@@ -362,7 +384,8 @@
     qinnian: 'Qingyu — looking forward to every meeting. \u201cFun is better together!\u201d We create and witness the encounters of youth through experience, entertainment and friendly competition: joyful, relaxed, trend-setting events led by seasoned young TGOs, so every young traveller steps into the happy world of Qingyu.',
     leling: 'The Laoyouji Life Club is created for the golden-years friends of Ningbo. Whether you have already begun retired life or are preparing for its next chapter, a rich calendar of activities is waiting for you here.',
     museum: 'Two hours, one museum, the whole story of Ningbo. Museum Talks is our new 2027 program: small groups, one storyline per venue and course-grade scripts \u2014 clear for families, deep for golden-years travellers, on-theme for corporate and study groups.',
-    tgo: 'Sijiyou Tour Companions Co., Ltd. is a fast-growing subsidiary in which the group invests heavily, offering friendly, professional travel-companion services to diverse clients. Our pioneering TGO (Travel Gentle Organizer) concept rebuilds trust in travel agencies — making the value of our service visible through the people who deliver it.'
+    tgo: 'Sijiyou Tour Companions Co., Ltd. is a fast-growing subsidiary in which the group invests heavily, offering friendly, professional travel-companion services to diverse clients. Our pioneering TGO (Travel Gentle Organizer) concept rebuilds trust in travel agencies — making the value of our service visible through the people who deliver it.',
+    touyun: 'Sijiyou Culture & Tourism Group invests in and operates destinations across China — from the karst caves of Xingyi to a canyon adventure park in Guiyang and a rainforest camp in Xishuangbanna — walking every project from zero to one with funding, brand, TGO services and channel traffic.'
   };
   const BRAND_SEC_EN = {
     '浙江同业服务 · 国内': 'Zhejiang Wholesale · Domestic', '浙江同业服务 · 出境': 'Zhejiang Wholesale · Outbound',
@@ -377,7 +400,8 @@
     'TGO 标签的含义': 'What TGO Means', '释义 & 定位': 'Definition & Positioning',
     '四大场馆 · 四条主线': 'Four Venues, Four Storylines', '适合谁': 'Who It Is For', '我们的讲法': 'How We Tell It',
     '派遣服务': 'Dispatch Services', '旅行社服务': 'Travel Agency Services',
-    '运营合作': 'Operations Partnerships', '商务合作': 'Business Partnerships'
+    '运营合作': 'Operations Partnerships', '商务合作': 'Business Partnerships',
+    '我们如何陪跑一个项目': 'How We Walk With a Project'
   };
 
   const COOP_EN = {
@@ -980,6 +1004,7 @@
     const b = C.business.find(x => x.id === id) || C.business[0];
     const pg = (C.brandPages || {})[b.id] || {};
     const others = C.business.filter(x => x.id !== b.id);
+    const isProj = Array.isArray(b.projects) && b.projects.length > 0;
 
     const quotes = pg.sections ? pg.sections.map(sec => `
       <section class="brand-sec">
@@ -1008,8 +1033,11 @@
         <h1 class="sr-only">${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}</h1>
         <nav class="channel-steps" aria-label="${T('频道导航','Channel guide')}">
           <a href="#brand?id=${b.id}" data-scroll-to="channel-intro"><b>01</b>${T('品牌介绍','About the Brand')}</a>
-          <a href="#brand?id=${b.id}" data-scroll-to="channel-entrance"><b>02</b>${T('业务入口','Business Entrance')}</a>
-          <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>03</b>${T('产品展示','Products')}</a>
+          ${isProj
+            ? `<a href="#brand?id=${b.id}" data-scroll-to="brand-connect"><b>02</b>${T('企业微信联系','WeCom Contact')}</a>
+               <a href="#brand?id=${b.id}" data-scroll-to="channel-projects"><b>03</b>${T('代表项目','Projects')}</a>`
+            : `<a href="#brand?id=${b.id}" data-scroll-to="channel-entrance"><b>02</b>${T('业务入口','Business Entrance')}</a>
+               <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>03</b>${T('产品展示','Products')}</a>`}
         </nav>
         ${brandEntrance(b)}
         ${brandConnect(b)}
@@ -1019,10 +1047,12 @@
         ${quotes}
       </div></section>
       ${brandProductsSection(b)}
+      ${brandProjects(b)}
       <section class="section"><div class="wrap brand-wrap">
         <div class="brand-actions">
           <a class="btn" href="#cooperation">${T('商务合作', 'Partner With Us')}</a>
           <a class="btn ghost dark" href="#contact">${T('联系我们', 'Contact Us')}</a>
+          ${isProj ? `<a class="btn ghost dark" href="https://invest.4strip.com" target="_blank" rel="noopener">${T('投资运营频道', 'Investment Guide')} <i aria-hidden="true">↗</i></a>` : ''}
         </div>
       </div></section>
       <section class="section alt"><div class="wrap">
@@ -1074,6 +1104,45 @@
   // 同步接口：content.js 给品牌填 productsFeed（JSON 数组或 {products:[...]}，
   // 字段 title/tagline/tags/img/price/weappPath）后，本区自动以接口数据为准，
   // 接口不可用时回退到 content.js 的展示清单，不会出现空白。
+  /* ---------- 品牌页「代表项目」（投运代表项目：图片为主的富信息项目卡；预留 video 字段，后期换短视频直接生效） ---------- */
+  function brandProjects(b) {
+    const list = b.projects || [];
+    if (!list.length) return '';
+    const ent = BRAND_ENTRANCES[b.id] || {};
+    const cards = list.map((p, i) => {
+      const name = T(p.name, p.nameEn || p.name);
+      const loc = T(p.loc, p.locEn || p.loc);
+      const sub = T(p.sub, p.subEn || p.sub);
+      const desc = T(p.desc, p.descEn || p.desc);
+      const tags = (EN() ? (p.tagsEn || p.tags) : p.tags) || [];
+      const points = (EN() ? (p.pointsEn || p.points) : p.points) || [];
+      const idx = String(i + 1).padStart(2, '0');
+      const media = p.video
+        ? `<video class="proj-video" src="${esc(p.video)}" poster="${esc(p.img)}" controls playsinline preload="metadata"></video>`
+        : `<img src="${esc(p.img)}" alt="${esc(name)} · ${esc(sub)}" loading="lazy">`;
+      return `<article class="proj-card rv${i % 2 ? ' is-alt' : ''}" style="--accent:${esc(ent.accent || 'var(--gold)')}">
+        <figure class="proj-media">
+          ${media}
+          <span class="proj-idx">${idx}</span>
+          <figcaption class="proj-loc">${esc(loc)}</figcaption>
+        </figure>
+        <div class="proj-body">
+          ${p.nameEn ? `<span class="proj-en">${esc(p.nameEn)}</span>` : ''}
+          <h3>${esc(name)}</h3>
+          <p class="proj-sub">${esc(sub)}</p>
+          <p class="proj-desc">${esc(desc)}</p>
+          ${tags.length ? `<div class="proj-tags">${tags.map(x => `<span class="proj-tag">${esc(x)}</span>`).join('')}</div>` : ''}
+          ${points.length ? `<ul class="proj-points">${points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        </div>
+      </article>`;
+    }).join('');
+    return `<section class="section brand-projects" id="channel-projects"><div class="wrap">
+        ${secHead('PROJECTS', '代表项目', '每一个都在真实运营 — 更多项目陆续加入', null, 'Signature Projects', 'All in live operation — with more to come')}
+        <div class="proj-list">${cards}</div>
+        <p class="proj-more">${T('更多投运项目陆续加入中，欢迎联系洽谈合作。', 'More projects are joining soon — reach out to talk partnership.')}</p>
+      </div></section>`;
+  }
+
   function brandProductsSection(b) {
     const list = b.products || [];
     if (!list.length && !b.productsFeed) return '';

@@ -39,7 +39,8 @@ window.SITE_CONTENT = {
         { label: "青年品牌", href: "#brand?id=qinnian", logo: "img/brand-qingyu-v2.png" },
         { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji-v4.png" },
         { label: "博物馆精讲", href: "#brand?id=museum", logo: "img/brand-museum-v1.png" },
-        { label: "TGO部门", href: "#brand?id=tgo", logo: "img/logo-official-alpha-v2.png" }
+        { label: "TGO部门", href: "#brand?id=tgo", logo: "img/logo-official-alpha-v2.png" },
+        { label: "投运代表项目", href: "#brand?id=touyun", logo: "img/logo-official-alpha-v2.png" }
       ]
     },
     {
@@ -200,6 +201,44 @@ window.SITE_CONTENT = {
         { title: "河姆渡遗址博物馆 · 七千年前的江南", tagline: "稻作起源 · 干栏式建筑榫卯 · 双鸟朝阳", tags: ["精讲", "研学旗舰"], img: "img/c433245db3.webp", price: 0 },
         { title: "宁波帮博物馆 · 商帮与家国", tagline: "宁波帮群像 · 创业史 · 桑梓情，企业与党建定制", tags: ["精讲", "B 端定制"], img: "img/3a52bcaee0.webp", price: 0 },
         { title: "宁波一日史 · 三馆联线", tagline: "文明 — 藏书 — 城市 — 商帮，可单独听，也可串成一日", tags: ["联线", "定制"], img: "img/about-sea-group-opt.webp", price: 0 }
+      ]
+    },
+    {
+      id: "touyun", tier: "brand", name: "投运代表项目", en: "SIGNATURE INVESTMENT PROJECTS",
+      desc: "从贵州的峡谷与溶洞，到西双版纳的雨林营地",
+      detail: "集团投资运营的代表性文旅目的地 — 以资金、品牌、TGO 服务与渠道流量，陪项目从 0 到 1。",
+      img: "img/touyun-banner-v1.webp",
+      projects: [
+        {
+          name: "双狮洞", nameEn: "Shuangshi Cave", loc: "贵州 · 兴义", locEn: "Xingyi, Guizhou",
+          img: "img/touyun-shuangshidong-v1.webp",
+          sub: "兴义唯一开放的瀑布化石洞", subEn: "The only open waterfall-and-fossil cave in Xingyi",
+          desc: "位于贵州兴义仓更镇戈厂村，紧邻泥凼石林，与万峰林、万峰湖相依。双层洞体：上层旱洞观光，下层静水暗河可划桨板；天然天窗与洞穴瀑布的光影，被称作亿万年时光雕琢的地质画廊。",
+          descEn: "In Gechang Village, Xingyi, Guizhou — beside the Nidang Stone Forest, Wanfeng Forest and Wanfeng Lake. Two levels: a dry upper gallery to explore and a still underground river below for paddle-boarding, with natural skylights and a cave waterfall.",
+          tags: ["洞穴徒步", "洞内飞拉达", "洞穴桨板"], tagsEn: ["Cave trekking", "Cave via ferrata", "Cave paddle-boarding"],
+          points: ["贵州兴义 · 仓更镇戈厂村，紧邻泥凼石林", "上层旱洞 + 下层静水暗河，天然天窗与洞穴瀑布", "全程 1.5 公里，洞内平缓，6–8 岁以上孩子可参与", "不设人工炫彩灯光，只有头灯与自然光"],
+          pointsEn: ["Gechang Village, Xingyi, Guizhou — beside the Nidang Stone Forest", "Dry upper gallery and a still underground river, with skylights and a cave waterfall", "A 1.5 km gentle route, suitable for children aged 6–8 and up", "No artificial lighting — headlamps and natural light only"]
+        },
+        {
+          name: "酷玩秘境", nameEn: "Kuwan Secret Realm", loc: "贵州 · 贵阳", locEn: "Guiyang, Guizhou",
+          img: "img/touyun-kuwanmijing-v1.webp",
+          sub: "全国玩法最丰富的峡谷探险公园", subEn: "China’s richest canyon adventure park",
+          desc: "2026 年 7 月正式开业，由平台联合发起人任鹏团队主导，集团提供资金、品牌、TGO 服务与渠道流量赋能。三条线路适合不同人群，配套洞瀑咖啡馆、茶歇台与摆渡车。",
+          descEn: "Opened in July 2026, led by co-founder Ren Peng’s team, with group funding, brand, TGO services and channel traffic. Three routes suit every level, with a waterfall café, tea decks and shuttle service.",
+          tags: ["空中探秘线", "飞索溯溪线", "峡谷大环线"], tagsEn: ["Sky Line", "Zipline & Stream Line", "Grand Loop"],
+          points: ["三条线路：20 / 15 / 25 个体验节点，从亲子到硬核玩家", "空中探秘线：不湿身，4–5 小时；飞索溯溪线：湿身，约 4 小时", "峡谷征途 · 大环线：一票通玩，7–8 小时，公园王牌", "108 米、150 米、170 米钢缆横渡，跳潭、彩虹瀑布、皮划艇返程"],
+          pointsEn: ["Three routes with 20 / 15 / 25 stations, from family-friendly to hardcore", "Sky Line stays dry (4–5 h); Zipline & Stream Line gets you wet (about 4 h)", "Grand Loop: one ticket for everything, 7–8 hours — the signature route", "108 m, 150 m and 170 m cable traverses, cliff jumps, rainbow waterfall and a kayak return"]
+        },
+        {
+          name: "基诺山 56 号雨林徒步", nameEn: "Jinuo Mountain · Rainforest Trek No. 56", loc: "云南 · 西双版纳", locEn: "Xishuangbanna, Yunnan",
+          img: "img/touyun-jinuoshan-v1.webp",
+          sub: "雨林唤醒计划 · 基诺山徒步线", subEn: "Rainforest Wake-up Plan · Jinuo Mountain Trail",
+          desc: "基诺山 56 号营地，西双版纳出游首选。景洪出发约 1 小时，全程 4–5 小时：绞杀榕攀爬、树冠秋千、溯溪、雨林大宴、高空滑索，平均气温 24°。本地基诺族向导全程陪同。",
+          descEn: "Camp No. 56 on Jinuo Mountain, about an hour from Jinghong. The 4–5 hour route climbs strangler figs, swings in the canopy, wades up streams and ends with a rainforest feast at an average 24°C, led by local Jinuo guides.",
+          tags: ["绞杀榕攀爬", "树冠秋千", "雨林大宴"], tagsEn: ["Strangler-fig climb", "Canopy swing", "Rainforest feast"],
+          points: ["云南西双版纳 · 基诺山 56 号营地，景洪出发约 1 小时", "全程 4–5 小时，平均气温 24°", "基诺族向导全程陪同，接送 + 向导 + 雨林大餐全含", "3–65 岁可参与，宠物友好，可独立成团"],
+          pointsEn: ["Camp No. 56, Jinuo Mountain, Xishuangbanna — about 1 hour from Jinghong", "4–5 hours in total, average temperature 24°C", "Local Jinuo guides throughout; pickup, guiding and the rainforest feast included", "Ages 3–65 welcome; pet-friendly and available for private groups"]
+        }
       ]
     },
     {
@@ -570,6 +609,18 @@ window.SITE_CONTENT = {
         { h: "商务合作", list: [
           "商务代言：与企业合作开展商务代言活动，提升品牌影响力",
           "广告投放：为企业提供精准的广告投放策略，提升市场竞争力"
+        ] }
+      ]
+    },
+    touyun: {
+      banner: "img/touyun-banner-v1.webp",
+      lead: "四季游文旅集团以投资运营深度参与文旅目的地建设：从贵州兴义的喀斯特溶洞，到贵阳的峡谷探险公园，再到西双版纳的雨林营地，集团以资金、品牌、TGO 服务与渠道流量，陪项目从 0 到 1，共同成长。",
+      sections: [
+        { h: "我们如何陪跑一个项目", list: [
+          "资金投入：集团直接投资，与创始团队共担共享",
+          "品牌赋能：纳入集团品牌矩阵，共享品牌影响力",
+          "TGO 服务：输出全流程服务标准与运营体系",
+          "渠道流量：依托集团品牌矩阵与同业渠道持续导流"
         ] }
       ]
     }
