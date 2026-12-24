@@ -272,6 +272,20 @@ body.fs-active .controls-bar.show{opacity:1}
 
 .proj-grid{display:grid;grid-template-columns:1.22fr 1fr;gap:14px;align-items:stretch}
 @media(max-width:900px){.proj-grid{grid-template-columns:1fr}}
+
+/* 三张重点项目页（15–17）：内容较多，压缩留白保证一屏 16:9 不截断 */
+.page-content.proj-compact{padding:32px 46px}
+.proj-compact .page-header{margin-bottom:14px;padding-bottom:10px}
+.proj-compact .page-body{padding:16px 18px}
+.proj-compact .info-card{padding:14px}
+.proj-compact .info-card img.project-img{height:186px!important}
+.proj-compact .list-item{padding:9px 14px;margin-bottom:6px;gap:11px}
+.proj-compact .list-item p{font-size:12px;line-height:1.55}
+.proj-compact .stat-card{padding:10px 12px}
+.proj-compact .stat-value{font-size:26px;margin-bottom:2px}
+.proj-compact .stat-label{font-size:12.5px}
+.proj-compact .stat-desc{font-size:11px;margin-top:3px}
+.proj-compact .tag{font-size:11px;padding:3px 10px}
 </style>
 </head>
 <body>
@@ -505,7 +519,7 @@ const pages=[
     <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>14 / 27</span></div></div>`
   },
   {id:'proj-shuangshidong',section:'15 / 27',title:'重点项目：贵州兴义双狮洞',bg:'cave',content:`
-    <div class="page-content has-bg cover-bg-cave"><div class="page-header f-mono"><span>15 / 27 · PROJECT 01</span><span>重点项目：贵州兴义双狮洞</span></div>
+    <div class="page-content has-bg proj-compact cover-bg-cave"><div class="page-header f-mono"><span>15 / 27 · PROJECT 01</span><span>重点项目：贵州兴义双狮洞</span></div>
     <div class="page-body"><div class="proj-grid">
       <div class="info-card" style="display:flex;flex-direction:column">
         <img src="${PHOTOS}shuangshidong-v2.jpg" class="project-img zoomable" style="height:236px" alt="双狮洞">
@@ -529,7 +543,7 @@ const pages=[
     <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>15 / 27</span></div></div>`
   },
   {id:'proj-kuwanmijing',section:'16 / 27',title:'重点项目：贵州贵阳酷玩秘境',bg:'canyon',content:`
-    <div class="page-content has-bg cover-bg-canyon"><div class="page-header f-mono"><span>16 / 27 · PROJECT 02</span><span>重点项目：贵州贵阳酷玩秘境</span></div>
+    <div class="page-content has-bg proj-compact cover-bg-canyon"><div class="page-header f-mono"><span>16 / 27 · PROJECT 02</span><span>重点项目：贵州贵阳酷玩秘境</span></div>
     <div class="page-body"><div class="proj-grid">
       <div class="info-card" style="display:flex;flex-direction:column">
         <img src="${PHOTOS}kuwanmijing.jpg" class="project-img zoomable" style="height:236px" alt="酷玩秘境">
@@ -553,7 +567,7 @@ const pages=[
     <div class="page-footer f-mono"><span>浙江四季游文旅集团</span><span>16 / 27</span></div></div>`
   },
   {id:'proj-jinuoshan',section:'17 / 27',title:'重点项目：云南西双版纳基诺山雨林徒步',bg:'jungle',content:`
-    <div class="page-content has-bg cover-bg-jungle"><div class="page-header f-mono"><span>17 / 27 · PROJECT 03</span><span>重点项目：云南西双版纳基诺山雨林徒步</span></div>
+    <div class="page-content has-bg proj-compact cover-bg-jungle"><div class="page-header f-mono"><span>17 / 27 · PROJECT 03</span><span>重点项目：云南西双版纳基诺山雨林徒步</span></div>
     <div class="page-body"><div class="proj-grid">
       <div class="info-card" style="display:flex;flex-direction:column">
         <img src="${PHOTOS}jinuoshan.jpg" class="project-img zoomable" style="height:236px" alt="基诺山雨林徒步">
