@@ -139,7 +139,7 @@
     tgo:      { name: '四季导行家独立入口', nameEn: 'TGO Tour Companions Portal',
                 slogan: '友善 · 专业 · 陪伴每一段旅程', sloganEn: 'Friendly, professional companions for every journey',
                 qr: '', link: '', status: 'soon', accent: '#8A6D3B' },
-    touyun:   { name: '投资运营部', nameEn: 'Investment & Operations',
+    touyun:   { name: '投资与运作部', nameEn: 'Investment & Operations',
                 slogan: '峡谷 · 溶洞 · 雨林', sloganEn: 'Canyons · Caves · Rainforest',
                 qr: '', link: '', status: 'soon', accent: '#B07C3A', hideEntrance: true,
                 connectTitle: '联系投运项目团队', connectTitleEn: 'Talk to our projects team on WeCom',
