@@ -2145,3 +2145,5 @@ html[lang="en"] .guide-txt h3{letter-spacing:.01em}
 
 .brand-hero.hero-tgo>img{object-position:center top}
 @media(max-width:768px){.brand-hero.hero-tgo>img{object-position:16% 0;top:36px}}
+.brand-hero.hero-touyun>img{object-position:center top}
+@media(max-width:768px){.brand-hero.hero-touyun>img{object-position:center 0;top:30px}}
