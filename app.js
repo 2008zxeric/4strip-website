@@ -1204,12 +1204,14 @@
             <a class="proj-zoom ty-long-zoom" href="invest/photos/jinuoshan.jpg" data-zoom="${T('基诺山雨林徒步 · 实拍', 'Jinuo Mountain rainforest trek')}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="invest/photos/jinuoshan.jpg" alt="${T('基诺山雨林徒步实拍：溯溪穿越', 'Jinuo Mountain rainforest trek, wading the stream')}" loading="lazy"><span class="zoom-ic" aria-hidden="true">⤢<b>${T('看大图', 'Zoom')}</b></span></a>
             <figcaption>${T('基诺山雨林徒步 · 实拍', 'Jinuo Mountain rainforest trek')}</figcaption>
           </figure>
-          <div><div class="ty-kicker">${T('基诺山 · 完整长卷', 'JINUO MOUNTAIN · THE LONG POSTER')}</div>
-            <h3 class="ty-big">${T('一卷看完<br>雨林的一天。', 'One scroll,<br>a day in the rainforest.')}</h3>
-            <p class="ty-long-p">${T('找路体验、核心玩法、项目亮点、怎么去——完整长卷原图一寸不裁，小窗里上下滑动慢慢看，和游客在微信里读到的完全一致。', 'The full original poster, uncropped — scroll the small window, exactly as visitors read it on WeChat.')}</p>
-            <div class="ty-tags">${[T('雨林穿越','Rainforest trek'), T('绞杀榕攀爬','Strangler-fig climb'), T('雨林大宴','Rainforest feast'), T('宠物友好','Pet-friendly'), T('100% 出片','100% photogenic')].map(x => `<i>${esc(x)}</i>`).join('')}</div>
+          <div><div class="ty-kicker">${T('基诺山 · 核心玩法', 'JINUO MOUNTAIN · SIGNATURE MOMENTS')}</div>
+            <h3 class="ty-big">${T('雨林的一天，<br>拆开看。', 'A day in the rainforest,<br>moment by moment.')}</h3>
+            <p class="ty-long-p">${T('从雨林穿越到绞杀榕攀爬，从高空秋千到雨林大餐——六个关键瞬间，一眼看清这一天的玩法；亲子与宠物，都被照顾到了。', 'From the rainforest trek and strangler-fig climb to the canopy swing and rainforest feast — six key moments that show the whole day, with families and pets looked after too.')}</p>
+            <div class="ty-tags">${[T('雨林穿越','Rainforest trek'), T('绞杀榕攀爬','Strangler-fig climb'), T('雨林大餐','Rainforest feast'), T('宠物友好','Pet-friendly'), T('100% 出片','100% photogenic')].map(x => `<i>${esc(x)}</i>`).join('')}</div>
           </div>
-          <div class="ty-phone"><div class="ty-phone-scroll"><img src="img/touyun-jinuoshan-long-v2.svg" alt="${T('基诺山探秘雨林完整长图', 'Jinuo Mountain rainforest long poster')}" loading="lazy"></div></div>
+        </div>
+        <div class="ty-gallery rv"><h5>${T('基诺山 · 玩法截段', 'JINUO MOUNTAIN · HIGHLIGHTS')}</h5>
+          <div class="ty-gal">${[['img/touyun-jinuo-crop-1.svg','雨林穿越','Rainforest trek'],['img/touyun-jinuo-crop-2.svg','绞杀榕攀爬树降','Strangler-fig climb & descent'],['img/touyun-jinuo-crop-3.svg','雨林高空秋千','Canopy swing'],['img/touyun-jinuo-crop-4.svg','雨林大餐','Rainforest feast'],['img/touyun-jinuo-crop-5.svg','亲子关怀','Family-friendly'],['img/touyun-jinuo-crop-6.svg','宠物友好','Pet-friendly']].map(g => `<figure><a class="proj-zoom ty-gal-zoom" href="${g[0]}" data-zoom="${esc(T(g[1], g[2]))}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="${g[0]}" alt="${esc(T(g[1], g[2]))}" loading="lazy"></a><figcaption>${esc(T(g[1], g[2]))}</figcaption></figure>`).join('')}</div>
         </div>` : '');
       return `<article class="ty-proj" id="ty-p${i + 1}">
         <div class="ty-ph">
