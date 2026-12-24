@@ -45,7 +45,11 @@ for r in sorted(set(m.values())):
         except Exception as e:
             print('img retry',r,e)
 PY
-  [ "$OK" = 1 ] && echo "front sync OK" || echo "front sync partial"
+  if [ "$OK" = 1 ]; then
+    echo "front sync OK"
+  else
+    echo "front sync partial"
+  fi
 else
   echo "front unchanged"
 fi
