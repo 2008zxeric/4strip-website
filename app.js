@@ -1200,12 +1200,16 @@
           <div class="ty-gal">${gal.map(g => `<figure><a class="proj-zoom ty-gal-zoom" href="${g[0]}" data-zoom="${esc(T(g[1], g[2]))}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="${g[0]}" alt="${esc(T(g[1], g[2]))}" loading="lazy"></a><figcaption>${esc(T(g[1], g[2]))}</figcaption></figure>`).join('')}</div>
         </div>` : (i === 2 ? `
         <div class="ty-longwrap rv">
-          <div class="ty-phone"><div class="ty-phone-scroll"><img src="img/touyun-jinuoshan-long.svg" alt="${T('基诺山探秘雨林完整长图', 'Jinuo Mountain rainforest long poster')}" loading="lazy"></div></div>
+          <figure class="ty-long-hd">
+            <a class="proj-zoom ty-long-zoom" href="invest/photos/jinuoshan.jpg" data-zoom="${T('基诺山雨林徒步 · 实拍', 'Jinuo Mountain rainforest trek')}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="invest/photos/jinuoshan.jpg" alt="${T('基诺山雨林徒步实拍：溯溪穿越', 'Jinuo Mountain rainforest trek, wading the stream')}" loading="lazy"><span class="zoom-ic" aria-hidden="true">⤢<b>${T('看大图', 'Zoom')}</b></span></a>
+            <figcaption>${T('基诺山雨林徒步 · 实拍', 'Jinuo Mountain rainforest trek')}</figcaption>
+          </figure>
           <div><div class="ty-kicker">${T('基诺山 · 完整长卷', 'JINUO MOUNTAIN · THE LONG POSTER')}</div>
             <h3 class="ty-big">${T('一卷看完<br>雨林的一天。', 'One scroll,<br>a day in the rainforest.')}</h3>
-            <p class="ty-long-p">${T('找路体验、核心玩法、项目亮点、怎么去——原长图一寸不裁，装进手机框里上下滑动慢慢看，和游客在微信里读到的完全一致。', 'The full original poster, uncropped — scroll inside the phone frame, exactly as visitors read it on WeChat.')}</p>
+            <p class="ty-long-p">${T('找路体验、核心玩法、项目亮点、怎么去——完整长卷原图一寸不裁，小窗里上下滑动慢慢看，和游客在微信里读到的完全一致。', 'The full original poster, uncropped — scroll the small window, exactly as visitors read it on WeChat.')}</p>
             <div class="ty-tags">${[T('雨林穿越','Rainforest trek'), T('绞杀榕攀爬','Strangler-fig climb'), T('雨林大宴','Rainforest feast'), T('宠物友好','Pet-friendly'), T('100% 出片','100% photogenic')].map(x => `<i>${esc(x)}</i>`).join('')}</div>
           </div>
+          <div class="ty-phone"><div class="ty-phone-scroll"><img src="img/touyun-jinuoshan-long-v2.svg" alt="${T('基诺山探秘雨林完整长图', 'Jinuo Mountain rainforest long poster')}" loading="lazy"></div></div>
         </div>` : '');
       return `<article class="ty-proj" id="ty-p${i + 1}">
         <div class="ty-ph">
