@@ -1017,8 +1017,8 @@
       </section>`).join('') : '';
 
     const ht = EN() ? { en: b.en, title: bizText(b, 'name') + ' · ' + bizText(b, 'desc'), sub: bizText(b, 'detail') } : (pg.heroText || { en: b.en, title: b.name, sub: b.desc });
-    return `<section class="brand-hero${pg.heroText ? ' is-text' : ''}">
-        <img src="${pg.banner || b.img}" alt="${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}">
+    return `<section class="brand-hero${pg.heroText ? ' is-text' : ''} hero-${b.id}">
+        <img src="${pg.banner || b.img}" alt="${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}"${pg.heroPos ? ` style="object-position:${pg.heroPos}"` : ''}>
         <div class="brand-crumb"><div class="wrap">
           <a href="#home">${T('首页', 'Home')}</a><i>/</i><a href="#business">${T('业务平台', 'Business Platform')}</a><i>/</i><em>${esc(bizText(b, 'name'))}</em>
         </div></div>

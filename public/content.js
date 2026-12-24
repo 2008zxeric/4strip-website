@@ -579,7 +579,7 @@ window.SITE_CONTENT = {
       ]
     },
     tgo: {
-      banner: "img/c9217b3602.webp",
+      banner: "img/tgo-banner-ai.webp",
       photo: "img/c433245db3.webp",
       lead: "四季“导行家”文旅服务有限公司，是四季文旅集团重点投资、并且发展迅速的子公司。致力于为多元化的客户群体提供“亲切、友好、专业”的旅行伙伴服务！通过对优质文旅资源的投资及运营，为优秀的导游、领队、研学旅行师、教练等一线文旅服务人员提供良好、共生的发展平台。我们创造性地提出了国内领先的 TGO（Travel Gentle Organizer）理念，重塑公众对旅行社的信任，让我们的服务价值通过服务的“人”来显而易见。",
       sections: [
