@@ -40,7 +40,7 @@ window.SITE_CONTENT = {
         { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji-v4.png" },
         { label: "博物馆精讲", href: "#brand?id=museum", logo: "img/brand-museum-v1.png" },
         { label: "TGO部门", href: "#brand?id=tgo", logo: "img/logo-official-alpha-v2.png" },
-        { label: "投资运营部", href: "#brand?id=touyun", logo: "img/logo-official-alpha-v2.png" }
+        { label: "投资与运作部", href: "#brand?id=touyun", logo: "img/logo-official-alpha-v2.png" }
       ]
     },
     {
@@ -65,7 +65,7 @@ window.SITE_CONTENT = {
       ]
     },
     { label: "商务合作", href: "#cooperation" },
-    { label: "投资运营", href: "#brand?id=touyun", hidden: true },
+    { label: "投资与运作", href: "#brand?id=touyun", hidden: true },
     { label: "联系我们", href: "#contact" }
   ],
 
@@ -204,7 +204,7 @@ window.SITE_CONTENT = {
       ]
     },
     {
-      id: "touyun", tier: "brand", name: "投资运营部", en: "INVESTMENT & OPERATIONS",
+      id: "touyun", tier: "brand", name: "投资与运作部", en: "INVESTMENT & OPERATIONS",
       desc: "从贵州的峡谷与溶洞，到西双版纳的雨林营地",
       detail: "集团投资运营的代表性文旅目的地 — 以资金、品牌、TGO 服务与渠道流量，陪项目从 0 到 1。",
       img: "img/touyun-banner-v1.webp",
@@ -579,7 +579,7 @@ window.SITE_CONTENT = {
       ]
     },
     tgo: {
-      banner: "img/c9217b3602.webp",
+      banner: "img/tgo-banner-ai.webp",
       photo: "img/c433245db3.webp",
       lead: "四季“导行家”文旅服务有限公司，是四季文旅集团重点投资、并且发展迅速的子公司。致力于为多元化的客户群体提供“亲切、友好、专业”的旅行伙伴服务！通过对优质文旅资源的投资及运营，为优秀的导游、领队、研学旅行师、教练等一线文旅服务人员提供良好、共生的发展平台。我们创造性地提出了国内领先的 TGO（Travel Gentle Organizer）理念，重塑公众对旅行社的信任，让我们的服务价值通过服务的“人”来显而易见。",
       sections: [
@@ -656,7 +656,7 @@ window.SITE_CONTENT = {
     icp: "浙ICP备2025176588号-1",
     police: "浙公网安备33021202000871号",
     links: [
-      { label: "投资运营", url: "#brand?id=touyun" },
+      { label: "投资与运作部", url: "#brand?id=touyun" },
       { label: "网站声明", url: "#statement" },
       { label: "隐私政策", url: "#privacy" }
     ]

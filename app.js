@@ -139,7 +139,7 @@
     tgo:      { name: '四季导行家独立入口', nameEn: 'TGO Tour Companions Portal',
                 slogan: '友善 · 专业 · 陪伴每一段旅程', sloganEn: 'Friendly, professional companions for every journey',
                 qr: '', link: '', status: 'soon', accent: '#8A6D3B' },
-    touyun:   { name: '投资运营部', nameEn: 'Investment & Operations',
+    touyun:   { name: '投资与运作部', nameEn: 'Investment & Operations',
                 slogan: '峡谷 · 溶洞 · 雨林', sloganEn: 'Canyons · Caves · Rainforest',
                 qr: '', link: '', status: 'soon', accent: '#B07C3A', hideEntrance: true,
                 connectTitle: '联系投运项目团队', connectTitleEn: 'Talk to our projects team on WeCom',
@@ -1017,8 +1017,8 @@
       </section>`).join('') : '';
 
     const ht = EN() ? { en: b.en, title: bizText(b, 'name') + ' · ' + bizText(b, 'desc'), sub: bizText(b, 'detail') } : (pg.heroText || { en: b.en, title: b.name, sub: b.desc });
-    return `<section class="brand-hero${pg.heroText ? ' is-text' : ''}">
-        <img src="${pg.banner || b.img}" alt="${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}">
+    return `<section class="brand-hero${pg.heroText ? ' is-text' : ''} hero-${b.id}">
+        <img src="${pg.banner || b.img}" alt="${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}"${pg.heroPos ? ` style="object-position:${pg.heroPos}"` : ''}>
         <div class="brand-crumb"><div class="wrap">
           <a href="#home">${T('首页', 'Home')}</a><i>/</i><a href="#business">${T('业务平台', 'Business Platform')}</a><i>/</i><em>${esc(bizText(b, 'name'))}</em>
         </div></div>
