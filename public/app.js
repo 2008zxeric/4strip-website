@@ -1005,6 +1005,7 @@
     const pg = (C.brandPages || {})[b.id] || {};
     const others = C.business.filter(x => x.id !== b.id);
     const isProj = Array.isArray(b.projects) && b.projects.length > 0;
+    const isTy = b.id === 'touyun'; // 投运专属电影级版式（20261224i），其它频道不受影响
 
     const quotes = pg.sections ? pg.sections.map(sec => `
       <section class="brand-sec">
@@ -1017,7 +1018,7 @@
       </section>`).join('') : '';
 
     const ht = EN() ? { en: b.en, title: bizText(b, 'name') + ' · ' + bizText(b, 'desc'), sub: bizText(b, 'detail') } : (pg.heroText || { en: b.en, title: b.name, sub: b.desc });
-    return `<section class="brand-hero${pg.heroText ? ' is-text' : ''} hero-${b.id}">
+    return `<section class="brand-hero${pg.heroText ? ' is-text' : ''} hero-${b.id}${isTy ? ' is-touyun' : ''}">
         <img src="${pg.banner || b.img}" alt="${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}"${pg.heroPos ? ` style="object-position:${pg.heroPos}"` : ''}>
         <div class="brand-crumb"><div class="wrap">
           <a href="#home">${T('首页', 'Home')}</a><i>/</i><a href="#business">${T('业务平台', 'Business Platform')}</a><i>/</i><em>${esc(bizText(b, 'name'))}</em>
@@ -1027,9 +1028,16 @@
           <span class="en">${esc(ht.en)}</span>
           <h2>${esc(ht.title)}</h2>
           <p>${esc(ht.sub)}</p>
+          ${isTy ? `<div class="ty-hero-meta rv">
+            <div><b>03</b><span>${T('代表项目', 'Signature Projects')}</span></div>
+            <div><b>02</b><span>${T('省份布局 · 贵州 / 云南', 'Guizhou / Yunnan')}</span></div>
+            <div><b>0→1</b><span>${T('陪跑全程', 'Zero to One, Together')}</span></div>
+          </div>` : ''}
         </div></div>
+        ${isTy ? `<div class="ty-vert" aria-hidden="true">${T('峡谷 · 溶洞 · 雨林', 'CANYONS · CAVES · RAINFOREST')}</div>
+        <div class="ty-scrollhint" aria-hidden="true">${T('向下探索', 'EXPLORE')}</div>` : ''}
       </section>
-      <section class="section brand-body"><div class="wrap brand-wrap">
+      <section class="section brand-body${isTy ? ' is-touyun-body' : '' }"><div class="wrap brand-wrap${isTy ? ' ty-wrap' : '' }">
         <h1 class="sr-only">${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}</h1>
         <nav class="channel-steps" aria-label="${T('频道导航','Channel guide')}">
           <a href="#brand?id=${b.id}" data-scroll-to="channel-intro"><b>01</b>${T('品牌介绍','About the Brand')}</a>
@@ -1043,20 +1051,25 @@
         ${brandEntrance(b)}
         ${brandConnect(b)}
         <div id="channel-intro" class="channel-anchor"></div>
+        ${isTy ? `<div class="ty-kicker rv">01 · ${T('品牌介绍', 'ABOUT')}</div>
+        <h2 class="ty-big rv">${T('不只是投资，<br>是陪一个目的地长大。', 'More than investment —<br>we grow a destination, together.')}</h2>` : ''}
         ${pg.lead ? `<p class="brand-lead">${esc(T(pg.lead, BRAND_LEAD_EN[b.id] || pg.lead))}</p>` : `<p class="brand-lead">${esc(bizText(b, 'detail'))}</p>`}
         ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
         ${quotes}
       </div></section>
       ${brandProductsSection(b)}
       ${brandProjects(b)}
-      <section class="section"><div class="wrap brand-wrap">
+      <section class="section${isTy ? ' is-touyun-cta' : ''}"><div class="wrap brand-wrap${isTy ? ' ty-wrap' : ''}">
+        ${isTy ? `<div class="ty-kicker rv">04 · ${T('企业微信联系', 'WECOM CONTACT')}</div>
+        <h2 class="ty-big rv">${T('有项目，想一起做大？', 'Have a project? Let’s grow it together.')}</h2>
+        <p class="ty-cta-p rv">${T('联系投运项目团队：项目考察、合作与投资，添加企业微信直接沟通。二维码筹备中，素材到位即点亮。', 'Talk to our projects team on WeCom for site visits, partnerships and investment — QR coming soon.')}</p>` : ''}
         <div class="brand-actions">
           <a class="btn" href="#cooperation">${T('商务合作', 'Partner With Us')}</a>
           <a class="btn ghost dark" href="#contact">${T('联系我们', 'Contact Us')}</a>
           ${isProj ? `<a class="btn ghost dark" href="/invest/" data-inv-guide target="_blank" rel="noopener">${T('查看完整投资指南', 'Full Investment Guide')} <i aria-hidden="true">↗</i></a>` : ''}
         </div>
       </div></section>
-      <section class="section alt"><div class="wrap">
+      <section class="section alt${isTy ? ' is-touyun-more' : '' }"><div class="wrap">
         ${secHead('MORE BRANDS', '其他业务与品牌', `其余 ${others.length} 个业务与品牌 · 一条完整的旅游产业链`, null, 'More of Our Business & Brands', `${others.length} more businesses and brands — one complete travel value chain`)}
         <div class="brand-more">${others.map(x => `<a class="brand-more-card" href="#brand?id=${x.id}">
             <img src="${x.img}" alt="${esc(bizText(x, 'name'))}" loading="lazy">
@@ -1064,7 +1077,15 @@
             <span class="bm-txt"><strong>${esc(bizText(x, 'name'))}</strong>
             <em>${esc(bizText(x, 'desc'))}</em></span>
           </a>`).join('')}</div>
-      </div></section>`;
+      </div></section>
+      ${isTy ? `<nav class="ty-chapters" aria-label="${T('章节导航', 'Chapters')}">
+        <a href="#brand?id=touyun" data-scroll-to="channel-intro" data-ty-ch="channel-intro" aria-label="${T('品牌介绍', 'About')}"><i></i></a>
+        <a href="#brand?id=touyun" data-scroll-to="ty-p1" data-ty-ch="ty-p1" aria-label="${T('双狮洞', 'Shuangshi Cave')}"><i></i></a>
+        <a href="#brand?id=touyun" data-scroll-to="ty-p2" data-ty-ch="ty-p2" aria-label="${T('酷玩秘境', 'Kuwan Secret Realm')}"><i></i></a>
+        <a href="#brand?id=touyun" data-scroll-to="ty-p3" data-ty-ch="ty-p3" aria-label="${T('基诺山', 'Jinuo Mountain')}"><i></i></a>
+        <a href="#brand?id=touyun" data-scroll-to="ty-guide" data-ty-ch="ty-guide" aria-label="${T('投资指南', 'Investment Guide')}"><i></i></a>
+        <a href="#brand?id=touyun" data-scroll-to="brand-connect" data-ty-ch="brand-connect" aria-label="${T('企业微信联系', 'WeCom Contact')}"><i></i></a>
+      </nav>` : ''}`;
   }
 
   /* ---------- 品牌页产品预订（URL Link 拉起小程序 + 小程序码兜底） ---------- */
@@ -1109,6 +1130,7 @@
   function brandProjects(b) {
     const list = b.projects || [];
     if (!list.length) return '';
+    if (b.id === 'touyun') return touyunProjects(b);
     const ent = BRAND_ENTRANCES[b.id] || {};
     const cards = list.map((p, i) => {
       const name = T(p.name, p.nameEn || p.name);
@@ -1151,6 +1173,84 @@
           <a class="btn guide-btn" href="/invest/" data-inv-guide target="_blank" rel="noopener">${T('打开完整指南', 'Open the Guide')} <i aria-hidden="true">↗</i></a>
         </div>
       </div></section>`;
+  }
+
+
+  /* 投运专属：全幅项目章节 + 双狮洞画册 + 基诺山长卷 + 投资指南书本（20261224i，Eric 确认 v3 样张）
+   * 内容全部取自 content.js projects 原文与 Eric 素材；灯箱/企微/指南回落/中英切换沿用全站逻辑。 */
+  function touyunProjects(b) {
+    const gal = [
+      ['img/touyun-shuangshi-1.svg', '挑战双狮洞', 'Challenge Shuangshi Cave'],
+      ['img/touyun-shuangshi-2.svg', '洞中洞天 · 暗河倒影', 'Underground river reflections'],
+      ['img/touyun-shuangshi-3.svg', '溶洞深处的冥想室', 'The meditation chamber'],
+      ['img/touyun-shuangshi-4.svg', '光影盛宴', 'Light through the skylight'],
+      ['img/touyun-shuangshi-5.svg', '洞内飞拉达', 'Cave via ferrata'],
+      ['img/touyun-shuangshi-6.svg', '洞穴桨板', 'Cave paddle-boarding']
+    ];
+    const chapters = b.projects.map((p, i) => {
+      const name = T(p.name, p.nameEn || p.name);
+      const loc = T(p.loc, p.locEn || p.loc);
+      const sub = T(p.sub, p.subEn || p.sub);
+      const desc = T(p.desc, p.descEn || p.desc);
+      const tags = (EN() ? (p.tagsEn || p.tags) : p.tags) || [];
+      const points = (EN() ? (p.pointsEn || p.points) : p.points) || [];
+      const idx = String(i + 1).padStart(2, '0');
+      const extra = i === 0 ? `
+        <div class="ty-gallery rv"><h5>${T('双狮洞 · 探洞画册（素材精选）', 'SHUANGSHI CAVE · GALLERY')}</h5>
+          <div class="ty-gal">${gal.map(g => `<figure><a class="proj-zoom ty-gal-zoom" href="${g[0]}" data-zoom="${esc(T(g[1], g[2]))}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="${g[0]}" alt="${esc(T(g[1], g[2]))}" loading="lazy"></a><figcaption>${esc(T(g[1], g[2]))}</figcaption></figure>`).join('')}</div>
+        </div>` : (i === 2 ? `
+        <div class="ty-longwrap rv">
+          <div class="ty-phone"><div class="ty-phone-scroll"><img src="img/touyun-jinuoshan-long.svg" alt="${T('基诺山探秘雨林完整长图', 'Jinuo Mountain rainforest long poster')}" loading="lazy"></div></div>
+          <div><div class="ty-kicker">${T('基诺山 · 完整长卷', 'JINUO MOUNTAIN · THE LONG POSTER')}</div>
+            <h3 class="ty-big">${T('一卷看完<br>雨林的一天。', 'One scroll,<br>a day in the rainforest.')}</h3>
+            <p class="ty-long-p">${T('找路体验、核心玩法、项目亮点、怎么去——原长图一寸不裁，装进手机框里上下滑动慢慢看，和游客在微信里读到的完全一致。', 'The full original poster, uncropped — scroll inside the phone frame, exactly as visitors read it on WeChat.')}</p>
+            <div class="ty-tags">${[T('雨林穿越','Rainforest trek'), T('绞杀榕攀爬','Strangler-fig climb'), T('雨林大宴','Rainforest feast'), T('宠物友好','Pet-friendly'), T('100% 出片','100% photogenic')].map(x => `<i>${esc(x)}</i>`).join('')}</div>
+          </div>
+        </div>` : '');
+      return `<article class="ty-proj" id="ty-p${i + 1}">
+        <div class="ty-ph">
+          <a class="proj-zoom ty-zoom" href="${esc(p.img)}" data-zoom="${esc(name)}${loc ? ' · ' + esc(loc) : ''}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="${esc(p.img)}" alt="${esc(name)} · ${esc(sub)}" loading="lazy"><span class="zoom-ic" aria-hidden="true">⤢<b>${T('看大图', 'Zoom')}</b></span></a>
+          <div class="ty-cap rv"><div class="ty-num" aria-hidden="true">${idx}</div>
+            <div><div class="ty-loc">${esc(loc)}</div><h3>${esc(name)}</h3><div class="ty-sub">${esc(sub)}</div></div></div>
+        </div>
+        <div class="wrap ty-wrap ty-body rv">
+          <div><p>${esc(desc)}</p>
+            ${tags.length ? `<div class="ty-tags">${tags.map(x => `<i>${esc(x)}</i>`).join('')}</div>` : ''}</div>
+          ${points.length ? `<ul class="ty-points">${points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        </div>
+        ${extra ? `<div class="wrap ty-wrap">${extra}</div>` : ''}
+      </article>`;
+    }).join('');
+    return `<section class="section brand-projects is-touyun-projects" id="channel-projects">
+      <div class="wrap ty-wrap">${secHead('PROJECTS', '代表项目', '每一个都在真实运营 — 更多项目陆续加入', null, 'Signature Projects', 'All in live operation — with more to come')}</div>
+      ${chapters}
+      <div class="wrap ty-wrap">
+        <p class="proj-more">${T('更多投运项目陆续加入中，欢迎联系洽谈合作。', 'More projects are joining soon — reach out to talk partnership.')}</p>
+      </div>
+      <section class="ty-guide" id="ty-guide"><div class="wrap ty-wrap ty-guide-grid">
+        <div class="rv"><div class="ty-kicker">${T('完整投资指南', 'FULL INVESTMENT GUIDE')}</div>
+          <h3 class="ty-big">${T('先读完这本书，<br>再决定同行。', 'Read the book first,<br>then decide to join us.')}</h3>
+          <p class="ty-guide-p">${T('集团布局、代表项目、陪跑方式与合作路径，收进一册。把鼠标放上去，封面会为你打开——点击书本，翻开完整指南。', 'Our portfolio, signature projects, how we partner and how to work with us — bound in one volume. Hover to open the cover; click the book for the full guide.')}</p>
+          <ul class="ty-toc">
+            <li><span>${T('集团与布局', 'The Group & Portfolio')}</span><b>01</b></li>
+            <li><span>${T('代表项目 · 峡谷 / 溶洞 / 雨林', 'Signature Projects · Canyon / Cave / Rainforest')}</span><b>02</b></li>
+            <li><span>${T('陪跑方式 · 资金 / 品牌 / TGO / 渠道', 'How We Partner · Capital / Brand / TGO / Channels')}</span><b>03</b></li>
+            <li><span>${T('合作路径与联系', 'Partnership & Contact')}</span><b>04</b></li>
+          </ul></div>
+        <div class="ty-bookscene rv">
+          <a class="ty-book" href="/invest/" data-inv-guide target="_blank" rel="noopener" aria-label="${T('打开完整投资指南', 'Open the full investment guide')}">
+            <div class="ty-pages" aria-hidden="true"></div>
+            <div class="ty-inside">${T('峡谷 · 溶洞 · 雨林<br>从贵州到西双版纳<br><br>不只是投资，<br>是陪一个目的地长大。', 'Canyons · Caves · Rainforest<br>From Guizhou to Xishuangbanna<br><br>More than investment —<br>we grow a destination, together.')}</div>
+            <div class="ty-cover"><div class="ty-ribbon" aria-hidden="true"></div>
+              <div class="ty-b-eyebrow">INVESTMENT GUIDE</div>
+              <div class="ty-b-title">${T('完整<br>投资指南', 'Investment<br>Guide')}</div>
+              <div class="ty-b-sub">${T('四季游文旅集团', 'SIJIYOU GROUP')}</div>
+              <div class="ty-seal" aria-hidden="true">${T('投运<br>之印', 'SEAL')}</div>
+            </div>
+          </a><div class="ty-bookshadow" aria-hidden="true"></div>
+        </div>
+      </div></section>
+    </section>`;
   }
 
   function brandProductsSection(b) {
@@ -1329,6 +1429,17 @@
   }
 
 
+
+  /* 投运专属：章节圆点高亮（视差由全站 scroll 监听统一处理 .ty-ph img） */
+  function initTouyun() {
+    const links = [...app.querySelectorAll('.ty-chapters a')];
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.dataset.tyCh === e.target.id));
+    }), { rootMargin: '-40% 0px -55% 0px' });
+    links.forEach(a => { const el = document.getElementById(a.dataset.tyCh); if (el) io.observe(el); });
+  }
+
   // 品牌直连：打开本品牌渠道弹层（小程序码 / 公众号 / 视频号 / 企业微信）
   document.addEventListener('click', function (ev) {
     var closer = ev.target.closest && ev.target.closest('[data-bc-close]');
@@ -1385,7 +1496,7 @@
       const t = (a.getAttribute('href') || '').replace(/^#/, '');
       a.classList.toggle('active', t === path || (path === 'brand' && t === 'business'));
     });
-    initReveal(); initTimeline(); initV7(); updateConvBar(path, q); initProductFeed(path, q);
+    initReveal(); initTimeline(); initV7(); updateConvBar(path, q); initProductFeed(path, q); initTouyun();
     // 导航高亮（一级）
     document.querySelectorAll('#nav > .nav-item').forEach(li => {
       const a = li.querySelector('a');
@@ -1759,7 +1870,7 @@
     if (parTick || REDUCED()) return; parTick = true;
     requestAnimationFrame(() => { parTick = false; const y = window.scrollY;
       document.querySelectorAll('.hero-slide.active').forEach(el => { if (y < window.innerHeight) el.style.translate = `0 ${y * .18}px`; });
-      document.querySelectorAll('.about-visual img,.brand-hero img').forEach(img => {
+      document.querySelectorAll('.about-visual img,.brand-hero img,.ty-ph img').forEach(img => {
         const r = img.getBoundingClientRect();
         if (r.bottom > 0 && r.top < window.innerHeight) img.style.translate = `0 ${(r.top + r.height/2 - window.innerHeight/2) * -.04}px`;
       });

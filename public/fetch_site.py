@@ -16,6 +16,7 @@ MAIN = ['index.html', 'content.js', 'app.js', 'style.css', 'sw.js',
         'img/qinzi-prod-banna-v1.webp', 'img/qinzi-prod-chongzuo-v1.webp', 'img/qinzi-prod-lingnan-v1.webp',
         'img/qinzi-prod-shimo-v1.webp', 'img/qinzi-prod-beijing-v1.webp', 'img/qinzi-prod-changbaishan-v1.webp',
         'img/touyun-banner-v1.webp', 'img/touyun-shuangshidong-v1.webp', 'img/touyun-kuwanmijing-v1.webp', 'img/touyun-jinuoshan-v1.webp',
+        'img/touyun-shuangshi-1.svg', 'img/touyun-shuangshi-2.svg', 'img/touyun-shuangshi-3.svg', 'img/touyun-shuangshi-4.svg', 'img/touyun-shuangshi-5.svg', 'img/touyun-shuangshi-6.svg', 'img/touyun-jinuoshan-long.svg',
         'img/mapping.json', 'invest/index.html']
 STAMP = str(os.getpid())
 
