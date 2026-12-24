@@ -40,7 +40,7 @@ window.SITE_CONTENT = {
         { label: "乐龄品牌", href: "#brand?id=leling", logo: "img/brand-laoyouji-v4.png" },
         { label: "博物馆精讲", href: "#brand?id=museum", logo: "img/brand-museum-v1.png" },
         { label: "TGO部门", href: "#brand?id=tgo", logo: "img/logo-official-alpha-v2.png" },
-        { label: "投运代表项目", href: "#brand?id=touyun", logo: "img/logo-official-alpha-v2.png" }
+        { label: "投资运营部", href: "#brand?id=touyun", logo: "img/logo-official-alpha-v2.png" }
       ]
     },
     {
@@ -65,7 +65,7 @@ window.SITE_CONTENT = {
       ]
     },
     { label: "商务合作", href: "#cooperation" },
-    { label: "投资运营", href: "#brand?id=touyun" },
+    { label: "投资运营", href: "#brand?id=touyun", hidden: true },
     { label: "联系我们", href: "#contact" }
   ],
 
@@ -204,7 +204,7 @@ window.SITE_CONTENT = {
       ]
     },
     {
-      id: "touyun", tier: "brand", name: "投运代表项目", en: "SIGNATURE INVESTMENT PROJECTS",
+      id: "touyun", tier: "brand", name: "投资运营部", en: "INVESTMENT & OPERATIONS",
       desc: "从贵州的峡谷与溶洞，到西双版纳的雨林营地",
       detail: "集团投资运营的代表性文旅目的地 — 以资金、品牌、TGO 服务与渠道流量，陪项目从 0 到 1。",
       img: "img/touyun-banner-v1.webp",
