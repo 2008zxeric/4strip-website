@@ -15,6 +15,7 @@ MAIN = ['index.html', 'content.js', 'app.js', 'style.css', 'sw.js',
         'img/qr-leling-wecom.png', 'img/qr-leling-mp.jpg', 'img/qr-leling-video.jpg', 'img/qr-sijidou-official.jpg', 'img/qr-sijidou-video.jpg', 'img/qr-sijidou-wecom.jpg', 'img/qinzi-banner-v2.webp',
         'img/qinzi-prod-banna-v1.webp', 'img/qinzi-prod-chongzuo-v1.webp', 'img/qinzi-prod-lingnan-v1.webp',
         'img/qinzi-prod-shimo-v1.webp', 'img/qinzi-prod-beijing-v1.webp', 'img/qinzi-prod-changbaishan-v1.webp',
+        'img/touyun-banner-v1.webp', 'img/touyun-shuangshidong-v1.webp', 'img/touyun-kuwanmijing-v1.webp', 'img/touyun-jinuoshan-v1.webp',
         'img/mapping.json']
 STAMP = str(os.getpid())
 
