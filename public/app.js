@@ -1200,19 +1200,16 @@
           <div class="ty-gal">${gal.map(g => `<figure><a class="proj-zoom ty-gal-zoom" href="${g[0]}" data-zoom="${esc(T(g[1], g[2]))}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="${g[0]}" alt="${esc(T(g[1], g[2]))}" loading="lazy"></a><figcaption>${esc(T(g[1], g[2]))}</figcaption></figure>`).join('')}</div>
         </div>` : (i === 2 ? `
         <div class="ty-longwrap rv">
-          <figure class="ty-long-hd">
-            <a class="proj-zoom ty-long-zoom" href="invest/photos/jinuoshan.jpg" data-zoom="${T('基诺山雨林徒步 · 实拍', 'Jinuo Mountain rainforest trek')}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="invest/photos/jinuoshan.jpg" alt="${T('基诺山雨林徒步实拍：溯溪穿越', 'Jinuo Mountain rainforest trek, wading the stream')}" loading="lazy"><span class="zoom-ic" aria-hidden="true">⤢<b>${T('看大图', 'Zoom')}</b></span></a>
-            <figcaption>${T('基诺山雨林徒步 · 实拍', 'Jinuo Mountain rainforest trek')}</figcaption>
-          </figure>
-          <div><div class="ty-kicker">${T('基诺山 · 核心玩法', 'JINUO MOUNTAIN · SIGNATURE MOMENTS')}</div>
-            <h3 class="ty-big">${T('雨林的一天，<br>拆开看。', 'A day in the rainforest,<br>moment by moment.')}</h3>
-            <p class="ty-long-p">${T('从雨林穿越到绞杀榕攀爬，从高空秋千到雨林大餐——六个关键瞬间，一眼看清这一天的玩法；亲子与宠物，都被照顾到了。', 'From the rainforest trek and strangler-fig climb to the canopy swing and rainforest feast — six key moments that show the whole day, with families and pets looked after too.')}</p>
+          <div class="ty-phone" role="region" aria-label="${T('基诺山探秘雨林完整长图，上下滑动阅读', 'Jinuo Mountain rainforest long poster, scroll to read')}">
+            <div class="ty-phone-scroll" tabindex="0"><img src="img/touyun-jinuo-longhd-1.svg" alt="" ><img src="img/touyun-jinuo-longhd-2.svg" alt="" loading="lazy"><img src="img/touyun-jinuo-longhd-3.svg" alt="" loading="lazy"><img src="img/touyun-jinuo-longhd-4.svg" alt="" loading="lazy"><img src="img/touyun-jinuo-longhd-5.svg" alt="" loading="lazy"><img src="img/touyun-jinuo-longhd-6.svg" alt="" loading="lazy"><img src="img/touyun-jinuo-longhd-7.svg" alt="" loading="lazy"><img src="img/touyun-jinuo-longhd-8.svg" alt="" loading="lazy"></div>
+          </div>
+          <div><div class="ty-kicker">${T('基诺山 · 完整长卷', 'JINUO MOUNTAIN · THE FULL STORY')}</div>
+            <h3 class="ty-big">${T('一卷看完<br>雨林的一天。', 'A day in the rainforest,<br>in one scroll.')}</h3>
+            <p class="ty-long-p">${T('找路体验、核心玩法、项目亮点、怎么去——完整长图装进手机框，上下滑动慢慢看，和游客在微信里读到的完全一致，这次是高清原图。', 'The route, the signature moments, the highlights and how to get there — the full poster in a phone frame, scroll slowly, exactly as guests read it, now in high resolution.')}</p>
             <div class="ty-tags">${[T('雨林穿越','Rainforest trek'), T('绞杀榕攀爬','Strangler-fig climb'), T('雨林大餐','Rainforest feast'), T('宠物友好','Pet-friendly'), T('100% 出片','100% photogenic')].map(x => `<i>${esc(x)}</i>`).join('')}</div>
           </div>
         </div>
-        <div class="ty-gallery rv"><h5>${T('基诺山 · 玩法截段', 'JINUO MOUNTAIN · HIGHLIGHTS')}</h5>
-          <div class="ty-gal">${[['img/touyun-jinuo-crop-1.svg','雨林穿越','Rainforest trek'],['img/touyun-jinuo-crop-2.svg','绞杀榕攀爬树降','Strangler-fig climb & descent'],['img/touyun-jinuo-crop-3.svg','雨林高空秋千','Canopy swing'],['img/touyun-jinuo-crop-4.svg','雨林大餐','Rainforest feast'],['img/touyun-jinuo-crop-5.svg','亲子关怀','Family-friendly'],['img/touyun-jinuo-crop-6.svg','宠物友好','Pet-friendly']].map(g => `<figure><a class="proj-zoom ty-gal-zoom" href="${g[0]}" data-zoom="${esc(T(g[1], g[2]))}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="${g[0]}" alt="${esc(T(g[1], g[2]))}" loading="lazy"></a><figcaption>${esc(T(g[1], g[2]))}</figcaption></figure>`).join('')}</div>
-        </div>` : '');
+` : '');
       return `<article class="ty-proj" id="ty-p${i + 1}">
         <div class="ty-ph">
           <a class="proj-zoom ty-zoom" href="${esc(p.img)}" data-zoom="${esc(name)}${loc ? ' · ' + esc(loc) : ''}" aria-label="${T('放大查看大图', 'Enlarge photo')}"><img src="${esc(p.img)}" alt="${esc(name)} · ${esc(sub)}" loading="lazy"><span class="zoom-ic" aria-hidden="true">⤢<b>${T('看大图', 'Zoom')}</b></span></a>
