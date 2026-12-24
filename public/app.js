@@ -1036,7 +1036,7 @@
           ${isProj
             ? `<a href="#brand?id=${b.id}" data-scroll-to="brand-connect"><b>02</b>${T('企业微信联系','WeCom Contact')}</a>
                <a href="#brand?id=${b.id}" data-scroll-to="channel-projects"><b>03</b>${T('代表项目','Projects')}</a>
-               <a href="/invest/" target="_blank" rel="noopener"><b>04</b>${T('完整指南','Full Guide')}</a>`
+               <a href="/invest/" data-inv-guide target="_blank" rel="noopener"><b>04</b>${T('完整指南','Full Guide')}</a>`
             : `<a href="#brand?id=${b.id}" data-scroll-to="channel-entrance"><b>02</b>${T('业务入口','Business Entrance')}</a>
                <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>03</b>${T('产品展示','Products')}</a>`}
         </nav>
@@ -1053,7 +1053,7 @@
         <div class="brand-actions">
           <a class="btn" href="#cooperation">${T('商务合作', 'Partner With Us')}</a>
           <a class="btn ghost dark" href="#contact">${T('联系我们', 'Contact Us')}</a>
-          ${isProj ? `<a class="btn ghost dark" href="/invest/" target="_blank" rel="noopener">${T('查看完整投资指南', 'Full Investment Guide')} <i aria-hidden="true">↗</i></a>` : ''}
+          ${isProj ? `<a class="btn ghost dark" href="/invest/" data-inv-guide target="_blank" rel="noopener">${T('查看完整投资指南', 'Full Investment Guide')} <i aria-hidden="true">↗</i></a>` : ''}
         </div>
       </div></section>
       <section class="section alt"><div class="wrap">
@@ -1148,7 +1148,7 @@
             <h3>${T('《战略投资合作指南》完整版', 'Strategic Investment Guide · Full Edition')}</h3>
             <p>${T('集团基本面 · 行业与投资平台 · 产业布局与项目 · 合作与团队', 'Group overview · Industry & investment platform · Portfolio & projects · Partnership & team')}</p>
           </div>
-          <a class="btn guide-btn" href="/invest/" target="_blank" rel="noopener">${T('打开完整指南', 'Open the Guide')} <i aria-hidden="true">↗</i></a>
+          <a class="btn guide-btn" href="/invest/" data-inv-guide target="_blank" rel="noopener">${T('打开完整指南', 'Open the Guide')} <i aria-hidden="true">↗</i></a>
         </div>
       </div></section>`;
   }
@@ -1979,6 +1979,20 @@
       open(a.getAttribute('href'), a.getAttribute('data-zoom'));
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  })();
+
+  /* ---------- 投资指南入口：站内 /invest/ 未就绪时自动回落到 invest.4strip.com ---------- */
+  (function invGuide() {
+    const root = document.documentElement;
+    const probe = new Image();
+    probe.onload = () => { root.dataset.invok = '1'; };
+    probe.src = '/invest/photos/bg-cave.jpg';
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[data-inv-guide]');
+      if (!a || root.dataset.invok === '1') return;
+      e.preventDefault();
+      window.open('https://invest.4strip.com/', '_blank', 'noopener');
+    });
   })();
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
