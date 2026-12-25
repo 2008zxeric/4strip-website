@@ -137,6 +137,7 @@ window.SITE_CONTENT = {
       id: "mudidi", tier: "core", name: "目的地接待", en: "DESTINATION",
       logo: "img/logo-official-alpha-v2.png",
       desc: "贵州 · 四川 · 浙江 · 入境业务部",
+      groupFold: true,
       detail: "贵州、四川、浙江三地分公司联动，并设入境业务部 4Strip，提供从资源直采到落地执行的一站式地接服务。",
       img: "img/db2811ba4c-opt.webp",
       products: [
