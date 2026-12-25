@@ -778,6 +778,18 @@
     loadPosters().then(() => renderSide());
   }
 
+  // 登录页部门下拉：选中自动填账号（只填账号，口令仍由本人输入）；手动改账号时下拉同步/清空
+  const unSelect = $('#unSelect');
+  if (unSelect) {
+    unSelect.addEventListener('change', () => {
+      if (unSelect.value) { $('#un').value = unSelect.value; $('#pw').focus(); }
+    });
+    $('#un').addEventListener('input', () => {
+      const v = $('#un').value.trim();
+      unSelect.value = [...unSelect.options].some(o => o.value === v) ? v : '';
+    });
+  }
+
   $('#loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = $('#loginMsg'); msg.textContent = '';
