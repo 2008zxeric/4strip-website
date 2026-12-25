@@ -1073,7 +1073,7 @@
           </div>` : ''}
         </div></div>
         ${isMd ? `<div class="md-vert" aria-hidden="true">${T('书藏古今 · 民国故里 · 海天佛国', 'BOOKS · HOMELAND · SEA OF BUDDHA')}</div>
-        <div class="md-credit">${T('封面 · 普陀山南海观音', 'Cover · Mount Putuo')} <span>Photo: guan / Wikimedia Commons · CC BY 3.0</span></div>
+        <div class="md-credit">${T('封面 · 四明山丹山石壁', 'Cover · Siming Mountains')} <span>Photo: Siyuwj / Wikimedia Commons · CC BY-SA 4.0</span></div>
         <div class="md-issue" aria-hidden="true">VOL. 04 — DESTINATION</div>` : ''}
         ${isTy ? `<div class="ty-vert" aria-hidden="true">${T('峡谷 · 溶洞 · 雨林', 'CANYONS · CAVES · RAINFOREST')}</div>
         <div class="ty-scrollhint" aria-hidden="true">${T('向下探索', 'EXPLORE')}</div>` : ''}
