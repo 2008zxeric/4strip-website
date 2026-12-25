@@ -1087,7 +1087,7 @@
                <a href="#brand?id=${b.id}" data-scroll-to="channel-projects"><b>03</b>${T('代表项目','Projects')}</a>
                <a href="/invest/" data-inv-guide target="_blank" rel="noopener"><b>04</b>${T('完整指南','Full Guide')}</a>`
             : `<a href="#brand?id=${b.id}" data-scroll-to="channel-entrance"><b>02</b>${T('业务入口','Business Entrance')}</a>
-               <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>03</b>${T('产品展示','Products')}</a>`}
+               <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>03</b>${b.id === 'tongye' && Array.isArray(b.posters) && b.posters.length ? T('当季重点产品','Season Highlights') : T('产品展示','Products')}</a>`}
         </nav>
         ${brandEntrance(b)}
         ${brandConnect(b)}
@@ -1305,7 +1305,200 @@
     </section>`;
   }
 
+  /* ---------- 同业服务「当季重点产品」海报墙（20261225o） ----------
+   * 数据：business.tongye.posters[]（后台海报面板维护，content.json 发布覆盖）。
+   * 分区：01 本季首推（featured 精选，与区域区重复出现）→ 西南/川渝/北方/华南/其它；
+   * 空区隐藏，有几个显几个，每区最多显示 6 张，超出折叠点「展开」。
+   * 排序：sort（首推 fsort）升序优先，空值按 createdAt 新→旧。
+   * 交互：无二维码点开全图灯箱；有二维码点开先放大二维码方便扫，灯箱内可切全图。 */
+  const POSTER_SECTIONS = [
+    { key: 'featured', no: '01', zh: '本季首推', en: 'SEASON PICKS', sub: '精选海报 · 点开看全图，带二维码的自动放大方便扫码', subEn: 'Season picks — tap for the full poster; QR posters zoom to the code' },
+    { key: 'xinan', no: '02', zh: '西南主推', en: 'SOUTHWEST', sub: '云南 · 贵州', subEn: 'Yunnan · Guizhou' },
+    { key: 'chuanyu', no: '03', zh: '川渝主推', en: 'SICHUAN · CHONGQING', sub: '四川 · 重庆', subEn: 'Sichuan · Chongqing' },
+    { key: 'beifang', no: '04', zh: '北方主推', en: 'NORTH', sub: '北方 · 西北冰雪', subEn: 'North · Northwest winter' },
+    { key: 'huanan', no: '05', zh: '华南主推', en: 'SOUTH CHINA', sub: '广东 · 港澳 · 潮汕', subEn: 'Guangdong · Hong Kong & Macao · Chaoshan' },
+    { key: 'qinglv', no: '06', zh: '四季轻旅', en: 'LIGHT TRAVEL', sub: '汽车线 · 高铁线 · 海岛线', subEn: 'Coach · High-speed rail · Island routes' },
+    { key: 'qita', no: '07', zh: '其它主推', en: 'MORE', sub: '汇总与航线公告', subEn: 'Collections & route news' }
+  ];
+  const POSTER_FOLD = 6;
+  const posterSort = (key) => (a, b) => {
+    const sa = a[key], sb = b[key];
+    const ha = sa !== null && sa !== undefined && sa !== '' && !isNaN(Number(sa));
+    const hb = sb !== null && sb !== undefined && sb !== '' && !isNaN(Number(sb));
+    if (ha && hb) return Number(sa) - Number(sb);
+    if (ha) return -1;
+    if (hb) return 1;
+    return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+  };
+  function posterCard(p, secKey, idx) {
+    const meta = [p.days, p.from].filter(Boolean).join(' · ');
+    const price = Number(p.price) > 0
+      ? `<span class="poster-price">¥${Number(p.price).toLocaleString('zh-CN')}<i>${T(' 起/人', ' / person')}</i></span>`
+      : `<span class="poster-price is-ask">${T('价格详询', 'Ask for price')}</span>`;
+    return `<article class="poster-card rv" data-poster-sec="${secKey}" data-poster-idx="${idx}" tabindex="0" role="button"
+        aria-label="${esc(p.title)}${p.qrBox ? '，' + T('点开放大二维码扫码', 'tap to zoom the QR code') : '，' + T('点开看全图', 'tap to view full poster')}">
+      <div class="poster-img"><img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">
+        ${p.qrBox ? `<span class="poster-badge is-qr">${T('扫码报名', 'Scan to book')}</span>` : ''}
+        ${secKey !== 'featured' && p.featured ? `<span class="poster-badge is-feat">${T('本季首推', 'Season pick')}</span>` : ''}
+      </div>
+      <div class="poster-body">
+        <h3>${esc(p.title)}</h3>
+        ${meta ? `<p class="poster-meta">${esc(meta)}</p>` : ''}
+        <div class="poster-foot">${price}<span class="poster-open">${p.qrBox ? T('放大二维码', 'Zoom QR') : T('看全图', 'Full poster')} <i aria-hidden="true">⤢</i></span></div>
+      </div>
+    </article>`;
+  }
+  function tongyePostersSection(b) {
+    const all = (b.posters || []).filter(p => p && p.img && p.title);
+    if (!all.length) return '';
+    const groups = POSTER_SECTIONS.map(sec => {
+      const items = sec.key === 'featured'
+        ? all.filter(p => p.featured).sort(posterSort('fsort'))
+        : all.filter(p => p.section === sec.key).sort(posterSort('sort'));
+      return { sec, items };
+    }).filter(g => g.items.length);
+    if (!groups.length) return '';
+    const html = groups.map(({ sec, items }) => {
+      const shown = items.slice(0, POSTER_FOLD);
+      const rest = items.slice(POSTER_FOLD);
+      return `<div class="poster-sec" data-poster-group="${sec.key}">
+        <div class="poster-sec-head rv"><b>${sec.no}</b><h3>${T(sec.zh, sec.en)}</h3><span>${T(sec.sub, sec.subEn)}</span><em>${items.length} ${T('张', 'posters')}</em></div>
+        <div class="poster-grid">${shown.map((p, i) => posterCard(p, sec.key, i)).join('')}</div>
+        ${rest.length ? `<div class="poster-grid poster-more" hidden>${rest.map((p, i) => posterCard(p, sec.key, POSTER_FOLD + i)).join('')}</div>
+        <button type="button" class="poster-expand" data-poster-expand="${sec.key}" aria-expanded="false">${T('展开其余 ' + rest.length + ' 张', 'Show ' + rest.length + ' more')} <i aria-hidden="true">↓</i></button>` : ''}
+      </div>`;
+    }).join('');
+    return `<section class="section alt brand-prods poster-wall" id="channel-products"><div class="wrap">
+      ${secHead('SEASON PICKS', '当季重点产品', '当季主推海报一览，价格为起价；点开海报看全图，带二维码的自动放大方便扫码报名', null, 'Season Highlights', 'This season’s featured posters — prices are starting prices; tap a poster for the full image, QR posters zoom straight to the code')}
+      ${html}
+      <p class="poster-note">${T('海报价格与班期以报名时确认为准；同业合作与收客请联系同业服务中心。', 'Prices and schedules are confirmed at booking; wholesale partners please contact our wholesale center.')}</p>
+    </div></section>`;
+  }
+
+  /* 海报灯箱：回弹入场；有码先放大二维码（qrBox 裁切），可切全图；左右滑/方向键切换同区海报 */
+  (function posterBox() {
+    let box = null, list = [], at = 0, mode = 'full';
+    const ensure = () => {
+      if (box) return;
+      box = document.createElement('div');
+      box.className = 'poster-box';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.innerHTML = '<figure class="pb-fig"><div class="pb-stage"><img alt=""></div><figcaption></figcaption></figure>'
+        + '<button type="button" class="pb-x" aria-label="' + T('关闭', 'Close') + '">×</button>'
+        + '<div class="pb-tools"><button type="button" class="pb-toggle"></button></div>'
+        + '<div class="pb-nav"><button type="button" class="pb-prev" aria-label="' + T('上一张', 'Previous') + '">‹</button>'
+        + '<span class="pb-num"></span>'
+        + '<button type="button" class="pb-next" aria-label="' + T('下一张', 'Next') + '">›</button></div>';
+      document.body.appendChild(box);
+      box.querySelector('.pb-x').addEventListener('click', close);
+      box.querySelector('.pb-prev').addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+      box.querySelector('.pb-next').addEventListener('click', (e) => { e.stopPropagation(); step(1); });
+      box.querySelector('.pb-toggle').addEventListener('click', (e) => {
+        e.stopPropagation();
+        mode = mode === 'qr' ? 'full' : 'qr';
+        show();
+      });
+      box.addEventListener('click', (e) => {
+        if (e.target === box || e.target.classList.contains('pb-fig') || e.target.tagName === 'FIGCAPTION') close();
+      });
+      let sx = 0, sy = 0;
+      box.addEventListener('touchstart', (e) => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+      box.addEventListener('touchend', (e) => {
+        const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    };
+    const show = () => {
+      const p = list[at]; if (!p) return;
+      const stage = box.querySelector('.pb-stage');
+      const img = stage.querySelector('img');
+      const cap = box.querySelector('figcaption');
+      const toggle = box.querySelector('.pb-toggle');
+      const meta = [p.days, p.from, Number(p.price) > 0 ? '¥' + Number(p.price).toLocaleString('zh-CN') + T(' 起/人', ' / person') : ''].filter(Boolean).join(' · ');
+      img.src = p.img; img.alt = p.title;
+      box.classList.toggle('multi', list.length > 1);
+      box.querySelector('.pb-num').textContent = (at + 1) + ' / ' + list.length;
+      const fig = box.querySelector('.pb-fig');
+      fig.classList.remove('pb-pop'); void fig.offsetWidth; fig.classList.add('pb-pop');
+      if (mode === 'qr' && p.qrBox) {
+        const q = p.qrBox;
+        const W = Math.min(window.innerWidth * 0.92, 520);
+        const H = Math.min(window.innerHeight * 0.72, W * 1.05);
+        stage.className = 'pb-stage is-qr';
+        stage.style.width = W + 'px'; stage.style.height = H + 'px';
+        // 以二维码为中心放大（留白边方便扫码）：图宽按 qr 宽占比反推，再平移到二维码居中
+        const imgW = (W * 0.86) / Math.max(q.w, 0.02);
+        img.style.width = imgW + 'px'; img.style.height = 'auto'; img.style.maxWidth = 'none'; img.style.maxHeight = 'none';
+        const place = () => {
+          if (!img.naturalWidth) return;
+          const imgH = imgW * img.naturalHeight / img.naturalWidth;
+          const cx = (q.x + q.w / 2) * imgW, cy = (q.y + q.h / 2) * imgH;
+          img.style.transform = `translate(${W / 2 - cx}px, ${H / 2 - cy}px)`;
+        };
+        img.onload = place;
+        place();
+        cap.textContent = T('扫码报名 · ', 'Scan to book · ') + p.title + (meta ? ' · ' + meta : '');
+        toggle.textContent = T('看全图', 'Full poster');
+        toggle.hidden = false;
+      } else {
+        mode = 'full';
+        stage.className = 'pb-stage is-full';
+        stage.style.width = ''; stage.style.height = '';
+        img.style.width = ''; img.style.height = ''; img.style.maxWidth = ''; img.style.maxHeight = ''; img.style.transform = '';
+        cap.textContent = p.title + (meta ? ' · ' + meta : '');
+        toggle.textContent = T('放大二维码', 'Zoom QR code');
+        toggle.hidden = !p.qrBox;
+      }
+    };
+    const step = (d) => { if (!list.length) return; at = (at + d + list.length) % list.length; mode = list[at].qrBox ? 'qr' : 'full'; show(); };
+    const close = () => { if (!box) return; box.classList.remove('open'); document.documentElement.style.overflow = ''; };
+    const openFrom = (card) => {
+      const b = C.business.find(x => x.id === 'tongye');
+      const all = ((b && b.posters) || []).filter(p => p && p.img && p.title);
+      const secKey = card.getAttribute('data-poster-sec');
+      list = secKey === 'featured'
+        ? all.filter(p => p.featured).sort(posterSort('fsort'))
+        : all.filter(p => p.section === secKey).sort(posterSort('sort'));
+      at = Math.min(Number(card.getAttribute('data-poster-idx')) || 0, Math.max(0, list.length - 1));
+      mode = list[at] && list[at].qrBox ? 'qr' : 'full';
+      ensure(); show();
+      box.classList.add('open');
+      document.documentElement.style.overflow = 'hidden';
+    };
+    document.addEventListener('click', (e) => {
+      const exp = e.target.closest && e.target.closest('[data-poster-expand]');
+      if (exp) {
+        const group = exp.closest('.poster-sec');
+        const more = group && group.querySelector('.poster-more');
+        if (more) {
+          const opening = more.hidden;
+          more.hidden = !opening;
+          exp.setAttribute('aria-expanded', String(opening));
+          exp.innerHTML = opening
+            ? T('收起', 'Show less') + ' <i aria-hidden="true">↑</i>'
+            : T('展开其余 ' + more.children.length + ' 张', 'Show ' + more.children.length + ' more') + ' <i aria-hidden="true">↓</i>';
+          if (opening) initReveal();
+        }
+        return;
+      }
+      const card = e.target.closest && e.target.closest('.poster-card');
+      if (card) openFrom(card);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (box && box.classList.contains('open')) {
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowRight') step(1);
+        else if (e.key === 'ArrowLeft') step(-1);
+        return;
+      }
+      const card = e.target.closest && e.target.closest('.poster-card');
+      if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openFrom(card); }
+    });
+  })();
+
   function brandProductsSection(b) {
+    if (b.id === 'tongye' && Array.isArray(b.posters) && b.posters.length) return tongyePostersSection(b);
     const list = b.products || [];
     if (!list.length && !b.productsFeed) return '';
     const ent = BRAND_ENTRANCES[b.id];
