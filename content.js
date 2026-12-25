@@ -461,7 +461,7 @@ window.SITE_CONTENT = {
       ]
     },
     mudidi: {
-      banner: "img/md-putuo-v2.svg", heroPos: "center 38%",
+      banner: "img/md-simingshan-v3.svg", heroPos: "center 42%",
       inlineProducts: true,
       sections: [
         { h: "浙江四季游", groupKey: "浙江地接 · 浙江四季游", sub: "“从四季到一生的陪伴”", p: [
