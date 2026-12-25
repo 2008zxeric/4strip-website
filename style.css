@@ -2304,3 +2304,61 @@ html[lang="en"] .guide-txt h3{letter-spacing:.01em}
   .ty-book:hover,.ty-book:focus-visible{transform:rotateY(-16deg) rotateX(4deg)}
   .ty-book:hover .ty-cover,.ty-book:focus-visible .ty-cover{transform:none}
 }
+
+/* ===== v9.3 杂志刊头（2026-12-25 Eric确认v2样张落地） ===== */
+.site-header{top:0;left:0;right:0;max-width:none;border-radius:0;border:0;border-bottom:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(180deg,rgba(8,30,51,.55),rgba(8,30,51,.18) 70%,transparent);
+  backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);
+  box-shadow:none;transition:background .4s,box-shadow .4s}
+.site-header::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#C0392B,var(--gold),#1C4F7C)}
+.site-header::after{display:none}
+.site-header.scrolled{top:0;background:rgba(8,30,51,.94);box-shadow:0 18px 48px rgba(8,30,51,.4)}
+.masthead{max-width:1320px;margin:0 auto;padding:20px 28px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+  max-height:120px;overflow:hidden;transition:max-height .45s cubic-bezier(.22,.8,.3,1),padding .45s,opacity .35s}
+.site-header.scrolled .masthead{max-height:0;padding-top:0;padding-bottom:0;opacity:0}
+.masthead .brand-logo{width:230px}
+.mast-issue{text-align:right;color:rgba(255,255,255,.92);display:flex;flex-direction:column;gap:5px;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.mast-issue span:first-child{font-family:Georgia,serif;font-size:12px;letter-spacing:.42em;color:var(--gold-light)}
+.mast-issue span:last-child{font-family:var(--serif);font-size:14px;letter-spacing:.34em}
+.nav-wrap{max-width:1320px;margin:0 auto;padding:0 28px;height:60px;gap:14px;border-top:1px solid rgba(255,255,255,.16)}
+.site-header.scrolled .nav-wrap{border-top-color:transparent}
+.nav{margin-left:0;margin-right:auto;gap:4px}
+.nav > .nav-item > a{font-family:var(--serif);font-size:16.5px;letter-spacing:.14em;padding:11px 17px 12px;border-radius:999px;color:rgba(255,255,255,.94);text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.nav-no{font-style:normal;font-family:Georgia,serif;font-size:10px;letter-spacing:.08em;color:var(--gold-light);vertical-align:super;margin-right:2px}
+.nav > .nav-item.active > a{color:#F6DC96}
+.nav-drop{height:44px;margin-top:-22px;background:linear-gradient(120deg,rgba(228,200,138,.34),rgba(255,255,255,.14));
+  border:1px solid rgba(228,200,138,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 16px rgba(200,164,92,.18),0 10px 26px rgba(8,30,51,.28);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lang-switch{background:rgba(8,30,51,.42);border-color:rgba(228,200,138,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.page-hero{padding-top:228px}
+.brand-crumb{top:176px}
+.hero-eyebrow{letter-spacing:.42em}
+.sec-head{border-top:2px solid var(--navy);padding-top:26px}
+.section.dark .sec-head{border-top-color:rgba(228,200,138,.7)}
+.sec-head h2{letter-spacing:.09em}
+.sec-head .en{letter-spacing:.42em}
+@media(max-width:1024px){
+  .masthead{padding:14px 18px 8px;max-height:84px}
+  .masthead .brand-logo{width:168px}
+  .mast-issue{display:none}
+  .nav-wrap{padding:0 18px;height:56px}
+  .nav{margin:0}
+  .nav > .nav-item > a{font-size:16px}
+  .page-hero{padding-top:176px}
+  .brand-crumb{top:140px}
+}
+@media(prefers-reduced-motion:reduce){.masthead,.site-header{transition:none}}
+@media(max-width:1024px){
+  .site-header{display:flex;align-items:center}
+  .masthead{flex:1;padding:12px 6px 12px 18px;max-height:none}
+  .site-header.scrolled .masthead{max-height:none;padding:12px 6px 12px 18px;opacity:1}
+  .nav-wrap{border-top:0;padding:0 14px 0 0;height:auto}
+  .page-hero{padding-top:138px}
+  .brand-crumb{top:104px}
+}
+@media(max-width:640px){
+  .masthead .brand-logo{width:128px}
+  .lang-btn{padding:6px 9px;min-width:38px}
+  .font-toggle{min-width:38px;padding:5px 7px}
+  .nav-wrap{gap:8px}
+}
