@@ -790,7 +790,7 @@
       <div class="wrap">
         ${secHead('MOMENTS', '四季风采', '一起走过的四季，是四季游最珍贵的风景', '05', 'Moments', 'The seasons we have travelled together are our most treasured scenery')}
         <div class="photo-wall home">
-          ${C.moments.photos.filter(p => p.img !== C.about.introImage && !C.cases.some(c => c.img === p.img) && !C.business.some(b => b.img === p.img)).slice(0, 4).map(p => `<figure class="photo rv flip-card" data-flip="photo" data-img="${esc(p.img)}" data-title="${esc(p.cap)}" tabindex="0" role="button" aria-label="${esc(p.cap)}"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
+          ${C.moments.photos.filter(p => p.img !== C.about.introImage && !C.cases.some(c => c.img === p.img) && !C.business.some(b => brandImg(b) === p.img || b.img === p.img)).slice(0, 4).map(p => `<figure class="photo rv flip-card" data-flip="photo" data-img="${esc(p.img)}" data-title="${esc(p.cap)}" tabindex="0" role="button" aria-label="${esc(p.cap)}"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
         </div>
         <div class="more-row"><a class="link-more" href="#news?cat=time">${T('四季时光', 'Good Times')} →</a><a class="link-more" href="#news?cat=charity">${T('四季公益', 'Public Welfare')} →</a></div>
         ${platformTeaser()}
