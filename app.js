@@ -1336,7 +1336,7 @@
       ? `<span class="poster-price">¥${Number(p.price).toLocaleString('zh-CN')}<i>${T(' 起/人', ' / person')}</i></span>`
       : `<span class="poster-price is-ask">${T('价格详询', 'Ask for price')}</span>`;
     return `<article class="poster-card rv${folded ? ' is-folded is-hidden-fold' : ''}" data-poster-sec="${secKey}" data-poster-idx="${idx}" tabindex="0" role="button"
-        aria-label="${esc(p.title)}${p.qrBox ? '，' + T('点开放大二维码扫码', 'tap to zoom the QR code') : '，' + T('点开看全图', 'tap to view full poster')}">
+        aria-label="${esc(p.title)}，${p.qrBox ? T('点图片看全图，点文字区放大二维码扫码', 'tap image for full poster, tap text to zoom QR code') : T('点开看全图', 'tap to view full poster')}">
       <div class="poster-img"><img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">
         ${p.qrBox ? `<span class="poster-badge is-qr">${T('扫码报名', 'Scan to book')}</span>` : ''}
         ${secKey !== 'featured' && p.featured ? `<span class="poster-badge is-feat">${T('本季首推', 'Season pick')}</span>` : ''}
@@ -1344,7 +1344,8 @@
       <div class="poster-body">
         <h3>${esc(p.title)}</h3>
         ${meta ? `<p class="poster-meta">${esc(meta)}</p>` : ''}
-        <div class="poster-foot">${price}<span class="poster-open">${p.qrBox ? T('放大二维码', 'Zoom QR') : T('看全图', 'Full poster')} <i aria-hidden="true">⤢</i></span></div>
+        <div class="poster-foot">${price}<span class="poster-open">${p.qrBox ? T('点文字扫码', 'Tap text to scan') : T('看全图', 'Full poster')} <i aria-hidden="true">⤢</i></span></div>
+        <p class="poster-hint">${p.qrBox ? T('点图看全图 · 点文字扫码咨询', 'Tap image: full poster · Tap text: scan to enquire') : T('点图看全图 · 可缩放', 'Tap image: full poster · pinch to zoom')}</p>
       </div>
     </article>`;
   }
@@ -1421,6 +1422,14 @@
       });
       box.addEventListener('click', (e) => {
         if (e.target === box || e.target.classList.contains('pb-fig') || e.target.tagName === 'FIGCAPTION') close();
+        // 再点图片返回（回弹关闭）；全图未放大时延迟判定，避免与双击缩放冲突
+        if (e.target.tagName === 'IMG' && e.target.closest('.pb-stage')) {
+          if (mode === 'qr') close();
+          else if (zoom.scale <= 1.05) {
+            clearTimeout(box._tapTimer);
+            box._tapTimer = setTimeout(close, 280);
+          }
+        }
       });
       let sx = 0, sy = 0;
       box.addEventListener('touchstart', (e) => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
@@ -1455,6 +1464,7 @@
         zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.18 : 1 / 1.18);
       }, { passive: false });
       box.addEventListener('dblclick', (e) => {
+        clearTimeout(box._tapTimer);
         if (mode !== 'full') return;
         if (zoom.scale > 1.05) { zoom = { scale: 1, x: 0, y: 0 }; applyZoom(); }
         else zoomAt(e.clientX, e.clientY, 2.6);
@@ -1519,7 +1529,7 @@
         };
         img.onload = place;
         place();
-        cap.textContent = T('扫码报名 · ', 'Scan to book · ') + p.title + (meta ? ' · ' + meta : '');
+        cap.textContent = T('扫码报名 · ', 'Scan to book · ') + p.title + (meta ? ' · ' + meta : '') + T(' · 再点返回 · 左上可切全图', ' · Tap again to return');
         toggle.textContent = T('看全图', 'Full poster');
         toggle.hidden = false;
       } else {
@@ -1528,14 +1538,14 @@
         stage.style.width = ''; stage.style.height = '';
         zoom = { scale: 1, x: 0, y: 0 };
         img.style.width = ''; img.style.height = ''; img.style.maxWidth = ''; img.style.maxHeight = ''; img.style.transform = '';
-        cap.textContent = p.title + (meta ? ' · ' + meta : '');
+        cap.textContent = p.title + (meta ? ' · ' + meta : '') + (p.qrBox ? '' : T(' · 本海报无二维码', ' · No QR on this poster')) + T(' · 再点图片返回 · 双击/捏合缩放', ' · Tap image to return · Double-tap/pinch to zoom');
         toggle.textContent = T('放大二维码', 'Zoom QR code');
         toggle.hidden = !p.qrBox;
       }
     };
     const step = (d) => { if (!list.length) return; at = (at + d + list.length) % list.length; mode = list[at].qrBox ? 'qr' : 'full'; show(); };
     const close = () => { if (!box) return; box.classList.remove('open'); document.documentElement.style.overflow = ''; };
-    const openFrom = (card) => {
+    const openFrom = (card, wantMode) => {
       const b = C.business.find(x => x.id === 'tongye');
       const all = ((b && b.posters) || []).filter(p => p && p.img && p.title);
       const secKey = card.getAttribute('data-poster-sec');
@@ -1543,7 +1553,8 @@
         ? all.filter(p => p.featured).sort(posterSort('fsort'))
         : all.filter(p => p.section === secKey).sort(posterSort('sort'));
       at = Math.min(Number(card.getAttribute('data-poster-idx')) || 0, Math.max(0, list.length - 1));
-      mode = list[at] && list[at].qrBox ? 'qr' : 'full';
+      // 点图片区→全图；点文字区→有码放大二维码，无码同全图（Eric 定版交互）
+      mode = wantMode === 'qr' && list[at] && list[at].qrBox ? 'qr' : 'full';
       ensure(); show();
       box.classList.add('open');
       document.documentElement.style.overflow = 'hidden';
@@ -1567,7 +1578,7 @@
         return;
       }
       const card = e.target.closest && e.target.closest('.poster-card');
-      if (card) openFrom(card);
+      if (card) openFrom(card, e.target.closest('.poster-body') ? 'qr' : 'full');
     });
     document.addEventListener('keydown', (e) => {
       if (box && box.classList.contains('open')) {
