@@ -17,7 +17,7 @@ MAIN = ['index.html', 'content.js', 'app.js', 'style.css', 'sw.js',
         'img/qinzi-prod-shimo-v1.webp', 'img/qinzi-prod-beijing-v1.webp', 'img/qinzi-prod-changbaishan-v1.webp',
         'img/touyun-banner-v1.webp', 'img/touyun-shuangshidong-v1.webp', 'img/touyun-kuwanmijing-v1.webp', 'img/touyun-jinuoshan-v1.webp',
         'img/touyun-shuangshi-1.svg', 'img/touyun-shuangshi-2.svg', 'img/touyun-shuangshi-3.svg', 'img/touyun-shuangshi-4.svg', 'img/touyun-shuangshi-5.svg', 'img/touyun-shuangshi-6.svg', 'img/touyun-jinuoshan-long.svg', 'img/touyun-jinuoshan-long-v2.svg',
-        'img/mapping.json', 'invest/index.html']
+        'img/mapping.json', 'img/zj-line-ningbo-xikou-v1.webp', 'img/zj-line-ningbo-zhoushan-v1.webp', 'img/zj-line-xikou-zhoushan-v1.webp', 'img/zj-line-3day-v1.webp', 'invest/index.html']
 STAMP = str(os.getpid())
 
 def fetch(rel, cache_bust=False):
