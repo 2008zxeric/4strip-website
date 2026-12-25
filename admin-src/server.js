@@ -1,0 +1,628 @@
+#!/usr/bin/env node
+/* ============================================================
+ * 四季游官网内容后台 · admin.4strip.com
+ * 零依赖 Node（>=18），单文件服务：
+ *   node server.js passwd   # 交互设置管理员口令（只存 scrypt 哈希）
+ *   node server.js init     # 从 content.js 生成 data/content.json
+ *   node server.js          # 启动（默认 127.0.0.1:8787）
+ * 环境变量：PORT / HOST / SITE_DIR（静态站 public 目录）/ PREVIEW_URL
+ * 说明：本文件不包含任何口令或密钥；首次启动自动生成 data/secret。
+ * ============================================================ */
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const vm = require('vm');
+
+const ROOT = __dirname;
+const DATA = path.join(ROOT, 'data');
+const BACKUPS = path.join(DATA, 'backups');
+const SITE_DIR = process.env.SITE_DIR || path.resolve(ROOT, '..', 'site', 'public');
+const PORT = Number(process.env.PORT || 8787);
+const HOST = process.env.HOST || '127.0.0.1';
+const PREVIEW_URL = process.env.PREVIEW_URL || 'http://127.0.0.1:8123/';
+const AUTH_FILE = path.join(DATA, 'auth.json');
+const USERS_FILE = path.join(DATA, 'users.json');
+/* 初始账号种子：仅 scrypt 哈希（无明文）。首次启动写入 data/users.json，之后以该文件为准，改密/调范围都存那里。 */
+const SEED_USERS = {"001":{"salt":"c7396f1f48af2970236976979e00f0e6","hash":"eed9b7e8eb44344ed91ea3ce81a54ce0fedb0e2f426239e7b1b1bd9a618868f3caafe71fec3373527494aeb6c37d99bfdfca89c8694033312294c29f7e0f2b48","scopes":["tongye"],"mustChange":true,"disabled":false,"ver":1},"002":{"salt":"40157edc4759f9d47cd4fe5ad24be3c5","hash":"312ab1e04f72d121f6fa0417174978b39bf8ae82a334b85ab17cd4f1e2e726240a6a3b4eb4a3b0c7e440c84096bfd78b536fc8129bb57ed8f88be7d4401c807e","scopes":["qinzi"],"mustChange":true,"disabled":false,"ver":1},"003":{"salt":"584b11549fcc7cba85e230279b861440","hash":"633e4ffa39bb2f05c45729fa94f966248c050d04c6f331d3fd0b8a9a5a7d4ce384fd5b1cfb469d64b2941864b342c68e6411649b0df9d4a346b585b2b166140b","scopes":["mudidi"],"mustChange":true,"disabled":false,"ver":1},"004":{"salt":"309dbf48a01f00e409471dd234e29ed6","hash":"a49bff00441c7f63b2d02f16a8b49ca37764ac4a848347ae798c22217568d39c20a1985e2bc29b697ef9f1a7ddfa2dd620709b6556e6be8b891529daa53f78fc","scopes":["qinnian"],"mustChange":true,"disabled":false,"ver":1},"005":{"salt":"0b4e3f51d8f12022cdae888aed0b49a2","hash":"2c8639008e4705d313e9bf534b64c27b70f0149b954b59f06d95c830f7f08ee78ad9d618594c270301f823784a00e9485412fae05d1e468efcb9a2215534b7d3","scopes":["leling"],"mustChange":true,"disabled":false,"ver":1},"006":{"salt":"b46b2bcd47ca7bd6c5abcfba249c2a54","hash":"1e16427edac403bfef92c834bf5dddcf6c9e0c20bf4bdbbc28a2167314ac7d6431ec6bab0950c1d0e03550e4e9e0d94b97bf0caafc64f048592863fc21946f85","scopes":["museum"],"mustChange":true,"disabled":false,"ver":1},"007":{"salt":"8b93d6401e296f431320a580a74df50b","hash":"68b68db7ba8b4c2e537856c86a5390366789805dc00d0a8859eab80d67b12e6360e740cb6e6bcdbf615eab74dc4c95b5dcd18226dd93243451457247c0f9f0b3","scopes":["touyun"],"mustChange":true,"disabled":false,"ver":1},"008":{"salt":"f27b826b4b5b040112f95c25c10703ea","hash":"f2404541bb5f0b3eab3b1c52c606e611688290f34d7a13cb2c06a275989bab0fe02baaba3db249efd3c70002f550ccdeafcdd329cdcdadf136700e1a0d7849b9","scopes":["tgo"],"mustChange":true,"disabled":false,"ver":1},"009":{"salt":"0285b26b7cd8d38cc834ab3ce50b7a20","hash":"9287acda9ef18fd74b719723f8666580ef714be78eac5de487d88d0990018badaf6120db54e86720ba63ced714923d6b5819b50adfe47ebbaa35d0572a51f491","scopes":[],"mustChange":true,"disabled":false,"ver":1},"010":{"salt":"c450b0b6c5c26e9c207240a77a4d993c","hash":"f9da47dd1041d8775728d18c4c8c0d5a940450f8fb11fb27fb714b26d8cbd09888f241e326600f425acb76921f0c6abeb82794b1e1b898746b7db638df704090","scopes":[],"mustChange":true,"disabled":false,"ver":1},"01A":{"salt":"9af1925886823c2924d4ccf7d5a2da2c","hash":"337c027cb3a5cf3b1dd7848c2d14ea4c0cebf326f9c80b49c85257b7976b776feaa7ae28c89bfdefe48847c21d93263007e71d97c0080b2faa5fd0bd2a396b82","scopes":["tongye:xinan"],"mustChange":true,"disabled":false,"ver":1},"01B":{"salt":"4c7affc292aa2f2752363a816e4ddff3","hash":"068918d782bd712577dc808a0abcced0494f768eb3400b686f643cb8a96acd61e956dd663ae8fb74610aecc7f9353cba3637298fa7fd27ce9c3519d125d3ea4c","scopes":["tongye:chuanyu"],"mustChange":true,"disabled":false,"ver":1},"01C":{"salt":"561ae627c479c08c36d201e5f37b751a","hash":"c5cc0d2853a1f3501925332657a94185ff26de1f84706d061c26ef8e7d2cb69706c1b6f356a8e004cceac445a9d5b965abe208e9436c56ba632b2412e3d287b3","scopes":["tongye:beifang"],"mustChange":true,"disabled":false,"ver":1},"01D":{"salt":"6c71a1f29998c39d20f807104f9f3226","hash":"c6421b95209bc34ea18dca3ac0d269475ce3994dd67841122deee1874eb1cae30e94658446580d6ce7ac4fc8ee5346a0dac6cea153146aa63446077d0a17ad49","scopes":["tongye:huanan"],"mustChange":true,"disabled":false,"ver":1},"01E":{"salt":"6ee6126f0daed3e78e43b680da2fa102","hash":"dbfb48f063bf18c5a531f48ef75f723261e95949d9bb2402bb839e5fa50a36e4f65729a9f966f72d18eccadb16c62ccc3aa13b2c70df74f86433ea6deed3d21f","scopes":["tongye:qinglv"],"mustChange":true,"disabled":false,"ver":1},"01F":{"salt":"f09bae04e0b5080eaefcb9db3b0cfb30","hash":"cbbcecc0f764b11a6fb3b2269718824a256873b407d044a8779c83fcaf7b87ee526f17df2c707c9d184e453661d87bc3fc5b4f85bd3c745c41a5645b499a4a2a","scopes":["tongye:qita"],"mustChange":true,"disabled":false,"ver":1},"eric":{"salt":"f3557d0fa8ca41f4796ba065a4fe88a8","hash":"7b3b1a05c6095a395fab4d6257e626c9c895b0e90a2a300856475fda3139493d67887c9c952282d8b04966659cdaf23f3061cce94eedcd8573b2d887faaedd72","scopes":["*"],"mustChange":false,"disabled":false,"ver":1}};
+const BRANDS=['tongye','mudidi','qinzi','qinnian','leling','museum','touyun','tgo'];
+const SECTIONS=['xinan','chuanyu','beifang','huanan','qinglv','qita'];
+function loadUsers(){ if(!fs.existsSync(USERS_FILE)){ fs.writeFileSync(USERS_FILE,JSON.stringify(SEED_USERS,null,2),{mode:0o600}); } try{return JSON.parse(fs.readFileSync(USERS_FILE,'utf8'));}catch(_){return JSON.parse(JSON.stringify(SEED_USERS));} }
+function saveUsers(u){ const t=USERS_FILE+'.tmp-'+Date.now(); fs.writeFileSync(t,JSON.stringify(u,null,2),{mode:0o600}); fs.renameSync(t,USERS_FILE); }
+const isAdmin=u=>!!u&&u.scopes.includes('*');
+function validScopes(sc){ return Array.isArray(sc)&&sc.every(x=>x==='*'||BRANDS.includes(x)||(x.startsWith('tongye:')&&SECTIONS.includes(x.slice(7)))); }
+const SECRET_FILE = path.join(DATA, 'secret');
+const CONTENT_FILE = path.join(DATA, 'content.json');
+const META_FILE = path.join(DATA, 'content-meta.json');
+const BACKUP_KEEP = 60;
+const COOKIE = 's4adm';
+const MAX_BODY = 30 * 1024 * 1024;
+
+fs.mkdirSync(BACKUPS, { recursive: true });
+
+/* ---------- 工具 ---------- */
+const json = (res, code, obj, extra = {}) => {
+  const body = JSON.stringify(obj);
+  res.writeHead(code, Object.assign({
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff'
+  }, extra));
+  res.end(body);
+};
+const readBody = (req) => new Promise((resolve, reject) => {
+  let size = 0; const chunks = [];
+  req.on('data', c => {
+    size += c.length;
+    if (size > MAX_BODY) { reject(new Error('too_large')); req.destroy(); return; }
+    chunks.push(c);
+  });
+  req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+  req.on('error', reject);
+});
+const getSecret = () => {
+  if (!fs.existsSync(SECRET_FILE)) {
+    fs.writeFileSync(SECRET_FILE, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
+  }
+  return fs.readFileSync(SECRET_FILE, 'utf8').trim();
+};
+const sign = (payload) => crypto.createHmac('sha256', getSecret()).update(payload).digest('base64url');
+const makeCookie = (username, ver) => {
+  const payload = Buffer.from(JSON.stringify({ u: username, ver: ver||1, exp: Date.now() + 12 * 3600 * 1000 })).toString('base64url');
+  return `${COOKIE}=${payload}.${sign(payload)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200` + (process.env.COOKIE_SECURE ? '; Secure' : '');
+};
+const parseCookies = (req) => Object.fromEntries((req.headers.cookie || '').split(';').map(s => s.trim().split('=')).filter(p => p.length === 2));
+function sessionUser(req) {
+  const c = parseCookies(req)[COOKIE];
+  if (!c) return null;
+  const [payload, sig] = c.split('.');
+  if (!payload || !sig) return null;
+  const want = sign(payload);
+  if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
+  try {
+    const { u, ver, exp } = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (Date.now() >= exp) return null;
+    const users = loadUsers(); const rec = users[u];
+    if (!rec || rec.disabled || (rec.ver||1) !== (ver||1)) return null;
+    return { username: u, scopes: rec.scopes||[], mustChange: !!rec.mustChange, admin: isAdmin(rec) };
+  } catch (_) { return null; }
+}
+const isAuthed = (req) => !!sessionUser(req);
+
+/* ---------- 口令 ---------- */
+const hashPass = (pw, salt) => crypto.scryptSync(String(pw), salt, 64).toString('hex');
+const verifyPass = (pw) => {
+  if (!fs.existsSync(AUTH_FILE)) return false;
+  const { salt, hash } = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf8'));
+  const got = hashPass(pw, salt);
+  return got.length === hash.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(hash));
+};
+
+function verifyUserPass(rec, pw){ if(!rec) return false; const got=hashPass(pw,rec.salt); return got.length===rec.hash.length&&crypto.timingSafeEqual(Buffer.from(got),Buffer.from(rec.hash)); }
+/* 海报上限（Eric 20261225）：每个板块（品牌×分区，含本季首推精选位）最多 20 张；
+ * 满 20 后新增必须先删除旧海报或编辑现有海报更换，避免越积越多占空间、拖慢打开速度。
+ * 服务端强制校验：超限整次保存拒绝（400 poster_limit_exceeded），不落库。 */
+const POSTER_LIMIT = 20;
+function posterLimitError(content, user){
+  const biz = (content && content.business) || [];
+  // 相关范围：管理员查全部；全品牌账号查该品牌全部分区；分区账号查本区 + 本季首推（其海报可进首推）
+  const checks = []; // [brand, sectionKey|'featured'|null=全部分区]
+  if (user.admin) biz.forEach(b=>checks.push([b.id,null]));
+  else for (const scope of user.scopes||[]) {
+    const [brand, section] = scope.split(':');
+    if (section) { checks.push([brand,section]); checks.push([brand,'featured']); }
+    else checks.push([brand,null]);
+  }
+  for (const [brandId, only] of checks) {
+    const b = biz.find(x=>x.id===brandId);
+    if (!b || !Array.isArray(b.posters)) continue;
+    const counts = {};
+    for (const p of b.posters) {
+      if (!p) continue;
+      const sec = String(p.section||'qita');
+      counts[sec] = (counts[sec]||0)+1;
+      if (p.featured) counts.featured = (counts.featured||0)+1;
+    }
+    for (const [sec,count] of Object.entries(counts)) {
+      if (only && sec!==only) continue;
+      if (count > POSTER_LIMIT) return { brand: brandId, section: sec, count, limit: POSTER_LIMIT };
+    }
+  }
+  return null;
+}
+/* 局部合并：普通账号只允许改自己范围内的海报/负责人码，其余一律以线上现值为准（伪造字段被丢弃） */
+function mergeScopedSave(current, submitted, user){
+  const out = JSON.parse(JSON.stringify(current));
+  const subBiz = (submitted && submitted.business) || [];
+  for (const scope of user.scopes) {
+    const [brand, section] = scope.split(':');
+    const dst = (out.business||[]).find(b=>b.id===brand);
+    const src = subBiz.find(b=>b.id===brand);
+    if (!dst || !src) continue;
+    if (!section) {
+      if (Array.isArray(src.posters)) dst.posters = src.posters;
+      if (src.sectionOwners && typeof src.sectionOwners==='object') dst.sectionOwners = src.sectionOwners;
+    } else {
+      const keep = (dst.posters||[]).filter(x=>x.section!==section);
+      const mine = (Array.isArray(src.posters)?src.posters:[]).filter(x=>x.section===section);
+      dst.posters = keep.concat(mine);
+      if (src.sectionOwners && src.sectionOwners[section]) { dst.sectionOwners = dst.sectionOwners||{}; dst.sectionOwners[section]=src.sectionOwners[section]; }
+    }
+  }
+  return out;
+}
+/* ---------- 内容 ---------- */
+function contentFromJs() {
+  const js = fs.readFileSync(path.join(SITE_DIR, 'content.js'), 'utf8');
+  const sb = { window: {} };
+  vm.runInNewContext(js, sb, { timeout: 2000 });
+  if (!sb.window.SITE_CONTENT) throw new Error('content.js 里没有 window.SITE_CONTENT');
+  return sb.window.SITE_CONTENT;
+}
+/* 内容合并（20261225 修复后台旧图/保存回滚）：
+ * 前台 content.js（GitHub/autosync 更新）永远是底；data/content.json 只是后台快照。
+ * 快照带 content-meta.json 记录保存时的 content.js 哈希：
+ * - 哈希一致：快照即当前版（含管理员整站编辑），直接用；
+ * - 哈希不一致/无 meta（旧快照）：以新 content.js 为底 rebase，仅叠加后台真正管理的数据
+ *   （海报 overlay：后台上传/改过的海报 + 删除墓碑；负责人企微卡非空项），旧快照先备份。
+ * 这样后台打开永远显示前台新图，保存也不会把旧快照顶层键覆盖回前台。 */
+const cloneJson = (o) => JSON.parse(JSON.stringify(o));
+function contentJsHash() {
+  try { return crypto.createHash('sha256').update(fs.readFileSync(path.join(SITE_DIR, 'content.js'))).digest('hex'); }
+  catch (_) { return null; }
+}
+function readMeta() { try { return JSON.parse(fs.readFileSync(META_FILE, 'utf8')); } catch (_) { return null; } }
+function writeMeta(meta) { writeJsonAtomic(META_FILE, meta); }
+const posterKey = (x) => [x && x.img || '', x && x.title || '', x && x.section || ''].join('|');
+const isAdminPoster = (x) => !!(x && typeof x.img === 'string' && x.img.startsWith('img/uploads/'));
+function overlayAdminData(base, overlay, meta) {
+  const out = cloneJson(base);
+  const ovBiz = (overlay && overlay.business) || [];
+  const saved = (meta && meta.posterOverlay) || {};
+  for (const dst of out.business || []) {
+    const src = ovBiz.find(b => b.id === dst.id);
+    const sv = saved[dst.id] || {};
+    let posters = Array.isArray(dst.posters) ? dst.posters.slice() : [];
+    if (Array.isArray(sv.deletedKeys) && sv.deletedKeys.length) {
+      const del = new Set(sv.deletedKeys);
+      posters = posters.filter(x => !del.has(posterKey(x)));
+    }
+    const overrides = Array.isArray(sv.posters) ? sv.posters
+      : (src && Array.isArray(src.posters) ? src.posters.filter(isAdminPoster) : []);
+    for (const op of overrides) {
+      const i = posters.findIndex(x => x.img && op.img && x.img === op.img);
+      if (i >= 0) posters[i] = cloneJson(op); else posters.push(cloneJson(op));
+    }
+    if (posters.length || Array.isArray(dst.posters)) dst.posters = posters;
+    if (src && src.sectionOwners && typeof src.sectionOwners === 'object') {
+      dst.sectionOwners = dst.sectionOwners || {};
+      for (const [sec, owner] of Object.entries(src.sectionOwners)) {
+        if (owner && ((owner.name || '').trim() || (owner.qr || '').trim())) dst.sectionOwners[sec] = cloneJson(owner);
+      }
+    }
+  }
+  return out;
+}
+function computePosterOverlay(content, base) {
+  const out = {};
+  for (const b of (content && content.business) || []) {
+    const bb = ((base && base.business) || []).find(x => x.id === b.id);
+    if (!bb) continue;
+    const basePosters = Array.isArray(bb.posters) ? bb.posters : [];
+    const posters = Array.isArray(b.posters) ? b.posters : [];
+    const overrides = posters.filter(x => {
+      const orig = basePosters.find(y => y.img && x.img && y.img === x.img);
+      return !orig || JSON.stringify(orig) !== JSON.stringify(x);
+    });
+    const submittedImgs = new Set(posters.map(x => x.img));
+    const deletedKeys = basePosters.filter(x => !submittedImgs.has(x.img)).map(posterKey);
+    if (overrides.length || deletedKeys.length) out[b.id] = { posters: cloneJson(overrides), deletedKeys };
+  }
+  return out;
+}
+/* 过期会话保存时：把当前 content.js 新增海报并回，避免员工/管理员旧页面删掉新海报 */
+function unionBasePosters(content, base) {
+  const out = cloneJson(content);
+  for (const dst of out.business || []) {
+    const bb = ((base && base.business) || []).find(x => x.id === dst.id);
+    if (!bb || !Array.isArray(bb.posters)) continue;
+    const have = new Set((dst.posters || []).map(posterKey));
+    dst.posters = (dst.posters || []).concat(bb.posters.filter(x => !have.has(posterKey(x))).map(cloneJson));
+  }
+  return out;
+}
+function loadContent() {
+  let base = null;
+  try { base = contentFromJs(); } catch (_) {}
+  if (!fs.existsSync(CONTENT_FILE)) return base || (() => { throw new Error('content.js 读取失败且无后台快照'); })();
+  let snapshot;
+  try { snapshot = JSON.parse(fs.readFileSync(CONTENT_FILE, 'utf8')); } catch (_) { snapshot = null; }
+  if (!base) return snapshot;
+  if (!snapshot || !snapshot.brand) return base;
+  const hash = contentJsHash();
+  const meta = readMeta();
+  if (meta && hash && meta.baseHash === hash) return snapshot;
+  const merged = overlayAdminData(base, snapshot, meta);
+  try { backup('pre-rebase'); } catch (_) {}
+  writeJsonAtomic(CONTENT_FILE, merged);
+  writeMeta({ baseHash: hash, rebasedAt: new Date().toISOString(), posterOverlay: (meta && meta.posterOverlay) || computePosterOverlay(merged, base) });
+  // 前台 content.json 若曾被后台整站发布覆盖，同步回写 rebase 版；仍是 {} 占位则不动
+  try {
+    const front = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'content.json'), 'utf8'));
+    if (front && front.brand) writeJsonAtomic(path.join(SITE_DIR, 'content.json'), merged);
+  } catch (_) {}
+  audit(`content rebase baseHash=${String(hash).slice(0, 12)}`);
+  return merged;
+}
+function writeJsonAtomic(file, obj) {
+  const tmp = file + '.tmp-' + Date.now();
+  fs.writeFileSync(tmp, typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2), 'utf8');
+  fs.renameSync(tmp, file);
+}
+function backup(tag) {
+  const name = `content-${new Date().toISOString().replace(/[:.]/g, '-')}-${tag}.json`;
+  if (!fs.existsSync(CONTENT_FILE)) return name;
+  fs.writeFileSync(path.join(BACKUPS, name), fs.readFileSync(CONTENT_FILE));
+  const files = fs.readdirSync(BACKUPS).filter(f => f.endsWith('.json')).sort();
+  while (files.length > BACKUP_KEEP) fs.unlinkSync(path.join(BACKUPS, files.shift()));
+  return name;
+}
+function audit(line) {
+  fs.appendFileSync(path.join(DATA, 'audit.log'), `${new Date().toISOString()} ${line}\n`);
+}
+function saveContent(obj) {
+  backup('auto');
+  writeJsonAtomic(CONTENT_FILE, obj);
+  // 发布到静态站：前台 app.js 启动时 fetch('content.json') 覆盖内置 content.js
+  writeJsonAtomic(path.join(SITE_DIR, 'content.json'), obj);
+  let posterOverlay = {};
+  try { posterOverlay = computePosterOverlay(obj, contentFromJs()); } catch (_) {}
+  writeMeta({ baseHash: contentJsHash(), savedAt: new Date().toISOString(), posterOverlay });
+  audit(`save keys=${Object.keys(obj).length} bytes=${JSON.stringify(obj).length}`);
+}
+
+/* ---------- 微信小程序公开入口（URL Link + 小程序码） ----------
+ * 凭证只从服务器读取（不要写入仓库）：
+ *   data/wx.json  {"appId":"wx...","appSecret":"..."}  或  {"apps":{"wx...":"secret"}}
+ *   或环境变量 WX_APPID / WX_APPSECRET
+ * URL Link 每次点击实时生成（微信规则：单链接仅限 1 个用户、最长 30 天），所以不落库。
+ * ---------- */
+const WX_FILE = path.join(DATA, 'wx.json');
+const WX_CACHE = path.join(DATA, 'wx-cache');
+const WX_TOKENS = new Map();
+const WX_RATE = new Map();
+
+function wxSecrets() {
+  const out = {};
+  if (process.env.WX_APPID && process.env.WX_APPSECRET) out[process.env.WX_APPID] = process.env.WX_APPSECRET;
+  try {
+    const j = JSON.parse(fs.readFileSync(WX_FILE, 'utf8'));
+    if (j && j.apps) Object.assign(out, j.apps);
+    if (j && j.appId && j.appSecret) out[j.appId] = j.appSecret;
+  } catch (_) {}
+  return out;
+}
+function wxCors(req, res) {
+  const o = req.headers.origin || '';
+  if (/^(https:\/\/(new|admin|www)\.4strip\.com|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/.test(o)) {
+    res.setHeader('Access-Control-Allow-Origin', o);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Max-Age', '600');
+  }
+}
+function wxRateOk(ip, kind, max) {
+  const k = ip + '|' + kind, now = Date.now(), win = 10 * 60 * 1000;
+  const arr = (WX_RATE.get(k) || []).filter(t => now - t < win);
+  if (arr.length >= max) { WX_RATE.set(k, arr); return false; }
+  arr.push(now); WX_RATE.set(k, arr); return true;
+}
+function wxProduct(brandId, idx) {
+  const pick = (cc) => {
+    const b = cc && (cc.business || []).find(x => x.id === brandId);
+    const t = b && (b.products || [])[Number(idx)];
+    return b && t ? { b, t } : null;
+  };
+  let r = null;
+  try { r = pick(loadContent()); } catch (_) {}
+  if (!r) { try { r = pick(contentFromJs()); } catch (_) {} }
+  if (!r) return null;
+  const appId = (r.b.weapp && r.b.weapp.appId) || '';
+  const weappPath = String(r.t.weappPath || '').trim();
+  if (!appId || !weappPath || /REPLACE_WITH/i.test(weappPath)) return null;
+  const clean = weappPath.replace(/^\/+/, '');
+  if (!/^pages\/[A-Za-z0-9_\-\/]+/.test(clean)) return null;
+  const parts = clean.split('?');
+  return { appId, page: '/' + parts[0], query: parts.slice(1).join('?') };
+}
+async function wxGetToken(appId) {
+  const secret = wxSecrets()[appId];
+  if (!secret) throw new Error('wx_not_configured');
+  const c = WX_TOKENS.get(appId);
+  if (c && c.exp > Date.now() + 5 * 60000) return c.token;
+  const r = await fetch('https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=' + encodeURIComponent(appId) + '&secret=' + encodeURIComponent(secret), { signal: AbortSignal.timeout(15000) });
+  const j = await r.json();
+  if (!j.access_token) throw new Error('wx_token_' + (j.errcode || 'fail') + (j.errmsg ? ':' + j.errmsg : ''));
+  WX_TOKENS.set(appId, { token: j.access_token, exp: Date.now() + (j.expires_in || 7200) * 1000 });
+  return j.access_token;
+}
+async function wxUrlLink(appId, page, query) {
+  const token = await wxGetToken(appId);
+  const body = { path: page, query: query || '', is_expire: true, expire_type: 0, expire_time: Math.floor(Date.now() / 1000) + 29 * 86400, env_version: 'release' };
+  const r = await fetch('https://api.weixin.qq.com/wxa/generate_urllink?access_token=' + encodeURIComponent(token), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
+  const j = await r.json();
+  if (!j.url_link) throw new Error('wx_urllink_' + (j.errcode || 'fail') + (j.errmsg ? ':' + j.errmsg : ''));
+  return j.url_link;
+}
+async function wxQr(appId, page, query) {
+  const token = await wxGetToken(appId);
+  const full = page + (query ? '?' + query : '');
+  const key = crypto.createHash('sha1').update(appId + '|' + full).digest('hex').slice(0, 16);
+  fs.mkdirSync(WX_CACHE, { recursive: true });
+  const file = path.join(WX_CACHE, 'qr-' + key + '.png');
+  if (fs.existsSync(file)) return fs.readFileSync(file);
+  const r = await fetch('https://api.weixin.qq.com/wxa/getwxacode?access_token=' + encodeURIComponent(token), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: full, width: 430, check_path: true, env_version: 'release' }), signal: AbortSignal.timeout(15000) });
+  const ct = r.headers.get('content-type') || '';
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (!ct.includes('image') || !buf.length) {
+    let msg = 'wx_qr_fail';
+    try { const j = JSON.parse(buf.toString('utf8')); msg = 'wx_qr_' + j.errcode + ':' + j.errmsg; } catch (_) {}
+    throw new Error(msg);
+  }
+  const tmp = file + '.tmp-' + Date.now();
+  fs.writeFileSync(tmp, buf); fs.renameSync(tmp, file);
+  return buf;
+}
+
+/* ---------- 登录限流 ---------- */
+const fails = new Map();
+const LOCK_MS = 15 * 60 * 1000, MAX_FAIL = 5;
+
+/* ---------- 静态文件 ---------- */
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.ico': 'image/x-icon' };
+function serveFile(res, file, cache = 'no-store') {
+  fs.readFile(file, (err, buf) => {
+    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('not found'); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
+    res.end(buf);
+  });
+}
+const safeJoin = (base, rel) => {
+  const p = path.resolve(base, '.' + path.sep + String(rel).replace(/^\/+/, ''));
+  return p.startsWith(path.resolve(base) + path.sep) ? p : null;
+};
+
+/* ---------- 路由 ---------- */
+const server = http.createServer(async (req, res) => {
+  const u = new URL(req.url, 'http://localhost');
+  const p = u.pathname;
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+
+  try {
+    /* --- 微信小程序公开入口（无需登录，限流 + 仅允许已发布产品） --- */
+    if (p.startsWith('/api/wx/')) wxCors(req, res);
+    if (req.method === 'OPTIONS' && p.startsWith('/api/wx/')) { res.writeHead(204); return res.end(); }
+    if (p === '/api/wx/urllink' && req.method === 'POST') {
+      if (!wxRateOk(ip, 'link', 40)) return json(res, 429, { ok: false, error: 'too_many' });
+      let body = {};
+      try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { ok: false, error: 'bad_json' }); }
+      const it = wxProduct(String(body.brand || ''), body.idx);
+      if (!it) return json(res, 404, { ok: false, error: 'product_not_ready' });
+      try {
+        const url = await wxUrlLink(it.appId, it.page, it.query);
+        audit(`wx urllink ${it.appId} ${it.page} ${ip}`);
+        return json(res, 200, { ok: true, url });
+      } catch (e) {
+        console.error('[wx urllink]', e && e.message);
+        return json(res, 502, { ok: false, error: String((e && e.message) || 'wx_fail').slice(0, 160) });
+      }
+    }
+    if (p === '/api/wx/qrcode' && req.method === 'GET') {
+      if (!wxRateOk(ip, 'qr', 80)) { res.writeHead(429, { 'Content-Type': 'text/plain' }); return res.end('too many'); }
+      const it = wxProduct(u.searchParams.get('brand') || '', u.searchParams.get('idx'));
+      if (!it) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not ready'); }
+      try {
+        const buf = await wxQr(it.appId, it.page, it.query);
+        res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' });
+        return res.end(buf);
+      } catch (e) {
+        console.error('[wx qr]', e && e.message);
+        res.writeHead(502, { 'Content-Type': 'text/plain' }); return res.end(String((e && e.message) || 'wx_fail').slice(0, 160));
+      }
+    }
+    /* --- API --- */
+    if (p === '/api/health') return json(res, 200, { ok: true, siteDir: SITE_DIR, hasPass: fs.existsSync(AUTH_FILE), preview: PREVIEW_URL });
+
+    if (p === '/api/login' && req.method === 'POST') {
+      const f = fails.get(ip);
+      if (f && f.until && Date.now() < f.until) return json(res, 429, { error: 'locked', retryIn: Math.ceil((f.until - Date.now()) / 1000) });
+      let body = {};
+      try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
+      const username = String(body.username || 'eric').trim();
+      const users = loadUsers(); const rec = users[username];
+      const okUser = rec && !rec.disabled && verifyUserPass(rec, body.password || '');
+      const okLegacy = username === 'eric' && fs.existsSync(AUTH_FILE) && verifyPass(body.password || '');
+      if (okUser || okLegacy) {
+        fails.delete(ip); audit(`login ok ${username} ${ip}`);
+        const r = rec || { scopes: ['*'], mustChange: false, ver: 1 };
+        return json(res, 200, { ok: true, username, scopes: r.scopes, admin: isAdmin(r), mustChange: !!r.mustChange }, { 'Set-Cookie': makeCookie(username, r.ver) });
+      }
+      const n = ((f && f.n) || 0) + 1;
+      fails.set(ip, { n, until: n >= MAX_FAIL ? Date.now() + LOCK_MS : 0 });
+      audit(`login fail ${username} ${ip} n=${n}`);
+      return json(res, 401, { error: 'bad_password', left: Math.max(0, MAX_FAIL - n) });
+    }
+    if (p === '/api/logout' && req.method === 'POST') {
+      return json(res, 200, { ok: true }, { 'Set-Cookie': `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax` });
+    }
+
+    if (p.startsWith('/api/')) {
+      const me = sessionUser(req);
+      if (!me) return json(res, 401, { error: 'unauthorized' });
+      if (p === '/api/me') return json(res, 200, { ok: true, username: me.username, scopes: me.scopes, admin: me.admin, mustChange: me.mustChange, brands: BRANDS, sections: SECTIONS });
+      if (p === '/api/change-password' && req.method === 'POST') {
+        let body = {}; try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
+        const users = loadUsers(); const rec = users[me.username];
+        if (!rec || !verifyUserPass(rec, body.oldPassword || '')) return json(res, 401, { error: 'bad_old_password' });
+        const np = String(body.newPassword || '');
+        if (np.length < 8 || !/[A-Za-z]/.test(np) || !/[0-9]/.test(np)) return json(res, 400, { error: 'weak_password' });
+        if (verifyUserPass(rec, np)) return json(res, 400, { error: 'same_password' });
+        rec.salt = crypto.randomBytes(16).toString('hex'); rec.hash = hashPass(np, rec.salt);
+        rec.mustChange = false; rec.ver = (rec.ver || 1) + 1; saveUsers(users);
+        audit(`change-password ${me.username} ${ip}`);
+        return json(res, 200, { ok: true }, { 'Set-Cookie': makeCookie(me.username, rec.ver) });
+      }
+      if (me.mustChange) return json(res, 403, { error: 'must_change_password' });
+      if (p === '/api/users' && req.method === 'GET') {
+        if (!me.admin) return json(res, 403, { error: 'forbidden' });
+        const users = loadUsers();
+        return json(res, 200, { ok: true, brands: BRANDS, sections: SECTIONS,
+          users: Object.entries(users).map(([username, r]) => ({ username, scopes: r.scopes, disabled: !!r.disabled, mustChange: !!r.mustChange })) });
+      }
+      if (p === '/api/users' && req.method === 'POST') {
+        if (!me.admin) return json(res, 403, { error: 'forbidden' });
+        let body = {}; try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
+        const users = loadUsers(); const rec = users[String(body.username || '')];
+        if (!rec) return json(res, 404, { error: 'no_user' });
+        if (body.scopes !== undefined) { if (!validScopes(body.scopes)) return json(res, 400, { error: 'bad_scopes' }); rec.scopes = body.scopes; }
+        if (body.disabled !== undefined) rec.disabled = !!body.disabled;
+        if (body.resetPassword) {
+          const tp = String(body.resetPassword);
+          if (tp.length < 8) return json(res, 400, { error: 'weak_password' });
+          rec.salt = crypto.randomBytes(16).toString('hex'); rec.hash = hashPass(tp, rec.salt); rec.mustChange = true;
+        }
+        rec.ver = (rec.ver || 1) + 1; saveUsers(users);
+        audit(`users update ${body.username} scopes=${JSON.stringify(rec.scopes)} by ${me.username} ${ip}`);
+        return json(res, 200, { ok: true });
+      }
+
+      if (p === '/api/state') {
+        return json(res, 200, {
+          content: loadContent(),
+          backups: me.admin ? fs.readdirSync(BACKUPS).filter(f => f.endsWith('.json')).sort().reverse().slice(0, 20) : [],
+          preview: PREVIEW_URL, siteDir: SITE_DIR,
+          me: { username: me.username, scopes: me.scopes, admin: me.admin, mustChange: me.mustChange }
+        });
+      }
+      if (p === '/api/save' && req.method === 'POST') {
+        let body;
+        try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
+        const c = body && body.content;
+        if (!c || typeof c !== 'object' || !c.brand || !Array.isArray(c.news)) return json(res, 400, { error: 'invalid_content' });
+        if (!me.admin && !me.scopes.length) return json(res, 403, { error: 'no_scope' });
+        const metaBefore = readMeta(); const hashNow = contentJsHash();
+        const staleBase = !!(metaBefore && hashNow && metaBefore.baseHash && metaBefore.baseHash !== hashNow);
+        let finalContent = me.admin ? c : mergeScopedSave(loadContent(), c, me);
+        let rebased = false;
+        if (staleBase) {
+          // 页面打开后 content.js 已更新：以新版为底合并，防旧快照回滚前台新图/新海报
+          try {
+            const freshBase = contentFromJs();
+            finalContent = me.admin ? unionBasePosters(overlayAdminData(freshBase, c, null), freshBase)
+              : unionBasePosters(finalContent, freshBase);
+            rebased = true; audit(`save rebased stale-base by ${me.username}`);
+          } catch (_) {}
+        }
+        const over = posterLimitError(finalContent, me);
+        if (over) {
+          audit(`save rejected poster_limit ${over.brand}/${over.section}=${over.count} by ${me.username} ${ip}`);
+          return json(res, 400, { error: 'poster_limit_exceeded', ...over,
+            message: `「${({featured:'本季首推',xinan:'西南主推',chuanyu:'川渝主推',beifang:'北方主推',huanan:'华南主推',qinglv:'四季轻旅',qita:'其它主推'})[over.section]||over.section}」板块已有 ${over.count} 张海报，超过上限 ${over.limit} 张。请先删除旧海报，或编辑现有海报更换图片/标题，再新增。` });
+        }
+        saveContent(finalContent);
+        audit(me.admin ? `save by ${me.username}` : `scoped save by ${me.username} scopes=${me.scopes.join(',')}`);
+        return json(res, 200, { ok: true, savedAt: new Date().toISOString(), rebased });
+      }
+      if (p === '/api/upload' && req.method === 'POST') {
+        let body;
+        try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
+        const m = /^data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(body.data || '');
+        if (!m) return json(res, 400, { error: 'bad_image' });
+        const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
+        const buf = Buffer.from(m[2], 'base64');
+        if (buf.length > 12 * 1024 * 1024) return json(res, 413, { error: 'too_big' });
+        const dir = path.join(SITE_DIR, 'img', 'uploads');
+        fs.mkdirSync(dir, { recursive: true });
+        const name = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10) + '.' + ext;
+        fs.writeFileSync(path.join(dir, name), buf);
+        audit(`upload ${name} ${buf.length}B`);
+        return json(res, 200, { ok: true, url: 'img/uploads/' + name });
+      }
+      if (p === '/api/restore' && req.method === 'POST') {
+        if (!me.admin) return json(res, 403, { error: 'forbidden' });
+        let body = {};
+        try { body = JSON.parse(await readBody(req)); } catch (_) {}
+        if (!/^content-[\w.:-]+\.json$/.test(body.file || '')) return json(res, 400, { error: 'bad_name' });
+        const src = path.join(BACKUPS, body.file);
+        if (!fs.existsSync(src)) return json(res, 404, { error: 'not_found' });
+        const c = JSON.parse(fs.readFileSync(src, 'utf8'));
+        backup('pre-restore');
+        // 恢复也以当前 content.js 为底合并海报/负责人，不整站回滚前台新内容
+        let merged = c;
+        try { merged = overlayAdminData(contentFromJs(), c, null); } catch (_) {}
+        saveContent(merged);
+        audit(`restore ${body.file} (rebased)`);
+        return json(res, 200, { ok: true, content: merged });
+      }
+      return json(res, 404, { error: 'no_route' });
+    }
+
+    /* --- 静态 --- */
+    if (p === '/' || p === '/index.html') return serveFile(res, path.join(ROOT, 'public', 'index.html'));
+    if (p.startsWith('/site/')) {
+      const f = safeJoin(SITE_DIR, decodeURIComponent(p.slice(6)));
+      if (!f) { res.writeHead(400); return res.end('bad path'); }
+      return serveFile(res, f, p.includes('/uploads/') ? 'public, max-age=86400' : 'no-store');
+    }
+    const f2 = safeJoin(path.join(ROOT, 'public'), decodeURIComponent(p));
+    if (f2 && fs.existsSync(f2) && fs.statSync(f2).isFile()) return serveFile(res, f2);
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('not found');
+  } catch (e) {
+    console.error('[err]', e && e.message);
+    if (!res.headersSent) json(res, 500, { error: 'server_error' });
+  }
+});
+
+/* ---------- CLI ---------- */
+function askHidden(q) {
+  return new Promise((resolve) => {
+    process.stdout.write(q);
+    const stdin = process.stdin;
+    const wasRaw = stdin.isRaw;
+    stdin.setRawMode && stdin.setRawMode(true); stdin.resume(); stdin.setEncoding('utf8');
+    let buf = '';
+    const onData = (ch) => {
+      if (ch === '\n' || ch === '\r') { stdin.setRawMode && stdin.setRawMode(wasRaw || false); stdin.pause(); stdin.removeListener('data', onData); process.stdout.write('\n'); resolve(buf); }
+      else if (ch === '\u0003') { process.exit(1); }
+      else if (ch === '\u007f') { if (buf) { buf = buf.slice(0, -1); } }
+      else buf += ch;
+    };
+    stdin.on('data', onData);
+  });
+}
+(async () => {
+  const cmd = process.argv[2];
+  if (cmd === 'passwd') {
+    const a = await askHidden('新管理员口令（≥10 位）: ');
+    if (String(a).length < 10) { console.log('太短，至少 10 位。'); process.exit(1); }
+    const b = await askHidden('再输一次: ');
+    if (a !== b) { console.log('两次不一致。'); process.exit(1); }
+    const salt = crypto.randomBytes(16).toString('hex');
+    fs.writeFileSync(AUTH_FILE, JSON.stringify({ salt, hash: hashPass(a, salt) }, null, 2), { mode: 0o600 });
+    console.log('已写入 data/auth.json（只存哈希）。');
+    process.exit(0);
+  }
+  if (cmd === 'init') {
+    const c = contentFromJs();
+    writeJsonAtomic(CONTENT_FILE, c);
+    writeMeta({ baseHash: contentJsHash(), savedAt: new Date().toISOString(), posterOverlay: {} });
+    console.log('已从 content.js 生成 data/content.json，字段：', Object.keys(c).join(', '));
+    process.exit(0);
+  }
+  server.listen(PORT, HOST, () => {
+    console.log(`admin server on http://${HOST}:${PORT}  SITE_DIR=${SITE_DIR}`);
+    console.log(`hasPass=${fs.existsSync(AUTH_FILE)}  首次使用：node server.js passwd`);
+  });
+})();

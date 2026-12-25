@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-# 4strip 境内服务器自动同步 v2（带重试；之后 GitHub 推送即自动部署 new/admin）
+# 4strip 境内服务器自动同步 v3（2026-12-25）
+# 变化：后台不再靠二进制 tar 转达。admin 源码以文本形式发布在仓库
+# public/admin-src/（GitHub Pages 同步），autosync 拉文本、比对哈希、
+# docker cp 进后台容器并重启，健康检查失败自动回滚上一版。
+# tar 通道保留为兜底（admin-src 拉不到时才用）。
+# 安装：在服务器 WebShell 粘贴一行：
+#   curl -sL https://2008zxeric.github.io/4strip-website/autosync-install.sh | bash
 set -e
 cat > /usr/local/bin/4strip-autosync.sh <<'EOS'
 #!/usr/bin/env bash
 set -u
 LOG=/var/log/4strip-autosync.log
 exec >>"$LOG" 2>&1
-echo "=== $(date '+%F %T') autosync start"
+echo "=== $(date '+%F %T') autosync v3 start"
 BASE="https://2008zxeric.github.io/4strip-website"
 ROOT="/opt/4strip-new-site/public"
 fetch_retry() { # url dest
@@ -16,7 +22,7 @@ fetch_retry() { # url dest
   done
   return 1
 }
-# 前台：比对 5 个主文件哈希，有变化才同步
+# 前台：比对主文件哈希，有变化才同步
 CHANGED=0
 for f in index.html content.js app.js style.css sw.js img/mapping.json invest/index.html; do
   R=$(curl -sL --max-time 60 --retry 3 "$BASE/$f?t=$(date +%s)" | md5sum | cut -d' ' -f1)
@@ -29,7 +35,6 @@ if [ "$CHANGED" = 1 ]; then
     mkdir -p "$ROOT/$(dirname "$f")"
     fetch_retry "$BASE/$f" "$ROOT/$f" || { echo "FAILED $f"; OK=0; }
   done
-  # 只补缺失图片，单张失败不中断
   python3 - <<'PY' || echo "image fill partial"
 import json, os, urllib.request
 root='/opt/4strip-new-site/public'
@@ -45,33 +50,62 @@ for r in sorted(set(m.values())):
         except Exception as e:
             print('img retry',r,e)
 PY
-  if [ "$OK" = 1 ]; then
-    echo "front sync OK"
-  else
-    echo "front sync partial"
-  fi
+  [ "$OK" = 1 ] && echo "front sync OK" || echo "front sync partial"
 else
   echo "front unchanged"
 fi
-# 后台：tar md5 变化才更新
-mkdir -p /tmp/admin_new
-if fetch_retry "$BASE/4strip-admin-src.tar.gz" /tmp/admin.tar.gz.new; then
-  NEW=$(md5sum /tmp/admin.tar.gz.new | cut -d' ' -f1)
-  OLD=$(cat /tmp/admin.tar.gz.md5 2>/dev/null || echo none)
+# 后台 v3：文本源码同步（public/admin-src/），无需 tar 转达
+ADMIN_FILES="server.js public/admin.js public/admin.css public/index.html public/jsqr.js"
+mkdir -p /tmp/admin_text_new/public /tmp/admin_prev/public
+ADMIN_OK=1
+for f in $ADMIN_FILES; do
+  fetch_retry "$BASE/admin-src/$f" "/tmp/admin_text_new/$f" || { echo "admin-src FAILED $f"; ADMIN_OK=0; }
+done
+if [ "$ADMIN_OK" = 1 ] && grep -q "createServer" /tmp/admin_text_new/server.js && grep -q "cpw-overlay" /tmp/admin_text_new/public/admin.js; then
+  NEW=$(cat /tmp/admin_text_new/server.js /tmp/admin_text_new/public/admin.js /tmp/admin_text_new/public/admin.css /tmp/admin_text_new/public/index.html /tmp/admin_text_new/public/jsqr.js | md5sum | cut -d' ' -f1)
+  OLD=$(cat /tmp/admin-src.md5 2>/dev/null || echo none)
   if [ "$NEW" != "$OLD" ]; then
-    echo "admin tar changed $OLD -> $NEW, updating"
-    tar xzf /tmp/admin.tar.gz.new -C /tmp/admin_new --strip-components=1
-    docker cp /tmp/admin_new/server.js 4strip-admin:/app/server.js
-    docker cp /tmp/admin_new/public/. 4strip-admin:/app/public/
+    echo "admin text changed $OLD -> $NEW, updating"
+    docker cp 4strip-admin:/app/server.js /tmp/admin_prev/server.js 2>/dev/null || true
+    docker cp 4strip-admin:/app/public/. /tmp/admin_prev/public/ 2>/dev/null || true
+    docker cp /tmp/admin_text_new/server.js 4strip-admin:/app/server.js
+    docker cp /tmp/admin_text_new/public/. 4strip-admin:/app/public/
     docker restart 4strip-admin
-    echo "$NEW" > /tmp/admin.tar.gz.md5
-    sleep 2; curl -s --max-time 10 https://admin.4strip.com/api/health; echo
+    sleep 3
+    if curl -s --max-time 10 https://admin.4strip.com/api/health | grep -q '"ok":true'; then
+      echo "$NEW" > /tmp/admin-src.md5
+      echo "admin text update OK, health ok"
+    else
+      echo "admin health FAIL, rolling back"
+      [ -s /tmp/admin_prev/server.js ] && docker cp /tmp/admin_prev/server.js 4strip-admin:/app/server.js
+      docker cp /tmp/admin_prev/public/. 4strip-admin:/app/public/ 2>/dev/null || true
+      docker restart 4strip-admin
+      sleep 3; curl -s --max-time 10 https://admin.4strip.com/api/health; echo
+    fi
   else
     echo "admin unchanged"
   fi
+else
+  echo "admin-src unavailable or sanity check failed, tar fallback"
+  mkdir -p /tmp/admin_new
+  if fetch_retry "$BASE/4strip-admin-src.tar.gz" /tmp/admin.tar.gz.new; then
+    NEW=$(md5sum /tmp/admin.tar.gz.new | cut -d' ' -f1)
+    OLD=$(cat /tmp/admin.tar.gz.md5 2>/dev/null || echo none)
+    if [ "$NEW" != "$OLD" ]; then
+      echo "admin tar changed $OLD -> $NEW, updating"
+      tar xzf /tmp/admin.tar.gz.new -C /tmp/admin_new --strip-components=1
+      docker cp /tmp/admin_new/server.js 4strip-admin:/app/server.js
+      docker cp /tmp/admin_new/public/. 4strip-admin:/app/public/
+      docker restart 4strip-admin
+      echo "$NEW" > /tmp/admin.tar.gz.md5
+      sleep 2; curl -s --max-time 10 https://admin.4strip.com/api/health; echo
+    else
+      echo "admin tar unchanged"
+    fi
+  fi
 fi
-echo "=== $(date '+%F %T') autosync done"
+echo "=== $(date '+%F %T') autosync v3 done"
 EOS
 chmod +x /usr/local/bin/4strip-autosync.sh
 ( crontab -l 2>/dev/null | grep -v 4strip-autosync ; echo "*/5 * * * * /usr/local/bin/4strip-autosync.sh" ) | crontab -
-echo "installed v2. first run now:"; /usr/local/bin/4strip-autosync.sh; tail -25 /var/log/4strip-autosync.log
+echo "installed v3. first run now:"; /usr/local/bin/4strip-autosync.sh; tail -30 /var/log/4strip-autosync.log
