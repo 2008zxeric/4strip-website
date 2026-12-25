@@ -357,7 +357,7 @@ window.SITE_CONTENT = {
     tel: "0574-88377163",
     mobile: "13586607995（王先生，商务合作 24 小时响应）",
     email: "sunhuaqiang@4strip.com",
-    email2: "sjy@sjytrip.cn",
+    email2: "sjy@4strip.com",
     intro: "无论您是合作伙伴、客户还是媒体朋友，我们都期待与您高效沟通！",
     visit: "欢迎预约来访我们的总部或各地办事处：",
     address: "浙江省宁波市鄞州区广博国贸中心 19F06",
