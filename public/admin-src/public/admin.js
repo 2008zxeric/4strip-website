@@ -1,0 +1,808 @@
+/* 四季游官网内容后台 · 通用内容编辑器（零依赖） */
+(() => {
+  const TOP_LABEL = {
+    brand: '品牌信息', nav: '顶部导航', hero: '首页轮播', heroCta: '首屏按钮',
+    about: '集团介绍', business: '业务架构', brandPages: '品牌详情页',
+    news: '新闻资讯', cases: '活动案例', moments: '四季风采',
+    partners: '合作伙伴', cooperation: '商务合作', contact: '联系我们', legal: '法务页', footer: '页脚'
+  };
+  const IMG_KEYS = new Set(['img', 'image', 'banner', 'photo', 'introImage', 'logo', 'src', 'qr']);
+  const LABELS = {
+    title: '标题', url: '链接地址', h: '小标题', label: '名称', cat: '分类', href: '跳转地址', date: '日期', logo: '品牌 Logo',
+    p: '段落', img: '图片', sub: '副标题', list: '列表', k: '关键词', v: '内容', name: '名称',
+    sections: '正文分段', en: '英文副标', lead: '导语', year: '年份', text: '文字内容', items: '条目',
+    id: '标识', tier: '层级', desc: '简介', detail: '详细说明', banner: '头图', cap: '图片说明',
+    num: '数值', group: '分组', tel: '电话', tag: '标签', note: '备注', photo: '照片', quotes: '引言',
+    price: '价格（元，0=询价）', tagline: '卖点一句话', weappPath: '小程序页面路径', qr: '小程序码图', products: '产品预订（该品牌线路）',
+    tags: '标签列表', weapp: '小程序拉起配置', ghId: '小程序原始 ID（gh_ 开头）', appId: '小程序 AppID',
+    body: '正文', updated: '更新日期', intro: '开头', listTitle: '列表标题', nameEn: '英文名称',
+    posters: '当季重点产品海报', section: '分区', featured: '本季首推', sort: '区域排序（可空）', fsort: '首推排序（可空）', createdAt: '录入日期', days: '天数', from: '出发地', qrBox: '二维码坐标',
+    slogan: '品牌标语', founded: '成立年份', hq: '总部所在地', ext: '新窗口打开', primary: '主按钮',
+    secondary: '次按钮', introImage: '简介配图', brandMatrix: '品牌矩阵', philosophy: '经营理念',
+    stats: '核心数据', timeline: '发展历程', culture: '企业文化', org: '组织架构', photos: '风采照片',
+    time: '四季时光', charity: '四季公益', tracks: '合作通道', mobile: '手机', email: '邮箱',
+    address: '地址', hours: '工作时间', customerService: '客服链接', statement: '网站声明', privacy: '隐私政策',
+    heroText: '头图文案', icp: 'ICP 备案号', police: '公安备案号', links: '链接列表',
+    tongye: '同业服务', mudidi: '目的地接待', chuangxin: '创新品牌（四季行迹）', qinzi: '亲子品牌（番小茄）',
+    qinnian: '青年品牌（青遇）', leling: '乐龄品牌（老友记）', tgo: 'TGO 部门（四季导行家）'
+  };
+  const READONLY = new Set(['id']);
+  const SELECTS = { tier: ['core', 'brand', 'unit'], section: ['xinan', 'chuanyu', 'beifang', 'huanan', 'qinglv', 'qita'] };
+
+  const state = { content: null, backups: [], preview: '', cur: null, dirty: false, me: null };
+  const $ = (s, r = document) => r.querySelector(s);
+  const h = (tag, props = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, '');
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return e;
+  };
+
+  async function api(p, body) {
+    const r = await fetch(p, body
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      : { cache: 'no-store' });
+    let j = {};
+    try { j = await r.json(); } catch (_) {}
+    if (!r.ok) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), { status: r.status, data: j });
+    return j;
+  }
+
+  let toastTimer;
+  function toast(msg, err) {
+    const t = $('#toast');
+    t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+  const markDirty = (v = true) => {
+    state.dirty = v; $('#dirty').hidden = !v;
+    const b = $('#btnSave'); if (b) b.classList.toggle('dirty-pulse', v);
+  };
+
+  /* ---------- 取值 / 赋值 ---------- */
+  const getAt = (path) => path.reduce((o, k) => o[k], state.content);
+  const setAt = (path, v) => {
+    if (!path.length) { state.content = v; return; }
+    const parent = getAt(path.slice(0, -1)); parent[path[path.length - 1]] = v; markDirty();
+  };
+
+  /* ---------- 类型判断 ---------- */
+  const isImage = (key, val) => typeof val === 'string' && /\.(webp|png|jpe?g|svg|gif|avif)$/i.test(val) && (IMG_KEYS.has(key) || /^img\//.test(val) || /^https?:/.test(val));
+  const isLongText = (val) => typeof val === 'string' && (val.length > 90 || val.includes('\n'));
+  const itemTitle = (it) => {
+    if (it == null) return '';
+    if (typeof it !== 'object') return String(it).slice(0, 40);
+    const t = it.title || it.name || it.h || it.label || it.cap || it.k || it.group || it.year || it.sub || it.desc || it.title;
+    if (t) return String(t).slice(0, 60);
+    const k0 = Object.values(it)[0];
+    return typeof k0 === 'string' ? k0.slice(0, 60) : '(项目)';
+  };
+
+  /* ---------- 图片上传（浏览器端压缩为 WebP） ---------- */
+  function compress(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const MAX = 1600; let w = img.naturalWidth, hh = img.naturalHeight;
+        if (w > MAX) { hh = Math.round(hh * MAX / w); w = MAX; }
+        const c = document.createElement('canvas'); c.width = w; c.height = hh;
+        c.getContext('2d').drawImage(img, 0, 0, w, hh);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/webp', 0.86));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+      img.src = url;
+    });
+  }
+
+  /* ---------- 字段 ---------- */
+  function field(key, val, path, label) {
+    label = label || labelOf(key);
+    if (READONLY.has(key)) return h('div', { class: 'field' }, h('label', { text: label }), h('span', { class: 'ro', text: String(val) }));
+    if (isImage(key, val)) return imageField(key, val, path, label);
+
+    const wrap = h('div', { class: 'field' }, h('label', { text: label }));
+
+    if (typeof val === 'boolean') {
+      wrap.append(h('select', { onchange: (e) => setAt(path, e.target.value === 'true') },
+        h('option', { value: 'true', selected: val }, '是'),
+        h('option', { value: 'false', selected: !val }, '否')));
+    } else if (SELECTS[key]) {
+      wrap.append(h('select', { onchange: (e) => setAt(path, e.target.value) },
+        SELECTS[key].map(o => h('option', { value: o, selected: o === val }, o))));
+    } else if (key === 'cat') {
+      const opts = path.includes('news') ? ['info', 'honor'] : (path.includes('cases') ? ['brand', 'theme'] : [val]);
+      wrap.append(h('select', { onchange: (e) => setAt(path, e.target.value) },
+        opts.map(o => h('option', { value: o, selected: o === val }, o))));
+    } else if (typeof val === 'number') {
+      wrap.append(h('input', { type: 'number', value: val, oninput: (e) => setAt(path, Number(e.target.value) || 0) }));
+    } else if (isLongText(val)) {
+      const ta = h('textarea', { oninput: (e) => { setAt(path, e.target.value); autoGrow(e.target); } });
+      ta.value = val || '';
+      wrap.append(ta);
+      requestAnimationFrame(() => autoGrow(ta));
+    } else {
+      wrap.append(h('input', { type: 'text', value: val == null ? '' : String(val), oninput: (e) => setAt(path, e.target.value) }));
+    }
+    return wrap;
+  }
+  function autoGrow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(900, ta.scrollHeight + 4) + 'px'; }
+
+  function imageField(key, val, path, label) {
+    const preview = h('img', { src: val ? ('/site/' + val) : '', alt: '' });
+    const fileInput = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      toast('图片处理中…');
+      try {
+        const data = await compress(f);
+        const r = await api('/api/upload', { data });
+        setAt(path, r.url); preview.src = '/site/' + r.url; pathInput.value = r.url; toast('图片已上传并替换');
+      } catch (err) { toast('上传失败：' + err.message, true); }
+      e.target.value = '';
+    } });
+    const pathInput = h('input', { type: 'text', value: val || '', oninput: (e) => { setAt(path, e.target.value); preview.src = '/site/' + e.target.value; } });
+    return h('div', { class: 'field' },
+      h('label', { text: label || labelOf(key) }),
+      h('div', { class: 'img-field' }, preview,
+        h('div', { class: 'col' }, pathInput,
+          h('div', { style: 'display:flex;gap:8px' },
+            h('button', { class: 'btn sm', type: 'button', onclick: () => fileInput.click() }, '上传新图片'),
+            h('span', { class: 'hint', style: 'font-size:12px;color:#6B7A8C;align-self:center' }, '自动压缩为 WebP')), fileInput)));
+  }
+
+  /* ---------- 递归渲染 ---------- */
+  function renderValue(key, val, path, depth) {
+    if (Array.isArray(val)) return renderArray(key, val, path, depth);
+    if (val && typeof val === 'object') {
+      const kids = Object.keys(val).map(k => renderValue(k, val[k], [...path, k], depth + 1));
+      if (depth === 0) return h('div', { class: 'group' }, h('div', { class: 'gtitle', text: labelOf(key) }), kids);
+      return h('div', { class: 'group' }, h('div', { class: 'gtitle', text: labelOf(key) }), kids);
+    }
+    return field(key, val, path, labelOf(key));
+  }
+  const labelOf = (k) => (k === '' ? '' : (LABELS[k] || k));
+
+  function renderArray(key, arr, path, depth) {
+    const head = h('div', { class: 'arr-head' },
+      h('span', { class: 't', text: labelOf(key) }),
+      h('span', { class: 'n', text: arr.length + ' 项' }),
+      h('button', { class: 'btn sm', type: 'button', onclick: () => {
+        const last = arr[arr.length - 1];
+        let fresh;
+        if (typeof last === 'string') fresh = '';
+        else if (last && typeof last === 'object') fresh = JSON.parse(JSON.stringify(last));
+        else fresh = '';
+        arr.push(fresh); markDirty(); renderEditor();
+      } }, '＋ 新增（复制末项）'));
+
+    const items = arr.map((it, i) => {
+      const headRow = h('div', { class: 'item-head' },
+        h('span', { class: 'idx', text: '#' + (i + 1) }),
+        h('span', { class: 'grow', text: itemTitle(it) }),
+        h('span', { class: 'acts' },
+          h('button', { class: 'btn sm', type: 'button', title: '上移', disabled: i === 0, onclick: () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; markDirty(); renderEditor(); } }, '↑'),
+          h('button', { class: 'btn sm', type: 'button', title: '下移', disabled: i === arr.length - 1, onclick: () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; markDirty(); renderEditor(); } }, '↓'),
+          h('button', { class: 'btn sm danger', type: 'button', title: '删除', onclick: () => { if (confirm('删除这一项？保存后才会正式生效。')) { arr.splice(i, 1); markDirty(); renderEditor(); } } }, '删除')));
+      const innerPath = [...path, i];
+      const body = (it && typeof it === 'object' && !Array.isArray(it))
+        ? Object.keys(it).map(k => renderValue(k, it[k], [...innerPath, k], depth + 2))
+        : field(key, it, innerPath, typeof it === 'string' ? '' : '值');
+      return h('div', { class: 'item-card' }, headRow, body);
+    });
+
+    return h('div', { class: 'group' }, head, items.length ? items : h('div', { class: 'list-empty', text: '暂无内容，点右上「＋ 新增」添加。' }));
+  }
+
+  /* ---------- 侧栏 & 主编辑区 ---------- */
+  const listKeys = () => Object.keys(state.content);
+  function renderSide() {
+    const side = $('#side'); side.innerHTML = '';
+    side.append(h('div', { class: 'side-brand' },
+      h('img', { src: '/site/img/logo-white.webp', alt: '四季游' }),
+      h('div', { class: 'sb-sub', text: '官网内容后台' }),
+      h('div', { class: 'sb-slogan', text: (state.content.brand && state.content.brand.slogan) || '' })));
+    // 品牌海报入口（Eric 20261225：最重要的，按品牌分开、放侧栏最前；员工只见授权品牌）
+    side.append(h('div', { class: 'side-group', text: '★ 品牌海报 · 当季重点产品' }));
+    myBrands().forEach((bid) => {
+      const biz = ((state.content && state.content.business) || []).find(x => x.id === bid);
+      const n = (posterState.brand === bid && posterState.list) ? posterState.list.length
+        : (biz && Array.isArray(biz.posters) ? biz.posters.length : 0);
+      const cur = '__posters:' + bid;
+      const go = () => {
+        if (posterState.brand !== bid) {
+          if (state.dirty && !confirm('当前品牌有未发布的海报修改，切换品牌将放弃这些修改，确定？')) return;
+          posterState.brand = bid; posterState.list = null; posterState.editing = -1; posterState.form = null; markDirty(false);
+        }
+        state.cur = cur; renderSide(); renderEditor();
+      };
+      side.append(h('div', { class: 'side-item side-poster' + (state.cur === cur ? ' active' : ''), role: 'button', tabindex: '0',
+          onclick: go, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } } },
+        h('span', { class: 'no', text: '★' }),
+        h('span', { class: 'nm', text: (BRAND_LABEL[bid] || bid) + '海报' }),
+        h('span', { class: 'c', text: bid === 'tongye' ? n + '张' : n + '/' + POSTER_LIMIT })));
+    });
+    if (state.me && state.me.admin) side.append(h('div', { class: 'side-item' + (state.cur === '__users' ? ' active' : ''), role: 'button', tabindex: '0',
+        onclick: () => { state.cur = '__users'; renderSide(); renderEditor(); } },
+      h('span', { class: 'no', text: '⚿' }), h('span', { class: 'nm', text: '账号与管理范围' }), h('span', { class: 'c', text: '' })));
+    if (state.me && !state.me.admin) return;
+    listKeys().forEach((k, i) => {
+      const v = state.content[k];
+      const c = Array.isArray(v) ? v.length : (v && typeof v === 'object' ? Object.keys(v).length : '');
+      side.append(h('div', { class: 'side-item' + (k === state.cur ? ' active' : ''), role: 'button', tabindex: '0',
+          onclick: () => { state.cur = k; renderSide(); renderEditor(); },
+          onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); state.cur = k; renderSide(); renderEditor(); } } },
+        h('span', { class: 'no', text: String(i + 1).padStart(2, '0') }),
+        h('span', { class: 'nm', text: TOP_LABEL[k] || k }),
+        h('span', { class: 'c', text: c })));
+    });
+  }
+  function renderOverview() {
+    const box = $('#overview'); if (!box || !state.content) return;
+    const C = state.content;
+    const cards = [
+      [(C.business || []).length, '业务与品牌'],
+      [(C.news || []).length, '新闻资讯'],
+      [(C.cases || []).length, '活动案例'],
+      [state.backups.length, '历史备份（近 20）']
+    ];
+    box.innerHTML = '';
+    cards.forEach(([n, t]) => box.append(h('div', { class: 'ov-card' },
+      h('div', { class: 'n', text: n }), h('div', { class: 't', text: t }))));
+  }
+  function renderEditor() {
+    const box = $('#editor'); box.innerHTML = '';
+    document.body.classList.toggle('posters-only', postersOnly());
+    if (postersOnly() || (state.me && !state.me.admin)) {
+      if (!String(state.cur || '').startsWith('__posters:')) state.cur = '__posters:' + (myBrands()[0] || 'tongye');
+    }
+    if (state.cur === '__users') { renderUsersPanel(box); return; }
+    if (String(state.cur || '').startsWith('__posters:')) {
+      const bid = state.cur.slice('__posters:'.length);
+      if (myBrands().includes(bid) && posterState.brand !== bid) { posterState.brand = bid; posterState.list = null; posterState.editing = -1; posterState.form = null; }
+      renderPosterPanel(box); return;
+    }
+    if (!state.cur || !(state.cur in state.content)) state.cur = listKeys()[0];
+    const val = state.content[state.cur];
+    box.append(h('div', { class: 'ed-top' },
+      h('h2', { text: TOP_LABEL[state.cur] || state.cur }),
+      h('span', { class: 'hint', text: '修改后点右上「保存并发布」——前台立即生效；误操作可在下方历史备份恢复。' })));
+    const isContainer = val && typeof val === 'object';
+    if (Array.isArray(val)) {
+      box.append(renderArray(state.cur, val, [state.cur], 0));
+    } else if (isContainer) {
+      box.append(h('div', { class: 'group' }, Object.keys(val).map(k => renderValue(k, val[k], [state.cur, k], 1))));
+    } else {
+      box.append(h('div', { class: 'group' }, field(state.cur, val, [state.cur], TOP_LABEL[state.cur] || state.cur)));
+    }
+  }
+  function renderBackups() {
+    const ul = $('#backups'); ul.innerHTML = '';
+    if (!state.backups.length) { ul.append(h('li', { text: '暂无备份' })); return; }
+    state.backups.forEach(f => {
+      ul.append(h('li', {}, h('span', { text: f }), h('button', { class: 'btn sm', type: 'button', onclick: async () => {
+        if (!confirm('用这个备份覆盖当前内容？')) return;
+        try { const r = await api('/api/restore', { file: f }); state.content = r.content; markDirty(false); renderSide(); renderEditor(); toast('已恢复该备份'); }
+        catch (e) { toast('恢复失败：' + e.message, true); }
+      } }, '恢复')));
+    });
+  }
+
+  async function renderUsersPanel(box) {
+    box.append(h('div', { class: 'ed-top' }, h('h2', { text: '账号与管理范围' }),
+      h('span', { class: 'hint', text: '勾选即授权：品牌=可管该品牌全部海报；同业分区=只管该区。保存后该账号需重新登录。' })));
+    let data; try { data = await api('/api/users'); } catch (e) { box.append(h('p', { text: '载入失败：' + e.message })); return; }
+    const secLabel = { xinan:'01A 西南', chuanyu:'01B 川渝', beifang:'01C 北方', huanan:'01D 华南', qinglv:'01E 四季轻旅', qita:'01F 其它' };
+    data.users.forEach(u => {
+      const g = h('div', { class: 'group' });
+      g.append(h('div', { class: 'gtitle', text: u.username + (u.scopes.includes('*') ? '（管理员）' : '') + (u.mustChange ? ' · 待首次改密' : '') + (u.disabled ? ' · 已停用' : '') }));
+      const checks = [];
+      const mk = (val, label) => { const c = h('input', { type: 'checkbox' }); c.checked = u.scopes.includes(val); checks.push([val, c]);
+        return h('label', { style: 'display:inline-flex;gap:6px;margin:4px 14px 4px 0;align-items:center' }, c, label); };
+      Object.entries(BRAND_LABEL).forEach(([k, v]) => g.append(mk(k, v)));
+      g.append(h('div', { style: 'margin-top:6px' }, Object.entries(secLabel).map(([k, v]) => mk('tongye:' + k, v))));
+      const dis = h('input', { type: 'checkbox' }); dis.checked = u.disabled;
+      g.append(h('div', { style: 'margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap' },
+        h('label', { style: 'display:inline-flex;gap:6px;align-items:center' }, dis, '停用'),
+        h('button', { class: 'btn primary sm', type: 'button', onclick: async () => {
+          try { await api('/api/users', { username: u.username, scopes: u.username === 'eric' ? ['*'] : checks.filter(([, c]) => c.checked).map(([v]) => v), disabled: dis.checked });
+            toast(u.username + ' 范围已保存'); renderEditor(); } catch (e) { toast('保存失败：' + e.message, true); }
+        } }, '保存范围'),
+        h('button', { class: 'btn sm', type: 'button', onclick: async () => {
+          const tp = prompt('给 ' + u.username + ' 设置临时口令（≥8 位，首次登录强制改）：'); if (!tp) return;
+          try { await api('/api/users', { username: u.username, resetPassword: tp }); toast('已重置，通知本人用临时口令登录改密'); }
+          catch (e) { toast('重置失败：' + e.message, true); }
+        } }, '重置口令')));
+      box.append(g);
+    });
+  }
+  /* 首次登录强制改密（表单版 20261225）：三框一次看清，逐框中文提示；
+   * 取消 = 登出回登录页，不改密不能进后台。服务端仍验当前口令，语义不变。 */
+  function forceChangePassword(username) {
+    return new Promise((resolve) => {
+      const fields = {};
+      const mkField = (key, label, placeholder, autocomplete) => {
+        const input = h('input', { type: 'password', placeholder, autocomplete, 'aria-label': label });
+        const err = h('p', { class: 'cpw-err', role: 'alert', hidden: true });
+        fields[key] = { input, err };
+        return h('div', { class: 'cpw-field' }, h('label', { text: label }), input, err);
+      };
+      const general = h('p', { class: 'cpw-general', role: 'alert', hidden: true });
+      const submitBtn = h('button', { class: 'btn primary cpw-submit', type: 'submit', text: '确认修改口令' });
+      const cancelBtn = h('button', { class: 'btn cpw-cancel', type: 'button', text: '取消并退出登录' });
+      const toggleBtn = h('button', { class: 'cpw-toggle', type: 'button', text: '显示口令' });
+      const form = h('form', { class: 'cpw-card', autocomplete: 'off', novalidate: true },
+        h('div', { class: 'lc-kicker', text: 'FIRST LOGIN' }),
+        h('h1', { text: '首次登录，请修改口令' }),
+        h('p', { class: 'lc-sub', text: '账号 ' + (username || '') + '：改完才能进入后台。第一框填登录时用的初始口令，不是新设的。' }),
+        mkField('old', '① 当前口令（初始口令）', '填登录时用的初始口令，不是新设的', 'current-password'),
+        mkField('new', '② 新口令', '至少 8 位，含字母和数字', 'new-password'),
+        mkField('confirm', '③ 确认新口令', '再输入一次新口令', 'new-password'),
+        toggleBtn, general,
+        h('div', { class: 'cpw-actions' }, cancelBtn, submitBtn));
+      const overlay = h('div', { class: 'cpw-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': '首次登录修改口令' }, form);
+      document.body.append(overlay);
+      const setErr = (key, text) => {
+        const f = fields[key];
+        f.err.textContent = text || ''; f.err.hidden = !text;
+        f.input.classList.toggle('cpw-invalid', !!text);
+        if (text) f.input.focus();
+      };
+      const clearErrs = () => { Object.keys(fields).forEach(k => setErr(k, '')); general.hidden = true; general.textContent = ''; };
+      Object.values(fields).forEach(f => f.input.addEventListener('input', () => { f.err.hidden = true; f.input.classList.remove('cpw-invalid'); }));
+      let done = false;
+      const finish = (ok) => { if (done) return; done = true; document.removeEventListener('keydown', onKey, true); overlay.remove(); resolve(ok); };
+      const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); finish(false); } };
+      document.addEventListener('keydown', onKey, true);
+      cancelBtn.addEventListener('click', () => finish(false));
+      toggleBtn.addEventListener('click', () => {
+        const show = fields.old.input.type === 'password';
+        Object.values(fields).forEach(f => { f.input.type = show ? 'text' : 'password'; });
+        toggleBtn.textContent = show ? '隐藏口令' : '显示口令';
+      });
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (submitBtn.disabled) return;
+        clearErrs();
+        const oldPw = fields.old.input.value, newPw = fields.new.input.value, confirmPw = fields.confirm.input.value;
+        if (!oldPw) { setErr('old', '请填当前口令：就是登录时用的初始口令。'); return; }
+        if (newPw.length < 8 || !/[A-Za-z]/.test(newPw) || !/[0-9]/.test(newPw)) { setErr('new', '新口令至少 8 位，且要同时含字母和数字。'); return; }
+        if (newPw === oldPw) { setErr('new', '新口令不能和当前口令相同，请换一个。'); return; }
+        if (confirmPw !== newPw) { setErr('confirm', '两次输入的新口令不一致，请重新输入。'); return; }
+        submitBtn.disabled = true; cancelBtn.disabled = true; submitBtn.textContent = '修改中…';
+        try {
+          await api('/api/change-password', { oldPassword: oldPw, newPassword: newPw });
+          toast('口令已修改'); finish(true);
+        } catch (err) {
+          submitBtn.disabled = false; cancelBtn.disabled = false; submitBtn.textContent = '确认修改口令';
+          if (err.message === 'bad_old_password') setErr('old', '当前口令不对：请填登录时用的初始口令，不是新设的，也不要带空格。');
+          else if (err.message === 'weak_password') setErr('new', '新口令至少 8 位，且要同时含字母和数字。');
+          else if (err.message === 'same_password') setErr('new', '新口令不能和当前口令相同，请换一个。');
+          else { general.textContent = '修改失败，请稍后重试；如仍失败，请联系管理员重置口令。'; general.hidden = false; }
+        }
+      });
+      fields.old.input.focus();
+    });
+  }
+  /* ---------- 当季重点产品海报面板（20261225o） ----------
+   * 入口：侧栏「品牌海报」分组下逐品牌入口（管理员全部、员工只见授权品牌）；员工专用链接 admin.4strip.com/#posters
+   * （登录后只显示海报页——界面级限权：现有后台为单口令、无角色系统，
+   *   同一口令去掉 #posters 仍可进入全站编辑，真正的分权需后续加角色账号。）
+   * 数据：business.<brand>.posters[]（同业区域分区，其它品牌 section='all' 全部海报 + featured 本季首推）。发布时以线上最新 content 为底合并海报后
+   * 走现有 /api/save（自动备份 + 写 content.json），避免旧快照覆盖全站新内容。 */
+  const POSTER_SECS = [
+    ['xinan', '西南主推（云南·贵州）'], ['chuanyu', '川渝主推（四川·重庆）'],
+    ['beifang', '北方主推（北方·西北冰雪）'], ['huanan', '华南主推（广东·港澳·潮汕）'],
+    ['qinglv', '四季轻旅（汽车·高铁·海岛）'], ['qita', '其它主推（汇总·公告）']
+  ];
+  const posterState = { list: null, owners: null, base: null, editing: -1, form: null, loading: false, brand: 'tongye' };
+  /* 海报上限（Eric 20261225）：每板块（分区 / 本季首推）最多 20 张，满额新增须先删旧或编辑现有更换；服务端同样强制校验。 */
+  const POSTER_LIMIT = 20;
+  const secLabel = (k) => k === 'featured' ? '本季首推' : k === 'all' ? '全部海报' : ((POSTER_SECS.find(([x]) => x === k) || [k, k])[1]);
+  function posterOverLimit(list) {
+    const counts = {};
+    (list || []).forEach(p => { if (!p) return; const s = p.section || 'qita'; counts[s] = (counts[s] || 0) + 1; if (p.featured) counts.featured = (counts.featured || 0) + 1; });
+    for (const [sec, n] of Object.entries(counts)) if (n > POSTER_LIMIT) return { section: sec, count: n };
+    return null;
+  }
+  const BRAND_LABEL = { tongye:'同业服务', mudidi:'目的地接待', qinzi:'亲子品牌', qinnian:'青年品牌', leling:'乐龄品牌', museum:'博物馆精讲', touyun:'投资与运作部', tgo:'TGO部门' };
+  const BRAND_ORDER = ['tongye', 'qinzi', 'mudidi', 'qinnian', 'leling', 'museum', 'touyun', 'tgo'];
+  const myBrands = () => {
+    if (!state.me || state.me.admin) return BRAND_ORDER.slice();
+    const mine = new Set(state.me.scopes.map(x => x.split(':')[0]));
+    return BRAND_ORDER.filter(b => mine.has(b));
+  };
+  // 分区按品牌：同业用区域分区；其它品牌统一「全部海报」，不让员工选同业分区
+  const brandSections = (bid) => bid === 'tongye' ? POSTER_SECS : [['all', '全部海报（当季重点产品）']];
+  const mySections = () => {
+    if (posterState.brand !== 'tongye') return brandSections(posterState.brand);
+    if (!state.me || state.me.admin) return POSTER_SECS;
+    const secs = state.me.scopes.filter(x=>x.startsWith('tongye:')).map(x=>x.split(':')[1]);
+    return secs.length && !state.me.scopes.includes('tongye') ? POSTER_SECS.filter(([k])=>secs.includes(k)) : POSTER_SECS;
+  };
+  const postersOnly = () => location.hash === '#posters';
+
+  async function fetchFreshBase() {
+    try {
+      const r = await fetch('/site/content.json', { cache: 'no-store' });
+      if (r.ok) { const j = await r.json(); if (j && j.brand) return j; }
+    } catch (_) {}
+    const r2 = await fetch('/site/content.js', { cache: 'no-store' });
+    const text = await r2.text();
+    const fakeWindow = {};
+    new Function('window', text)(fakeWindow);
+    if (!fakeWindow.SITE_CONTENT) throw new Error('线上 content.js 读取失败');
+    return fakeWindow.SITE_CONTENT;
+  }
+  const tongyeOf = (base) => (base.business || []).find(x => x.id === posterState.brand);
+  async function loadPosters(force) {
+    if (posterState.list && !force) return;
+    if (posterState.loading) return;
+    posterState.loading = true;
+    try {
+      posterState.base = await fetchFreshBase();
+      const t = tongyeOf(posterState.base);
+      posterState.list = JSON.parse(JSON.stringify((t && t.posters) || []));
+      posterState.owners = JSON.parse(JSON.stringify((t && t.sectionOwners) || {}));
+    } catch (e) {
+      toast('海报载入失败：' + e.message, true);
+      posterState.list = posterState.list || [];
+    } finally { posterState.loading = false; }
+  }
+  async function publishPosters() {
+    if (!posterState.list) return;
+    const over = posterOverLimit(posterState.list);
+    if (over) { toast(`「${secLabel(over.section)}」已有 ${over.count} 张，超过上限 ${POSTER_LIMIT} 张：请先删除旧海报，或编辑现有海报更换，再发布。`, true); return; }
+    toast('发布中…');
+    try {
+      const base = await fetchFreshBase();
+      const t = tongyeOf(base);
+      if (!t) throw new Error('线上内容里找不到该品牌');
+      t.posters = posterState.list;
+      if (posterState.owners) t.sectionOwners = posterState.owners;
+      const r = await api('/api/save', { content: base });
+      state.content = base; posterState.base = base;
+      markDirty(false);
+      toast('海报已发布 ' + new Date(r.savedAt).toLocaleTimeString() + '，前台刷新即生效');
+      const st = await api('/api/state'); state.backups = st.backups || []; renderBackups(); renderSide();
+    } catch (e) { toast('发布失败：' + e.message, true); }
+  }
+
+  /* 二维码自动识别：BarcodeDetector（Chrome/Edge）优先，jsQR CDN 兜底，识别不到手动框选 */
+  async function detectQr(file, imgEl) {
+    try {
+      if ('BarcodeDetector' in window) {
+        const det = new BarcodeDetector({ formats: ['qr_code'] });
+        const bmp = await createImageBitmap(file);
+        const codes = await det.detect(bmp);
+        if (codes.length) {
+          const bb = codes[0].boundingBox;
+          return { x: bb.x / bmp.width, y: bb.y / bmp.height, w: bb.width / bmp.width, h: bb.height / bmp.height };
+        }
+      }
+    } catch (_) {}
+    try {
+      if (!window.jsQR) {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'jsqr.js'; // 内嵌 jsQR（Apache-2.0），不依赖外网 CDN
+          s.onload = resolve; s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+      const W = 900, H = Math.round(W * imgEl.naturalHeight / imgEl.naturalWidth);
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d'); ctx.drawImage(imgEl, 0, 0, W, H);
+      // 全图 + 上/中/下分段扫描（长海报二维码占比小，分段更易识别）
+      const windows = [[0, H], [0, Math.ceil(H * 0.45)], [Math.floor(H * 0.3), Math.ceil(H * 0.45)], [Math.floor(H * 0.58), H - Math.floor(H * 0.58)]];
+      for (const [y0, hh] of windows) {
+        if (hh < 60) continue;
+        const data = ctx.getImageData(0, y0, W, hh);
+        const code = window.jsQR(data.data, W, hh);
+        if (code && code.location) {
+          const pts = [code.location.topLeftCorner, code.location.topRightCorner, code.location.bottomRightCorner, code.location.bottomLeftCorner];
+          const xs = pts.map(p => p.x), ys = pts.map(p => p.y + y0);
+          return { x: Math.min(...xs) / W, y: Math.min(...ys) / H, w: (Math.max(...xs) - Math.min(...xs)) / W, h: (Math.max(...ys) - Math.min(...ys)) / H };
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+  const roundBox = (b) => b ? { x: +b.x.toFixed(4), y: +b.y.toFixed(4), w: +b.w.toFixed(4), h: +b.h.toFixed(4) } : null;
+
+  function blankPoster() {
+    return { title: '', img: '', section: (mySections()[0]||['xinan'])[0], featured: false, sort: null, fsort: null,
+      createdAt: new Date().toISOString().slice(0, 10), price: 0, days: '', from: '', qrBox: null };
+  }
+  function renderPosterPanel(box) {
+    const brands = myBrands();
+    if (!brands.includes(posterState.brand)) posterState.brand = brands[0] || 'tongye';
+    const brandSel = h('select', { onchange: (e) => { posterState.brand = e.target.value; state.cur = '__posters:' + posterState.brand; posterState.list = null; posterState.editing = -1; posterState.form = null; renderSide(); renderEditor(); } },
+      brands.map(b => { const o = h('option', { value: b, text: BRAND_LABEL[b] || b }); if (b === posterState.brand) o.selected = true; return o; }));
+    box.append(h('div', { class: 'ed-top' },
+      h('h2', { text: '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) }), brandSel,
+      h('span', { class: 'hint', text: `每板块上限 ${POSTER_LIMIT} 张（含本季首推），满额新增须先删旧或编辑现有更换。只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。` })));
+    if (!posterState.list) {
+      box.append(h('div', { class: 'group' }, h('p', { class: 'list-empty', text: '海报载入中…' })));
+      loadPosters().then(() => { if (String(state.cur || '').startsWith('__posters:')) renderEditor(); renderSide(); });
+      return;
+    }
+    const list = posterState.list;
+    /* --- 录入/编辑表单 --- */
+    const f = posterState.form || blankPoster();
+    posterState.form = f;
+    const formBox = h('div', { class: 'group poster-form' });
+    formBox.append(h('div', { class: 'gtitle', text: posterState.editing >= 0 ? '编辑海报：' + (f.title || '') : '新增海报' }));
+    const previewWrap = h('div', { class: 'poster-preview' });
+    const previewImg = h('img', { src: f.img ? '/site/' + f.img : '', alt: '' });
+    const qrOverlay = h('div', { class: 'poster-qrbox' });
+    const drawQr = () => {
+      if (f.qrBox) {
+        qrOverlay.hidden = false;
+        qrOverlay.style.left = (f.qrBox.x * 100) + '%';
+        qrOverlay.style.top = (f.qrBox.y * 100) + '%';
+        qrOverlay.style.width = (f.qrBox.w * 100) + '%';
+        qrOverlay.style.height = (f.qrBox.h * 100) + '%';
+      } else qrOverlay.hidden = true;
+      qrStatus.textContent = f.qrBox
+        ? '已标记二维码（点开海报先放大二维码方便扫码）；在图上拖拽可重新框选'
+        : '未标记二维码（点开看全图）；上传后自动识别，也可在图上拖拽框选';
+    };
+    previewWrap.append(previewImg, qrOverlay);
+    /* 手动框选 */
+    let dragStart = null;
+    previewWrap.addEventListener('pointerdown', (e) => {
+      if (!f.img) return;
+      const r = previewImg.getBoundingClientRect();
+      dragStart = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+      previewWrap.setPointerCapture(e.pointerId);
+    });
+    previewWrap.addEventListener('pointermove', (e) => {
+      if (!dragStart) return;
+      const r = previewImg.getBoundingClientRect();
+      const cx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const cy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      f.qrBox = roundBox({ x: Math.min(dragStart.x, cx), y: Math.min(dragStart.y, cy),
+        w: Math.abs(cx - dragStart.x), h: Math.abs(cy - dragStart.y) });
+      drawQr();
+    });
+    previewWrap.addEventListener('pointerup', () => {
+      if (f.qrBox && (f.qrBox.w < 0.02 || f.qrBox.h < 0.01)) f.qrBox = null;
+      dragStart = null; drawQr();
+    });
+    const qrStatus = h('span', { class: 'hint', style: 'font-size:12.5px;color:#68788A' });
+    const fileInput = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      toast('海报处理中…');
+      try {
+        const url = URL.createObjectURL(file);
+        const tmp = new Image();
+        await new Promise((res, rej) => { tmp.onload = res; tmp.onerror = rej; tmp.src = url; });
+        const MAXW = 1000;
+        const w = Math.min(MAXW, tmp.naturalWidth), hh = Math.round(tmp.naturalHeight * w / tmp.naturalWidth);
+        const c = document.createElement('canvas'); c.width = w; c.height = hh;
+        c.getContext('2d').drawImage(tmp, 0, 0, w, hh);
+        const data = c.toDataURL('image/webp', 0.86);
+        const r = await api('/api/upload', { data });
+        f.img = r.url; previewImg.src = '/site/' + r.url; imgPath.value = r.url;
+        toast('海报已上传，正在识别二维码…');
+        const found = await detectQr(file, tmp);
+        f.qrBox = roundBox(found);
+        drawQr();
+        toast(found ? '已自动识别并标记二维码' : '未识别到二维码，可在图上拖拽框选（无二维码不用框）');
+        URL.revokeObjectURL(url);
+      } catch (err) { toast('上传失败：' + err.message, true); }
+      e.target.value = '';
+    } });
+    const imgPath = h('input', { type: 'text', value: f.img || '', placeholder: '上传后自动填入，也可粘贴已有图片路径', oninput: (e) => { f.img = e.target.value.trim(); previewImg.src = f.img ? '/site/' + f.img : ''; } });
+    const textField = (label, key, ph) => h('div', { class: 'field' }, h('label', { text: label }),
+      h('input', { type: 'text', value: f[key] == null ? '' : String(f[key]), placeholder: ph || '', oninput: (e) => { f[key] = e.target.value; } }));
+    const numField = (label, key, ph) => h('div', { class: 'field' }, h('label', { text: label }),
+      h('input', { type: 'number', value: f[key] == null ? '' : f[key], placeholder: ph || '', oninput: (e) => { f[key] = e.target.value === '' ? null : Number(e.target.value); } }));
+    formBox.append(
+      h('div', { class: 'poster-form-grid' },
+        h('div', { class: 'poster-form-left' },
+          previewWrap, qrStatus,
+          h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' },
+            h('button', { class: 'btn sm primary', type: 'button', onclick: () => fileInput.click() }, '上传海报图'),
+            h('button', { class: 'btn sm', type: 'button', onclick: () => { f.qrBox = null; drawQr(); } }, '清除二维码标记'),
+            fileInput),
+          h('div', { class: 'field', style: 'margin-top:12px' }, h('label', { text: '图片路径' }), imgPath)),
+        h('div', { class: 'poster-form-right' },
+          textField('标题（必填）', 'title', '如：万人游潮汕'),
+          h('div', { class: 'field' }, h('label', { text: '分区' }),
+            h('select', { onchange: (e) => { f.section = e.target.value; } },
+              mySections().map(([k, label]) => h('option', { value: k, selected: f.section === k }, label)))),
+          h('div', { class: 'field' }, h('label', { text: posterState.brand === 'tongye' ? '本季首推（精选位，与区域区重复出现）' : '本季首推（精选位，在全部海报上方单独成段）' }),
+            h('select', { onchange: (e) => { f.featured = e.target.value === 'true'; } },
+              h('option', { value: 'false', selected: !f.featured }, '否'),
+              h('option', { value: 'true', selected: !!f.featured }, '是，进本季首推'))),
+          h('div', { class: 'poster-form-2col' },
+            numField(posterState.brand === 'tongye' ? '区域排序（可空，小在前）' : '排序（可空，小在前）', 'sort', '空=新录入在前'),
+            numField('首推排序（可空）', 'fsort', '空=新录入在前')),
+          h('div', { class: 'poster-form-2col' },
+            numField('起价（元/人，0=详询）', 'price'),
+            textField('天数', 'days', '如：双飞5日')),
+          textField('出发地', 'from', '如：宁波双飞（海报未写可留空）'),
+          h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
+            h('button', { class: 'btn primary', type: 'button', onclick: () => {
+              if (!f.title.trim()) { toast('先填标题', true); return; }
+              if (!f.img) { toast('先上传海报图', true); return; }
+              const item = JSON.parse(JSON.stringify(f));
+              item.price = Number(item.price) || 0;
+              const prospective = list.slice();
+              if (posterState.editing >= 0) prospective[posterState.editing] = item; else prospective.push(item);
+              const over = posterOverLimit(prospective);
+              if (over) { toast(`「${secLabel(over.section)}」已满 ${POSTER_LIMIT} 张，不能再新增：请先删除一张旧海报，或编辑现有海报更换图片/标题。`, true); return; }
+              if (posterState.editing >= 0) list[posterState.editing] = item; else list.push(item);
+              posterState.editing = -1; posterState.form = blankPoster();
+              markDirty(); renderEditor(); renderSide();
+              toast('已加入列表，点「保存并发布海报」正式上线');
+            } }, posterState.editing >= 0 ? '保存修改到列表' : '加入列表'),
+            posterState.editing >= 0
+              ? h('button', { class: 'btn', type: 'button', onclick: () => { posterState.editing = -1; posterState.form = blankPoster(); renderEditor(); } }, '取消编辑')
+              : null))));
+    box.append(formBox);
+    drawQr();
+    /* --- 列表（按分区分组） --- */
+    const sortKey = (a, b) => {
+      const ha = a.sort != null && a.sort !== '', hb = b.sort != null && b.sort !== '';
+      if (ha && hb) return Number(a.sort) - Number(b.sort);
+      if (ha) return -1; if (hb) return 1;
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    };
+    const moveInSection = (item, dir) => {
+      const secItems = (posterState.brand === 'tongye' ? list.filter(p => p.section === item.section) : list.slice()).sort(sortKey);
+      const i = secItems.indexOf(item), j = i + dir;
+      if (j < 0 || j >= secItems.length) return;
+      secItems.forEach((p, k) => { p.sort = k + 1; });
+      const a = secItems[i], bb = secItems[j];
+      [a.sort, bb.sort] = [bb.sort, a.sort];
+      markDirty(); renderEditor();
+    };
+    /* --- 分区负责人企业微信 --- */
+    if (!posterState.owners) posterState.owners = {};
+    const ownerBox = h('div', { class: 'group' },
+      h('div', { class: 'gtitle', text: posterState.brand === 'tongye'
+        ? '分区负责人企业微信（显示在各分区标题旁，与产品报名码不同）'
+        : '品牌负责人企业微信（录入后显示在海报区标题旁，与产品报名码不同；不录入则前台不显示）' }));
+    (posterState.brand === 'tongye' ? POSTER_SECS : [['all', (BRAND_LABEL[posterState.brand] || '') + '负责人']]).forEach(([key, label]) => {
+      const o = posterState.owners[key] || (posterState.owners[key] = { name: '', role: '', qr: '' });
+      const qrImg = h('img', { src: o.qr ? '/site/' + o.qr : '', alt: '', class: 'owner-qr-img' });
+      const qrFile = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        toast('企微码处理中…');
+        try {
+          const url = URL.createObjectURL(file);
+          const tmp = new Image();
+          await new Promise((res, rej) => { tmp.onload = res; tmp.onerror = rej; tmp.src = url; });
+          const w = Math.min(600, tmp.naturalWidth), hh = Math.round(tmp.naturalHeight * w / tmp.naturalWidth);
+          const c = document.createElement('canvas'); c.width = w; c.height = hh;
+          c.getContext('2d').drawImage(tmp, 0, 0, w, hh);
+          const r = await api('/api/upload', { data: c.toDataURL('image/webp', 0.92) });
+          o.qr = r.url; qrImg.src = '/site/' + r.url; markDirty();
+          toast(label + '负责人企微码已上传，发布后生效');
+          URL.revokeObjectURL(url);
+        } catch (err) { toast('上传失败：' + err.message, true); }
+        e.target.value = '';
+      } });
+      ownerBox.append(h('div', { class: 'owner-row' },
+        h('div', { class: 'owner-sec', text: label }),
+        qrImg,
+        h('div', { class: 'owner-fields' },
+          h('input', { type: 'text', value: o.name || '', placeholder: '负责人姓名', oninput: (e) => { o.name = e.target.value; markDirty(); } }),
+          h('input', { type: 'text', value: o.role || '', placeholder: '职务，如：西南区负责人', oninput: (e) => { o.role = e.target.value; markDirty(); } })),
+        h('span', { class: 'acts' },
+          h('button', { class: 'btn sm', type: 'button', onclick: () => qrFile.click() }, o.qr ? '换企微码' : '上传企微码'),
+          o.qr ? h('button', { class: 'btn sm danger', type: 'button', onclick: () => { o.qr = ''; markDirty(); renderEditor(); } }, '清除') : null,
+          qrFile)));
+    });
+    box.append(ownerBox);
+    brandSections(posterState.brand).forEach(([key, label]) => {
+      const items = (key === 'all' ? list.slice() : list.filter(p => p.section === key)).sort(sortKey);
+      const group = h('div', { class: 'group' },
+        h('div', { class: 'arr-head' }, h('span', { class: 't', text: label }),
+          h('span', { class: 'n', text: items.length + '/' + POSTER_LIMIT + ' 张' + (items.length >= POSTER_LIMIT ? '（已满，新增须先删旧或编辑更换）' : '') + (items.length > 6 ? '（前台先显示排序前 6 张，其余折叠展开）' : '') })));
+      if (!items.length) group.append(h('p', { class: 'list-empty', text: '暂无海报，前台该区自动隐藏。' }));
+      items.forEach((p) => {
+        const idx = list.indexOf(p);
+        group.append(h('div', { class: 'poster-row' },
+          h('img', { src: '/site/' + p.img, alt: '', loading: 'lazy' }),
+          h('div', { class: 'poster-row-main' },
+            h('div', { class: 'poster-row-title', text: p.title }),
+            h('div', { class: 'poster-row-meta', text: [
+              p.featured ? '★ 本季首推' : '', p.qrBox ? '有二维码' : '无二维码',
+              Number(p.price) > 0 ? '¥' + p.price + ' 起/人' : '价格详询',
+              p.days || '', p.from || '',
+              '排序 ' + (p.sort == null ? '空' : p.sort) + (p.featured ? ' / 首推 ' + (p.fsort == null ? '空' : p.fsort) : '')
+            ].filter(Boolean).join(' · ') })),
+          h('span', { class: 'acts' },
+            h('button', { class: 'btn sm', type: 'button', title: '上移', onclick: () => moveInSection(p, -1) }, '↑'),
+            h('button', { class: 'btn sm', type: 'button', title: '下移', onclick: () => moveInSection(p, 1) }, '↓'),
+            h('button', { class: 'btn sm', type: 'button', onclick: () => {
+              posterState.editing = idx;
+              posterState.form = JSON.parse(JSON.stringify(Object.assign(blankPoster(), p)));
+              renderEditor();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } }, '编辑'),
+            h('button', { class: 'btn sm danger', type: 'button', onclick: () => {
+              if (confirm('删除海报「' + p.title + '」？发布后前台即消失。')) {
+                list.splice(idx, 1); posterState.editing = -1; posterState.form = blankPoster();
+                markDirty(); renderEditor(); renderSide();
+              }
+            } }, '删除'))));
+      });
+      box.append(group);
+    });
+    box.append(h('div', { class: 'group poster-publish' },
+      h('p', { class: 'hint', style: 'margin:0 0 12px;color:#68788A;font-size:13px',
+        text: `每板块上限 ${POSTER_LIMIT} 张，本季首推现 ${list.filter(p => p.featured).length}/${POSTER_LIMIT} 张；超限服务端会拒绝保存。发布沿用现有链路：自动备份上一版 → 写入 content.json → 前台立即生效。员工专用入口：admin.4strip.com/#posters（登录后只见本页）。` }),
+      h('button', { class: 'btn primary', type: 'button', onclick: publishPosters }, '保存并发布海报'),
+      h('button', { class: 'btn', type: 'button', style: 'margin-left:8px', onclick: async () => {
+        if (state.dirty && !confirm('有未发布的修改，确定放弃并重新载入线上版本？')) return;
+        posterState.list = null; posterState.editing = -1; posterState.form = blankPoster();
+        markDirty(false); renderEditor();
+      } }, '放弃修改，重新载入')));
+  }
+
+  /* ---------- 启动 / 登录 ---------- */
+  async function boot() {
+    const st = await api('/api/state');
+    state.content = st.content; state.backups = st.backups || []; state.preview = st.preview || ''; state.me = st.me || null;
+    if (state.me && !state.me.admin) { state.cur = '__posters:' + (myBrands()[0] || 'tongye'); posterState.brand = myBrands()[0] || 'tongye'; const bk = document.querySelector('.backups'); if (bk) bk.hidden = true; }
+    markDirty(false);
+    document.body.classList.remove('login-mode');
+    $('#app').hidden = false;
+    const pl = $('#previewLink'); pl.href = state.preview;
+    if (postersOnly()) { state.cur = '__posters:' + (myBrands()[0] || 'tongye'); posterState.brand = myBrands()[0] || 'tongye'; }
+    else if (!state.cur || !(state.cur in state.content)) state.cur = listKeys()[0];
+    renderSide(); renderOverview(); renderEditor(); renderBackups();
+    loadPosters().then(() => renderSide());
+  }
+
+  $('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('#loginMsg'); msg.textContent = '';
+    try {
+      const lr = await api('/api/login', { username: $('#un').value.trim(), password: $('#pw').value });
+      $('#pw').value = '';
+      if (lr.mustChange) { const ok = await forceChangePassword(lr.username || $('#un').value.trim()); if (!ok) { await api('/api/logout', {}); msg.textContent = '须先改密才能进入后台。'; return; } }
+      await boot();
+    } catch (err) {
+      if (err.status === 503) msg.textContent = '后台还没设置口令：服务器上先运行 `node server.js passwd`。';
+      else if (err.status === 429) msg.textContent = '失败次数过多，请 ' + Math.ceil((err.data.retryIn || 900) / 60) + ' 分钟后再试。';
+      else if (err.status === 401) msg.textContent = '口令不对' + (err.data.left ? '，还可试 ' + err.data.left + ' 次' : '');
+      else msg.textContent = '登录失败：' + err.message;
+    }
+  });
+  $('#btnSave').addEventListener('click', async () => {
+    if (String(state.cur || '').startsWith('__posters:')) { publishPosters(); return; }
+    toast('发布中…');
+    try { const r = await api('/api/save', { content: state.content }); markDirty(false); toast('已发布 ' + new Date(r.savedAt).toLocaleTimeString()); const st = await api('/api/state'); state.backups = st.backups || []; renderBackups(); renderOverview(); }
+    catch (e) { toast('发布失败：' + e.message, true); }
+  });
+  $('#btnReload').addEventListener('click', async () => {
+    if (state.dirty && !confirm('有未发布的修改，确定放弃并重新载入？')) return;
+    try { await boot(); toast('已重新载入'); } catch (e) { toast(e.message, true); }
+  });
+  $('#btnLogout').addEventListener('click', async () => {
+    await api('/api/logout', {});
+    document.body.classList.add('login-mode'); $('#app').hidden = true; state.content = null;
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('#btnSave').click(); }
+  });
+
+  (async () => {
+    try { await boot(); }
+    catch (err) {
+      if (err.status !== 401) $('#loginMsg').textContent = '无法连接后台：' + err.message;
+    }
+  })();
+})();

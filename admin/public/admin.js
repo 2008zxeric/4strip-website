@@ -208,12 +208,26 @@
       h('img', { src: '/site/img/logo-white.webp', alt: '四季游' }),
       h('div', { class: 'sb-sub', text: '官网内容后台' }),
       h('div', { class: 'sb-slogan', text: (state.content.brand && state.content.brand.slogan) || '' })));
-    side.append(h('div', { class: 'side-item side-poster' + (state.cur === '__posters' ? ' active' : ''), role: 'button', tabindex: '0',
-        onclick: () => { state.cur = '__posters'; renderSide(); renderEditor(); },
-        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); state.cur = '__posters'; renderSide(); renderEditor(); } } },
-      h('span', { class: 'no', text: '★' }),
-      h('span', { class: 'nm', text: '当季重点产品海报' }),
-      h('span', { class: 'c', text: posterState.list ? posterState.list.length : '…' })));
+    // 品牌海报入口（Eric 20261225：最重要的，按品牌分开、放侧栏最前；员工只见授权品牌）
+    side.append(h('div', { class: 'side-group', text: '★ 品牌海报 · 当季重点产品' }));
+    myBrands().forEach((bid) => {
+      const biz = ((state.content && state.content.business) || []).find(x => x.id === bid);
+      const n = (posterState.brand === bid && posterState.list) ? posterState.list.length
+        : (biz && Array.isArray(biz.posters) ? biz.posters.length : 0);
+      const cur = '__posters:' + bid;
+      const go = () => {
+        if (posterState.brand !== bid) {
+          if (state.dirty && !confirm('当前品牌有未发布的海报修改，切换品牌将放弃这些修改，确定？')) return;
+          posterState.brand = bid; posterState.list = null; posterState.editing = -1; posterState.form = null; markDirty(false);
+        }
+        state.cur = cur; renderSide(); renderEditor();
+      };
+      side.append(h('div', { class: 'side-item side-poster' + (state.cur === cur ? ' active' : ''), role: 'button', tabindex: '0',
+          onclick: go, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } } },
+        h('span', { class: 'no', text: '★' }),
+        h('span', { class: 'nm', text: (BRAND_LABEL[bid] || bid) + '海报' }),
+        h('span', { class: 'c', text: bid === 'tongye' ? n + '张' : n + '/' + POSTER_LIMIT })));
+    });
     if (state.me && state.me.admin) side.append(h('div', { class: 'side-item' + (state.cur === '__users' ? ' active' : ''), role: 'button', tabindex: '0',
         onclick: () => { state.cur = '__users'; renderSide(); renderEditor(); } },
       h('span', { class: 'no', text: '⚿' }), h('span', { class: 'nm', text: '账号与管理范围' }), h('span', { class: 'c', text: '' })));
@@ -245,10 +259,15 @@
   function renderEditor() {
     const box = $('#editor'); box.innerHTML = '';
     document.body.classList.toggle('posters-only', postersOnly());
-    if (postersOnly()) state.cur = '__posters';
-    if (state.me && !state.me.admin) state.cur = '__posters';
+    if (postersOnly() || (state.me && !state.me.admin)) {
+      if (!String(state.cur || '').startsWith('__posters:')) state.cur = '__posters:' + (myBrands()[0] || 'tongye');
+    }
     if (state.cur === '__users') { renderUsersPanel(box); return; }
-    if (state.cur === '__posters') { renderPosterPanel(box); return; }
+    if (String(state.cur || '').startsWith('__posters:')) {
+      const bid = state.cur.slice('__posters:'.length);
+      if (myBrands().includes(bid) && posterState.brand !== bid) { posterState.brand = bid; posterState.list = null; posterState.editing = -1; posterState.form = null; }
+      renderPosterPanel(box); return;
+    }
     if (!state.cur || !(state.cur in state.content)) state.cur = listKeys()[0];
     const val = state.content[state.cur];
     box.append(h('div', { class: 'ed-top' },
@@ -372,10 +391,10 @@
     });
   }
   /* ---------- 当季重点产品海报面板（20261225o） ----------
-   * 入口：侧栏「当季重点产品海报」；员工专用链接 admin.4strip.com/#posters
+   * 入口：侧栏「品牌海报」分组下逐品牌入口（管理员全部、员工只见授权品牌）；员工专用链接 admin.4strip.com/#posters
    * （登录后只显示海报页——界面级限权：现有后台为单口令、无角色系统，
    *   同一口令去掉 #posters 仍可进入全站编辑，真正的分权需后续加角色账号。）
-   * 数据：business.tongye.posters[]。发布时以线上最新 content 为底合并海报后
+   * 数据：business.<brand>.posters[]（同业区域分区，其它品牌 section='all' 全部海报 + featured 本季首推）。发布时以线上最新 content 为底合并海报后
    * 走现有 /api/save（自动备份 + 写 content.json），避免旧快照覆盖全站新内容。 */
   const POSTER_SECS = [
     ['xinan', '西南主推（云南·贵州）'], ['chuanyu', '川渝主推（四川·重庆）'],
@@ -385,7 +404,7 @@
   const posterState = { list: null, owners: null, base: null, editing: -1, form: null, loading: false, brand: 'tongye' };
   /* 海报上限（Eric 20261225）：每板块（分区 / 本季首推）最多 20 张，满额新增须先删旧或编辑现有更换；服务端同样强制校验。 */
   const POSTER_LIMIT = 20;
-  const secLabel = (k) => k === 'featured' ? '本季首推' : ((POSTER_SECS.find(([x]) => x === k) || [k, k])[1]);
+  const secLabel = (k) => k === 'featured' ? '本季首推' : k === 'all' ? '全部海报' : ((POSTER_SECS.find(([x]) => x === k) || [k, k])[1]);
   function posterOverLimit(list) {
     const counts = {};
     (list || []).forEach(p => { if (!p) return; const s = p.section || 'qita'; counts[s] = (counts[s] || 0) + 1; if (p.featured) counts.featured = (counts.featured || 0) + 1; });
@@ -393,8 +412,20 @@
     return null;
   }
   const BRAND_LABEL = { tongye:'同业服务', mudidi:'目的地接待', qinzi:'亲子品牌', qinnian:'青年品牌', leling:'乐龄品牌', museum:'博物馆精讲', touyun:'投资与运作部', tgo:'TGO部门' };
-  const myBrands = () => { if (!state.me || state.me.admin) return Object.keys(BRAND_LABEL); return [...new Set(state.me.scopes.map(x=>x.split(':')[0]))]; };
-  const mySections = () => { if (!state.me || state.me.admin) return POSTER_SECS; const secs = state.me.scopes.filter(x=>x.startsWith('tongye:')).map(x=>x.split(':')[1]); return secs.length && !state.me.scopes.includes('tongye') ? POSTER_SECS.filter(([k])=>secs.includes(k)) : POSTER_SECS; };
+  const BRAND_ORDER = ['tongye', 'qinzi', 'mudidi', 'qinnian', 'leling', 'museum', 'touyun', 'tgo'];
+  const myBrands = () => {
+    if (!state.me || state.me.admin) return BRAND_ORDER.slice();
+    const mine = new Set(state.me.scopes.map(x => x.split(':')[0]));
+    return BRAND_ORDER.filter(b => mine.has(b));
+  };
+  // 分区按品牌：同业用区域分区；其它品牌统一「全部海报」，不让员工选同业分区
+  const brandSections = (bid) => bid === 'tongye' ? POSTER_SECS : [['all', '全部海报（当季重点产品）']];
+  const mySections = () => {
+    if (posterState.brand !== 'tongye') return brandSections(posterState.brand);
+    if (!state.me || state.me.admin) return POSTER_SECS;
+    const secs = state.me.scopes.filter(x=>x.startsWith('tongye:')).map(x=>x.split(':')[1]);
+    return secs.length && !state.me.scopes.includes('tongye') ? POSTER_SECS.filter(([k])=>secs.includes(k)) : POSTER_SECS;
+  };
   const postersOnly = () => location.hash === '#posters';
 
   async function fetchFreshBase() {
@@ -492,14 +523,14 @@
   function renderPosterPanel(box) {
     const brands = myBrands();
     if (!brands.includes(posterState.brand)) posterState.brand = brands[0] || 'tongye';
-    const brandSel = h('select', { onchange: (e) => { posterState.brand = e.target.value; posterState.list = null; posterState.editing = -1; posterState.form = blankPoster(); renderEditor(); } },
+    const brandSel = h('select', { onchange: (e) => { posterState.brand = e.target.value; state.cur = '__posters:' + posterState.brand; posterState.list = null; posterState.editing = -1; posterState.form = null; renderSide(); renderEditor(); } },
       brands.map(b => { const o = h('option', { value: b, text: BRAND_LABEL[b] || b }); if (b === posterState.brand) o.selected = true; return o; }));
     box.append(h('div', { class: 'ed-top' },
       h('h2', { text: '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) }), brandSel,
       h('span', { class: 'hint', text: `每板块上限 ${POSTER_LIMIT} 张（含本季首推），满额新增须先删旧或编辑现有更换。只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。` })));
     if (!posterState.list) {
       box.append(h('div', { class: 'group' }, h('p', { class: 'list-empty', text: '海报载入中…' })));
-      loadPosters().then(() => { if (state.cur === '__posters') renderEditor(); renderSide(); });
+      loadPosters().then(() => { if (String(state.cur || '').startsWith('__posters:')) renderEditor(); renderSide(); });
       return;
     }
     const list = posterState.list;
@@ -588,12 +619,12 @@
           h('div', { class: 'field' }, h('label', { text: '分区' }),
             h('select', { onchange: (e) => { f.section = e.target.value; } },
               mySections().map(([k, label]) => h('option', { value: k, selected: f.section === k }, label)))),
-          h('div', { class: 'field' }, h('label', { text: '本季首推（精选位，与区域区重复出现）' }),
+          h('div', { class: 'field' }, h('label', { text: posterState.brand === 'tongye' ? '本季首推（精选位，与区域区重复出现）' : '本季首推（精选位，在全部海报上方单独成段）' }),
             h('select', { onchange: (e) => { f.featured = e.target.value === 'true'; } },
               h('option', { value: 'false', selected: !f.featured }, '否'),
               h('option', { value: 'true', selected: !!f.featured }, '是，进本季首推'))),
           h('div', { class: 'poster-form-2col' },
-            numField('区域排序（可空，小在前）', 'sort', '空=新录入在前'),
+            numField(posterState.brand === 'tongye' ? '区域排序（可空，小在前）' : '排序（可空，小在前）', 'sort', '空=新录入在前'),
             numField('首推排序（可空）', 'fsort', '空=新录入在前')),
           h('div', { class: 'poster-form-2col' },
             numField('起价（元/人，0=详询）', 'price'),
@@ -627,7 +658,7 @@
       return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
     };
     const moveInSection = (item, dir) => {
-      const secItems = list.filter(p => p.section === item.section).sort(sortKey);
+      const secItems = (posterState.brand === 'tongye' ? list.filter(p => p.section === item.section) : list.slice()).sort(sortKey);
       const i = secItems.indexOf(item), j = i + dir;
       if (j < 0 || j >= secItems.length) return;
       secItems.forEach((p, k) => { p.sort = k + 1; });
@@ -638,8 +669,10 @@
     /* --- 分区负责人企业微信 --- */
     if (!posterState.owners) posterState.owners = {};
     const ownerBox = h('div', { class: 'group' },
-      h('div', { class: 'gtitle', text: '分区负责人企业微信（显示在各分区标题旁，与产品报名码不同）' }));
-    POSTER_SECS.forEach(([key, label]) => {
+      h('div', { class: 'gtitle', text: posterState.brand === 'tongye'
+        ? '分区负责人企业微信（显示在各分区标题旁，与产品报名码不同）'
+        : '品牌负责人企业微信（录入后显示在海报区标题旁，与产品报名码不同；不录入则前台不显示）' }));
+    (posterState.brand === 'tongye' ? POSTER_SECS : [['all', (BRAND_LABEL[posterState.brand] || '') + '负责人']]).forEach(([key, label]) => {
       const o = posterState.owners[key] || (posterState.owners[key] = { name: '', role: '', qr: '' });
       const qrImg = h('img', { src: o.qr ? '/site/' + o.qr : '', alt: '', class: 'owner-qr-img' });
       const qrFile = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async (e) => {
@@ -671,8 +704,8 @@
           qrFile)));
     });
     box.append(ownerBox);
-    POSTER_SECS.forEach(([key, label]) => {
-      const items = list.filter(p => p.section === key).sort(sortKey);
+    brandSections(posterState.brand).forEach(([key, label]) => {
+      const items = (key === 'all' ? list.slice() : list.filter(p => p.section === key)).sort(sortKey);
       const group = h('div', { class: 'group' },
         h('div', { class: 'arr-head' }, h('span', { class: 't', text: label }),
           h('span', { class: 'n', text: items.length + '/' + POSTER_LIMIT + ' 张' + (items.length >= POSTER_LIMIT ? '（已满，新增须先删旧或编辑更换）' : '') + (items.length > 6 ? '（前台先显示排序前 6 张，其余折叠展开）' : '') })));
@@ -722,12 +755,12 @@
   async function boot() {
     const st = await api('/api/state');
     state.content = st.content; state.backups = st.backups || []; state.preview = st.preview || ''; state.me = st.me || null;
-    if (state.me && !state.me.admin) { state.cur = '__posters'; const bk = document.querySelector('.backups'); if (bk) bk.hidden = true; }
+    if (state.me && !state.me.admin) { state.cur = '__posters:' + (myBrands()[0] || 'tongye'); posterState.brand = myBrands()[0] || 'tongye'; const bk = document.querySelector('.backups'); if (bk) bk.hidden = true; }
     markDirty(false);
     document.body.classList.remove('login-mode');
     $('#app').hidden = false;
     const pl = $('#previewLink'); pl.href = state.preview;
-    if (postersOnly()) state.cur = '__posters';
+    if (postersOnly()) { state.cur = '__posters:' + (myBrands()[0] || 'tongye'); posterState.brand = myBrands()[0] || 'tongye'; }
     else if (!state.cur || !(state.cur in state.content)) state.cur = listKeys()[0];
     renderSide(); renderOverview(); renderEditor(); renderBackups();
     loadPosters().then(() => renderSide());
@@ -749,7 +782,7 @@
     }
   });
   $('#btnSave').addEventListener('click', async () => {
-    if (state.cur === '__posters') { publishPosters(); return; }
+    if (String(state.cur || '').startsWith('__posters:')) { publishPosters(); return; }
     toast('发布中…');
     try { const r = await api('/api/save', { content: state.content }); markDirty(false); toast('已发布 ' + new Date(r.savedAt).toLocaleTimeString()); const st = await api('/api/state'); state.backups = st.backups || []; renderBackups(); renderOverview(); }
     catch (e) { toast('发布失败：' + e.message, true); }

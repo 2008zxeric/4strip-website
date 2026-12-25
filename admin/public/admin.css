@@ -150,7 +150,9 @@ body:not(.login-mode) .login{display:none}
 }
 
 /* ---------- 当季重点产品海报面板 20261225o ---------- */
-.side-item.side-poster{border:1px solid rgba(228,200,138,.45);background:rgba(200,164,92,.12);margin-bottom:14px}
+.side-group{font-size:12px;letter-spacing:.18em;color:var(--gold-light);font-weight:700;padding:2px 13px 9px}
+.side-item.side-poster{border:1px solid rgba(228,200,138,.45);background:rgba(200,164,92,.12);margin-bottom:6px}
+body.posters-only .side-group{display:block}
 body.posters-only .overview,body.posters-only .backups{display:none}
 body.posters-only .side-item:not(.side-poster){display:none}
 .poster-form-grid{display:grid;grid-template-columns:300px 1fr;gap:24px}
@@ -196,3 +198,4 @@ body.posters-only .side-item:not(.side-poster){display:none}
 .cpw-actions .cpw-submit{flex:1;padding:14px;font-size:15.5px;border-radius:13px;min-height:52px}
 .cpw-actions .cpw-cancel{padding:14px 16px;border-radius:13px;min-height:52px}
 @media (max-width:520px){.cpw-card{padding:30px 22px}.cpw-actions{flex-direction:column-reverse}}
+@media (max-width:860px){.side-group{display:none}}

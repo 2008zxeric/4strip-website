@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>四季游 · 官网内容后台</title>
+  <link rel="icon" type="image/png" href="/site/img/favicon.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="login-mode">
+  <section id="login" class="login">
+    <div class="login-visual" aria-hidden="true">
+      <img class="lv-logo" src="/site/img/logo-white.webp" alt="">
+      <div class="lv-mid">
+        <div class="lv-en">SIJIYOU CULTURE &amp; TOURISM GROUP</div>
+        <h2>山海之间<br>四季皆游</h2>
+        <p>官网内容后台 · 修改后保存发布，前台立即生效；每一次发布都有历史备份，随时可以恢复。</p>
+      </div>
+      <div class="lv-foot">用温暖陪伴每一段旅程</div>
+    </div>
+    <div class="login-form-side">
+      <form id="loginForm" class="login-card" autocomplete="off">
+        <div class="lc-kicker">ADMIN CONSOLE</div>
+        <h1>官网内容后台</h1>
+        <p class="lc-sub">输入账号与口令登录（管理员 eric；员工 001–010 / 同业区域 01A–01F）。连续输错 5 次锁定 15 分钟。</p>
+        <label for="un">账号</label>
+        <input id="un" type="text" placeholder="如 001 / 01A / eric" autocomplete="username" required>
+        <label for="pw">口令</label>
+        <input id="pw" type="password" placeholder="请输入口令" autocomplete="current-password" required>
+        <button type="submit" class="btn primary">登录</button>
+        <p id="loginMsg" class="login-msg" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <div id="app" class="shell" hidden>
+    <aside class="side" id="side" aria-label="内容模块"></aside>
+    <header class="topbar">
+      <div class="tb-left">
+        <span class="tb-title">官网内容后台</span>
+        <span id="dirty" class="dirty" hidden>● 有未发布修改</span>
+      </div>
+      <div class="tb-right">
+        <a id="previewLink" class="btn" target="_blank" rel="noopener">打开前台预览 ↗</a>
+        <button id="btnReload" class="btn">重新载入</button>
+        <button id="btnSave" class="btn primary">保存并发布</button>
+        <button id="btnLogout" class="btn">退出</button>
+      </div>
+    </header>
+    <main class="main">
+      <div id="overview" class="overview"></div>
+      <div id="editor" class="editor"></div>
+      <details class="backups"><summary>历史备份（最近 20 次）· 恢复前会自动再存一份</summary><ul id="backups"></ul></details>
+    </main>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="admin.js"></script>
+</body>
+</html>

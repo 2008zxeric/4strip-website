@@ -1099,7 +1099,7 @@
                <a href="#brand?id=${b.id}" data-scroll-to="channel-projects"><b>03</b>${T('代表项目','Projects')}</a>
                <a href="/invest/" data-inv-guide target="_blank" rel="noopener"><b>04</b>${T('完整指南','Full Guide')}</a>`
             : `<a href="#brand?id=${b.id}" data-scroll-to="channel-entrance"><b>02</b>${T('业务入口','Business Entrance')}</a>
-               <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>03</b>${b.id === 'tongye' && Array.isArray(b.posters) && b.posters.length ? T('当季重点产品','Season Highlights') : T('产品展示','Products')}</a>`}
+               <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>03</b>${Array.isArray(b.posters) && b.posters.length ? T('当季重点产品','Season Highlights') : T('产品展示','Products')}</a>`}
         </nav>
         ${brandEntrance(b)}
         ${brandConnect(b)}
@@ -1116,7 +1116,7 @@
         ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
         ${b.id === 'tongye' ? `<div class="tongye-secs">${quotes}</div>` : quotes}
       </div></section>
-      ${inlineProd ? '' : brandProductsSection(b)}
+      ${inlineProd ? brandPostersSection(b) : brandProductsSection(b)}
       ${brandProjects(b)}
       <section class="section${isTy ? ' is-touyun-cta' : ''}"><div class="wrap brand-wrap${isTy ? ' ty-wrap' : ''}">
         ${isTy ? `<div class="ty-kicker rv">04 · ${T('企业微信联系', 'WECOM CONTACT')}</div>
@@ -1317,8 +1317,9 @@
     </section>`;
   }
 
-  /* ---------- 同业服务「当季重点产品」海报墙（20261225o） ----------
-   * 数据：business.tongye.posters[]（后台海报面板维护，content.json 发布覆盖）。
+  /* ---------- 各品牌「当季重点产品」海报墙（20261225o 同业，20261225 泛化全品牌） ----------
+   * 数据：business.<brand>.posters[]（后台逐品牌海报入口维护，content.json 发布覆盖）。
+   * 同业区域分区；其它品牌本季首推（featured）+ 全部海报两段，无首推则单段。
    * 分区：01 本季首推（featured 精选，与区域区重复出现）→ 西南/川渝/北方/华南/其它；
    * 空区隐藏，有几个显几个，每区最多显示 6 张，超出折叠点「展开」。
    * 排序：sort（首推 fsort）升序优先，空值按 createdAt 新→旧。
@@ -1342,12 +1343,12 @@
     if (hb) return 1;
     return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
   };
-  function posterCard(p, secKey, idx, folded) {
+  function posterCard(p, secKey, idx, folded, brandId) {
     const meta = [p.days, p.from].filter(Boolean).join(' · ');
     const price = Number(p.price) > 0
       ? `<span class="poster-price">¥${Number(p.price).toLocaleString('zh-CN')}<i>${T(' 起/人', ' / person')}</i></span>`
       : `<span class="poster-price is-ask">${T('价格详询', 'Ask for price')}</span>`;
-    return `<article class="poster-card rv${folded ? ' is-folded is-hidden-fold' : ''}" data-poster-sec="${secKey}" data-poster-idx="${idx}" tabindex="0" role="button"
+    return `<article class="poster-card rv${folded ? ' is-folded is-hidden-fold' : ''}" data-poster-brand="${brandId || 'tongye'}" data-poster-sec="${secKey}" data-poster-idx="${idx}" tabindex="0" role="button"
         aria-label="${esc(p.title)}，${p.qrBox ? T('点图片看全图，点文字区放大二维码扫码', 'tap image for full poster, tap text to zoom QR code') : T('点开看全图', 'tap to view full poster')}">
       <div class="poster-img"><img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">
         ${p.qrBox ? `<span class="poster-badge is-qr">${T('扫码报名', 'Scan to book')}</span>` : ''}
@@ -1361,23 +1362,32 @@
       </div>
     </article>`;
   }
-  function tongyePostersSection(b) {
+  function brandPostersSection(b) {
     const all = (b.posters || []).filter(p => p && p.img && p.title);
     if (!all.length) return '';
-    const groups = POSTER_SECTIONS.map(sec => {
+    const secs = b.id === 'tongye' ? POSTER_SECTIONS : [
+      { key: 'featured', no: '01', zh: '本季首推', en: 'SEASON PICKS', sub: '精选海报 · 点开看全图，带二维码的自动放大方便扫码', subEn: 'Season picks — tap for the full poster; QR posters zoom to the code' },
+      { key: 'all', no: '02', zh: '全部海报', en: 'ALL POSTERS', sub: '当季重点产品', subEn: 'Season highlights' }
+    ];
+    const groups = secs.map(sec => {
       const items = sec.key === 'featured'
         ? all.filter(p => p.featured).sort(posterSort('fsort'))
-        : all.filter(p => p.section === sec.key).sort(posterSort('sort'));
+        : sec.key === 'all'
+          ? all.slice().sort(posterSort('sort'))
+          : all.filter(p => p.section === sec.key).sort(posterSort('sort'));
       return { sec, items };
     }).filter(g => g.items.length);
+    // 无首推时全部海报单段呈现，编号归 01
+    if (b.id !== 'tongye' && groups.length === 1) groups[0].sec = Object.assign({}, groups[0].sec, { no: '01' });
     if (!groups.length) return '';
     // 网格列数按可见张数自适应，填满行宽不留空格（6 张=3 列两行，8 张=4 列两行…）
     const colsFor = (n) => ({ 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 3, 7: 4, 8: 4, 9: 3, 10: 5, 11: 4, 12: 4 }[n] || 4);
     const owners = b.sectionOwners || {};
     const ownerCard = (sec) => {
       const o = owners[sec.key] || {};
-      const regional = ['xinan', 'chuanyu', 'beifang', 'huanan', 'qinglv'].includes(sec.key);
+      const regional = b.id === 'tongye' && ['xinan', 'chuanyu', 'beifang', 'huanan', 'qinglv'].includes(sec.key);
       if (!regional && !o.qr && !o.name) return '';
+      if (b.id !== 'tongye' && sec.key !== 'all') return '';
       if (o.qr) return `<div class="poster-owner">
           <img src="${esc(o.qr)}" alt="${esc(T(sec.zh, sec.en))} ${T('负责人企业微信二维码', 'owner WeCom QR code')}" loading="lazy">
           <div class="poster-owner-txt"><b>${esc(o.name || T(sec.zh + '负责人', 'Section owner'))}</b>
@@ -1396,14 +1406,14 @@
       const rest = items.length - visible;
       return `<div class="poster-sec" data-poster-group="${sec.key}">
         <div class="poster-sec-head rv"><b>${sec.no}</b><h3>${T(sec.zh, sec.en)}</h3><span>${T(sec.sub, sec.subEn)}</span><em>${items.length} ${T('张', 'posters')}</em>${ownerCard(sec)}</div>
-        <div class="poster-grid" style="--poster-cols:${colsFor(visible)}" data-cols-fold="${colsFor(visible)}" data-cols-all="${colsFor(items.length)}">${items.map((p, i) => posterCard(p, sec.key, i, i >= POSTER_FOLD)).join('')}</div>
+        <div class="poster-grid" style="--poster-cols:${colsFor(visible)}" data-cols-fold="${colsFor(visible)}" data-cols-all="${colsFor(items.length)}">${items.map((p, i) => posterCard(p, sec.key, i, i >= POSTER_FOLD, b.id)).join('')}</div>
         ${rest > 0 ? `<button type="button" class="poster-expand" data-poster-expand="${sec.key}" aria-expanded="false">${T('展开其余 ' + rest + ' 张', 'Show ' + rest + ' more')} <i aria-hidden="true">↓</i></button>` : ''}
       </div>`;
     }).join('');
     return `<section class="section alt brand-prods poster-wall" id="channel-products"><div class="wrap">
       ${secHead('SEASON PICKS', '当季重点产品', '当季主推海报一览，价格为起价；点开海报看全图，带二维码的自动放大方便扫码报名', null, 'Season Highlights', 'This season’s featured posters — prices are starting prices; tap a poster for the full image, QR posters zoom straight to the code')}
       ${html}
-      <p class="poster-note">${T('海报价格与班期以报名时确认为准；同业合作与收客请联系同业服务中心。', 'Prices and schedules are confirmed at booking; wholesale partners please contact our wholesale center.')}</p>
+      <p class="poster-note">${b.id === 'tongye' ? T('海报价格与班期以报名时确认为准；同业合作与收客请联系同业服务中心。', 'Prices and schedules are confirmed at booking; wholesale partners please contact our wholesale center.') : T('海报价格与班期以报名时确认为准；报名与咨询请扫海报二维码或联系品牌顾问。', 'Prices and schedules are confirmed at booking; scan the poster QR code or contact the brand advisor to enquire.')}</p>
     </div></section>`;
   }
 
@@ -1558,12 +1568,14 @@
     const step = (d) => { if (!list.length) return; at = (at + d + list.length) % list.length; mode = list[at].qrBox ? 'qr' : 'full'; show(); };
     const close = () => { if (!box) return; box.classList.remove('open'); document.documentElement.style.overflow = ''; };
     const openFrom = (card, wantMode) => {
-      const b = C.business.find(x => x.id === 'tongye');
+      const b = C.business.find(x => x.id === (card.getAttribute('data-poster-brand') || 'tongye'));
       const all = ((b && b.posters) || []).filter(p => p && p.img && p.title);
       const secKey = card.getAttribute('data-poster-sec');
       list = secKey === 'featured'
         ? all.filter(p => p.featured).sort(posterSort('fsort'))
-        : all.filter(p => p.section === secKey).sort(posterSort('sort'));
+        : secKey === 'all'
+          ? all.slice().sort(posterSort('sort'))
+          : all.filter(p => p.section === secKey).sort(posterSort('sort'));
       at = Math.min(Number(card.getAttribute('data-poster-idx')) || 0, Math.max(0, list.length - 1));
       // 点图片区→全图；点文字区→有码放大二维码，无码同全图（Eric 定版交互）
       mode = wantMode === 'qr' && list[at] && list[at].qrBox ? 'qr' : 'full';
@@ -1605,9 +1617,10 @@
   })();
 
   function brandProductsSection(b) {
-    if (b.id === 'tongye' && Array.isArray(b.posters) && b.posters.length) return tongyePostersSection(b);
+    const postersHtml = (Array.isArray(b.posters) && b.posters.length) ? brandPostersSection(b) : '';
+    if (b.id === 'tongye' && postersHtml) return postersHtml;
     const list = b.products || [];
-    if (!list.length && !b.productsFeed) return '';
+    if (!list.length && !b.productsFeed) return postersHtml;
     const ent = BRAND_ENTRANCES[b.id];
     const live = ent && ent.status === 'live';
     const wname = (b.weapp && b.weapp.name) || (ent && ent.name) || b.name;
@@ -1647,8 +1660,8 @@
     } else {
       gridHtml = `<div class="tour-grid${list.length <= 2 ? ' few' : ''}" data-product-grid="${b.id}">${list.map((t, idx) => prodCard(t, { brand: b.id, idx }, b)).join('')}</div>`;
     }
-    return `
-    <section class="section alt brand-prods" id="channel-products"><div class="wrap">
+    return postersHtml + `
+    <section class="section alt brand-prods"${postersHtml ? '' : ' id="channel-products"'}><div class="wrap">
       ${secHead('PRODUCTS', '产品展示', subZh, null, 'Products', subEn)}
       ${gridHtml}
       <p class="prod-sync-note" data-sync-note="${b.id}" hidden></p>
