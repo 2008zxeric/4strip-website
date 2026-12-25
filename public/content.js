@@ -124,8 +124,26 @@ window.SITE_CONTENT = {
       img: "img/7d5b9809ca.webp",
       products: [
         { title: "国内同业批发", tagline: "贵州出发，扩展四川、重庆、新疆、西藏、云南等国内目的地", tags: ["同业", "一手资源"], img: "img/7d5b9809ca.webp", price: 0 },
-        { title: "出境同业批发", tagline: "东南亚、海岛休闲、高端邮轮与日韩欧美澳非线路", tags: ["出境", "同业"], img: "img/3a52bcaee0.webp", price: 0 },
         { title: "四季轻旅", tagline: "汽车线 · 高铁线 · 海岛线，华东与舟山全域接待", tags: ["轻旅", "天天发"], img: "img/c433245db3.webp", price: 0 }
+      ],
+      // 当季重点产品海报（20261225p）：section 分区 / featured 进本季首推（与区域区重复出现）
+      // sort 区域排序、fsort 首推排序（均可空：空按 createdAt 新→旧）；price 为起价（元/人，0=不显示）
+      // qrBox 二维码归一化坐标 {x,y,w,h}，null=无二维码（点开看全图；有码点开先放大二维码）
+      // 后台「当季重点产品海报」面板维护本数组，发布后以 content.json 覆盖为准。
+      posters: [
+        { title: "祥羊迎春 · 福满乾坤", img: "img/tongye-poster-cover-v1.svg", section: "qita", featured: true, sort: 1, fsort: 1, createdAt: "2026-12-25", price: 0, days: "2027 春节产品汇总", from: "", qrBox: { x: 0.4038, y: 0.4789, w: 0.2088, h: 0.1233 } },
+        { title: "万人游潮汕", img: "img/tongye-poster-chaoshan-v1.svg", section: "huanan", featured: true, sort: 1, fsort: 2, createdAt: "2026-12-25", price: 1690, days: "5日", from: "宁波动车往返厦门", qrBox: { x: 0.7612, y: 0.6224, w: 0.1425, h: 0.0728 } },
+        { title: "遇见腾冲", img: "img/tongye-poster-tengchong-v1.svg", section: "xinan", featured: true, sort: 1, fsort: 3, createdAt: "2026-12-25", price: 2990, days: "双飞6日", from: "宁波双飞", qrBox: { x: 0.7825, y: 0.5226, w: 0.1238, h: 0.0461 } },
+        { title: "爆款港澳六城", img: "img/tongye-poster-gangao-v1.svg", section: "huanan", featured: true, sort: 2, fsort: 4, createdAt: "2026-12-25", price: 2490, days: "双飞5日", from: "宁波双飞 · 惠州进出", qrBox: null },
+        { title: "宁波—乐山直飞首航", img: "img/tongye-poster-leshan-v1.svg", section: "chuanyu", featured: true, sort: 3, fsort: 5, createdAt: "2026-12-25", price: 0, days: "1月22日盛大首航", from: "宁波直飞", qrBox: null },
+        { title: "出发！去贵州过年", img: "img/tongye-poster-guizhou-gonyear-v1.svg", section: "xinan", featured: true, sort: 3, fsort: 6, createdAt: "2026-12-25", price: 5390, days: "纯玩5日 · 春节限定", from: "", qrBox: { x: 0.7475, y: 0.8696, w: 0.1362, h: 0.0635 } },
+        { title: "三阳开泰 · 天府贺岁", img: "img/tongye-poster-sanyang-v1.svg", section: "chuanyu", featured: true, sort: 1, fsort: 7, createdAt: "2026-12-25", price: 6390, days: "4晚5天", from: "", qrBox: null },
+        { title: "雪遇喀伊 · 新疆", img: "img/tongye-poster-xueyu-v1.svg", section: "beifang", featured: true, sort: 1, fsort: 8, createdAt: "2026-12-25", price: 5990, days: "9晚10日", from: "乌鲁木齐起止", qrBox: { x: 0.0675, y: 0.9215, w: 0.1163, h: 0.0531 } },
+        { title: "九点贵州 HELLO 2027", img: "img/tongye-poster-jiudian-guizhou-v1.svg", section: "xinan", featured: false, sort: 2, fsort: null, createdAt: "2026-12-25", price: 4790, days: "5日", from: "", qrBox: { x: 0.8062, y: 0.3691, w: 0.1125, h: 0.0371 } },
+        { title: "蜀童行 · 成都春节亲子", img: "img/tongye-poster-shutong-v1.svg", section: "chuanyu", featured: false, sort: 2, fsort: null, createdAt: "2026-12-25", price: 5690, days: "双飞6天5晚", from: "", qrBox: null },
+        { title: "冰湖逐橙 · 北疆双湖", img: "img/tongye-poster-binghu-v1.svg", section: "beifang", featured: false, sort: 2, fsort: null, createdAt: "2026-12-25", price: 4090, days: "7晚8日", from: "乌鲁木齐起止", qrBox: { x: 0.0675, y: 0.9215, w: 0.1175, h: 0.0525 } },
+        { title: "久居喀禾 · 阿勒泰", img: "img/tongye-poster-jiuju-v1.svg", section: "beifang", featured: false, sort: 3, fsort: null, createdAt: "2026-12-25", price: 3990, days: "5晚6日", from: "阿勒泰起止", qrBox: { x: 0.0688, y: 0.9221, w: 0.1125, h: 0.0519 } },
+        { title: "雪境双栖 · 北疆双湖", img: "img/tongye-poster-xuejing-v1.svg", section: "beifang", featured: false, sort: 4, fsort: null, createdAt: "2026-12-25", price: 4590, days: "7晚8日", from: "乌鲁木齐起止", qrBox: { x: 0.0675, y: 0.9209, w: 0.1162, h: 0.0558 } }
       ]
     },
     {

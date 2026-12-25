@@ -1,0 +1,65 @@
+# 4strip-admin · 四季游官网内容后台
+
+零依赖 Node（≥18）单文件服务 + 纯前端编辑器。**本目录不含任何口令/密钥**（口令只以 scrypt 哈希存在 `data/auth.json`，由部署人在服务器上交互设置）。
+
+## 本地试跑（已验证）
+```bash
+cd admin
+node server.js init            # 从 ../site/public/content.js 生成 data/content.json
+node server.js passwd          # 交互设置管理员口令（≥10 位，不回显）
+SITE_DIR=../site/public PORT=8787 node server.js
+# 打开 http://127.0.0.1:8787/ 登录；前台预览另开 http://127.0.0.1:8123/
+```
+
+## 它做什么
+- 侧栏 14 个模块（品牌信息 / 顶部导航 / 首页轮播 / 首屏按钮 / 集团介绍 / 业务架构 / 新闻资讯 / 活动案例 / 四季风采 / 商务合作 / 联系我们 / 法务页 / 品牌详情页 / 页脚），全部字段中文标签、可增删排序、可传图（浏览器端压成 WebP 长边 ≤1600）、可改文案。
+- 「保存并发布」→ 自动备份上一版到 `data/backups/`（保留 60 份）→ 原子写入 `SITE_DIR/content.json`。前台 `app.js` 启动时 `fetch('content.json')`，存在即覆盖内置 `content.js`；不存在（如 GitHub Pages 预览）则照旧用 `content.js`。
+- 历史备份可一键恢复（恢复前会再存一份 `pre-restore`）。
+- 安全：scrypt 口令 + HMAC 会话 Cookie（HttpOnly/SameSite Lax/12h，`COOKIE_SECURE=1` 时加 Secure）、同 IP 连错 5 次锁 15 分钟、上传仅接受 webp/png/jpeg（≤12MB，文件名取内容哈希）、静态预览路径做了目录穿越校验、`data/audit.log` 记录登录与发布。
+
+## 服务器部署（境内 124.221.208.196，**不碰现有容器与 www**）
+1. **DNS**：新增 `admin` A 记录 → `124.221.208.196`（TTL 600）。不动 www/其他记录。
+2. **上传代码**：把本目录（不含 `data/`）传到服务器 `/opt/4strip-admin/`，例如：
+   ```bash
+   scp 4strip-admin-src.tar.gz root@124.221.208.196:/opt/ && ssh root@124.221.208.196 'cd /opt && mkdir -p 4strip-admin && tar xzf 4strip-admin-src.tar.gz -C 4strip-admin'
+   ```
+3. **建镜像并设口令**（口令只在这里输入，不进文件/仓库/聊天）：
+   ```bash
+   cd /opt/4strip-admin && docker build -t 4strip-admin .
+   docker run --rm -it -v /opt/4strip-admin/data:/app/data 4strip-admin node server.js passwd
+   ```
+4. **启动**（`/opt/4strip-new-site/public` 换成 new 站实际的静态目录；容器只监听宿主机回环）：
+   ```bash
+   docker run -d --name 4strip-admin --restart unless-stopped \
+     -p 127.0.0.1:8787:8787 \
+     -v /opt/4strip-admin/data:/app/data \
+     -v /opt/4strip-new-site/public:/site \
+     -e SITE_DIR=/site -e PREVIEW_URL=https://new.4strip.com/ -e COOKIE_SECURE=1 \
+     4strip-admin
+   ```
+5. **NPM 反代**：新增 Proxy Host `admin.4strip.com` → `http://127.0.0.1:8787`，申请 SSL（同 new 站方式），开启强制 HTTPS。建议再在 NPM 加 Basic Auth 或 IP 白名单做纵深防御。
+6. 验证：`curl -s https://admin.4strip.com/api/health` 返回 `{"ok":true,...}`；浏览器打开登录首页 → 改一处文案 → 保存 → 刷新 `https://new.4strip.com/` 看是否生效。
+7. 官网 logo **长按 3 秒**（已上线）会跳到 `https://admin.4strip.com/`，因此第 1 步 DNS 做完后这个入口才可用。
+
+## 回滚
+- 内容：后台「历史备份 → 恢复」，或服务器 `cp data/backups/<file>.json data/content.json && cp data/content.json /site/content.json`。
+- 彻底停用后台：`docker rm -f 4strip-admin`；前台自动回退到 `content.js`（`content.json` 还在就删掉 `/site/content.json`）。
+
+## 已知边界
+- 只做**内容管理**，不含用户/订单；老友记业务后台（`lyj.4strip.com`）与奖金系统（`bonus.4strip.com`）仍各走各的，后续再并入 `/lyj/`、`/bonus/`（方案 P2）。
+- 当前单管理员口令（Eric 拍板不要 TOTP）。
+- GitHub Pages 预览不接后台（后台写的是服务器本地文件）；发布线上以 `new.4strip.com` / 切 www 后的站点为准。
+
+## 官网报名入口：URL Link + 小程序码
+
+- 凭证只放服务器，不进仓库：新建 `/opt/4strip-admin/data/wx.json`（`chmod 600`），内容 `{"appId":"wx9561ccfb728f7597","appSecret":"小程序 AppSecret"}`；或给容器加环境变量 `WX_APPID` / `WX_APPSECRET`。改完无需重启（每次请求现读）。
+- `POST /api/wx/urllink {brand, idx}`：公开接口，按已发布产品的 `weappPath` 实时生成 URL Link（微信规则：单链接仅 1 个用户、最长 30 天，所以不落库；同 IP 10 分钟 40 次限流）。
+- `GET /api/wx/qrcode?brand=&idx=`：公开接口，生成/缓存小程序码 PNG 到 `data/wx-cache/`（同 IP 10 分钟 80 次限流）。
+- 小程序须已有线上正式版（无线上版会报 85079），`weappPath` 须为真实已发布页面路径（占位 `REPLACE_WITH_*` 会被拒绝）。
+
+## 当季重点产品海报面板（20261225o）
+- 侧栏「当季重点产品海报」；员工专用入口 `https://admin.4strip.com/#posters`（登录后只见海报页）。
+- 现有后台为单管理员口令、无角色系统：`#posters` 是界面级限权，同一口令去掉 hash 仍可进全站编辑；真分权需后续加角色账号（未新建账号体系、未动密码）。
+- 录入：上传海报（浏览器压缩 WebP 宽≤1000）→ 二维码自动识别（BarcodeDetector 优先，内嵌 jsQR 兜底）预填标记，可拖拽框选/清除 → 标题/分区（含四季轻旅）/首推/排序（可空）/起价/天数/出发地 → 加入列表 → 保存并发布。
+- 发布以线上最新 content 为底合并 `business.tongye.posters` 后走 `/api/save`（自动备份 + 写 content.json），避免旧快照覆盖全站。
+- 前台：同业服务页「当季重点产品」01 本季首推 → 02 西南 → 03 川渝 → 04 北方 → 05 华南 → 06 四季轻旅 → 07 其它；空区隐藏，每区最多 6 张超出折叠；有二维码点开先放大二维码，可切全图。
