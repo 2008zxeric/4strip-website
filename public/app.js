@@ -779,7 +779,7 @@
       <div class="wrap">
         ${secHead('CASE STUDY', '活动案例', null, '04', 'Case Studies')}
         <div class="case-grid">${C.cases.map(caseCard).join('')}</div>
-        <div class="more-row"><a class="link-more" href="#cases">${T('查看全部案例', 'View All Cases')} →</a></div>
+        <div class="more-row"><a class="link-more" href="#cooperation?cat=brand">${T('查看全部案例', 'View All Cases')} →</a></div>
       </div>
     </section>
 
@@ -789,7 +789,7 @@
         <div class="photo-wall home">
           ${C.moments.photos.filter(p => p.img !== C.about.introImage && !C.cases.some(c => c.img === p.img) && !C.business.some(b => b.img === p.img)).slice(0, 4).map(p => `<figure class="photo rv flip-card" data-flip="photo" data-img="${esc(p.img)}" data-title="${esc(p.cap)}" tabindex="0" role="button" aria-label="${esc(p.cap)}"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
         </div>
-        <div class="more-row"><a class="link-more" href="#moments">${T('四季时光', 'Good Times')} →</a><a class="link-more" href="#moments?cat=charity">${T('四季公益', 'Public Welfare')} →</a></div>
+        <div class="more-row"><a class="link-more" href="#news?cat=time">${T('四季时光', 'Good Times')} →</a><a class="link-more" href="#news?cat=charity">${T('四季公益', 'Public Welfare')} →</a></div>
         ${platformTeaser()}
       </div>
     </section>
@@ -880,14 +880,42 @@
   /* ---------- 新闻页 ---------- */
   function newsPage(q) {
     const cat = q.cat || 'info';
-    const list = C.news.filter(n => n.cat === cat);
     const tabBar = tabs([
       { key: 'info', label: T('四季游资讯', 'Company News'), href: '#news?cat=info' },
-      { key: 'honor', label: T('四季荣誉', 'Honors & Awards'), href: '#news?cat=honor' }
+      { key: 'honor', label: T('四季荣誉', 'Honors & Awards'), href: '#news?cat=honor' },
+      { key: 'time', label: T('四季时光', 'Good Times'), href: '#news?cat=time' },
+      { key: 'charity', label: T('四季公益', 'Public Welfare'), href: '#news?cat=charity' }
     ], cat);
-    const label = cat === 'honor' ? T('四季荣誉', 'Honors & Awards') : T('四季游资讯', 'Company News');
+    const metas = {
+      info: [T('四季游资讯', 'Company News'), 'NEWS & INSIGHTS'],
+      honor: [T('四季荣誉', 'Honors & Awards'), 'HONORS & AWARDS'],
+      time: [T('四季时光', 'Good Times'), 'GOOD TIMES'],
+      charity: [T('四季公益', 'Public Welfare'), 'PUBLIC WELFARE']
+    };
+    const meta = metas[cat] || metas.info;
+    const hero = q.cat
+      ? pageHero(T('新闻资讯', 'News') + ' / ' + meta[0], meta[0], meta[1])
+      : pageHero(T('新闻资讯', 'News'), T('新闻资讯', 'News & Insights'), 'NEWS & INSIGHTS');
+    // 20261225g 四季风采并入新闻资讯：时光 / 公益两个标签沿用照片墙 + 公众号文章列表
+    if (cat === 'time' || cat === 'charity') {
+      const posts = cat === 'charity' ? C.moments.charity : C.moments.time;
+      return `
+    ${hero}
+    <section class="section">
+      <div class="wrap">
+        ${tabBar}
+        <div class="photo-wall">
+          ${C.moments.photos.map(p => `<figure class="photo rv flip-card" data-flip="photo" data-img="${esc(p.img)}" data-title="${esc(p.cap)}" tabindex="0" role="button" aria-label="${esc(p.cap)}"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
+        </div>
+        <div class="news-list" style="margin-top:36px">
+          ${posts.map(p => `<a class="news-item" href="${p.url}" target="_blank" rel="noopener"><span class="title">${esc(p.title)}</span><span class="arrow">→</span></a>`).join('')}
+        </div>
+      </div>
+    </section>`;
+    }
+    const list = C.news.filter(n => n.cat === cat);
     return `
-    ${q.cat ? pageHero(T('新闻资讯', 'News') + ' / ' + label, label, cat === 'honor' ? 'HONORS & AWARDS' : 'NEWS & INSIGHTS') : pageHero(T('新闻资讯', 'News'), T('新闻资讯', 'News & Insights'), 'NEWS & INSIGHTS')}
+    ${hero}
     <section class="section">
       <div class="wrap">
         ${tabBar}
@@ -904,56 +932,46 @@
     </section>`;
   }
 
-  /* ---------- 案例页 ---------- */
+  /* ---------- 案例页（20261225g 已并入商务合作，旧路由转交） ---------- */
   function casesPage(q) {
-    const cat = q.cat || 'all';
-    const list = cat === 'all' ? C.cases : C.cases.filter(c => c.cat === cat);
+    return cooperationPage({ cat: q && q.cat ? q.cat : 'brand', _fromCases: true });
+  }
+
+  /* ---------- 四季风采（20261225g 已并入新闻资讯，旧路由转交） ---------- */
+  function momentsPage(q) {
+    return newsPage({ cat: q && q.cat ? q.cat : 'time' });
+  }
+
+  /* ---------- 合作页（20261225g：合作方向 + 品牌活动 / 主题活动案例，原活动案例并入） ---------- */
+  function cooperationPage(q) {
+    const cat = (q && q.cat) || 'all';
+    const isCase = cat === 'brand' || cat === 'theme';
     const tabBar = tabs([
-      { key: 'all', label: T('全部案例', 'All Cases'), href: '#cases' },
-      { key: 'brand', label: T('品牌活动', 'Brand Campaigns'), href: '#cases?cat=brand' },
-      { key: 'theme', label: T('主题活动', 'Themed Events'), href: '#cases?cat=theme' }
+      { key: 'all', label: T('合作方向', 'How We Partner'), href: '#cooperation' },
+      { key: 'brand', label: T('品牌活动', 'Brand Campaigns'), href: '#cooperation?cat=brand' },
+      { key: 'theme', label: T('主题活动', 'Themed Events'), href: '#cooperation?cat=theme' }
     ], cat);
-    const label = cat === 'brand' ? T('品牌活动', 'Brand Campaigns') : (cat === 'theme' ? T('主题活动', 'Themed Events') : T('活动案例', 'Case Studies'));
-    return `
-    ${q.cat ? pageHero(T('活动案例', 'Case Studies') + ' / ' + label, label, cat === 'brand' ? 'BRAND CAMPAIGNS' : 'THEME EVENTS') : pageHero(T('活动案例', 'Case Studies'), T('活动案例', 'Case Studies'), 'CASE STUDY')}
+    const label = cat === 'brand' ? T('品牌活动', 'Brand Campaigns') : (cat === 'theme' ? T('主题活动', 'Themed Events') : T('合作方向', 'How We Partner'));
+    const hero = isCase
+      ? pageHero(T('商务合作', 'Partnerships') + ' / ' + label, label, cat === 'brand' ? 'BRAND CAMPAIGNS' : 'THEME EVENTS')
+      : pageHero(T('商务合作', 'Partnerships'), T('商务合作', 'Partner With Us'), 'COOPERATION');
+    if (isCase) {
+      const list = C.cases.filter(c => c.cat === cat);
+      return `
+    ${hero}
     <section class="section">
       <div class="wrap">
         ${tabBar}
         <div class="case-grid${list.length <= 2 ? ' few' : ''}">${list.map(caseCard).join('')}</div>
+        <div style="text-align:center;margin-top:40px"><a class="btn" href="#cooperation">${T('查看合作方向', 'How We Partner')} →</a> <a class="btn ghost dark" href="#contact">${T('联系我们', 'Contact Us')}</a></div>
       </div>
     </section>`;
-  }
-
-  /* ---------- 四季风采 ---------- */
-  function momentsPage(q) {
-    const cat = q.cat || 'time';
-    const tabBar = tabs([
-      { key: 'time', label: T('四季时光', 'Good Times'), href: '#moments?cat=time' },
-      { key: 'charity', label: T('四季公益', 'Public Welfare'), href: '#moments?cat=charity' }
-    ], cat);
-    const posts = cat === 'charity' ? C.moments.charity : C.moments.time;
-    const label = cat === 'charity' ? T('四季公益', 'Public Welfare') : T('四季时光', 'Good Times');
+    }
     return `
-    ${q.cat ? pageHero(T('四季风采', 'Moments') + ' / ' + label, label, cat === 'charity' ? 'PUBLIC WELFARE' : 'GOOD TIMES') : pageHero(T('四季风采', 'Moments'), T('四季风采', 'Moments of Sijiyou'), 'MOMENTS OF SIJIYOU')}
-    <section class="section">
-      <div class="wrap">
-        ${tabBar}
-        <div class="photo-wall">
-          ${C.moments.photos.map(p => `<figure class="photo rv flip-card" data-flip="photo" data-img="${esc(p.img)}" data-title="${esc(p.cap)}" tabindex="0" role="button" aria-label="${esc(p.cap)}"><img src="${p.img}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}
-        </div>
-        <div class="news-list" style="margin-top:36px">
-          ${posts.map(p => `<a class="news-item" href="${p.url}" target="_blank" rel="noopener"><span class="title">${esc(p.title)}</span><span class="arrow">→</span></a>`).join('')}
-        </div>
-      </div>
-    </section>`;
-  }
-
-  /* ---------- 合作页 ---------- */
-  function cooperationPage() {
-    return `
-    ${pageHero(T('商务合作', 'Partnerships'), T('商务合作', 'Partner With Us'), 'COOPERATION')}
+    ${hero}
     <section class="section">
       <div class="wrap" style="max-width:980px">
+        ${tabBar}
         <div class="coop-lead">
           <h3>${esc(T(C.cooperation.lead, COOP_EN.lead))}</h3>
           <p class="lead">${esc(T(C.cooperation.body, COOP_EN.body))}</p>
@@ -967,7 +985,7 @@
             <div class="tel">${T('专线', 'Direct line')} <b>${esc(t.tel)}</b></div>
           </article>`; }).join('')}
         </div>
-        <div style="text-align:center;margin-top:40px"><a class="btn" href="#contact">${T('联系我们', 'Contact Us')}</a></div>
+        <div style="text-align:center;margin-top:40px"><a class="btn" href="#contact">${T('联系我们', 'Contact Us')}</a> <a class="btn ghost dark" href="#cooperation?cat=brand">${T('看看我们做过的活动', 'See Our Case Studies')} →</a></div>
       </div>
     </section>
     ${partnersWall()}`;

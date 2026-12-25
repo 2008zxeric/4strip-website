@@ -47,24 +47,19 @@ window.SITE_CONTENT = {
       label: "新闻资讯", href: "#news",
       sub: [
         { label: "四季游资讯", href: "#news?cat=info" },
-        { label: "四季荣誉", href: "#news?cat=honor" }
+        { label: "四季荣誉", href: "#news?cat=honor" },
+        { label: "四季时光", href: "#news?cat=time" },
+        { label: "四季公益", href: "#news?cat=charity" }
       ]
     },
     {
-      label: "活动案例", href: "#cases",
+      label: "商务合作", href: "#cooperation",
       sub: [
-        { label: "品牌活动", href: "#cases?cat=brand" },
-        { label: "主题活动", href: "#cases?cat=theme" }
+        { label: "合作方向", href: "#cooperation" },
+        { label: "品牌活动", href: "#cooperation?cat=brand" },
+        { label: "主题活动", href: "#cooperation?cat=theme" }
       ]
     },
-    {
-      label: "四季风采", href: "#moments",
-      sub: [
-        { label: "四季时光", href: "#moments?cat=time" },
-        { label: "四季公益", href: "#moments?cat=charity" }
-      ]
-    },
-    { label: "商务合作", href: "#cooperation" },
     { label: "投资与运作", href: "#brand?id=touyun", hidden: true },
     { label: "联系我们", href: "#contact" }
   ],
