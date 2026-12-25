@@ -104,6 +104,9 @@
     mudidi:   { name: '目的地接待独立入口', nameEn: 'Destination Services Portal',
                 slogan: '贵州 · 四川 · 浙江 · 入境业务部', sloganEn: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
                 qr: '', link: '', status: 'soon', accent: '#0A8AC0',
+                connectTitle: '与目的地接待团队直接联系', connectTitleEn: 'Talk to our destination team directly',
+                connectSub: '扫码添加企业微信客服，咨询地接线路、报价与落地接待；小程序、公众号、视频号将陆续开放。',
+                connectSubEn: 'Scan to reach our WeCom support for routes, quotes and ground handling. Mini Program, Official Account and Video Channel are coming soon.',
                 wecom: { status: 'live', label: '目的地接待 · 客服', qr: 'img/qr-wecom-xiaoshi.webp',
                          note: '扫码添加企业微信客服，聊聊地接线路、报价与落地接待。',
                          noteEn: 'Scan to add our WeCom support about local reception routes, quotes and ground handling.' } },
@@ -245,14 +248,14 @@
     const mini = { status: e.status, qr: e.qr, link: e.link };
     const miniOn = ch.mini !== false;
     const cTitle = e.connectTitle ? T(e.connectTitle, e.connectTitleEn || e.connectTitle)
-      : T(brand + '的微信入口，与集团官网分开', brand + '\u2019s own WeChat channels');
+      : T(brand + ' · 官方微信入口', brand + ' \u00b7 Official WeChat');
     const cSub = e.connectSub ? T(e.connectSub, e.connectSubEn || e.connectSub)
       : (wPersonal
-        ? T('小程序、公众号、视频号，以及本品牌顾问的微信，都集中在这里。', 'Mini Program, Official Account, Video Channel and this brand\u2019s advisor on WeChat — all in one place.')
-        : T('小程序、公众号、视频号，以及本品牌的企业微信联系，都集中在这里。', 'Mini Program, Official Account, Video Channel and this brand\u2019s WeCom contact — all in one place.'));
-    return `<section id="brand-connect" class="brand-connect rv${wlive ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#B23A5E')}" data-brand-id="${esc(b.id)}" aria-label="${T('品牌直连', 'Brand Direct')}">
+        ? T('小程序、公众号、视频号与顾问微信，扫码即可直达。', 'Mini Program, Official Account, Video Channel and advisor WeChat — one scan away.')
+        : T('小程序、公众号、视频号与企业微信客服，扫码即可直达。', 'Mini Program, Official Account, Video Channel and WeCom support — one scan away.'));
+    return `<section id="brand-connect" class="brand-connect rv${wlive ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#B23A5E')}" data-brand-id="${esc(b.id)}" aria-label="${T('官方微信', 'Official WeChat')}">
         <div class="bc-head">
-          <div class="bc-kicker"><span>BRAND DIRECT</span><em>${T('品牌直连', 'Brand Direct')}</em></div>
+          <div class="bc-kicker"><span>OFFICIAL WECHAT</span><em>${T('官方微信', 'Official WeChat')}</em></div>
           <h3>${esc(cTitle)}</h3>
           <p>${esc(cSub)}</p>
         </div>
@@ -272,7 +275,7 @@
             ${channelCard('video', T('视频号', 'Video Channel'), video.name || brand, video)}
           </div>
         </div>
-        <p class="bc-foot">${T('本区只对应本品牌；集团总机、邮箱和官网联系方式在「联系我们」。', 'This section is for this brand only. Group phone, email and website contact are under Contact.')}</p>
+        <p class="bc-foot">${T('以上均为该品牌官方微信入口；集团总机、邮箱等联系方式请见「联系我们」。', 'These are the brand\u2019s official WeChat channels; group phone and email are listed under Contact.')}</p>
       </section>`;
   }
 
@@ -1283,11 +1286,22 @@
         if (!g) { g = { name: gname, items: [] }; groups.push(g); }
         g.items.push(t);
       });
-      gridHtml = groups.map((g, gi) => `
+      // 20261225e groupFold：首个分组完整展示（浙江地接 6 宫格），其余分组默认折叠，点击展开
+      gridHtml = groups.map((g, gi) => {
+        const inner = `<div class="tour-grid${g.items.length <= 2 ? ' few' : ''}" data-product-grid="${b.id}${gi ? '-' + gi : ''}">${g.items.map((t) => prodCard(t, { brand: b.id, idx: list.indexOf(t) }, b)).join('')}</div>`;
+        if (b.groupFold && gi > 0) {
+          return `
+      <details class="prod-group is-fold">
+        <summary class="prod-group-title"><span>${esc(g.name)}</span><em class="pg-count">${T(g.items.length + ' 条线路', g.items.length + ' product' + (g.items.length > 1 ? 's' : ''))}</em><em class="pg-toggle" aria-hidden="true"></em></summary>
+        ${inner}
+      </details>`;
+        }
+        return `
       <div class="prod-group">
         ${g.name ? `<h3 class="prod-group-title">${esc(g.name)}</h3>` : ''}
-        <div class="tour-grid${g.items.length <= 2 ? ' few' : ''}" data-product-grid="${b.id}${gi ? '-' + gi : ''}">${g.items.map((t) => prodCard(t, { brand: b.id, idx: list.indexOf(t) }, b)).join('')}</div>
-      </div>`).join('');
+        ${inner}
+      </div>`;
+      }).join('');
     } else {
       gridHtml = `<div class="tour-grid${list.length <= 2 ? ' few' : ''}" data-product-grid="${b.id}">${list.map((t, idx) => prodCard(t, { brand: b.id, idx }, b)).join('')}</div>`;
     }
