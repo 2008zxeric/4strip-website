@@ -130,6 +130,14 @@ window.SITE_CONTENT = {
       // sort 区域排序、fsort 首推排序（均可空：空按 createdAt 新→旧）；price 为起价（元/人，0=不显示）
       // qrBox 二维码归一化坐标 {x,y,w,h}，null=无二维码（点开看全图；有码点开先放大二维码）
       // 后台「当季重点产品海报」面板维护本数组，发布后以 content.json 覆盖为准。
+      // 各分区负责人企业微信（后台海报面板录入：姓名/职务/企微码图；空=前台显示待录入占位，不画假码）
+      sectionOwners: {
+        xinan: { name: "", role: "", qr: "" },
+        chuanyu: { name: "", role: "", qr: "" },
+        beifang: { name: "", role: "", qr: "" },
+        huanan: { name: "", role: "", qr: "" },
+        qinglv: { name: "", role: "", qr: "" }
+      },
       posters: [
         { title: "祥羊迎春 · 福满乾坤", img: "img/tongye-poster-cover-v1.svg", section: "qita", featured: true, sort: 1, fsort: 1, createdAt: "2026-12-25", price: 0, days: "2027 春节产品汇总", from: "", qrBox: { x: 0.4038, y: 0.4789, w: 0.2088, h: 0.1233 } },
         { title: "万人游潮汕", img: "img/tongye-poster-chaoshan-v1.svg", section: "huanan", featured: true, sort: 1, fsort: 2, createdAt: "2026-12-25", price: 1690, days: "5日", from: "宁波动车往返厦门", qrBox: { x: 0.7612, y: 0.6224, w: 0.1425, h: 0.0728 } },

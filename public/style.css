@@ -2509,9 +2509,10 @@ html[lang="en"] .guide-txt h3{letter-spacing:.01em}
 .poster-sec-head h3{font-family:var(--serif);font-size:clamp(24px,3vw,34px);color:var(--navy);letter-spacing:.06em;line-height:1.25}
 .poster-sec-head span{color:var(--ink-soft);font-size:13px;letter-spacing:.12em}
 .poster-sec-head em{margin-left:auto;font-style:normal;color:var(--ink-soft);font-size:12.5px;letter-spacing:.1em}
-.poster-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
-.poster-grid.poster-more{margin-top:22px}
-.poster-grid[hidden]{display:none}
+.poster-grid{display:grid;grid-template-columns:repeat(var(--poster-cols,4),1fr);gap:22px}
+.poster-grid[style*="--poster-cols:1"]{max-width:440px}
+.poster-grid[style*="--poster-cols:2"]{max-width:900px}
+.poster-card.is-hidden-fold{display:none}
 .poster-card{background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm);cursor:zoom-in;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.34,1.4,.64,1),box-shadow .35s}
 .poster-card:hover,.poster-card:focus-visible{transform:translateY(-6px);box-shadow:var(--shadow)}
 .poster-img{position:relative;aspect-ratio:3/4.1;overflow:hidden;background:var(--navy-deep)}
@@ -2530,8 +2531,19 @@ html[lang="en"] .guide-txt h3{letter-spacing:.01em}
 .poster-open{font-size:12px;color:var(--gold);letter-spacing:.06em;white-space:nowrap}
 .poster-expand{display:block;margin:26px auto 0;padding:11px 34px;border:1px solid var(--gold);border-radius:99px;background:transparent;color:var(--navy);font-family:var(--sans);font-size:14px;letter-spacing:.14em;cursor:pointer;transition:background .25s,color .25s}
 .poster-expand:hover{background:var(--gold);color:var(--navy-deep)}
+/* 分区负责人企业微信卡：分区标题旁，醒目直连 */
+.poster-owner{margin-left:auto;display:flex;align-items:center;gap:14px;background:var(--white);border:1.5px solid var(--gold);border-radius:16px;padding:10px 18px 10px 10px;box-shadow:var(--shadow-sm)}
+.poster-owner img{width:76px;height:76px;object-fit:contain;border-radius:10px;background:#fff}
+.poster-owner-slot{width:76px;height:76px;border:1.5px dashed var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:13px;letter-spacing:.2em;background:#FBF7EC;flex-shrink:0}
+.poster-owner-txt{display:flex;flex-direction:column;line-height:1.45}
+.poster-owner-txt b{font-family:var(--serif);font-size:17px;color:var(--navy);letter-spacing:.04em}
+.poster-owner-txt span{font-size:12.5px;color:var(--ink-soft)}
+.poster-owner-txt em{font-style:normal;font-size:12px;font-weight:700;color:#B03A2E;letter-spacing:.06em;margin-top:2px}
+.poster-sec-head em{margin-left:0}
+@media(max-width:680px){.poster-owner{margin-left:0;width:100%}.poster-owner img,.poster-owner-slot{width:64px;height:64px}}
 .poster-note{margin-top:44px;color:var(--ink-soft);font-size:13px;letter-spacing:.04em}
-@media(max-width:1020px){.poster-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1020px){.poster-grid{grid-template-columns:repeat(3,1fr)}
+.poster-grid[style*="--poster-cols:1"],.poster-grid[style*="--poster-cols:2"]{grid-template-columns:repeat(var(--poster-cols),1fr)}}
 @media(max-width:680px){
   .poster-grid{grid-template-columns:repeat(2,1fr);gap:14px}
   .poster-wall .poster-sec{margin-top:38px}

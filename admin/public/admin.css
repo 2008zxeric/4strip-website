@@ -169,3 +169,9 @@ body.posters-only .side-item:not(.side-poster){display:none}
   .poster-form-grid{grid-template-columns:1fr}
   .poster-row{flex-wrap:wrap}
 }
+.owner-row{display:flex;gap:14px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:11px;background:#FCFAF4;flex-wrap:wrap}
+.owner-sec{font-weight:700;color:var(--navy);min-width:190px}
+.owner-qr-img{width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff}
+.owner-qr-img[src=""]{visibility:hidden}
+.owner-fields{display:flex;gap:10px;flex:1;min-width:260px}
+.owner-fields input{flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;font-size:14px;font-family:inherit;min-height:44px}

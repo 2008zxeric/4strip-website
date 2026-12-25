@@ -1330,12 +1330,12 @@
     if (hb) return 1;
     return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
   };
-  function posterCard(p, secKey, idx) {
+  function posterCard(p, secKey, idx, folded) {
     const meta = [p.days, p.from].filter(Boolean).join(' · ');
     const price = Number(p.price) > 0
       ? `<span class="poster-price">¥${Number(p.price).toLocaleString('zh-CN')}<i>${T(' 起/人', ' / person')}</i></span>`
       : `<span class="poster-price is-ask">${T('价格详询', 'Ask for price')}</span>`;
-    return `<article class="poster-card rv" data-poster-sec="${secKey}" data-poster-idx="${idx}" tabindex="0" role="button"
+    return `<article class="poster-card rv${folded ? ' is-folded is-hidden-fold' : ''}" data-poster-sec="${secKey}" data-poster-idx="${idx}" tabindex="0" role="button"
         aria-label="${esc(p.title)}${p.qrBox ? '，' + T('点开放大二维码扫码', 'tap to zoom the QR code') : '，' + T('点开看全图', 'tap to view full poster')}">
       <div class="poster-img"><img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">
         ${p.qrBox ? `<span class="poster-badge is-qr">${T('扫码报名', 'Scan to book')}</span>` : ''}
@@ -1358,14 +1358,33 @@
       return { sec, items };
     }).filter(g => g.items.length);
     if (!groups.length) return '';
+    // 网格列数按可见张数自适应，填满行宽不留空格（6 张=3 列两行，8 张=4 列两行…）
+    const colsFor = (n) => ({ 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 3, 7: 4, 8: 4, 9: 3, 10: 5, 11: 4, 12: 4 }[n] || 4);
+    const owners = b.sectionOwners || {};
+    const ownerCard = (sec) => {
+      const o = owners[sec.key] || {};
+      const regional = ['xinan', 'chuanyu', 'beifang', 'huanan', 'qinglv'].includes(sec.key);
+      if (!regional && !o.qr && !o.name) return '';
+      if (o.qr) return `<div class="poster-owner">
+          <img src="${esc(o.qr)}" alt="${esc(T(sec.zh, sec.en))} ${T('负责人企业微信二维码', 'owner WeCom QR code')}" loading="lazy">
+          <div class="poster-owner-txt"><b>${esc(o.name || T(sec.zh + '负责人', 'Section owner'))}</b>
+          <span>${esc(o.role || T(sec.zh + '负责人', ''))}</span>
+          <em>${T('扫码加企业微信 · 直接对接', 'Scan to add on WeCom')}</em></div>
+        </div>`;
+      return `<div class="poster-owner is-empty">
+          <div class="poster-owner-slot" aria-hidden="true">${T('企微码', 'QR')}</div>
+          <div class="poster-owner-txt"><b>${esc(o.name || T(sec.zh + '负责人', 'Section owner'))}</b>
+          <span>${esc(o.role || T('企业微信码待录入', 'WeCom QR coming soon'))}</span>
+          <em>${T('负责人直连 · 筹备中', 'Direct contact · soon')}</em></div>
+        </div>`;
+    };
     const html = groups.map(({ sec, items }) => {
-      const shown = items.slice(0, POSTER_FOLD);
-      const rest = items.slice(POSTER_FOLD);
+      const visible = Math.min(items.length, POSTER_FOLD);
+      const rest = items.length - visible;
       return `<div class="poster-sec" data-poster-group="${sec.key}">
-        <div class="poster-sec-head rv"><b>${sec.no}</b><h3>${T(sec.zh, sec.en)}</h3><span>${T(sec.sub, sec.subEn)}</span><em>${items.length} ${T('张', 'posters')}</em></div>
-        <div class="poster-grid">${shown.map((p, i) => posterCard(p, sec.key, i)).join('')}</div>
-        ${rest.length ? `<div class="poster-grid poster-more" hidden>${rest.map((p, i) => posterCard(p, sec.key, POSTER_FOLD + i)).join('')}</div>
-        <button type="button" class="poster-expand" data-poster-expand="${sec.key}" aria-expanded="false">${T('展开其余 ' + rest.length + ' 张', 'Show ' + rest.length + ' more')} <i aria-hidden="true">↓</i></button>` : ''}
+        <div class="poster-sec-head rv"><b>${sec.no}</b><h3>${T(sec.zh, sec.en)}</h3><span>${T(sec.sub, sec.subEn)}</span><em>${items.length} ${T('张', 'posters')}</em>${ownerCard(sec)}</div>
+        <div class="poster-grid" style="--poster-cols:${colsFor(visible)}" data-cols-fold="${colsFor(visible)}" data-cols-all="${colsFor(items.length)}">${items.map((p, i) => posterCard(p, sec.key, i, i >= POSTER_FOLD)).join('')}</div>
+        ${rest > 0 ? `<button type="button" class="poster-expand" data-poster-expand="${sec.key}" aria-expanded="false">${T('展开其余 ' + rest + ' 张', 'Show ' + rest + ' more')} <i aria-hidden="true">↓</i></button>` : ''}
       </div>`;
     }).join('');
     return `<section class="section alt brand-prods poster-wall" id="channel-products"><div class="wrap">
@@ -1470,14 +1489,16 @@
       const exp = e.target.closest && e.target.closest('[data-poster-expand]');
       if (exp) {
         const group = exp.closest('.poster-sec');
-        const more = group && group.querySelector('.poster-more');
-        if (more) {
-          const opening = more.hidden;
-          more.hidden = !opening;
+        const grid = group && group.querySelector('.poster-grid');
+        const folded = group ? [...group.querySelectorAll('.poster-card.is-folded')] : [];
+        if (grid && folded.length) {
+          const opening = folded[0].classList.contains('is-hidden-fold');
+          folded.forEach(c => c.classList.toggle('is-hidden-fold', !opening));
+          grid.style.setProperty('--poster-cols', opening ? grid.dataset.colsAll : grid.dataset.colsFold);
           exp.setAttribute('aria-expanded', String(opening));
           exp.innerHTML = opening
             ? T('收起', 'Show less') + ' <i aria-hidden="true">↑</i>'
-            : T('展开其余 ' + more.children.length + ' 张', 'Show ' + more.children.length + ' more') + ' <i aria-hidden="true">↓</i>';
+            : T('展开其余 ' + folded.length + ' 张', 'Show ' + folded.length + ' more') + ' <i aria-hidden="true">↓</i>';
           if (opening) initReveal();
         }
         return;

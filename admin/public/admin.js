@@ -280,7 +280,7 @@
     ['beifang', '北方主推（北方·西北冰雪）'], ['huanan', '华南主推（广东·港澳·潮汕）'],
     ['qinglv', '四季轻旅（汽车·高铁·海岛）'], ['qita', '其它主推（汇总·公告）']
   ];
-  const posterState = { list: null, base: null, editing: -1, form: null, loading: false };
+  const posterState = { list: null, owners: null, base: null, editing: -1, form: null, loading: false };
   const postersOnly = () => location.hash === '#posters';
 
   async function fetchFreshBase() {
@@ -304,6 +304,7 @@
       posterState.base = await fetchFreshBase();
       const t = tongyeOf(posterState.base);
       posterState.list = JSON.parse(JSON.stringify((t && t.posters) || []));
+      posterState.owners = JSON.parse(JSON.stringify((t && t.sectionOwners) || {}));
     } catch (e) {
       toast('海报载入失败：' + e.message, true);
       posterState.list = posterState.list || [];
@@ -317,6 +318,7 @@
       const t = tongyeOf(base);
       if (!t) throw new Error('线上内容里找不到同业服务');
       t.posters = posterState.list;
+      if (posterState.owners) t.sectionOwners = posterState.owners;
       const r = await api('/api/save', { content: base });
       state.content = base; posterState.base = base;
       markDirty(false);
@@ -509,6 +511,42 @@
       [a.sort, bb.sort] = [bb.sort, a.sort];
       markDirty(); renderEditor();
     };
+    /* --- 分区负责人企业微信 --- */
+    if (!posterState.owners) posterState.owners = {};
+    const ownerBox = h('div', { class: 'group' },
+      h('div', { class: 'gtitle', text: '分区负责人企业微信（显示在各分区标题旁，与产品报名码不同）' }));
+    POSTER_SECS.forEach(([key, label]) => {
+      const o = posterState.owners[key] || (posterState.owners[key] = { name: '', role: '', qr: '' });
+      const qrImg = h('img', { src: o.qr ? '/site/' + o.qr : '', alt: '', class: 'owner-qr-img' });
+      const qrFile = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        toast('企微码处理中…');
+        try {
+          const url = URL.createObjectURL(file);
+          const tmp = new Image();
+          await new Promise((res, rej) => { tmp.onload = res; tmp.onerror = rej; tmp.src = url; });
+          const w = Math.min(600, tmp.naturalWidth), hh = Math.round(tmp.naturalHeight * w / tmp.naturalWidth);
+          const c = document.createElement('canvas'); c.width = w; c.height = hh;
+          c.getContext('2d').drawImage(tmp, 0, 0, w, hh);
+          const r = await api('/api/upload', { data: c.toDataURL('image/webp', 0.92) });
+          o.qr = r.url; qrImg.src = '/site/' + r.url; markDirty();
+          toast(label + '负责人企微码已上传，发布后生效');
+          URL.revokeObjectURL(url);
+        } catch (err) { toast('上传失败：' + err.message, true); }
+        e.target.value = '';
+      } });
+      ownerBox.append(h('div', { class: 'owner-row' },
+        h('div', { class: 'owner-sec', text: label }),
+        qrImg,
+        h('div', { class: 'owner-fields' },
+          h('input', { type: 'text', value: o.name || '', placeholder: '负责人姓名', oninput: (e) => { o.name = e.target.value; markDirty(); } }),
+          h('input', { type: 'text', value: o.role || '', placeholder: '职务，如：西南区负责人', oninput: (e) => { o.role = e.target.value; markDirty(); } })),
+        h('span', { class: 'acts' },
+          h('button', { class: 'btn sm', type: 'button', onclick: () => qrFile.click() }, o.qr ? '换企微码' : '上传企微码'),
+          o.qr ? h('button', { class: 'btn sm danger', type: 'button', onclick: () => { o.qr = ''; markDirty(); renderEditor(); } }, '清除') : null,
+          qrFile)));
+    });
+    box.append(ownerBox);
     POSTER_SECS.forEach(([key, label]) => {
       const items = list.filter(p => p.section === key).sort(sortKey);
       const group = h('div', { class: 'group' },
