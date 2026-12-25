@@ -99,6 +99,37 @@ const verifyPass = (pw) => {
 };
 
 function verifyUserPass(rec, pw){ if(!rec) return false; const got=hashPass(pw,rec.salt); return got.length===rec.hash.length&&crypto.timingSafeEqual(Buffer.from(got),Buffer.from(rec.hash)); }
+/* 海报上限（Eric 20261225）：每个板块（品牌×分区，含本季首推精选位）最多 20 张；
+ * 满 20 后新增必须先删除旧海报或编辑现有海报更换，避免越积越多占空间、拖慢打开速度。
+ * 服务端强制校验：超限整次保存拒绝（400 poster_limit_exceeded），不落库。 */
+const POSTER_LIMIT = 20;
+function posterLimitError(content, user){
+  const biz = (content && content.business) || [];
+  // 相关范围：管理员查全部；全品牌账号查该品牌全部分区；分区账号查本区 + 本季首推（其海报可进首推）
+  const checks = []; // [brand, sectionKey|'featured'|null=全部分区]
+  if (user.admin) biz.forEach(b=>checks.push([b.id,null]));
+  else for (const scope of user.scopes||[]) {
+    const [brand, section] = scope.split(':');
+    if (section) { checks.push([brand,section]); checks.push([brand,'featured']); }
+    else checks.push([brand,null]);
+  }
+  for (const [brandId, only] of checks) {
+    const b = biz.find(x=>x.id===brandId);
+    if (!b || !Array.isArray(b.posters)) continue;
+    const counts = {};
+    for (const p of b.posters) {
+      if (!p) continue;
+      const sec = String(p.section||'qita');
+      counts[sec] = (counts[sec]||0)+1;
+      if (p.featured) counts.featured = (counts.featured||0)+1;
+    }
+    for (const [sec,count] of Object.entries(counts)) {
+      if (only && sec!==only) continue;
+      if (count > POSTER_LIMIT) return { brand: brandId, section: sec, count, limit: POSTER_LIMIT };
+    }
+  }
+  return null;
+}
 /* 局部合并：普通账号只允许改自己范围内的海报/负责人码，其余一律以线上现值为准（伪造字段被丢弃） */
 function mergeScopedSave(current, submitted, user){
   const out = JSON.parse(JSON.stringify(current));
@@ -386,12 +417,16 @@ const server = http.createServer(async (req, res) => {
         try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
         const c = body && body.content;
         if (!c || typeof c !== 'object' || !c.brand || !Array.isArray(c.news)) return json(res, 400, { error: 'invalid_content' });
-        if (me.admin) { saveContent(c); audit(`save by ${me.username}`); }
-        else {
-          if (!me.scopes.length) return json(res, 403, { error: 'no_scope' });
-          saveContent(mergeScopedSave(loadContent(), c, me));
-          audit(`scoped save by ${me.username} scopes=${me.scopes.join(',')}`);
+        if (!me.admin && !me.scopes.length) return json(res, 403, { error: 'no_scope' });
+        const finalContent = me.admin ? c : mergeScopedSave(loadContent(), c, me);
+        const over = posterLimitError(finalContent, me);
+        if (over) {
+          audit(`save rejected poster_limit ${over.brand}/${over.section}=${over.count} by ${me.username} ${ip}`);
+          return json(res, 400, { error: 'poster_limit_exceeded', ...over,
+            message: `「${({featured:'本季首推',xinan:'西南主推',chuanyu:'川渝主推',beifang:'北方主推',huanan:'华南主推',qinglv:'四季轻旅',qita:'其它主推'})[over.section]||over.section}」板块已有 ${over.count} 张海报，超过上限 ${over.limit} 张。请先删除旧海报，或编辑现有海报更换图片/标题，再新增。` });
         }
+        saveContent(finalContent);
+        audit(me.admin ? `save by ${me.username}` : `scoped save by ${me.username} scopes=${me.scopes.join(',')}`);
         return json(res, 200, { ok: true, savedAt: new Date().toISOString() });
       }
       if (p === '/api/upload' && req.method === 'POST') {

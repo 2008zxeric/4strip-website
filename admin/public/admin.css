@@ -175,3 +175,24 @@ body.posters-only .side-item:not(.side-poster){display:none}
 .owner-qr-img[src=""]{visibility:hidden}
 .owner-fields{display:flex;gap:10px;flex:1;min-width:260px}
 .owner-fields input{flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;font-size:14px;font-family:inherit;min-height:44px}
+
+/* ---------- 首次登录改密表单（20261225） ---------- */
+.cpw-overlay{position:fixed;inset:0;z-index:80;background:rgba(8,30,51,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.cpw-card{width:430px;max-width:94vw;background:#fff;border:1px solid var(--line);border-radius:24px;padding:38px 36px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;margin:auto}
+.cpw-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--season-line)}
+.cpw-card .lc-kicker{font-size:11.5px;letter-spacing:.42em;color:var(--gold);font-weight:800}
+.cpw-card h1{font-family:var(--serif);font-size:25px;letter-spacing:.06em;margin:0;color:var(--navy)}
+.cpw-card .lc-sub{color:var(--muted);font-size:13.5px;margin:-4px 0 4px;line-height:1.8}
+.cpw-field{display:flex;flex-direction:column;gap:7px}
+.cpw-field label{font-size:12.5px;color:var(--muted);letter-spacing:.1em;font-weight:700}
+.cpw-field input{padding:14px 15px;border:1.5px solid var(--line);border-radius:13px;font-size:16px;width:100%;transition:border-color .2s,box-shadow .2s;font-family:inherit}
+.cpw-field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(200,164,92,.18)}
+.cpw-field input.cpw-invalid{border-color:#b3261e;box-shadow:0 0 0 4px rgba(179,38,30,.12)}
+.cpw-err{color:#b3261e;font-size:13px;margin:0;line-height:1.6}
+.cpw-general{color:#b3261e;font-size:13.5px;margin:0;text-align:center;line-height:1.7}
+.cpw-toggle{align-self:flex-end;background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:4px 2px;font-family:inherit}
+.cpw-toggle:hover{color:var(--navy)}
+.cpw-actions{display:flex;gap:10px;margin-top:4px}
+.cpw-actions .cpw-submit{flex:1;padding:14px;font-size:15.5px;border-radius:13px;min-height:52px}
+.cpw-actions .cpw-cancel{padding:14px 16px;border-radius:13px;min-height:52px}
+@media (max-width:520px){.cpw-card{padding:30px 22px}.cpw-actions{flex-direction:column-reverse}}

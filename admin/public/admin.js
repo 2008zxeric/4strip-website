@@ -303,13 +303,73 @@
       box.append(g);
     });
   }
-  async function forceChangePassword() {
-    for (;;) {
-      const oldPw = prompt('首次登录须改密：请输入当前口令'); if (oldPw == null) return false;
-      const newPw = prompt('请输入新口令（≥8 位，含字母+数字）'); if (newPw == null) return false;
-      try { await api('/api/change-password', { oldPassword: oldPw, newPassword: newPw }); toast('口令已修改'); return true; }
-      catch (e) { alert('改密失败：' + e.message + '，请重试'); }
-    }
+  /* 首次登录强制改密（表单版 20261225）：三框一次看清，逐框中文提示；
+   * 取消 = 登出回登录页，不改密不能进后台。服务端仍验当前口令，语义不变。 */
+  function forceChangePassword(username) {
+    return new Promise((resolve) => {
+      const fields = {};
+      const mkField = (key, label, placeholder, autocomplete) => {
+        const input = h('input', { type: 'password', placeholder, autocomplete, 'aria-label': label });
+        const err = h('p', { class: 'cpw-err', role: 'alert', hidden: true });
+        fields[key] = { input, err };
+        return h('div', { class: 'cpw-field' }, h('label', { text: label }), input, err);
+      };
+      const general = h('p', { class: 'cpw-general', role: 'alert', hidden: true });
+      const submitBtn = h('button', { class: 'btn primary cpw-submit', type: 'submit', text: '确认修改口令' });
+      const cancelBtn = h('button', { class: 'btn cpw-cancel', type: 'button', text: '取消并退出登录' });
+      const toggleBtn = h('button', { class: 'cpw-toggle', type: 'button', text: '显示口令' });
+      const form = h('form', { class: 'cpw-card', autocomplete: 'off', novalidate: true },
+        h('div', { class: 'lc-kicker', text: 'FIRST LOGIN' }),
+        h('h1', { text: '首次登录，请修改口令' }),
+        h('p', { class: 'lc-sub', text: '账号 ' + (username || '') + '：改完才能进入后台。第一框填登录时用的初始口令，不是新设的。' }),
+        mkField('old', '① 当前口令（初始口令）', '填登录时用的初始口令，不是新设的', 'current-password'),
+        mkField('new', '② 新口令', '至少 8 位，含字母和数字', 'new-password'),
+        mkField('confirm', '③ 确认新口令', '再输入一次新口令', 'new-password'),
+        toggleBtn, general,
+        h('div', { class: 'cpw-actions' }, cancelBtn, submitBtn));
+      const overlay = h('div', { class: 'cpw-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': '首次登录修改口令' }, form);
+      document.body.append(overlay);
+      const setErr = (key, text) => {
+        const f = fields[key];
+        f.err.textContent = text || ''; f.err.hidden = !text;
+        f.input.classList.toggle('cpw-invalid', !!text);
+        if (text) f.input.focus();
+      };
+      const clearErrs = () => { Object.keys(fields).forEach(k => setErr(k, '')); general.hidden = true; general.textContent = ''; };
+      Object.values(fields).forEach(f => f.input.addEventListener('input', () => { f.err.hidden = true; f.input.classList.remove('cpw-invalid'); }));
+      let done = false;
+      const finish = (ok) => { if (done) return; done = true; document.removeEventListener('keydown', onKey, true); overlay.remove(); resolve(ok); };
+      const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); finish(false); } };
+      document.addEventListener('keydown', onKey, true);
+      cancelBtn.addEventListener('click', () => finish(false));
+      toggleBtn.addEventListener('click', () => {
+        const show = fields.old.input.type === 'password';
+        Object.values(fields).forEach(f => { f.input.type = show ? 'text' : 'password'; });
+        toggleBtn.textContent = show ? '隐藏口令' : '显示口令';
+      });
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (submitBtn.disabled) return;
+        clearErrs();
+        const oldPw = fields.old.input.value, newPw = fields.new.input.value, confirmPw = fields.confirm.input.value;
+        if (!oldPw) { setErr('old', '请填当前口令：就是登录时用的初始口令。'); return; }
+        if (newPw.length < 8 || !/[A-Za-z]/.test(newPw) || !/[0-9]/.test(newPw)) { setErr('new', '新口令至少 8 位，且要同时含字母和数字。'); return; }
+        if (newPw === oldPw) { setErr('new', '新口令不能和当前口令相同，请换一个。'); return; }
+        if (confirmPw !== newPw) { setErr('confirm', '两次输入的新口令不一致，请重新输入。'); return; }
+        submitBtn.disabled = true; cancelBtn.disabled = true; submitBtn.textContent = '修改中…';
+        try {
+          await api('/api/change-password', { oldPassword: oldPw, newPassword: newPw });
+          toast('口令已修改'); finish(true);
+        } catch (err) {
+          submitBtn.disabled = false; cancelBtn.disabled = false; submitBtn.textContent = '确认修改口令';
+          if (err.message === 'bad_old_password') setErr('old', '当前口令不对：请填登录时用的初始口令，不是新设的，也不要带空格。');
+          else if (err.message === 'weak_password') setErr('new', '新口令至少 8 位，且要同时含字母和数字。');
+          else if (err.message === 'same_password') setErr('new', '新口令不能和当前口令相同，请换一个。');
+          else { general.textContent = '修改失败，请稍后重试；如仍失败，请联系管理员重置口令。'; general.hidden = false; }
+        }
+      });
+      fields.old.input.focus();
+    });
   }
   /* ---------- 当季重点产品海报面板（20261225o） ----------
    * 入口：侧栏「当季重点产品海报」；员工专用链接 admin.4strip.com/#posters
@@ -323,6 +383,15 @@
     ['qinglv', '四季轻旅（汽车·高铁·海岛）'], ['qita', '其它主推（汇总·公告）']
   ];
   const posterState = { list: null, owners: null, base: null, editing: -1, form: null, loading: false, brand: 'tongye' };
+  /* 海报上限（Eric 20261225）：每板块（分区 / 本季首推）最多 20 张，满额新增须先删旧或编辑现有更换；服务端同样强制校验。 */
+  const POSTER_LIMIT = 20;
+  const secLabel = (k) => k === 'featured' ? '本季首推' : ((POSTER_SECS.find(([x]) => x === k) || [k, k])[1]);
+  function posterOverLimit(list) {
+    const counts = {};
+    (list || []).forEach(p => { if (!p) return; const s = p.section || 'qita'; counts[s] = (counts[s] || 0) + 1; if (p.featured) counts.featured = (counts.featured || 0) + 1; });
+    for (const [sec, n] of Object.entries(counts)) if (n > POSTER_LIMIT) return { section: sec, count: n };
+    return null;
+  }
   const BRAND_LABEL = { tongye:'同业服务', mudidi:'目的地接待', qinzi:'亲子品牌', qinnian:'青年品牌', leling:'乐龄品牌', museum:'博物馆精讲', touyun:'投资与运作部', tgo:'TGO部门' };
   const myBrands = () => { if (!state.me || state.me.admin) return Object.keys(BRAND_LABEL); return [...new Set(state.me.scopes.map(x=>x.split(':')[0]))]; };
   const mySections = () => { if (!state.me || state.me.admin) return POSTER_SECS; const secs = state.me.scopes.filter(x=>x.startsWith('tongye:')).map(x=>x.split(':')[1]); return secs.length && !state.me.scopes.includes('tongye') ? POSTER_SECS.filter(([k])=>secs.includes(k)) : POSTER_SECS; };
@@ -357,6 +426,8 @@
   }
   async function publishPosters() {
     if (!posterState.list) return;
+    const over = posterOverLimit(posterState.list);
+    if (over) { toast(`「${secLabel(over.section)}」已有 ${over.count} 张，超过上限 ${POSTER_LIMIT} 张：请先删除旧海报，或编辑现有海报更换，再发布。`, true); return; }
     toast('发布中…');
     try {
       const base = await fetchFreshBase();
@@ -425,7 +496,7 @@
       brands.map(b => { const o = h('option', { value: b, text: BRAND_LABEL[b] || b }); if (b === posterState.brand) o.selected = true; return o; }));
     box.append(h('div', { class: 'ed-top' },
       h('h2', { text: '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) }), brandSel,
-      h('span', { class: 'hint', text: '只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。' })));
+      h('span', { class: 'hint', text: `每板块上限 ${POSTER_LIMIT} 张（含本季首推），满额新增须先删旧或编辑现有更换。只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。` })));
     if (!posterState.list) {
       box.append(h('div', { class: 'group' }, h('p', { class: 'list-empty', text: '海报载入中…' })));
       loadPosters().then(() => { if (state.cur === '__posters') renderEditor(); renderSide(); });
@@ -534,6 +605,10 @@
               if (!f.img) { toast('先上传海报图', true); return; }
               const item = JSON.parse(JSON.stringify(f));
               item.price = Number(item.price) || 0;
+              const prospective = list.slice();
+              if (posterState.editing >= 0) prospective[posterState.editing] = item; else prospective.push(item);
+              const over = posterOverLimit(prospective);
+              if (over) { toast(`「${secLabel(over.section)}」已满 ${POSTER_LIMIT} 张，不能再新增：请先删除一张旧海报，或编辑现有海报更换图片/标题。`, true); return; }
               if (posterState.editing >= 0) list[posterState.editing] = item; else list.push(item);
               posterState.editing = -1; posterState.form = blankPoster();
               markDirty(); renderEditor(); renderSide();
@@ -600,7 +675,7 @@
       const items = list.filter(p => p.section === key).sort(sortKey);
       const group = h('div', { class: 'group' },
         h('div', { class: 'arr-head' }, h('span', { class: 't', text: label }),
-          h('span', { class: 'n', text: items.length + ' 张' + (items.length > 6 ? '（前台显示 6 张，其余折叠）' : '') })));
+          h('span', { class: 'n', text: items.length + '/' + POSTER_LIMIT + ' 张' + (items.length >= POSTER_LIMIT ? '（已满，新增须先删旧或编辑更换）' : '') + (items.length > 6 ? '（前台先显示排序前 6 张，其余折叠展开）' : '') })));
       if (!items.length) group.append(h('p', { class: 'list-empty', text: '暂无海报，前台该区自动隐藏。' }));
       items.forEach((p) => {
         const idx = list.indexOf(p);
@@ -634,7 +709,7 @@
     });
     box.append(h('div', { class: 'group poster-publish' },
       h('p', { class: 'hint', style: 'margin:0 0 12px;color:#68788A;font-size:13px',
-        text: '发布沿用现有链路：自动备份上一版 → 写入 content.json → 前台立即生效。员工专用入口：admin.4strip.com/#posters（登录后只见本页）。' }),
+        text: `每板块上限 ${POSTER_LIMIT} 张，本季首推现 ${list.filter(p => p.featured).length}/${POSTER_LIMIT} 张；超限服务端会拒绝保存。发布沿用现有链路：自动备份上一版 → 写入 content.json → 前台立即生效。员工专用入口：admin.4strip.com/#posters（登录后只见本页）。` }),
       h('button', { class: 'btn primary', type: 'button', onclick: publishPosters }, '保存并发布海报'),
       h('button', { class: 'btn', type: 'button', style: 'margin-left:8px', onclick: async () => {
         if (state.dirty && !confirm('有未发布的修改，确定放弃并重新载入线上版本？')) return;
@@ -664,7 +739,7 @@
     try {
       const lr = await api('/api/login', { username: $('#un').value.trim(), password: $('#pw').value });
       $('#pw').value = '';
-      if (lr.mustChange) { const ok = await forceChangePassword(); if (!ok) { await api('/api/logout', {}); msg.textContent = '须先改密才能进入后台。'; return; } }
+      if (lr.mustChange) { const ok = await forceChangePassword(lr.username || $('#un').value.trim()); if (!ok) { await api('/api/logout', {}); msg.textContent = '须先改密才能进入后台。'; return; } }
       await boot();
     } catch (err) {
       if (err.status === 503) msg.textContent = '后台还没设置口令：服务器上先运行 `node server.js passwd`。';
