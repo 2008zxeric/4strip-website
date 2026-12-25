@@ -365,6 +365,12 @@ ul{list-style:none}
 .brand-quote{display:grid;grid-template-columns:128px 1fr;gap:18px;padding:16px 0;border-bottom:1px dashed var(--line)}
 .brand-quote .k{font-size:13px;letter-spacing:.3em;color:var(--gold);font-weight:800;padding-top:5px}
 .brand-quote .v{font-family:var(--serif);font-size:18px;line-height:1.8;color:var(--navy);font-weight:600}
+/* 20261225f 目的地接待：各子公司段内直接展示产品 */
+.brand-sec.has-products{padding-bottom:52px}
+.brand-sec-grid{margin-top:26px}
+.brand-sec-grid .tour-grid{margin-top:0}
+.brand-sec-grid .prod-group+.prod-group{margin-top:0}
+@media(max-width:640px){.brand-sec-grid{margin-top:18px}}
 .brand-list-title{font-size:13px;letter-spacing:.3em;color:var(--navy);font-weight:800;margin:28px 0 14px}
 .brand-list{list-style:none;display:grid;gap:11px}
 .brand-list li{font-size:15.5px;line-height:1.85;color:var(--ink-soft);padding-left:24px;position:relative}
