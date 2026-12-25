@@ -446,14 +446,14 @@
   /* ---------- 顶部导航 ---------- */
   function renderNav() {
     const nav = document.getElementById('nav');
-    nav.innerHTML = C.nav.filter(n => !n.hidden).map(n => {
+    nav.innerHTML = C.nav.filter(n => !n.hidden).map((n, ni) => { const no = '<i class="nav-no" aria-hidden="true">0' + (ni + 1) + '</i>';
       if (!n.sub || !n.sub.length) {
         const attr = n.ext ? ' target="_blank" rel="noopener" class="ext"' : '';
-        return `<li class="nav-item"><a href="${n.href}"${attr}>${esc(navText(n))}${n.ext ? '<i class="ext-mark">↗</i>' : ''}</a></li>`;
+        return `<li class="nav-item"><a href="${n.href}"${attr}>${no}${esc(navText(n))}${n.ext ? '<i class="ext-mark">↗</i>' : ''}</a></li>`;
       }
       const subPalette = ['#0566A8', '#B23A5E', '#6E8F4E', '#8A6D3B', '#0A8AC0', '#B5502A', '#5B6ABF'];
       return `<li class="nav-item has-sub">
-        <a href="${n.href}" class="sub-toggle">${esc(navText(n))}<i class="caret"></i></a>
+        <a href="${n.href}" class="sub-toggle">${no}${esc(navText(n))}<i class="caret"></i></a>
         <ul class="submenu"><span class="sub-drop" aria-hidden="true"></span>${n.sub.map((s, i) => {
           const bid = (String(s.href).match(/[?&]id=([\w-]+)/) || [])[1];
           const accent = (bid && BRAND_ENTRANCES[bid] && BRAND_ENTRANCES[bid].accent) || subPalette[i % subPalette.length];
