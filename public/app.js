@@ -11,6 +11,9 @@
   const footer = document.getElementById('footer');
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* 品牌统一图像源（20261226a）：首页矩阵/业务卡/品牌页“其他品牌”/翻转层一律取品牌页头图 banner，
+     保证与频道（品牌页）内头图一致；无 banner 时回退 b.img。 */
+  const brandImg = (b) => (((C.brandPages || {})[b.id] || {}).banner) || b.img;
   const telHref = (v) => { const d = String(v).replace(/[^\d]/g, ''); const m = d.match(/1[3-9]\d{9}/); return 'tel:' + (m && d.length > 11 ? m[0] : d); };
   const mailHref = (src) => 'mailto:' + C.contact.email + '?subject=' + encodeURIComponent(T('官网咨询', 'Website enquiry') + (src ? ' · ' + src : ''));
 
@@ -625,7 +628,7 @@
   const secHead = (en, zh, sub, idx, enTitle, enSub) => `<div class="sec-head rv" data-en="${esc(en)}"><div class="en">${idx ? `<span class="idx">${idx}</span>` : ''}${esc(en)}</div><h2 aria-label="${esc(T(zh, enTitle || zh))}">${splitCh(T(zh, enTitle || zh))}</h2><div class="bar"></div>${sub ? `<p>${esc(T(sub, enSub || sub))}</p>` : ''}</div>`;
 
   const bizCard = (b) => `<article class="biz-card rv flip-card" id="brand-${b.id}" data-flip="brand" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(bizText(b,'name'))}">
-      <div class="biz-media"><img src="${b.img}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
+      <div class="biz-media"><img src="${esc(brandImg(b))}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
       <span class="biz-en">${esc(b.en)}</span>
       ${b.logo ? `<span class="biz-tag"><img src="${esc(b.logo)}" alt="" width="64" height="26"></span>` : ''}
       <div class="biz-body">
@@ -637,7 +640,7 @@
     </article>`;
 
   const coreCard = (b) => `<article class="core-card rv flip-card" id="brand-${b.id}" data-flip="brand" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(bizText(b,'name'))}">
-      <div class="core-media"><img src="${b.img}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
+      <div class="core-media"><img src="${esc(brandImg(b))}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
       <span class="biz-en">${esc(b.en)}</span>
       <div class="core-body">
         <h4><a href="#brand?id=${b.id}">${esc(bizText(b, 'name'))}</a></h4>
@@ -648,7 +651,7 @@
     </article>`;
 
   const unitCard = (b) => `<article class="unit-card rv flip-card" id="brand-${b.id}" data-flip="brand" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(bizText(b,'name'))}">
-      <div class="unit-media"><img src="${b.img}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
+      <div class="unit-media"><img src="${esc(brandImg(b))}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></div>
       <span class="biz-en">${esc(b.en)} · ${T('执行部门', 'OPERATIONS')}</span>
       <div class="unit-body">
         <h4><a href="#brand?id=${b.id}">${esc(bizText(b, 'name'))}</a></h4>
@@ -751,7 +754,7 @@
 
     <section class="brand-rail-sec" aria-label="${T('品牌矩阵','Brand Portfolio')}">
       <div class="rail-head"><span>${T('拖动探索 · 品牌矩阵','Drag to explore · Brand Portfolio')}</span><i></i></div>
-      <div class="brand-rail" id="brandRail">${C.business.map(b=>`<a class="rail-chip" style="--accent:${(BRAND_ENTRANCES[b.id]||{}).accent||'#C8A45C'}" href="#brand?id=${b.id}"><img class="rail-img" src="${esc(b.img)}" alt="" loading="lazy" draggable="false"><span class="rail-shade" aria-hidden="true"></span><span class="rail-text"><b>${esc(bizText(b,'name'))}</b><span>${esc(b.en)}</span><em>${esc(bizText(b,'desc'))}</em></span></a>`).join('')}</div>
+      <div class="brand-rail" id="brandRail">${C.business.map(b=>`<a class="rail-chip" style="--accent:${(BRAND_ENTRANCES[b.id]||{}).accent||'#C8A45C'}" href="#brand?id=${b.id}"><img class="rail-img" src="${esc(brandImg(b))}" alt="" loading="lazy" draggable="false"><span class="rail-shade" aria-hidden="true"></span><span class="rail-text"><b>${esc(bizText(b,'name'))}</b><span>${esc(b.en)}</span><em>${esc(bizText(b,'desc'))}</em></span></a>`).join('')}</div>
     </section>
     <div class="wave-sep" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0,55 C240,95 480,10 720,45 C960,80 1200,15 1440,50 L1440,90 L0,90 Z"/></svg></div>
     <section class="section dark" id="business">
@@ -1128,7 +1131,7 @@
       <section class="section alt${isTy ? ' is-touyun-more' : '' }"><div class="wrap">
         ${secHead('MORE BRANDS', '其他业务与品牌', `其余 ${others.length} 个业务与品牌 · 一条完整的旅游产业链`, null, 'More of Our Business & Brands', `${others.length} more businesses and brands — one complete travel value chain`)}
         <div class="brand-more">${others.map(x => `<a class="brand-more-card" href="#brand?id=${x.id}">
-            <img src="${x.img}" alt="${esc(bizText(x, 'name'))}" loading="lazy">
+            <img src="${esc(brandImg(x))}" alt="${esc(bizText(x, 'name'))}" loading="lazy">
             <span class="bm-en">${esc(x.en)}</span>
             <span class="bm-txt"><strong>${esc(bizText(x, 'name'))}</strong>
             <em>${esc(bizText(x, 'desc'))}</em></span>
@@ -2154,7 +2157,7 @@
     if (el.dataset.flip === 'brand') {
       const b = C.business.find(x => x.id === el.dataset.id); if (!b) return null;
       const ent = BRAND_ENTRANCES[b.id];
-      return { img: b.img, en: b.en, title: bizText(b,'name'), desc: bizText(b,'desc'), detail: bizText(b,'detail'),
+      return { img: brandImg(b), en: b.en, title: bizText(b,'name'), desc: bizText(b,'desc'), detail: bizText(b,'detail'),
         actions: `<a class="btn" href="#brand?id=${b.id}">${T('进入品牌页','Explore Brand')} →</a>` +
           (ent && ent.status === 'live' ? `<span class="flip-qr"><img src="${esc(ent.qr)}" alt="${esc(T(ent.name,ent.nameEn))}"><small>${T('微信扫码进入小程序','Scan with WeChat')}</small></span>` : '') };
     }
