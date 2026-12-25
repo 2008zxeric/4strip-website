@@ -916,6 +916,11 @@ a.contact-card{display:block;color:inherit}
   box-shadow:0 24px 52px rgba(200,164,92,.45),inset 0 1px 0 rgba(255,255,255,.55)}
 .cs-sub{font-size:12.5px;font-weight:600;opacity:.85;letter-spacing:.06em}
 .cs-dot{width:10px;height:10px;border-radius:50%;background:#37C978;flex:none;
+/* 20261225c 客服企业微信二维码 */
+.cs-qr-row{display:flex;justify-content:center;margin-top:26px}
+.cs-qr{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;background:#fff;border:1px solid rgba(18,34,46,.1);border-radius:16px;box-shadow:0 6px 20px rgba(18,34,46,.06)}
+.cs-qr img{width:168px;height:168px;object-fit:contain;border-radius:10px;display:block}
+.cs-qr figcaption{font-size:13px;color:var(--muted,#6B7A86);text-align:center;line-height:1.5}
   box-shadow:0 0 0 0 rgba(55,201,120,.55);animation:csPulse 2s ease-out infinite}
 @keyframes csPulse{70%{box-shadow:0 0 0 9px rgba(55,201,120,0)}100%{box-shadow:0 0 0 0 rgba(55,201,120,0)}}
 .foot-link{color:var(--gold-light);border-bottom:1px solid rgba(228,200,138,.4);transition:color .25s,border-color .25s}
@@ -1635,6 +1640,9 @@ body{font-size:16px;line-height:1.8;letter-spacing:.01em}
 /* 竖版海报卡（亲子冬令营线路）：整张海报原比例完整展示，不裁标题与底栏 */
 .tour-card.is-poster .tour-img{aspect-ratio:580/1000;background:#FBF7EC}
 .tour-card.is-poster .tour-img img{object-fit:contain}
+.tour-card.is-qr .tour-img{background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(18,34,46,.06)}
+.tour-card.is-qr .tour-img img{object-fit:contain;width:78%;height:78%;transform:none!important}
+.tour-card.is-qr .tour-price{font-size:15px}
 .tour-card.is-poster .tour-body{padding-top:18px}
 .tour-card.is-poster .tour-title{font-size:20px}
 .tour-card:hover .tour-img img{transform:scale(1.05)}

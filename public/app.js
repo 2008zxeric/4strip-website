@@ -103,7 +103,10 @@
                 qr: '', link: '', status: 'soon', accent: '#BFA05F' },
     mudidi:   { name: '目的地接待独立入口', nameEn: 'Destination Services Portal',
                 slogan: '贵州 · 四川 · 浙江 · 入境业务部', sloganEn: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
-                qr: '', link: '', status: 'soon', accent: '#0A8AC0' },
+                qr: '', link: '', status: 'soon', accent: '#0A8AC0',
+                wecom: { status: 'live', label: '目的地接待 · 客服', qr: 'img/qr-wecom-xiaoshi.webp',
+                         note: '扫码添加企业微信客服，聊聊地接线路、报价与落地接待。',
+                         noteEn: 'Scan to add our WeCom support about local reception routes, quotes and ground handling.' } },
     qinzi:    { name: '四季豆亲子', nameEn: 'Beans Journey',
                 slogan: '带上课本去旅行', sloganEn: 'Travel with the textbook',
                 qr: 'img/qr-sijidou-v2.png', link: '', status: 'live', accent: '#6E8F4E',
@@ -979,6 +982,7 @@
           <div class="contact-card"><h4>${T('总部地址', 'HEAD OFFICE')}</h4><p><b>${esc(T(C.contact.address, '19F06, Guangbo Guomao Center, Yinzhou District, Ningbo, Zhejiang'))}</b></p><p>${esc(T(C.contact.visit || '', 'Visit our head office or regional offices by appointment:'))}</p><p>${T('开放时间：', 'Hours: ')}${esc(T(C.contact.hours, 'Mon-Fri 8:40-17:30 (please book one day ahead)'))}</p></div>
         </div>
         <div class="cs-row"><a class="btn cs-btn" href="${C.contact.customerService}" target="_blank" rel="noopener"><span class="cs-dot" aria-hidden="true"></span>${T('在线客服咨询', 'Online Customer Service')}<span class="cs-sub">${T('企业微信 · 点开即聊','WeChat Work · Tap to chat')}</span></a></div>
+        <div class="cs-qr-row"><figure class="cs-qr"><img src="img/qr-wecom-xiaoshi.webp" alt="${esc(T('企业微信客服二维码','WeCom support QR code'))}" loading="lazy"><figcaption>${T('微信扫码，添加企业微信客服','Scan in WeChat to add our WeCom support')}</figcaption></figure></div>
       </div>
     </section>`;
   }
@@ -1095,7 +1099,7 @@
 
   function prodCard(t, i, b) {
     const hasPrice = Number(t.price) > 0;
-    const price = hasPrice ? '¥' + t.price : T('价格详询', 'Ask for price');
+    const price = t.qrCard ? T('微信扫码', 'Scan in WeChat') : (hasPrice ? '¥' + t.price : T('价格详询', 'Ask for price'));
     const tags = (t.tags || []).map(x => `<span class="tour-tag">${esc(x)}</span>`).join('');
     const ent = b ? BRAND_ENTRANCES[b.id] : null;
     const advisorLive = !!(ent && ent.wecom && ent.wecom.status === 'live' && (ent.wecom.qr || ent.wecom.link));
@@ -1103,13 +1107,13 @@
     const cta = miniReady
       ? `<button class="btn-book" type="button" data-brand="${i.brand}" data-idx="${i.idx}">${T('去小程序订购', 'Book in Mini Program')}</button>`
       : (t.cta === 'wecom' && b && advisorLive
-        ? `<button class="btn-book" type="button" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${T('联系品牌顾问', 'Talk to the Brand Advisor')}</button>`
+        ? `<button class="btn-book" type="button" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${t.qrCard ? T('查看二维码', 'Show QR code') : T('联系品牌顾问', 'Talk to the Brand Advisor')}</button>`
         : ent && ent.status === 'live'
           ? `<button class="btn-book" type="button" data-scroll-to="channel-entrance">${T('微信扫码订购', 'Scan WeChat to Book')}</button>`
           : `<a class="btn-book" href="#contact">${T('咨询预订', 'Enquire to Book')}</a>`);
     return `
-    <article class="tour-card rv${t.poster ? ' is-poster' : ''}">
-      <div class="tour-img"><img src="${t.img}" alt="${esc(t.title)}" loading="lazy"></div>
+    <article class="tour-card rv${t.poster ? ' is-poster' : ''}${t.qrCard ? ' is-qr' : ''}">
+      <div class="tour-img"><img src="${esc(t.img)}" alt="${esc(t.title)}" loading="lazy"></div>
       <div class="tour-body">
         <h3 class="tour-title">${esc(t.title)}</h3>
         ${t.tagline ? `<p class="tour-tagline">${esc(t.tagline)}</p>` : ''}
