@@ -23,8 +23,10 @@
       <form id="loginForm" class="login-card" autocomplete="off">
         <div class="lc-kicker">ADMIN CONSOLE</div>
         <h1>官网内容后台</h1>
-        <p class="lc-sub">输入管理员口令登录。连续输错 5 次将锁定 15 分钟。</p>
-        <label for="pw">管理员口令</label>
+        <p class="lc-sub">输入账号与口令登录（管理员 eric；员工 001–010 / 同业区域 01A–01F）。连续输错 5 次锁定 15 分钟。</p>
+        <label for="un">账号</label>
+        <input id="un" type="text" placeholder="如 001 / 01A / eric" autocomplete="username" required>
+        <label for="pw">口令</label>
         <input id="pw" type="password" placeholder="请输入口令" autocomplete="current-password" required>
         <button type="submit" class="btn primary">登录</button>
         <p id="loginMsg" class="login-msg" role="alert"></p>

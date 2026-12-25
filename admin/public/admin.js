@@ -29,7 +29,7 @@
   const READONLY = new Set(['id']);
   const SELECTS = { tier: ['core', 'brand', 'unit'], section: ['xinan', 'chuanyu', 'beifang', 'huanan', 'qinglv', 'qita'] };
 
-  const state = { content: null, backups: [], preview: '', cur: null, dirty: false };
+  const state = { content: null, backups: [], preview: '', cur: null, dirty: false, me: null };
   const $ = (s, r = document) => r.querySelector(s);
   const h = (tag, props = {}, ...kids) => {
     const e = document.createElement(tag);
@@ -214,6 +214,10 @@
       h('span', { class: 'no', text: '★' }),
       h('span', { class: 'nm', text: '当季重点产品海报' }),
       h('span', { class: 'c', text: posterState.list ? posterState.list.length : '…' })));
+    if (state.me && state.me.admin) side.append(h('div', { class: 'side-item' + (state.cur === '__users' ? ' active' : ''), role: 'button', tabindex: '0',
+        onclick: () => { state.cur = '__users'; renderSide(); renderEditor(); } },
+      h('span', { class: 'no', text: '⚿' }), h('span', { class: 'nm', text: '账号与管理范围' }), h('span', { class: 'c', text: '' })));
+    if (state.me && !state.me.admin) return;
     listKeys().forEach((k, i) => {
       const v = state.content[k];
       const c = Array.isArray(v) ? v.length : (v && typeof v === 'object' ? Object.keys(v).length : '');
@@ -242,6 +246,8 @@
     const box = $('#editor'); box.innerHTML = '';
     document.body.classList.toggle('posters-only', postersOnly());
     if (postersOnly()) state.cur = '__posters';
+    if (state.me && !state.me.admin) state.cur = '__posters';
+    if (state.cur === '__users') { renderUsersPanel(box); return; }
     if (state.cur === '__posters') { renderPosterPanel(box); return; }
     if (!state.cur || !(state.cur in state.content)) state.cur = listKeys()[0];
     const val = state.content[state.cur];
@@ -269,6 +275,42 @@
     });
   }
 
+  async function renderUsersPanel(box) {
+    box.append(h('div', { class: 'ed-top' }, h('h2', { text: '账号与管理范围' }),
+      h('span', { class: 'hint', text: '勾选即授权：品牌=可管该品牌全部海报；同业分区=只管该区。保存后该账号需重新登录。' })));
+    let data; try { data = await api('/api/users'); } catch (e) { box.append(h('p', { text: '载入失败：' + e.message })); return; }
+    const secLabel = { xinan:'01A 西南', chuanyu:'01B 川渝', beifang:'01C 北方', huanan:'01D 华南', qinglv:'01E 四季轻旅', qita:'01F 其它' };
+    data.users.forEach(u => {
+      const g = h('div', { class: 'group' });
+      g.append(h('div', { class: 'gtitle', text: u.username + (u.scopes.includes('*') ? '（管理员）' : '') + (u.mustChange ? ' · 待首次改密' : '') + (u.disabled ? ' · 已停用' : '') }));
+      const checks = [];
+      const mk = (val, label) => { const c = h('input', { type: 'checkbox' }); c.checked = u.scopes.includes(val); checks.push([val, c]);
+        return h('label', { style: 'display:inline-flex;gap:6px;margin:4px 14px 4px 0;align-items:center' }, c, label); };
+      Object.entries(BRAND_LABEL).forEach(([k, v]) => g.append(mk(k, v)));
+      g.append(h('div', { style: 'margin-top:6px' }, Object.entries(secLabel).map(([k, v]) => mk('tongye:' + k, v))));
+      const dis = h('input', { type: 'checkbox' }); dis.checked = u.disabled;
+      g.append(h('div', { style: 'margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap' },
+        h('label', { style: 'display:inline-flex;gap:6px;align-items:center' }, dis, '停用'),
+        h('button', { class: 'btn primary sm', type: 'button', onclick: async () => {
+          try { await api('/api/users', { username: u.username, scopes: u.username === 'eric' ? ['*'] : checks.filter(([, c]) => c.checked).map(([v]) => v), disabled: dis.checked });
+            toast(u.username + ' 范围已保存'); renderEditor(); } catch (e) { toast('保存失败：' + e.message, true); }
+        } }, '保存范围'),
+        h('button', { class: 'btn sm', type: 'button', onclick: async () => {
+          const tp = prompt('给 ' + u.username + ' 设置临时口令（≥8 位，首次登录强制改）：'); if (!tp) return;
+          try { await api('/api/users', { username: u.username, resetPassword: tp }); toast('已重置，通知本人用临时口令登录改密'); }
+          catch (e) { toast('重置失败：' + e.message, true); }
+        } }, '重置口令')));
+      box.append(g);
+    });
+  }
+  async function forceChangePassword() {
+    for (;;) {
+      const oldPw = prompt('首次登录须改密：请输入当前口令'); if (oldPw == null) return false;
+      const newPw = prompt('请输入新口令（≥8 位，含字母+数字）'); if (newPw == null) return false;
+      try { await api('/api/change-password', { oldPassword: oldPw, newPassword: newPw }); toast('口令已修改'); return true; }
+      catch (e) { alert('改密失败：' + e.message + '，请重试'); }
+    }
+  }
   /* ---------- 当季重点产品海报面板（20261225o） ----------
    * 入口：侧栏「当季重点产品海报」；员工专用链接 admin.4strip.com/#posters
    * （登录后只显示海报页——界面级限权：现有后台为单口令、无角色系统，
@@ -280,7 +322,10 @@
     ['beifang', '北方主推（北方·西北冰雪）'], ['huanan', '华南主推（广东·港澳·潮汕）'],
     ['qinglv', '四季轻旅（汽车·高铁·海岛）'], ['qita', '其它主推（汇总·公告）']
   ];
-  const posterState = { list: null, owners: null, base: null, editing: -1, form: null, loading: false };
+  const posterState = { list: null, owners: null, base: null, editing: -1, form: null, loading: false, brand: 'tongye' };
+  const BRAND_LABEL = { tongye:'同业服务', mudidi:'目的地接待', qinzi:'亲子品牌', qinnian:'青年品牌', leling:'乐龄品牌', museum:'博物馆精讲', touyun:'投资与运作部', tgo:'TGO部门' };
+  const myBrands = () => { if (!state.me || state.me.admin) return Object.keys(BRAND_LABEL); return [...new Set(state.me.scopes.map(x=>x.split(':')[0]))]; };
+  const mySections = () => { if (!state.me || state.me.admin) return POSTER_SECS; const secs = state.me.scopes.filter(x=>x.startsWith('tongye:')).map(x=>x.split(':')[1]); return secs.length && !state.me.scopes.includes('tongye') ? POSTER_SECS.filter(([k])=>secs.includes(k)) : POSTER_SECS; };
   const postersOnly = () => location.hash === '#posters';
 
   async function fetchFreshBase() {
@@ -295,7 +340,7 @@
     if (!fakeWindow.SITE_CONTENT) throw new Error('线上 content.js 读取失败');
     return fakeWindow.SITE_CONTENT;
   }
-  const tongyeOf = (base) => (base.business || []).find(x => x.id === 'tongye');
+  const tongyeOf = (base) => (base.business || []).find(x => x.id === posterState.brand);
   async function loadPosters(force) {
     if (posterState.list && !force) return;
     if (posterState.loading) return;
@@ -316,7 +361,7 @@
     try {
       const base = await fetchFreshBase();
       const t = tongyeOf(base);
-      if (!t) throw new Error('线上内容里找不到同业服务');
+      if (!t) throw new Error('线上内容里找不到该品牌');
       t.posters = posterState.list;
       if (posterState.owners) t.sectionOwners = posterState.owners;
       const r = await api('/api/save', { content: base });
@@ -370,13 +415,17 @@
   const roundBox = (b) => b ? { x: +b.x.toFixed(4), y: +b.y.toFixed(4), w: +b.w.toFixed(4), h: +b.h.toFixed(4) } : null;
 
   function blankPoster() {
-    return { title: '', img: '', section: 'xinan', featured: false, sort: null, fsort: null,
+    return { title: '', img: '', section: (mySections()[0]||['xinan'])[0], featured: false, sort: null, fsort: null,
       createdAt: new Date().toISOString().slice(0, 10), price: 0, days: '', from: '', qrBox: null };
   }
   function renderPosterPanel(box) {
+    const brands = myBrands();
+    if (!brands.includes(posterState.brand)) posterState.brand = brands[0] || 'tongye';
+    const brandSel = h('select', { onchange: (e) => { posterState.brand = e.target.value; posterState.list = null; posterState.editing = -1; posterState.form = blankPoster(); renderEditor(); } },
+      brands.map(b => { const o = h('option', { value: b, text: BRAND_LABEL[b] || b }); if (b === posterState.brand) o.selected = true; return o; }));
     box.append(h('div', { class: 'ed-top' },
-      h('h2', { text: '当季重点产品海报' }),
-      h('span', { class: 'hint', text: '同业服务页海报墙：首推精选与区域区重复出现；每区最多显示 6 张，超出自动折叠。改完点「保存并发布海报」。' })));
+      h('h2', { text: '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) }), brandSel,
+      h('span', { class: 'hint', text: '只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。' })));
     if (!posterState.list) {
       box.append(h('div', { class: 'group' }, h('p', { class: 'list-empty', text: '海报载入中…' })));
       loadPosters().then(() => { if (state.cur === '__posters') renderEditor(); renderSide(); });
@@ -467,7 +516,7 @@
           textField('标题（必填）', 'title', '如：万人游潮汕'),
           h('div', { class: 'field' }, h('label', { text: '分区' }),
             h('select', { onchange: (e) => { f.section = e.target.value; } },
-              POSTER_SECS.map(([k, label]) => h('option', { value: k, selected: f.section === k }, label)))),
+              mySections().map(([k, label]) => h('option', { value: k, selected: f.section === k }, label)))),
           h('div', { class: 'field' }, h('label', { text: '本季首推（精选位，与区域区重复出现）' }),
             h('select', { onchange: (e) => { f.featured = e.target.value === 'true'; } },
               h('option', { value: 'false', selected: !f.featured }, '否'),
@@ -597,7 +646,8 @@
   /* ---------- 启动 / 登录 ---------- */
   async function boot() {
     const st = await api('/api/state');
-    state.content = st.content; state.backups = st.backups || []; state.preview = st.preview || '';
+    state.content = st.content; state.backups = st.backups || []; state.preview = st.preview || ''; state.me = st.me || null;
+    if (state.me && !state.me.admin) { state.cur = '__posters'; const bk = document.querySelector('.backups'); if (bk) bk.hidden = true; }
     markDirty(false);
     document.body.classList.remove('login-mode');
     $('#app').hidden = false;
@@ -612,8 +662,9 @@
     e.preventDefault();
     const msg = $('#loginMsg'); msg.textContent = '';
     try {
-      await api('/api/login', { password: $('#pw').value });
+      const lr = await api('/api/login', { username: $('#un').value.trim(), password: $('#pw').value });
       $('#pw').value = '';
+      if (lr.mustChange) { const ok = await forceChangePassword(); if (!ok) { await api('/api/logout', {}); msg.textContent = '须先改密才能进入后台。'; return; } }
       await boot();
     } catch (err) {
       if (err.status === 503) msg.textContent = '后台还没设置口令：服务器上先运行 `node server.js passwd`。';

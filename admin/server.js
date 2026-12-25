@@ -23,6 +23,15 @@ const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '127.0.0.1';
 const PREVIEW_URL = process.env.PREVIEW_URL || 'http://127.0.0.1:8123/';
 const AUTH_FILE = path.join(DATA, 'auth.json');
+const USERS_FILE = path.join(DATA, 'users.json');
+/* 初始账号种子：仅 scrypt 哈希（无明文）。首次启动写入 data/users.json，之后以该文件为准，改密/调范围都存那里。 */
+const SEED_USERS = {"001":{"salt":"c7396f1f48af2970236976979e00f0e6","hash":"eed9b7e8eb44344ed91ea3ce81a54ce0fedb0e2f426239e7b1b1bd9a618868f3caafe71fec3373527494aeb6c37d99bfdfca89c8694033312294c29f7e0f2b48","scopes":["tongye"],"mustChange":true,"disabled":false,"ver":1},"002":{"salt":"40157edc4759f9d47cd4fe5ad24be3c5","hash":"312ab1e04f72d121f6fa0417174978b39bf8ae82a334b85ab17cd4f1e2e726240a6a3b4eb4a3b0c7e440c84096bfd78b536fc8129bb57ed8f88be7d4401c807e","scopes":["qinzi"],"mustChange":true,"disabled":false,"ver":1},"003":{"salt":"584b11549fcc7cba85e230279b861440","hash":"633e4ffa39bb2f05c45729fa94f966248c050d04c6f331d3fd0b8a9a5a7d4ce384fd5b1cfb469d64b2941864b342c68e6411649b0df9d4a346b585b2b166140b","scopes":["mudidi"],"mustChange":true,"disabled":false,"ver":1},"004":{"salt":"309dbf48a01f00e409471dd234e29ed6","hash":"a49bff00441c7f63b2d02f16a8b49ca37764ac4a848347ae798c22217568d39c20a1985e2bc29b697ef9f1a7ddfa2dd620709b6556e6be8b891529daa53f78fc","scopes":["qinnian"],"mustChange":true,"disabled":false,"ver":1},"005":{"salt":"0b4e3f51d8f12022cdae888aed0b49a2","hash":"2c8639008e4705d313e9bf534b64c27b70f0149b954b59f06d95c830f7f08ee78ad9d618594c270301f823784a00e9485412fae05d1e468efcb9a2215534b7d3","scopes":["leling"],"mustChange":true,"disabled":false,"ver":1},"006":{"salt":"b46b2bcd47ca7bd6c5abcfba249c2a54","hash":"1e16427edac403bfef92c834bf5dddcf6c9e0c20bf4bdbbc28a2167314ac7d6431ec6bab0950c1d0e03550e4e9e0d94b97bf0caafc64f048592863fc21946f85","scopes":["museum"],"mustChange":true,"disabled":false,"ver":1},"007":{"salt":"8b93d6401e296f431320a580a74df50b","hash":"68b68db7ba8b4c2e537856c86a5390366789805dc00d0a8859eab80d67b12e6360e740cb6e6bcdbf615eab74dc4c95b5dcd18226dd93243451457247c0f9f0b3","scopes":["touyun"],"mustChange":true,"disabled":false,"ver":1},"008":{"salt":"f27b826b4b5b040112f95c25c10703ea","hash":"f2404541bb5f0b3eab3b1c52c606e611688290f34d7a13cb2c06a275989bab0fe02baaba3db249efd3c70002f550ccdeafcdd329cdcdadf136700e1a0d7849b9","scopes":["tgo"],"mustChange":true,"disabled":false,"ver":1},"009":{"salt":"0285b26b7cd8d38cc834ab3ce50b7a20","hash":"9287acda9ef18fd74b719723f8666580ef714be78eac5de487d88d0990018badaf6120db54e86720ba63ced714923d6b5819b50adfe47ebbaa35d0572a51f491","scopes":[],"mustChange":true,"disabled":false,"ver":1},"010":{"salt":"c450b0b6c5c26e9c207240a77a4d993c","hash":"f9da47dd1041d8775728d18c4c8c0d5a940450f8fb11fb27fb714b26d8cbd09888f241e326600f425acb76921f0c6abeb82794b1e1b898746b7db638df704090","scopes":[],"mustChange":true,"disabled":false,"ver":1},"01A":{"salt":"9af1925886823c2924d4ccf7d5a2da2c","hash":"337c027cb3a5cf3b1dd7848c2d14ea4c0cebf326f9c80b49c85257b7976b776feaa7ae28c89bfdefe48847c21d93263007e71d97c0080b2faa5fd0bd2a396b82","scopes":["tongye:xinan"],"mustChange":true,"disabled":false,"ver":1},"01B":{"salt":"4c7affc292aa2f2752363a816e4ddff3","hash":"068918d782bd712577dc808a0abcced0494f768eb3400b686f643cb8a96acd61e956dd663ae8fb74610aecc7f9353cba3637298fa7fd27ce9c3519d125d3ea4c","scopes":["tongye:chuanyu"],"mustChange":true,"disabled":false,"ver":1},"01C":{"salt":"561ae627c479c08c36d201e5f37b751a","hash":"c5cc0d2853a1f3501925332657a94185ff26de1f84706d061c26ef8e7d2cb69706c1b6f356a8e004cceac445a9d5b965abe208e9436c56ba632b2412e3d287b3","scopes":["tongye:beifang"],"mustChange":true,"disabled":false,"ver":1},"01D":{"salt":"6c71a1f29998c39d20f807104f9f3226","hash":"c6421b95209bc34ea18dca3ac0d269475ce3994dd67841122deee1874eb1cae30e94658446580d6ce7ac4fc8ee5346a0dac6cea153146aa63446077d0a17ad49","scopes":["tongye:huanan"],"mustChange":true,"disabled":false,"ver":1},"01E":{"salt":"6ee6126f0daed3e78e43b680da2fa102","hash":"dbfb48f063bf18c5a531f48ef75f723261e95949d9bb2402bb839e5fa50a36e4f65729a9f966f72d18eccadb16c62ccc3aa13b2c70df74f86433ea6deed3d21f","scopes":["tongye:qinglv"],"mustChange":true,"disabled":false,"ver":1},"01F":{"salt":"f09bae04e0b5080eaefcb9db3b0cfb30","hash":"cbbcecc0f764b11a6fb3b2269718824a256873b407d044a8779c83fcaf7b87ee526f17df2c707c9d184e453661d87bc3fc5b4f85bd3c745c41a5645b499a4a2a","scopes":["tongye:qita"],"mustChange":true,"disabled":false,"ver":1},"eric":{"salt":"f3557d0fa8ca41f4796ba065a4fe88a8","hash":"7b3b1a05c6095a395fab4d6257e626c9c895b0e90a2a300856475fda3139493d67887c9c952282d8b04966659cdaf23f3061cce94eedcd8573b2d887faaedd72","scopes":["*"],"mustChange":false,"disabled":false,"ver":1}};
+const BRANDS=['tongye','mudidi','qinzi','qinnian','leling','museum','touyun','tgo'];
+const SECTIONS=['xinan','chuanyu','beifang','huanan','qinglv','qita'];
+function loadUsers(){ if(!fs.existsSync(USERS_FILE)){ fs.writeFileSync(USERS_FILE,JSON.stringify(SEED_USERS,null,2),{mode:0o600}); } try{return JSON.parse(fs.readFileSync(USERS_FILE,'utf8'));}catch(_){return JSON.parse(JSON.stringify(SEED_USERS));} }
+function saveUsers(u){ const t=USERS_FILE+'.tmp-'+Date.now(); fs.writeFileSync(t,JSON.stringify(u,null,2),{mode:0o600}); fs.renameSync(t,USERS_FILE); }
+const isAdmin=u=>!!u&&u.scopes.includes('*');
+function validScopes(sc){ return Array.isArray(sc)&&sc.every(x=>x==='*'||BRANDS.includes(x)||(x.startsWith('tongye:')&&SECTIONS.includes(x.slice(7)))); }
 const SECRET_FILE = path.join(DATA, 'secret');
 const CONTENT_FILE = path.join(DATA, 'content.json');
 const BACKUP_KEEP = 60;
@@ -58,23 +67,27 @@ const getSecret = () => {
   return fs.readFileSync(SECRET_FILE, 'utf8').trim();
 };
 const sign = (payload) => crypto.createHmac('sha256', getSecret()).update(payload).digest('base64url');
-const makeCookie = () => {
-  const payload = Buffer.from(JSON.stringify({ u: 'admin', exp: Date.now() + 12 * 3600 * 1000 })).toString('base64url');
+const makeCookie = (username, ver) => {
+  const payload = Buffer.from(JSON.stringify({ u: username, ver: ver||1, exp: Date.now() + 12 * 3600 * 1000 })).toString('base64url');
   return `${COOKIE}=${payload}.${sign(payload)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200` + (process.env.COOKIE_SECURE ? '; Secure' : '');
 };
 const parseCookies = (req) => Object.fromEntries((req.headers.cookie || '').split(';').map(s => s.trim().split('=')).filter(p => p.length === 2));
-const isAuthed = (req) => {
+function sessionUser(req) {
   const c = parseCookies(req)[COOKIE];
-  if (!c) return false;
+  if (!c) return null;
   const [payload, sig] = c.split('.');
-  if (!payload || !sig) return false;
+  if (!payload || !sig) return null;
   const want = sign(payload);
-  if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return false;
+  if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
   try {
-    const { exp } = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    return Date.now() < exp;
-  } catch (_) { return false; }
-};
+    const { u, ver, exp } = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (Date.now() >= exp) return null;
+    const users = loadUsers(); const rec = users[u];
+    if (!rec || rec.disabled || (rec.ver||1) !== (ver||1)) return null;
+    return { username: u, scopes: rec.scopes||[], mustChange: !!rec.mustChange, admin: isAdmin(rec) };
+  } catch (_) { return null; }
+}
+const isAuthed = (req) => !!sessionUser(req);
 
 /* ---------- 口令 ---------- */
 const hashPass = (pw, salt) => crypto.scryptSync(String(pw), salt, 64).toString('hex');
@@ -85,6 +98,28 @@ const verifyPass = (pw) => {
   return got.length === hash.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(hash));
 };
 
+function verifyUserPass(rec, pw){ if(!rec) return false; const got=hashPass(pw,rec.salt); return got.length===rec.hash.length&&crypto.timingSafeEqual(Buffer.from(got),Buffer.from(rec.hash)); }
+/* 局部合并：普通账号只允许改自己范围内的海报/负责人码，其余一律以线上现值为准（伪造字段被丢弃） */
+function mergeScopedSave(current, submitted, user){
+  const out = JSON.parse(JSON.stringify(current));
+  const subBiz = (submitted && submitted.business) || [];
+  for (const scope of user.scopes) {
+    const [brand, section] = scope.split(':');
+    const dst = (out.business||[]).find(b=>b.id===brand);
+    const src = subBiz.find(b=>b.id===brand);
+    if (!dst || !src) continue;
+    if (!section) {
+      if (Array.isArray(src.posters)) dst.posters = src.posters;
+      if (src.sectionOwners && typeof src.sectionOwners==='object') dst.sectionOwners = src.sectionOwners;
+    } else {
+      const keep = (dst.posters||[]).filter(x=>x.section!==section);
+      const mine = (Array.isArray(src.posters)?src.posters:[]).filter(x=>x.section===section);
+      dst.posters = keep.concat(mine);
+      if (src.sectionOwners && src.sectionOwners[section]) { dst.sectionOwners = dst.sectionOwners||{}; dst.sectionOwners[section]=src.sectionOwners[section]; }
+    }
+  }
+  return out;
+}
 /* ---------- 内容 ---------- */
 function contentFromJs() {
   const js = fs.readFileSync(path.join(SITE_DIR, 'content.js'), 'utf8');
@@ -278,16 +313,20 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/login' && req.method === 'POST') {
       const f = fails.get(ip);
       if (f && f.until && Date.now() < f.until) return json(res, 429, { error: 'locked', retryIn: Math.ceil((f.until - Date.now()) / 1000) });
-      if (!fs.existsSync(AUTH_FILE)) return json(res, 503, { error: 'no_password' });
       let body = {};
       try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
-      if (verifyPass(body.password || '')) {
-        fails.delete(ip); audit(`login ok ${ip}`);
-        return json(res, 200, { ok: true }, { 'Set-Cookie': makeCookie() });
+      const username = String(body.username || 'eric').trim();
+      const users = loadUsers(); const rec = users[username];
+      const okUser = rec && !rec.disabled && verifyUserPass(rec, body.password || '');
+      const okLegacy = username === 'eric' && fs.existsSync(AUTH_FILE) && verifyPass(body.password || '');
+      if (okUser || okLegacy) {
+        fails.delete(ip); audit(`login ok ${username} ${ip}`);
+        const r = rec || { scopes: ['*'], mustChange: false, ver: 1 };
+        return json(res, 200, { ok: true, username, scopes: r.scopes, admin: isAdmin(r), mustChange: !!r.mustChange }, { 'Set-Cookie': makeCookie(username, r.ver) });
       }
       const n = ((f && f.n) || 0) + 1;
       fails.set(ip, { n, until: n >= MAX_FAIL ? Date.now() + LOCK_MS : 0 });
-      audit(`login fail ${ip} n=${n}`);
+      audit(`login fail ${username} ${ip} n=${n}`);
       return json(res, 401, { error: 'bad_password', left: Math.max(0, MAX_FAIL - n) });
     }
     if (p === '/api/logout' && req.method === 'POST') {
@@ -295,13 +334,51 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p.startsWith('/api/')) {
-      if (!isAuthed(req)) return json(res, 401, { error: 'unauthorized' });
+      const me = sessionUser(req);
+      if (!me) return json(res, 401, { error: 'unauthorized' });
+      if (p === '/api/me') return json(res, 200, { ok: true, username: me.username, scopes: me.scopes, admin: me.admin, mustChange: me.mustChange, brands: BRANDS, sections: SECTIONS });
+      if (p === '/api/change-password' && req.method === 'POST') {
+        let body = {}; try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
+        const users = loadUsers(); const rec = users[me.username];
+        if (!rec || !verifyUserPass(rec, body.oldPassword || '')) return json(res, 401, { error: 'bad_old_password' });
+        const np = String(body.newPassword || '');
+        if (np.length < 8 || !/[A-Za-z]/.test(np) || !/[0-9]/.test(np)) return json(res, 400, { error: 'weak_password' });
+        if (verifyUserPass(rec, np)) return json(res, 400, { error: 'same_password' });
+        rec.salt = crypto.randomBytes(16).toString('hex'); rec.hash = hashPass(np, rec.salt);
+        rec.mustChange = false; rec.ver = (rec.ver || 1) + 1; saveUsers(users);
+        audit(`change-password ${me.username} ${ip}`);
+        return json(res, 200, { ok: true }, { 'Set-Cookie': makeCookie(me.username, rec.ver) });
+      }
+      if (me.mustChange) return json(res, 403, { error: 'must_change_password' });
+      if (p === '/api/users' && req.method === 'GET') {
+        if (!me.admin) return json(res, 403, { error: 'forbidden' });
+        const users = loadUsers();
+        return json(res, 200, { ok: true, brands: BRANDS, sections: SECTIONS,
+          users: Object.entries(users).map(([username, r]) => ({ username, scopes: r.scopes, disabled: !!r.disabled, mustChange: !!r.mustChange })) });
+      }
+      if (p === '/api/users' && req.method === 'POST') {
+        if (!me.admin) return json(res, 403, { error: 'forbidden' });
+        let body = {}; try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
+        const users = loadUsers(); const rec = users[String(body.username || '')];
+        if (!rec) return json(res, 404, { error: 'no_user' });
+        if (body.scopes !== undefined) { if (!validScopes(body.scopes)) return json(res, 400, { error: 'bad_scopes' }); rec.scopes = body.scopes; }
+        if (body.disabled !== undefined) rec.disabled = !!body.disabled;
+        if (body.resetPassword) {
+          const tp = String(body.resetPassword);
+          if (tp.length < 8) return json(res, 400, { error: 'weak_password' });
+          rec.salt = crypto.randomBytes(16).toString('hex'); rec.hash = hashPass(tp, rec.salt); rec.mustChange = true;
+        }
+        rec.ver = (rec.ver || 1) + 1; saveUsers(users);
+        audit(`users update ${body.username} scopes=${JSON.stringify(rec.scopes)} by ${me.username} ${ip}`);
+        return json(res, 200, { ok: true });
+      }
 
       if (p === '/api/state') {
         return json(res, 200, {
           content: loadContent(),
-          backups: fs.readdirSync(BACKUPS).filter(f => f.endsWith('.json')).sort().reverse().slice(0, 20),
-          preview: PREVIEW_URL, siteDir: SITE_DIR
+          backups: me.admin ? fs.readdirSync(BACKUPS).filter(f => f.endsWith('.json')).sort().reverse().slice(0, 20) : [],
+          preview: PREVIEW_URL, siteDir: SITE_DIR,
+          me: { username: me.username, scopes: me.scopes, admin: me.admin, mustChange: me.mustChange }
         });
       }
       if (p === '/api/save' && req.method === 'POST') {
@@ -309,7 +386,12 @@ const server = http.createServer(async (req, res) => {
         try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
         const c = body && body.content;
         if (!c || typeof c !== 'object' || !c.brand || !Array.isArray(c.news)) return json(res, 400, { error: 'invalid_content' });
-        saveContent(c);
+        if (me.admin) { saveContent(c); audit(`save by ${me.username}`); }
+        else {
+          if (!me.scopes.length) return json(res, 403, { error: 'no_scope' });
+          saveContent(mergeScopedSave(loadContent(), c, me));
+          audit(`scoped save by ${me.username} scopes=${me.scopes.join(',')}`);
+        }
         return json(res, 200, { ok: true, savedAt: new Date().toISOString() });
       }
       if (p === '/api/upload' && req.method === 'POST') {
@@ -328,6 +410,7 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, { ok: true, url: 'img/uploads/' + name });
       }
       if (p === '/api/restore' && req.method === 'POST') {
+        if (!me.admin) return json(res, 403, { error: 'forbidden' });
         let body = {};
         try { body = JSON.parse(await readBody(req)); } catch (_) {}
         if (!/^content-[\w.:-]+\.json$/.test(body.file || '')) return json(res, 400, { error: 'bad_name' });
