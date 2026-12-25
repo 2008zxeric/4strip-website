@@ -70,3 +70,9 @@ SITE_DIR=../site/public PORT=8787 node server.js
 - 服务端局部合并保存：普通账号只能改授权品牌/分区的 posters 与 sectionOwners，越界字段丢弃；恢复备份/账号管理仅管理员。
 - 管理员在后台「账号与管理范围」勾选扩大/收回范围、停用、重置临时口令；变更后该账号旧会话立即失效。
 - 账号数据存服务器 `data/users.json`（0600），不进仓库。
+
+## 内容合并（20261225：后台与前台一致）
+- 前台 `content.js`（GitHub/autosync）永远是底；`data/content.json` 只是后台快照，`data/content-meta.json` 记录保存时的 content.js 哈希与海报 overlay（后台上传/改过的海报 + 删除墓碑）。
+- 打开后台时若 content.js 已更新（哈希不一致或旧快照无 meta），自动以新版为底 rebase：新图/新文案生效，仅叠加后台海报与非空负责人企微卡，旧快照先备份到 `data/backups/`（pre-rebase）；前台 `content.json` 若曾被后台发布覆盖，同步回写 rebase 版，仍是 `{}` 占位则不动。
+- 保存时若页面打开后 content.js 又更新，服务端以新版为底合并并返回 `rebased:true`，不把旧快照整站覆盖回前台。恢复备份同样 rebase，不整站回滚。
+- 注意：GitHub 更新 content.js 后，前台若已被后台发布版覆盖，需首次打开后台触发 rebase 回写；从未后台保存过时前台 `content.json` 为 `{}`，直接用 content.js。

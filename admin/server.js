@@ -34,6 +34,7 @@ const isAdmin=u=>!!u&&u.scopes.includes('*');
 function validScopes(sc){ return Array.isArray(sc)&&sc.every(x=>x==='*'||BRANDS.includes(x)||(x.startsWith('tongye:')&&SECTIONS.includes(x.slice(7)))); }
 const SECRET_FILE = path.join(DATA, 'secret');
 const CONTENT_FILE = path.join(DATA, 'content.json');
+const META_FILE = path.join(DATA, 'content-meta.json');
 const BACKUP_KEEP = 60;
 const COOKIE = 's4adm';
 const MAX_BODY = 30 * 1024 * 1024;
@@ -159,11 +160,100 @@ function contentFromJs() {
   if (!sb.window.SITE_CONTENT) throw new Error('content.js 里没有 window.SITE_CONTENT');
   return sb.window.SITE_CONTENT;
 }
+/* 内容合并（20261225 修复后台旧图/保存回滚）：
+ * 前台 content.js（GitHub/autosync 更新）永远是底；data/content.json 只是后台快照。
+ * 快照带 content-meta.json 记录保存时的 content.js 哈希：
+ * - 哈希一致：快照即当前版（含管理员整站编辑），直接用；
+ * - 哈希不一致/无 meta（旧快照）：以新 content.js 为底 rebase，仅叠加后台真正管理的数据
+ *   （海报 overlay：后台上传/改过的海报 + 删除墓碑；负责人企微卡非空项），旧快照先备份。
+ * 这样后台打开永远显示前台新图，保存也不会把旧快照顶层键覆盖回前台。 */
+const cloneJson = (o) => JSON.parse(JSON.stringify(o));
+function contentJsHash() {
+  try { return crypto.createHash('sha256').update(fs.readFileSync(path.join(SITE_DIR, 'content.js'))).digest('hex'); }
+  catch (_) { return null; }
+}
+function readMeta() { try { return JSON.parse(fs.readFileSync(META_FILE, 'utf8')); } catch (_) { return null; } }
+function writeMeta(meta) { writeJsonAtomic(META_FILE, meta); }
+const posterKey = (x) => [x && x.img || '', x && x.title || '', x && x.section || ''].join('|');
+const isAdminPoster = (x) => !!(x && typeof x.img === 'string' && x.img.startsWith('img/uploads/'));
+function overlayAdminData(base, overlay, meta) {
+  const out = cloneJson(base);
+  const ovBiz = (overlay && overlay.business) || [];
+  const saved = (meta && meta.posterOverlay) || {};
+  for (const dst of out.business || []) {
+    const src = ovBiz.find(b => b.id === dst.id);
+    const sv = saved[dst.id] || {};
+    let posters = Array.isArray(dst.posters) ? dst.posters.slice() : [];
+    if (Array.isArray(sv.deletedKeys) && sv.deletedKeys.length) {
+      const del = new Set(sv.deletedKeys);
+      posters = posters.filter(x => !del.has(posterKey(x)));
+    }
+    const overrides = Array.isArray(sv.posters) ? sv.posters
+      : (src && Array.isArray(src.posters) ? src.posters.filter(isAdminPoster) : []);
+    for (const op of overrides) {
+      const i = posters.findIndex(x => x.img && op.img && x.img === op.img);
+      if (i >= 0) posters[i] = cloneJson(op); else posters.push(cloneJson(op));
+    }
+    if (posters.length || Array.isArray(dst.posters)) dst.posters = posters;
+    if (src && src.sectionOwners && typeof src.sectionOwners === 'object') {
+      dst.sectionOwners = dst.sectionOwners || {};
+      for (const [sec, owner] of Object.entries(src.sectionOwners)) {
+        if (owner && ((owner.name || '').trim() || (owner.qr || '').trim())) dst.sectionOwners[sec] = cloneJson(owner);
+      }
+    }
+  }
+  return out;
+}
+function computePosterOverlay(content, base) {
+  const out = {};
+  for (const b of (content && content.business) || []) {
+    const bb = ((base && base.business) || []).find(x => x.id === b.id);
+    if (!bb) continue;
+    const basePosters = Array.isArray(bb.posters) ? bb.posters : [];
+    const posters = Array.isArray(b.posters) ? b.posters : [];
+    const overrides = posters.filter(x => {
+      const orig = basePosters.find(y => y.img && x.img && y.img === x.img);
+      return !orig || JSON.stringify(orig) !== JSON.stringify(x);
+    });
+    const submittedImgs = new Set(posters.map(x => x.img));
+    const deletedKeys = basePosters.filter(x => !submittedImgs.has(x.img)).map(posterKey);
+    if (overrides.length || deletedKeys.length) out[b.id] = { posters: cloneJson(overrides), deletedKeys };
+  }
+  return out;
+}
+/* 过期会话保存时：把当前 content.js 新增海报并回，避免员工/管理员旧页面删掉新海报 */
+function unionBasePosters(content, base) {
+  const out = cloneJson(content);
+  for (const dst of out.business || []) {
+    const bb = ((base && base.business) || []).find(x => x.id === dst.id);
+    if (!bb || !Array.isArray(bb.posters)) continue;
+    const have = new Set((dst.posters || []).map(posterKey));
+    dst.posters = (dst.posters || []).concat(bb.posters.filter(x => !have.has(posterKey(x))).map(cloneJson));
+  }
+  return out;
+}
 function loadContent() {
-  if (fs.existsSync(CONTENT_FILE)) return JSON.parse(fs.readFileSync(CONTENT_FILE, 'utf8'));
-  const c = contentFromJs();
-  fs.writeFileSync(CONTENT_FILE, JSON.stringify(c, null, 2));
-  return c;
+  let base = null;
+  try { base = contentFromJs(); } catch (_) {}
+  if (!fs.existsSync(CONTENT_FILE)) return base || (() => { throw new Error('content.js 读取失败且无后台快照'); })();
+  let snapshot;
+  try { snapshot = JSON.parse(fs.readFileSync(CONTENT_FILE, 'utf8')); } catch (_) { snapshot = null; }
+  if (!base) return snapshot;
+  if (!snapshot || !snapshot.brand) return base;
+  const hash = contentJsHash();
+  const meta = readMeta();
+  if (meta && hash && meta.baseHash === hash) return snapshot;
+  const merged = overlayAdminData(base, snapshot, meta);
+  try { backup('pre-rebase'); } catch (_) {}
+  writeJsonAtomic(CONTENT_FILE, merged);
+  writeMeta({ baseHash: hash, rebasedAt: new Date().toISOString(), posterOverlay: (meta && meta.posterOverlay) || computePosterOverlay(merged, base) });
+  // 前台 content.json 若曾被后台整站发布覆盖，同步回写 rebase 版；仍是 {} 占位则不动
+  try {
+    const front = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'content.json'), 'utf8'));
+    if (front && front.brand) writeJsonAtomic(path.join(SITE_DIR, 'content.json'), merged);
+  } catch (_) {}
+  audit(`content rebase baseHash=${String(hash).slice(0, 12)}`);
+  return merged;
 }
 function writeJsonAtomic(file, obj) {
   const tmp = file + '.tmp-' + Date.now();
@@ -172,6 +262,7 @@ function writeJsonAtomic(file, obj) {
 }
 function backup(tag) {
   const name = `content-${new Date().toISOString().replace(/[:.]/g, '-')}-${tag}.json`;
+  if (!fs.existsSync(CONTENT_FILE)) return name;
   fs.writeFileSync(path.join(BACKUPS, name), fs.readFileSync(CONTENT_FILE));
   const files = fs.readdirSync(BACKUPS).filter(f => f.endsWith('.json')).sort();
   while (files.length > BACKUP_KEEP) fs.unlinkSync(path.join(BACKUPS, files.shift()));
@@ -185,6 +276,9 @@ function saveContent(obj) {
   writeJsonAtomic(CONTENT_FILE, obj);
   // 发布到静态站：前台 app.js 启动时 fetch('content.json') 覆盖内置 content.js
   writeJsonAtomic(path.join(SITE_DIR, 'content.json'), obj);
+  let posterOverlay = {};
+  try { posterOverlay = computePosterOverlay(obj, contentFromJs()); } catch (_) {}
+  writeMeta({ baseHash: contentJsHash(), savedAt: new Date().toISOString(), posterOverlay });
   audit(`save keys=${Object.keys(obj).length} bytes=${JSON.stringify(obj).length}`);
 }
 
@@ -418,7 +512,19 @@ const server = http.createServer(async (req, res) => {
         const c = body && body.content;
         if (!c || typeof c !== 'object' || !c.brand || !Array.isArray(c.news)) return json(res, 400, { error: 'invalid_content' });
         if (!me.admin && !me.scopes.length) return json(res, 403, { error: 'no_scope' });
-        const finalContent = me.admin ? c : mergeScopedSave(loadContent(), c, me);
+        const metaBefore = readMeta(); const hashNow = contentJsHash();
+        const staleBase = !!(metaBefore && hashNow && metaBefore.baseHash && metaBefore.baseHash !== hashNow);
+        let finalContent = me.admin ? c : mergeScopedSave(loadContent(), c, me);
+        let rebased = false;
+        if (staleBase) {
+          // 页面打开后 content.js 已更新：以新版为底合并，防旧快照回滚前台新图/新海报
+          try {
+            const freshBase = contentFromJs();
+            finalContent = me.admin ? unionBasePosters(overlayAdminData(freshBase, c, null), freshBase)
+              : unionBasePosters(finalContent, freshBase);
+            rebased = true; audit(`save rebased stale-base by ${me.username}`);
+          } catch (_) {}
+        }
         const over = posterLimitError(finalContent, me);
         if (over) {
           audit(`save rejected poster_limit ${over.brand}/${over.section}=${over.count} by ${me.username} ${ip}`);
@@ -427,7 +533,7 @@ const server = http.createServer(async (req, res) => {
         }
         saveContent(finalContent);
         audit(me.admin ? `save by ${me.username}` : `scoped save by ${me.username} scopes=${me.scopes.join(',')}`);
-        return json(res, 200, { ok: true, savedAt: new Date().toISOString() });
+        return json(res, 200, { ok: true, savedAt: new Date().toISOString(), rebased });
       }
       if (p === '/api/upload' && req.method === 'POST') {
         let body;
@@ -453,10 +559,12 @@ const server = http.createServer(async (req, res) => {
         if (!fs.existsSync(src)) return json(res, 404, { error: 'not_found' });
         const c = JSON.parse(fs.readFileSync(src, 'utf8'));
         backup('pre-restore');
-        writeJsonAtomic(CONTENT_FILE, c);
-        writeJsonAtomic(path.join(SITE_DIR, 'content.json'), c);
-        audit(`restore ${body.file}`);
-        return json(res, 200, { ok: true, content: c });
+        // 恢复也以当前 content.js 为底合并海报/负责人，不整站回滚前台新内容
+        let merged = c;
+        try { merged = overlayAdminData(contentFromJs(), c, null); } catch (_) {}
+        saveContent(merged);
+        audit(`restore ${body.file} (rebased)`);
+        return json(res, 200, { ok: true, content: merged });
       }
       return json(res, 404, { error: 'no_route' });
     }
@@ -509,6 +617,7 @@ function askHidden(q) {
   if (cmd === 'init') {
     const c = contentFromJs();
     writeJsonAtomic(CONTENT_FILE, c);
+    writeMeta({ baseHash: contentJsHash(), savedAt: new Date().toISOString(), posterOverlay: {} });
     console.log('已从 content.js 生成 data/content.json，字段：', Object.keys(c).join(', '));
     process.exit(0);
   }
