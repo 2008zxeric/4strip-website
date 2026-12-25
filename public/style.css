@@ -2584,3 +2584,33 @@ html[lang="en"] .guide-txt h3{letter-spacing:.01em}
   .pb-stage.is-qr{border-radius:10px}
 }
 @media(prefers-reduced-motion:reduce){.pb-pop{animation:none}.poster-card{transition:none}}
+
+/* 同业页：矮横幅页头 + 当季重点产品上移首屏（Eric 20261225） */
+.brand-hero.hero-tongye{min-height:min(44svh,420px)}
+.brand-hero.hero-tongye .brand-hero-txt{padding:128px 0 40px}
+.poster-wall{padding-top:52px}
+.poster-wall .sec-head{margin-bottom:34px}
+@media(max-width:680px){
+  .brand-hero.hero-tongye{min-height:330px}
+  .brand-hero.hero-tongye .brand-hero-txt{padding:108px 0 30px}
+  .poster-wall{padding-top:36px}
+}
+.poster-wall .sec-head::before{display:none}
+.poster-wall .sec-head{margin-bottom:26px}
+.poster-wall .sec-head h2{font-size:clamp(28px,3.4vw,40px);margin-top:8px}
+.poster-wall .sec-head .bar{margin-top:14px}
+.poster-wall .sec-head p{margin-top:10px}
+.poster-wall{padding-top:42px}
+@media(max-width:680px){.poster-wall{padding-top:30px}.poster-wall .sec-head{margin-bottom:20px}}
+.brand-hero.hero-tongye{min-height:min(38svh,360px)}
+.brand-hero.hero-tongye .brand-hero-txt{padding:116px 0 30px}
+.poster-wall .poster-sec-head{padding-bottom:9px;margin-bottom:18px}
+.poster-wall .poster-sec-head h3{font-size:clamp(21px,2.6vw,28px)}
+@media(max-width:680px){
+  .brand-hero.hero-tongye{min-height:300px}
+  .brand-hero.hero-tongye .brand-hero-txt{padding:100px 0 24px}
+}
+.brand-hero.hero-tongye .brand-mark{display:none}
+.brand-hero.hero-tongye .brand-hero-txt h2{font-size:clamp(30px,4vw,44px)}
+.brand-hero.hero-tongye .brand-crumb{top:96px}
+@media(max-width:680px){.brand-hero.hero-tongye .brand-crumb{display:none}}

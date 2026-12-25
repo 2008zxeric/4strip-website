@@ -1034,6 +1034,7 @@
     const isProj = Array.isArray(b.projects) && b.projects.length > 0;
     const isTy = b.id === 'touyun';
     const isMd = b.id === 'mudidi'; // 目的地接待杂志风（20261225j，与产品详情页一致）
+    const isTongyePosters = b.id === 'tongye' && Array.isArray(b.posters) && b.posters.length > 0; // 产品上移首屏（Eric 20261225）
 
     // 20261225f 目的地接待：四个子公司各成一段（编号 + 名称 + 文字 + 该段产品网格），不再折叠
     const inlineProd = !!pg.inlineProducts;
@@ -1078,6 +1079,7 @@
         ${isTy ? `<div class="ty-vert" aria-hidden="true">${T('峡谷 · 溶洞 · 雨林', 'CANYONS · CAVES · RAINFOREST')}</div>
         <div class="ty-scrollhint" aria-hidden="true">${T('向下探索', 'EXPLORE')}</div>` : ''}
       </section>
+      ${isTongyePosters ? tongyePostersSection(b) : ''}
       <section class="section brand-body${isTy ? ' is-touyun-body' : ''}${isMd ? ' is-mudidi' : ''}"><div class="wrap brand-wrap${isTy ? ' ty-wrap' : '' }">
         <h1 class="sr-only">${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}</h1>
         <nav class="channel-steps" aria-label="${T('频道导航','Channel guide')}">
@@ -1104,7 +1106,7 @@
         ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
         ${quotes}
       </div></section>
-      ${inlineProd ? '' : brandProductsSection(b)}
+      ${inlineProd || isTongyePosters ? '' : brandProductsSection(b)}
       ${brandProjects(b)}
       <section class="section${isTy ? ' is-touyun-cta' : ''}"><div class="wrap brand-wrap${isTy ? ' ty-wrap' : ''}">
         ${isTy ? `<div class="ty-kicker rv">04 · ${T('企业微信联系', 'WECOM CONTACT')}</div>
