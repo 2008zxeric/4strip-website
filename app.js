@@ -65,7 +65,7 @@
   ];
 
   const BIZ_EN = {
-    tongye: { name: 'Travel Wholesale', desc: 'Domestic · Light Travel · Outbound',
+    tongye: { name: 'Travel Wholesale', desc: 'Domestic · Light Travel',
       detail: 'A travel wholesaler refined over more than a decade, with first-hand destination, airline and scenic-area resources and long-term strategic partnerships with Air China, China Eastern, China Southern, Loong Air, Colorful Guizhou Airlines, 9 Air and more.' },
     mudidi: { name: 'Destination Services', desc: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
       detail: 'Branch companies in Guizhou, Sichuan and Zhejiang work in concert — with Indonesia in preparation — alongside our 4Strip inbound division, delivering one-stop destination services from direct resource sourcing to on-the-ground execution.' },
@@ -99,7 +99,7 @@
    * qr 为空显示设计占位（不画假二维码）；link 为空按钮为「入口筹备中」禁用态。 */
   const BRAND_ENTRANCES = {
     tongye:   { name: '同业服务独立入口', nameEn: 'Travel Wholesale Portal',
-                slogan: '国内 · 轻旅 · 出境', sloganEn: 'Domestic · Light Travel · Outbound',
+                slogan: '国内 · 轻旅', sloganEn: 'Domestic · Light Travel',
                 qr: '', link: '', status: 'soon', accent: '#BFA05F' },
     mudidi:   { name: '目的地接待独立入口', nameEn: 'Destination Services Portal',
                 slogan: '贵州 · 四川 · 浙江 · 入境业务部', sloganEn: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
