@@ -6,7 +6,7 @@
  *       不会被旧版本卡住（最迟下一次访问即新版）。
  * 注意：境内 autosync 需把 sw.js 纳入同步清单，SW 才会上线（注册失败静默降级）。
  */
-const VERSION = 'v9.13-20261225p';
+const VERSION = 'v9.13-20261225q';
 const CACHE = '4strip-' + VERSION;
 const CORE = ['./', 'index.html', 'style.css', 'content.js', 'app.js', 'img/logo-white.webp'];
 
