@@ -1397,6 +1397,7 @@
   /* 海报灯箱：回弹入场；有码先放大二维码（qrBox 裁切），可切全图；左右滑/方向键切换同区海报 */
   (function posterBox() {
     let box = null, list = [], at = 0, mode = 'full';
+    let zoom = { scale: 1, x: 0, y: 0 };
     const ensure = () => {
       if (box) return;
       box = document.createElement('div');
@@ -1424,9 +1425,70 @@
       let sx = 0, sy = 0;
       box.addEventListener('touchstart', (e) => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
       box.addEventListener('touchend', (e) => {
+        if (mode !== 'full' || zoom.scale > 1.05) return; // 放大时滑动用于平移，不切图
         const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
         if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
       }, { passive: true });
+      /* 全图缩放：滚轮/捏合/双击缩放，拖动平移（海报无论尺寸点开完整显示） */
+      const stageEl = () => box.querySelector('.pb-stage');
+      const applyZoom = () => {
+        const img = box.querySelector('.pb-stage img');
+        if (img && mode === 'full') img.style.transform = `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`;
+        const st = stageEl(); if (st) st.classList.toggle('is-zoomed', zoom.scale > 1.05);
+      };
+      const zoomAt = (cx, cy, factor) => {
+        if (mode !== 'full') return;
+        const st = stageEl(); if (!st) return;
+        const r = st.getBoundingClientRect();
+        const px = cx - (r.left + r.width / 2), py = cy - (r.top + r.height / 2);
+        const next = Math.min(6, Math.max(1, zoom.scale * factor));
+        const k = next / zoom.scale;
+        zoom.x = px - (px - zoom.x) * k;
+        zoom.y = py - (py - zoom.y) * k;
+        zoom.scale = next;
+        if (zoom.scale <= 1.001) { zoom.scale = 1; zoom.x = 0; zoom.y = 0; }
+        applyZoom();
+      };
+      box.addEventListener('wheel', (e) => {
+        if (mode !== 'full') return;
+        e.preventDefault();
+        zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.18 : 1 / 1.18);
+      }, { passive: false });
+      box.addEventListener('dblclick', (e) => {
+        if (mode !== 'full') return;
+        if (zoom.scale > 1.05) { zoom = { scale: 1, x: 0, y: 0 }; applyZoom(); }
+        else zoomAt(e.clientX, e.clientY, 2.6);
+      });
+      const pointers = new Map();
+      let pinchDist = 0, dragMoved = false;
+      box.addEventListener('pointerdown', (e) => {
+        if (mode !== 'full' || e.target.closest('button')) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        dragMoved = false;
+        if (pointers.size === 2) {
+          const pts = [...pointers.values()];
+          pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+      });
+      box.addEventListener('pointermove', (e) => {
+        if (mode !== 'full' || !pointers.has(e.pointerId)) return;
+        const prev = pointers.get(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 2) {
+          const pts = [...pointers.values()];
+          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (pinchDist > 0) zoomAt((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2, d / pinchDist);
+          pinchDist = d; dragMoved = true;
+        } else if (zoom.scale > 1.05) {
+          zoom.x += e.clientX - prev.x; zoom.y += e.clientY - prev.y;
+          if (Math.abs(e.clientX - prev.x) + Math.abs(e.clientY - prev.y) > 2) dragMoved = true;
+          applyZoom();
+        }
+      });
+      const endPointer = (e) => { pointers.delete(e.pointerId); pinchDist = 0; };
+      box.addEventListener('pointerup', endPointer);
+      box.addEventListener('pointercancel', endPointer);
+      box.addEventListener('click', (e) => { if (dragMoved) { e.stopPropagation(); dragMoved = false; } }, true);
     };
     const show = () => {
       const p = list[at]; if (!p) return;
@@ -1464,6 +1526,7 @@
         mode = 'full';
         stage.className = 'pb-stage is-full';
         stage.style.width = ''; stage.style.height = '';
+        zoom = { scale: 1, x: 0, y: 0 };
         img.style.width = ''; img.style.height = ''; img.style.maxWidth = ''; img.style.maxHeight = ''; img.style.transform = '';
         cap.textContent = p.title + (meta ? ' · ' + meta : '');
         toggle.textContent = T('放大二维码', 'Zoom QR code');
