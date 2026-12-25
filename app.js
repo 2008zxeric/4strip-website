@@ -1056,7 +1056,7 @@
       </section>`).join('') : '';
 
     const ht = EN() ? { en: b.en, title: bizText(b, 'name') + ' · ' + bizText(b, 'desc'), sub: bizText(b, 'detail') } : (pg.heroText || { en: b.en, title: b.name, sub: b.desc });
-    return `<section class="brand-hero${pg.heroText ? ' is-text' : ''} hero-${b.id}${isTy ? ' is-touyun' : ''}">
+    return `<section class="brand-hero${pg.heroText ? ' is-text' : ''} hero-${b.id}${isTy ? ' is-touyun' : ''}${isMd ? ' is-mudidi-hero' : ''}">
         <img src="${pg.banner || b.img}" alt="${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}"${pg.heroPos ? ` style="object-position:${pg.heroPos}"` : ''}>
         <div class="brand-crumb"><div class="wrap">
           <a href="#home">${T('首页', 'Home')}</a><i>/</i><a href="#business">${T('业务平台', 'Business Platform')}</a><i>/</i><em>${esc(bizText(b, 'name'))}</em>
@@ -1072,6 +1072,9 @@
             <div><b>0→1</b><span>${T('陪跑全程', 'Zero to One, Together')}</span></div>
           </div>` : ''}
         </div></div>
+        ${isMd ? `<div class="md-vert" aria-hidden="true">${T('书藏古今 · 民国故里 · 海天佛国', 'BOOKS · HOMELAND · SEA OF BUDDHA')}</div>
+        <div class="md-credit">${T('封面 · 普陀山南海观音', 'Cover · Mount Putuo')} <span>Photo: guan / Wikimedia Commons · CC BY 3.0</span></div>
+        <div class="md-issue" aria-hidden="true">VOL. 04 — DESTINATION</div>` : ''}
         ${isTy ? `<div class="ty-vert" aria-hidden="true">${T('峡谷 · 溶洞 · 雨林', 'CANYONS · CAVES · RAINFOREST')}</div>
         <div class="ty-scrollhint" aria-hidden="true">${T('向下探索', 'EXPLORE')}</div>` : ''}
       </section>
@@ -1559,7 +1562,7 @@
     const facts = parts.slice(1);
     const d = (b.id === 'mudidi') ? PD_DETAIL[idx] : null;
     const gallery = (d && d.imgs)
-      ? [{ src: t.img, alt: t.title, pos: 'center' }].concat(d.imgs.map(x => ({ src: x[0], alt: x[1], pos: x[2] })))
+      ? d.imgs.map(x => ({ src: x[0], alt: x[1], pos: x[2] })).concat([{ src: 'img/md-dongqian-v2.svg', alt: T('东钱湖','Dongqian Lake'), pos: 'center 58%' }])
       : [t.img, pg.banner || b.img, 'img/hero-sea-b2-1600.webp'].filter((v, i, a) => v && a.indexOf(v) === i).map(src => ({ src, alt: t.title, pos: 'center' }));
     const others = list.map((x, i) => ({ x, i })).filter(o => o.i !== idx && !o.x.qrCard && PD_DETAIL[o.i]).slice(0, 3);
     const highlights = d ? d.highlights.map(x => ({ h: x[0], p: x[1] })) : [
@@ -1583,9 +1586,10 @@
     return `<section class="pd-wrap"><div class="wrap">
       <nav class="pd-crumb"><a href="#home">${T('首页','Home')}</a><i>/</i><a href="#business">${T('业务平台','Business Platform')}</a><i>/</i><a href="#brand?id=${b.id}">${esc(bizText(b,'name'))}</a><i>/</i><em>${T('产品详情','Product Detail')}</em></nav>
       <div class="pd-gallery">
-        <figure class="pd-main"><img src="${esc(gallery[0].src)}" alt="${esc(gallery[0].alt)}" style="object-position:${esc(gallery[0].pos)}"><figcaption>${esc(b.en)} · ${esc(t.group || bizText(b,'name'))}</figcaption></figure>
+        <figure class="pd-main"><img src="${esc(gallery[0].src)}" alt="${esc(gallery[0].alt)}" style="object-position:${esc(gallery[0].pos)}"><figcaption><b>${esc(gallery[0].alt)}</b><span>${esc(b.en)} · ${esc(t.group || bizText(b,'name'))}</span></figcaption></figure>
         <div class="pd-side">${gallery.slice(1).map(g => `<figure><img src="${esc(g.src)}" alt="${esc(g.alt)}" loading="lazy" style="object-position:${esc(g.pos)}"></figure>`).join('')}</div>
       </div>
+      <div class="pd-route" aria-hidden="true"><span>${T('宁波','Ningbo')}</span><i></i><span>${T('溪口','Xikou')}</span><i></i><span>${T('普陀山','Putuo')}</span></div>
       <div class="pd-head">
         <div>
           <div class="pd-eyebrow">FEATURED JOURNEY · ${T('精选产品展示','Featured Product')}</div>
@@ -1622,6 +1626,7 @@
           <li>${T('本页仅作产品展示，不设在线订购；最终方案以品牌顾问确认为准。','Showcase only — no online booking; final plan confirmed with our advisor.')}</li></ul></div></div></section>
       ${others.length ? `<section class="pd-sec"><div class="pd-num">${d ? '05' : '04'} · MORE</div><h2>${T('更多目的地产品','More Destinations')}</h2>
         <div class="pd-grid3">${others.map(o => `<a class="pd-more" href="#product?brand=${b.id}&idx=${o.i}"><img src="${esc(o.x.img)}" alt="${esc(o.x.title)}" loading="lazy"><b>${esc(o.x.title)}</b><span>${esc(o.x.tagline || '')}</span></a>`).join('')}</div></section>` : ''}
+      <p class="pd-credit">${T('图片：东钱湖 Photo: 西安兵马俑 / Wikimedia Commons · CC BY-SA 4.0；其余为四季游资料图。','Dongqian Lake photo: Wikimedia Commons, CC BY-SA 4.0; other images from Sijiyou archives.')}</p>
       <div class="pd-foot">${T('用温暖陪伴每一段旅程','Warmth on Every Journey')} · SIJIYOU</div>
     </div></section>`;
   }

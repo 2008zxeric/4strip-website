@@ -2433,3 +2433,70 @@ html[lang="en"] .guide-txt h3{letter-spacing:.01em}
 .is-mudidi .btn-book:hover{background:#c9a45c;color:#10233f}
 .is-mudidi .channel-steps a b{color:#b08a3e}
 @media(max-width:760px){.md-strip{grid-template-columns:1fr 1fr}.md-strip>div{padding:18px 14px}.md-strip>div:nth-child(3){border-left:none;padding-left:0}.md-strip b{font-size:24px}.is-mudidi .brand-sec h3{font-size:26px}}
+
+/* ===== mudidi magazine v2 20261225k：封面式页头+编辑排版巧思 ===== */
+.brand-hero.is-mudidi-hero{min-height:100svh;background:#0a1c30}
+.brand-hero.is-mudidi-hero>img{object-position:center 38%;animation:mdKen 18s ease-out both}
+@keyframes mdKen{from{transform:scale(1.12)}to{transform:scale(1)}}
+.brand-hero.is-mudidi-hero::after{background:linear-gradient(180deg,rgba(8,28,48,.28),transparent 34%,rgba(8,28,48,.38) 62%,#f7f3ea 100%),linear-gradient(94deg,rgba(8,28,48,.66),transparent 56%)}
+.brand-hero.is-mudidi-hero .brand-hero-txt{padding:18vh 0 13vh}
+.brand-hero.is-mudidi-hero .brand-hero-txt h2{font-size:clamp(54px,8vw,112px);line-height:1.06;letter-spacing:.05em}
+.md-vert{position:absolute;z-index:3;right:34px;top:22vh;writing-mode:vertical-rl;letter-spacing:.55em;font-family:var(--serif);color:rgba(255,255,255,.92);font-size:15px;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.md-vert::after{content:"";display:block;width:1px;height:90px;background:linear-gradient(#c9a45c,transparent);margin:16px auto 0}
+.md-issue{position:absolute;z-index:3;left:34px;top:132px;letter-spacing:.42em;font-size:11px;color:#e8d5a8}
+.md-credit{position:absolute;z-index:3;right:22px;bottom:18px;font-size:11px;letter-spacing:.14em;color:#5c5340;text-align:right}
+.md-credit span{opacity:.75}
+.is-mudidi .brand-lead{border-left:none;font-family:var(--serif);font-size:clamp(20px,2.4vw,27px);line-height:2;max-width:860px}
+.is-mudidi .brand-lead::first-letter{font-size:3.1em;float:left;line-height:.92;padding:6px 14px 0 0;color:#b08a3e;font-weight:700}
+.is-mudidi .brand-sec{position:relative;padding:64px 0 56px}
+.is-mudidi .brand-sec h3{font-size:clamp(30px,4vw,46px);letter-spacing:.08em}
+.is-mudidi .brand-sec p{max-width:72ch;line-height:2.05;font-size:16.5px}
+.is-mudidi .tour-grid{gap:26px}
+.is-mudidi .tour-card{border-top:none;border-radius:2px;box-shadow:0 18px 44px rgba(23,35,59,.10);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.is-mudidi .tour-card:hover{transform:translateY(-8px);box-shadow:0 30px 60px rgba(23,35,59,.16)}
+.is-mudidi .tour-img{aspect-ratio:4/3;overflow:hidden}
+.is-mudidi .tour-img img{transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.is-mudidi .tour-card:hover .tour-img img{transform:scale(1.07)}
+.is-mudidi .tour-title{font-size:21px;line-height:1.5}
+@media(min-width:1025px){.is-mudidi .tour-grid .tour-card:nth-child(even){transform:translateY(34px)}.is-mudidi .tour-grid .tour-card:nth-child(even):hover{transform:translateY(26px)}}
+/* detail */
+.pd-wrap{padding-top:118px;background:linear-gradient(#f7f3ea,#fbf8f1 40%,#f7f3ea)}
+.pd-gallery{height:min(78vh,720px);gap:14px}
+.pd-gallery figure{border-radius:2px}
+.pd-main figcaption{left:26px;bottom:22px;display:flex;flex-direction:column;gap:4px}
+.pd-main figcaption b{font-family:var(--serif);font-size:clamp(24px,3vw,38px);letter-spacing:.14em}
+.pd-main figcaption span{font-size:11px;letter-spacing:.3em;opacity:.9}
+.pd-main::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(6,22,40,.72))}
+.pd-main figcaption{z-index:2}
+.pd-route{display:flex;align-items:center;gap:16px;margin:34px 0 6px;font-family:var(--serif);letter-spacing:.34em;color:#8a6a2f;font-size:14px}
+.pd-route i{flex:0 1 120px;height:1px;background:repeating-linear-gradient(90deg,#c9a45c 0 6px,transparent 6px 12px);position:relative}
+.pd-route i::after{content:"";position:absolute;right:-2px;top:-3px;width:7px;height:7px;border-radius:50%;background:#c9a45c}
+.pd-head h1{font-family:var(--serif);font-size:clamp(40px,5.6vw,72px);line-height:1.14;letter-spacing:.03em}
+.pd-sub{font-size:18px;max-width:66ch}
+.pd-sub::first-letter{font-size:2.6em;float:left;line-height:.95;padding:4px 12px 0 0;color:#b08a3e;font-family:var(--serif);font-weight:700}
+.pd-panel{position:sticky;top:112px;border-radius:2px;box-shadow:0 24px 50px rgba(16,35,63,.22)}
+.pd-sec h2{font-family:var(--serif);font-size:clamp(30px,4vw,44px);letter-spacing:.06em}
+.pd-card{border-top:none;border-left:1px solid #ddd2bd;background:transparent;padding:8px 26px 8px 30px;position:relative}
+.pd-card::before{counter-increment:none}
+.pd-grid3{counter-reset:pdc}
+.pd-sec .pd-card b{font-size:22px}
+.pd-day{grid-template-columns:150px 1fr;gap:44px}
+.pd-day>b{font-size:64px;line-height:1;color:transparent;-webkit-text-stroke:1.5px #c9a45c;font-family:Georgia,serif}
+.pd-timeline{border-left:1px solid #d8c9a6;margin-left:8px}
+.pd-timeline li{position:relative;padding-left:28px;border-top:none}
+.pd-timeline li::before{content:"";position:absolute;left:-5px;top:22px;width:9px;height:9px;border-radius:50%;background:#f7f3ea;border:2px solid #c9a45c}
+.pd-more{border-radius:2px;box-shadow:0 14px 36px rgba(23,35,59,.09);transition:transform .5s}
+.pd-more:hover{transform:translateY(-6px)}
+.pd-credit{font-size:12px;color:#8a7a5c;letter-spacing:.08em;margin-top:26px}
+@media(max-width:760px){.md-vert{display:none}.md-issue{top:104px;left:20px}.brand-hero.is-mudidi-hero .brand-hero-txt h2{font-size:52px}.pd-gallery{height:auto}.pd-main{height:62svh}.pd-day{grid-template-columns:76px 1fr;gap:16px}.pd-day>b{font-size:40px}.pd-panel{position:static}}
+@media(prefers-reduced-motion:reduce){.brand-hero.is-mudidi-hero>img{animation:none}}
+.pd-gallery{overflow:hidden}
+.pd-side{grid-auto-rows:1fr;min-height:0}
+.pd-side figure{min-height:0}
+.pd-head{position:relative;z-index:1;background:transparent}
+@media(max-width:760px){.pd-gallery{height:auto}.pd-side{height:150px}}
+/* 页头对比度修复 20261225k：浅色背景上白字可读 */
+.site-header{background:linear-gradient(180deg,rgba(6,24,44,.88),rgba(6,24,44,.72) 62%,rgba(6,24,44,.55));backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 10px 34px rgba(6,24,44,.28)}
+.site-header.scrolled{background:rgba(6,24,44,.97);box-shadow:0 18px 48px rgba(6,24,44,.45)}
+.nav > .nav-item > a{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75),0 2px 14px rgba(0,0,0,.55)}
+.mast-issue{text-shadow:0 1px 3px rgba(0,0,0,.75),0 2px 14px rgba(0,0,0,.55)}
