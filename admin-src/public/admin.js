@@ -415,6 +415,19 @@
   }
   const BRAND_LABEL = { tongye:'同业服务', mudidi:'目的地接待', qinzi:'亲子品牌', qinnian:'青年品牌', leling:'乐龄品牌', museum:'博物馆精讲', touyun:'投资与运作部', tgo:'TGO部门' };
   const BRAND_ORDER = ['tongye', 'qinzi', 'mudidi', 'qinnian', 'leling', 'museum', 'touyun', 'tgo'];
+  /* 账号编号映射（可配置）：登录下拉与各海报页「谁管」标注都从这里生成。
+     Eric 确认新编号后只改这里的编号值（服务端账号改名另行同步），不要在别处写死编号。 */
+  const ACCOUNT_MAP = {
+    admin: 'eric',
+    brands: { tongye: '001', qinzi: '002', mudidi: '003', qinnian: '004', leling: '005', museum: '006', touyun: '007', tgo: '008' },
+    sections: { xinan: '01A', chuanyu: '01B', beifang: '01C', huanan: '01D', qinglv: '01E', qita: '01F' },
+    sectionShort: { xinan: '西南', chuanyu: '川渝', beifang: '北方', huanan: '华南', qinglv: '四季轻旅', qita: '其它' }
+  };
+  const brandAccount = (bid) => ACCOUNT_MAP.brands[bid] || '';
+  const brandOwnerTag = (bid) => bid === 'tongye'
+    ? `${brandAccount(bid)} 同业总管 · 含当季首推`
+    : `${brandAccount(bid)} 管理`;
+  const sectionOwnerTag = (key) => ACCOUNT_MAP.sections[key] ? `${ACCOUNT_MAP.sections[key]} 管理` : '';
   const myBrands = () => {
     if (!state.me || state.me.admin) return BRAND_ORDER.slice();
     const mine = new Set(state.me.scopes.map(x => x.split(':')[0]));
@@ -528,8 +541,8 @@
     const brandSel = h('select', { onchange: (e) => { posterState.brand = e.target.value; state.cur = '__posters:' + posterState.brand; posterState.list = null; posterState.editing = -1; posterState.form = null; renderSide(); renderEditor(); } },
       brands.map(b => { const o = h('option', { value: b, text: BRAND_LABEL[b] || b }); if (b === posterState.brand) o.selected = true; return o; }));
     box.append(h('div', { class: 'ed-top' },
-      h('h2', { text: '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) }), brandSel,
-      h('span', { class: 'hint', text: `每板块上限 ${POSTER_LIMIT} 张（含本季首推），满额新增须先删旧或编辑现有更换。只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。` }),
+      h('h2', { text: '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) + '（' + brandOwnerTag(posterState.brand) + '）' }), brandSel,
+      h('span', { class: 'hint', text: `每板块上限 ${POSTER_LIMIT} 张（含本季首推${posterState.brand === 'tongye' ? '，由 ' + brandAccount('tongye') + ' 同业总管管理，分区账号不管首推' : ''}），满额新增须先删旧或编辑现有更换。只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。` }),
       h('a', { class: 'btn sm', href: 'https://www.4strip.com/#brand?id=' + posterState.brand, target: '_blank', rel: 'noopener', text: '打开前台品牌页确认 ↗' })));
     if (!posterState.list) {
       box.append(h('div', { class: 'group' }, h('p', { class: 'list-empty', text: '海报载入中…' })));
@@ -631,7 +644,7 @@
           h('div', { class: 'field' }, h('label', { text: '分区' }),
             h('select', { onchange: (e) => { f.section = e.target.value; } },
               mySections().map(([k, label]) => h('option', { value: k, selected: f.section === k }, label)))),
-          h('div', { class: 'field' }, h('label', { text: posterState.brand === 'tongye' ? '本季首推（精选位，与区域区重复出现）' : '本季首推（精选位，在全部海报上方单独成段）' }),
+          h('div', { class: 'field' }, h('label', { text: posterState.brand === 'tongye' ? `本季首推（由 ${brandAccount('tongye')} 同业总管管理；精选位，与区域区重复出现）` : `本季首推（由 ${brandAccount(posterState.brand)} 管理；精选位，在全部海报上方单独成段）` }),
             h('select', { onchange: (e) => { f.featured = e.target.value === 'true'; } },
               h('option', { value: 'false', selected: !f.featured }, '否'),
               h('option', { value: 'true', selected: !!f.featured }, '是，进本季首推'))),
@@ -705,7 +718,7 @@
         e.target.value = '';
       } });
       ownerBox.append(h('div', { class: 'owner-row' },
-        h('div', { class: 'owner-sec', text: label }),
+        h('div', { class: 'owner-sec', text: label + (posterState.brand === 'tongye' && sectionOwnerTag(key) ? ' · ' + sectionOwnerTag(key) : posterState.brand !== 'tongye' ? ' · ' + brandOwnerTag(posterState.brand) : '') }),
         qrImg,
         h('div', { class: 'owner-fields' },
           h('input', { type: 'text', value: o.name || '', placeholder: '负责人姓名', oninput: (e) => { o.name = e.target.value; markDirty(); } }),
@@ -719,7 +732,7 @@
     brandSections(posterState.brand).forEach(([key, label]) => {
       const items = (key === 'all' ? list.slice() : list.filter(p => p.section === key)).sort(sortKey);
       const group = h('div', { class: 'group' },
-        h('div', { class: 'arr-head' }, h('span', { class: 't', text: label }),
+        h('div', { class: 'arr-head' }, h('span', { class: 't', text: label + (posterState.brand === 'tongye' && sectionOwnerTag(key) ? ' · ' + sectionOwnerTag(key) : posterState.brand !== 'tongye' ? ' · ' + brandOwnerTag(posterState.brand) : '') }),
           h('span', { class: 'n', text: items.length + '/' + POSTER_LIMIT + ' 张' + (items.length >= POSTER_LIMIT ? '（已满，新增须先删旧或编辑更换）' : '') + (items.length > 6 ? '（前台先显示排序前 6 张，其余折叠展开）' : '') })));
       if (!items.length) group.append(h('p', { class: 'list-empty', text: '暂无海报，前台该区自动隐藏。' }));
       items.forEach((p) => {
@@ -781,6 +794,16 @@
   // 登录页部门下拉：选中自动填账号（只填账号，口令仍由本人输入）；手动改账号时下拉同步/清空
   const unSelect = $('#unSelect');
   if (unSelect) {
+    // 选项由 ACCOUNT_MAP 生成（编号可配置，换号只改映射）；只显示部门与账号，不含任何口令信息
+    const mkGroup = (label, entries) => {
+      const g = document.createElement('optgroup'); g.label = label;
+      entries.forEach(([value, text]) => { const o = document.createElement('option'); o.value = value; o.textContent = text; g.append(o); });
+      unSelect.append(g);
+    };
+    mkGroup('品牌账号', BRAND_ORDER.map(bid => [brandAccount(bid),
+      bid === 'tongye' ? `${BRAND_LABEL[bid]}（总管 · 含当季首推）· ${brandAccount(bid)}` : `${BRAND_LABEL[bid]} · ${brandAccount(bid)}`]));
+    mkGroup('同业区域（不管首推）', POSTER_SECS.map(([key]) => [ACCOUNT_MAP.sections[key], `同业-${ACCOUNT_MAP.sectionShort[key]} · ${ACCOUNT_MAP.sections[key]}`]));
+    mkGroup('管理员', [[ACCOUNT_MAP.admin, `管理员 · ${ACCOUNT_MAP.admin}`]]);
     unSelect.addEventListener('change', () => {
       if (unSelect.value) { $('#un').value = unSelect.value; $('#pw').focus(); }
     });
