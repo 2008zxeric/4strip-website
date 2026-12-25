@@ -1045,16 +1045,24 @@
       if (!items.length) return '';
       return `<div class="brand-sec-grid"${si === firstGridSi ? ' id="channel-products"' : ''}><div class="tour-grid${items.length <= 2 ? ' few' : ''}" data-product-grid="${b.id}-${esc(sec.groupKey)}">${items.map((t) => prodCard(t, { brand: b.id, idx: (b.products || []).indexOf(t) }, b)).join('')}</div></div>`;
     };
-    const quotes = pg.sections ? pg.sections.map((sec, si) => `
+    const quotes = pg.sections ? pg.sections.map((sec, si) => {
+      // 同业品牌段精简：首段露出，其余折叠展开，产品尽早露出（原文不删）
+      const ps = sec.p || [];
+      const tail = `${ps.slice(1).map(t => `<p>${esc(t)}</p>`).join('')}
+        ${sec.listTitle ? `<div class="brand-list-title">${esc(sec.listTitle)}</div>` : ''}
+        ${sec.list ? `<ul class="brand-list">${sec.list.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`;
+      const bodyHtml = b.id === 'tongye' && (ps.length > 1 || sec.list)
+        ? `${ps.slice(0, 1).map(t => `<p>${esc(t)}</p>`).join('')}<details class="tongye-more"><summary>${T('展开介绍', 'Read more')}</summary>${tail}</details>`
+        : `${ps.map(t => `<p>${esc(t)}</p>`).join('')}${tail.replace(ps.slice(1).map(t => `<p>${esc(t)}</p>`).join(''), '')}`;
+      return `
       <section class="brand-sec${sec.groupKey && inlineProd ? ' has-products' : ''}">
         ${sec.h ? `<h3>${esc(T(sec.h, BRAND_SEC_EN[sec.h] || sec.h))}</h3>` : ''}
         ${sec.sub ? `<p class="brand-sub">${esc(sec.sub)}</p>` : ''}
         ${(sec.quotes || []).map(x => `<div class="brand-quote"><span class="k">${esc(x.k)}</span><span class="v">${esc(x.v)}</span></div>`).join('')}
-        ${(sec.p || []).map(t => `<p>${esc(t)}</p>`).join('')}
-        ${sec.listTitle ? `<div class="brand-list-title">${esc(sec.listTitle)}</div>` : ''}
-        ${sec.list ? `<ul class="brand-list">${sec.list.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+        ${bodyHtml}
         ${secGrid(sec, si)}
-      </section>`).join('') : '';
+      </section>`;
+    }).join('') : '';
 
     const ht = EN() ? { en: b.en, title: bizText(b, 'name') + ' · ' + bizText(b, 'desc'), sub: bizText(b, 'detail') } : (pg.heroText || { en: b.en, title: b.name, sub: b.desc });
     return `<section class="brand-hero${pg.heroText ? ' is-text' : ''} hero-${b.id}${isTy ? ' is-touyun' : ''}${isMd ? ' is-mudidi-hero' : ''}">
@@ -1079,8 +1087,7 @@
         ${isTy ? `<div class="ty-vert" aria-hidden="true">${T('峡谷 · 溶洞 · 雨林', 'CANYONS · CAVES · RAINFOREST')}</div>
         <div class="ty-scrollhint" aria-hidden="true">${T('向下探索', 'EXPLORE')}</div>` : ''}
       </section>
-      ${isTongyePosters ? tongyePostersSection(b) : ''}
-      <section class="section brand-body${isTy ? ' is-touyun-body' : ''}${isMd ? ' is-mudidi' : ''}"><div class="wrap brand-wrap${isTy ? ' ty-wrap' : '' }">
+      <section class="section brand-body${isTy ? ' is-touyun-body' : ''}${isMd ? ' is-mudidi' : ''}${b.id === 'tongye' ? ' is-tongye-body' : ''}"><div class="wrap brand-wrap${isTy ? ' ty-wrap' : '' }">
         <h1 class="sr-only">${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}</h1>
         <nav class="channel-steps" aria-label="${T('频道导航','Channel guide')}">
           <a href="#brand?id=${b.id}" data-scroll-to="channel-intro"><b>01</b>${T('品牌介绍','About the Brand')}</a>
@@ -1104,9 +1111,9 @@
           <div><b>EST. 2013</b><span>${T('源于宁波 · 深耕长三角','From Ningbo · Yangtze Delta')}</span></div>
         </div>` : ''}
         ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
-        ${quotes}
+        ${b.id === 'tongye' ? `<div class="tongye-secs">${quotes}</div>` : quotes}
       </div></section>
-      ${inlineProd || isTongyePosters ? '' : brandProductsSection(b)}
+      ${inlineProd ? '' : brandProductsSection(b)}
       ${brandProjects(b)}
       <section class="section${isTy ? ' is-touyun-cta' : ''}"><div class="wrap brand-wrap${isTy ? ' ty-wrap' : ''}">
         ${isTy ? `<div class="ty-kicker rv">04 · ${T('企业微信联系', 'WECOM CONTACT')}</div>

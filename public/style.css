@@ -2614,3 +2614,36 @@ html[lang="en"] .guide-txt h3{letter-spacing:.01em}
 .brand-hero.hero-tongye .brand-hero-txt h2{font-size:clamp(30px,4vw,44px)}
 .brand-hero.hero-tongye .brand-crumb{top:96px}
 @media(max-width:680px){.brand-hero.hero-tongye .brand-crumb{display:none}}
+
+/* 同业页结构保留 01介绍/02入口/03产品，各段压缩让产品尽早露出（Eric 纠正 20261225） */
+.section.brand-body.is-tongye-body{padding:34px 0 10px}
+.is-tongye-body .channel-steps{margin-bottom:18px}
+.is-tongye-body .brand-entrance{margin:0 0 26px;padding:22px 30px;border-radius:22px;gap:28px}
+.is-tongye-body .be-name{font-size:clamp(24px,3vw,32px);margin:10px 0 6px}
+.is-tongye-body .be-note{font-size:13.5px}
+.is-tongye-body .be-qr-frame{width:118px;padding:10px;border-radius:16px}
+.is-tongye-body .brand-lead{font-size:clamp(17px,2vw,20px);line-height:1.75;margin-bottom:22px}
+.is-tongye-body .tongye-secs{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}
+.is-tongye-body .brand-sec{padding:20px 0}
+.is-tongye-body .brand-sec p{font-size:14.5px;line-height:1.8}
+@media(max-width:860px){
+  .is-tongye-body .tongye-secs{grid-template-columns:1fr}
+  .is-tongye-body .brand-entrance{padding:20px}
+  .section.brand-body.is-tongye-body{padding:26px 0 6px}
+}
+.is-tongye-body .be-note{display:none}
+.is-tongye-body .be-qr-frame{width:96px}
+.tongye-more summary{cursor:pointer;color:var(--gold);font-size:13.5px;font-weight:700;letter-spacing:.08em;padding:6px 0;list-style:none}
+.tongye-more summary::-webkit-details-marker{display:none}
+.tongye-more summary::after{content:" ↓"}
+.tongye-more[open ] summary::after{content:" ↑"}
+.is-tongye-body .brand-entrance{padding:18px 26px}
+.is-tongye-body .be-hint{display:none}
+.is-tongye-body .be-actions{margin-top:10px}
+@media(max-width:860px){
+  .is-tongye-body .brand-entrance{grid-template-columns:1fr auto;gap:16px;padding:16px 18px;text-align:left}
+  .is-tongye-body .be-qr-frame{width:76px;padding:7px}
+  .is-tongye-body .be-name{font-size:21px}
+  .is-tongye-body .brand-lead{font-size:16px;margin-bottom:16px}
+  .is-tongye-body .brand-sec{padding:16px 0}
+}
