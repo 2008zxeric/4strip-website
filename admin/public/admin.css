@@ -203,3 +203,9 @@ body.posters-only .side-item:not(.side-poster){display:none}
 .owner-fields{flex:1 1 220px;min-width:0;display:grid;gap:8px}
 .owner-fields input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
 @media (max-width:860px){.owner-sec{min-width:0}}
+
+/* 便捷/审美小修 20261225：海报页隐藏总览卡、发布条粘底、侧栏品牌名不换行、拖拽高亮 */
+body.in-posters .overview{display:none}
+.side-item.side-poster .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.poster-publish{position:sticky;bottom:14px;box-shadow:var(--shadow);z-index:5}
+.poster-preview.drag-over{border-color:var(--gold);background:#FBF3DF}

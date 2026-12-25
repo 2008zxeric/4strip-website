@@ -259,6 +259,8 @@
   function renderEditor() {
     const box = $('#editor'); box.innerHTML = '';
     document.body.classList.toggle('posters-only', postersOnly());
+    document.body.classList.toggle('in-posters', String(state.cur || '').startsWith('__posters:'));
+    const _bs = $('#btnSave'); if (_bs) _bs.textContent = String(state.cur || '').startsWith('__posters:') ? '保存并发布海报' : '保存并发布';
     if (postersOnly() || (state.me && !state.me.admin)) {
       if (!String(state.cur || '').startsWith('__posters:')) state.cur = '__posters:' + (myBrands()[0] || 'tongye');
     }
@@ -527,7 +529,8 @@
       brands.map(b => { const o = h('option', { value: b, text: BRAND_LABEL[b] || b }); if (b === posterState.brand) o.selected = true; return o; }));
     box.append(h('div', { class: 'ed-top' },
       h('h2', { text: '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) }), brandSel,
-      h('span', { class: 'hint', text: `每板块上限 ${POSTER_LIMIT} 张（含本季首推），满额新增须先删旧或编辑现有更换。只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。` })));
+      h('span', { class: 'hint', text: `每板块上限 ${POSTER_LIMIT} 张（含本季首推），满额新增须先删旧或编辑现有更换。只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。` }),
+      h('a', { class: 'btn sm', href: 'https://www.4strip.com/#brand?id=' + posterState.brand, target: '_blank', rel: 'noopener', text: '打开前台品牌页确认 ↗' })));
     if (!posterState.list) {
       box.append(h('div', { class: 'group' }, h('p', { class: 'list-empty', text: '海报载入中…' })));
       loadPosters().then(() => { if (String(state.cur || '').startsWith('__posters:')) renderEditor(); renderSide(); });
@@ -576,6 +579,15 @@
       if (f.qrBox && (f.qrBox.w < 0.02 || f.qrBox.h < 0.01)) f.qrBox = null;
       dragStart = null; drawQr();
     });
+    previewWrap.addEventListener('dragover', (e) => { e.preventDefault(); previewWrap.classList.add('drag-over'); });
+    previewWrap.addEventListener('dragleave', () => previewWrap.classList.remove('drag-over'));
+    previewWrap.addEventListener('drop', (e) => {
+      e.preventDefault(); previewWrap.classList.remove('drag-over');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file || !/^image\//.test(file.type)) { toast('请拖入图片文件', true); return; }
+      const dt = new DataTransfer(); dt.items.add(file); fileInput.files = dt.files;
+      fileInput.dispatchEvent(new Event('change'));
+    });
     const qrStatus = h('span', { class: 'hint', style: 'font-size:12.5px;color:#68788A' });
     const fileInput = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async (e) => {
       const file = e.target.files[0]; if (!file) return;
@@ -610,7 +622,7 @@
         h('div', { class: 'poster-form-left' },
           previewWrap, qrStatus,
           h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' },
-            h('button', { class: 'btn sm primary', type: 'button', onclick: () => fileInput.click() }, '上传海报图'),
+            h('button', { class: 'btn sm primary', type: 'button', onclick: () => fileInput.click() }, '上传海报图（也可拖到左侧框）'),
             h('button', { class: 'btn sm', type: 'button', onclick: () => { f.qrBox = null; drawQr(); } }, '清除二维码标记'),
             fileInput),
           h('div', { class: 'field', style: 'margin-top:12px' }, h('label', { text: '图片路径' }), imgPath)),
@@ -761,7 +773,7 @@
     $('#app').hidden = false;
     const pl = $('#previewLink'); pl.href = state.preview;
     if (postersOnly()) { state.cur = '__posters:' + (myBrands()[0] || 'tongye'); posterState.brand = myBrands()[0] || 'tongye'; }
-    else if (!state.cur || !(state.cur in state.content)) state.cur = listKeys()[0];
+    else if (!state.cur || !(state.cur in state.content)) state.cur = '__posters:tongye'; // 管理员落地先到海报（最重要），内容编辑在侧栏下方
     renderSide(); renderOverview(); renderEditor(); renderBackups();
     loadPosters().then(() => renderSide());
   }
