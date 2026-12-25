@@ -1884,6 +1884,11 @@ html[data-font="2"] #app,html[data-font="2"] .site-footer{zoom:1.25}
 .channel-steps a:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(8,30,51,.12);border-color:rgba(191,160,95,.55)}
 .channel-anchor{scroll-margin-top:96px}
 .prod-sync-note{margin-top:18px;text-align:center;color:var(--muted,#6B7A86);font-size:13px}
+/* 20261225b 产品分组（子公司分开显示） */
+.prod-group+.prod-group{margin-top:46px}
+.prod-group-title{display:flex;align-items:center;gap:10px;margin:0 0 18px;font-size:19px;font-weight:800;letter-spacing:.02em;color:var(--ink,#12222E);line-height:1.3}
+.prod-group-title::before{content:"";flex:0 0 auto;width:4px;height:18px;border-radius:2px;background:var(--gold,#BFA05F)}
+@media(max-width:640px){.prod-group+.prod-group{margin-top:34px}.prod-group-title{font-size:17px;margin-bottom:14px}}
 .btn-book{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:640px){.channel-steps{gap:8px}.channel-steps a{padding:8px 13px;font-size:13px}}
 

@@ -140,14 +140,14 @@ window.SITE_CONTENT = {
       detail: "贵州、四川、浙江三地分公司联动，并设入境业务部 4Strip，提供从资源直采到落地执行的一站式地接服务。",
       img: "img/db2811ba4c-opt.webp",
       products: [
-        { title: "浙江目的地接待", tagline: "研学、亲子、商旅、海岛，长三角一站式地接", tags: ["浙江", "地接"], img: "img/mudidi-banner-v2.webp", price: 0 },
-        { title: "书藏古今 · 民国故里", tagline: "宁波 + 溪口 | 2 日游 · 2-6 人小包团 · 一家一车 · 天天发班 | 4 人立减 400 元、6 人立减 600 元", tags: ["浙江地接", "2日游", "小包团"], img: "img/zj-line-ningbo-xikou-v1.webp", price: 1480 },
-        { title: "书藏古今 · 海天佛国", tagline: "宁波 + 舟山 | 2 日游 · 2-6 人小包团 · 一家一车 · 天天发班 | 4 人立减 400 元、6 人立减 600 元", tags: ["浙江地接", "2日游", "小包团"], img: "img/zj-line-ningbo-zhoushan-v1.webp", price: 1480 },
-        { title: "民国故里 · 海天佛国", tagline: "溪口 + 舟山 | 2 日游 · 2-6 人小包团 · 一家一车 · 天天发班 | 4 人立减 400 元、6 人立减 600 元", tags: ["浙江地接", "2日游", "小包团"], img: "img/zj-line-xikou-zhoushan-v1.webp", price: 1680 },
-        { title: "书藏古今 · 民国故里 · 海天佛国", tagline: "溪口 + 舟山 + 宁波 | 3 日游 · 2-6 人小包团 · 一家一车 · 天天发班 | 4 人立减 400 元、6 人立减 800 元", tags: ["浙江地接", "3日游", "小包团"], img: "img/zj-line-3day-v1.webp", price: 2380 },
-        { title: "贵州目的地接待", tagline: "深度游、红培、康养，贵州接待量排名前十的地接团队", tags: ["贵州", "地接"], img: "img/db2811ba4c-opt.webp", price: 0 },
-        { title: "四川目的地接待", tagline: "全川及西南线路地接，每团定制、品质线路", tags: ["四川", "地接"], img: "img/c2feb9dab6.webp", price: 0 },
-        { title: "入境业务部 4Strip", tagline: "四时中国，风景不同——向全球客户介绍中国旅行", tags: ["入境", "4Strip"], img: "img/c5ccb8cbdf.webp", price: 0 }
+        { group: "浙江地接 · 浙江四季游", title: "浙江目的地接待", tagline: "研学、亲子、商旅、海岛，长三角一站式地接", tags: ["浙江", "地接"], img: "img/mudidi-banner-v2.webp", price: 0 },
+        { group: "浙江地接 · 浙江四季游", title: "书藏古今 · 民国故里", tagline: "宁波 + 溪口 | 2 日游 · 2-6 人小包团 · 一家一车 · 天天发班 | 4 人立减 400 元、6 人立减 600 元", tags: ["浙江地接", "2日游", "小包团"], img: "img/zj-line-ningbo-xikou-v1.webp", price: 1480 },
+        { group: "浙江地接 · 浙江四季游", title: "书藏古今 · 海天佛国", tagline: "宁波 + 舟山 | 2 日游 · 2-6 人小包团 · 一家一车 · 天天发班 | 4 人立减 400 元、6 人立减 600 元", tags: ["浙江地接", "2日游", "小包团"], img: "img/zj-line-ningbo-zhoushan-v1.webp", price: 1480 },
+        { group: "浙江地接 · 浙江四季游", title: "民国故里 · 海天佛国", tagline: "溪口 + 舟山 | 2 日游 · 2-6 人小包团 · 一家一车 · 天天发班 | 4 人立减 400 元、6 人立减 600 元", tags: ["浙江地接", "2日游", "小包团"], img: "img/zj-line-xikou-zhoushan-v1.webp", price: 1680 },
+        { group: "浙江地接 · 浙江四季游", title: "书藏古今 · 民国故里 · 海天佛国", tagline: "溪口 + 舟山 + 宁波 | 3 日游 · 2-6 人小包团 · 一家一车 · 天天发班 | 4 人立减 400 元、6 人立减 800 元", tags: ["浙江地接", "3日游", "小包团"], img: "img/zj-line-3day-v1.webp", price: 2380 },
+        { group: "贵州地接 · 贵州四季游", title: "贵州目的地接待", tagline: "深度游、红培、康养，贵州接待量排名前十的地接团队", tags: ["贵州", "地接"], img: "img/db2811ba4c-opt.webp", price: 0 },
+        { group: "四川地接 · 四川四季游", title: "四川目的地接待", tagline: "全川及西南线路地接，每团定制、品质线路", tags: ["四川", "地接"], img: "img/c2feb9dab6.webp", price: 0 },
+        { group: "入境业务部 · 4Strip", title: "入境业务部 4Strip", tagline: "四时中国，风景不同——向全球客户介绍中国旅行", tags: ["入境", "4Strip"], img: "img/c5ccb8cbdf.webp", price: 0 }
       ]
     },
     {
