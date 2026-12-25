@@ -225,7 +225,7 @@
       side.append(h('div', { class: 'side-item side-poster' + (state.cur === cur ? ' active' : ''), role: 'button', tabindex: '0',
           onclick: go, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } } },
         h('span', { class: 'no', text: '★' }),
-        h('span', { class: 'nm', text: (BRAND_LABEL[bid] || bid) + '海报' }),
+        h('span', { class: 'nm', text: bid === 'tongye' ? `当季重点产品（${brandAccount('tongye')} 同业总管）` : (BRAND_LABEL[bid] || bid) + '海报' }),
         h('span', { class: 'c', text: bid === 'tongye' ? n + '张' : n + '/' + POSTER_LIMIT })));
     });
     if (state.me && state.me.admin) side.append(h('div', { class: 'side-item' + (state.cur === '__users' ? ' active' : ''), role: 'button', tabindex: '0',
@@ -300,7 +300,7 @@
     box.append(h('div', { class: 'ed-top' }, h('h2', { text: '账号与管理范围' }),
       h('span', { class: 'hint', text: '勾选即授权：品牌=可管该品牌全部海报；同业分区=只管该区。保存后该账号需重新登录。' })));
     let data; try { data = await api('/api/users'); } catch (e) { box.append(h('p', { text: '载入失败：' + e.message })); return; }
-    const secLabel = { xinan:'01A 西南', chuanyu:'01B 川渝', beifang:'01C 北方', huanan:'01D 华南', qinglv:'01E 四季轻旅', qita:'01F 其它' };
+    const secLabel = { xinan:'11 西南', chuanyu:'12 川渝', beifang:'13 北方', huanan:'14 华南', qinglv:'15 四季轻旅', qita:'16 其它' };
     data.users.forEach(u => {
       const g = h('div', { class: 'group' });
       g.append(h('div', { class: 'gtitle', text: u.username + (u.scopes.includes('*') ? '（管理员）' : '') + (u.mustChange ? ' · 待首次改密' : '') + (u.disabled ? ' · 已停用' : '') }));
@@ -419,8 +419,8 @@
      Eric 确认新编号后只改这里的编号值（服务端账号改名另行同步），不要在别处写死编号。 */
   const ACCOUNT_MAP = {
     admin: 'eric',
-    brands: { tongye: '001', qinzi: '002', mudidi: '003', qinnian: '004', leling: '005', museum: '006', touyun: '007', tgo: '008' },
-    sections: { xinan: '01A', chuanyu: '01B', beifang: '01C', huanan: '01D', qinglv: '01E', qita: '01F' },
+    brands: { tongye: '01', qinzi: '02', mudidi: '03', qinnian: '04', leling: '05', museum: '06', touyun: '07', tgo: '08' },
+    sections: { xinan: '11', chuanyu: '12', beifang: '13', huanan: '14', qinglv: '15', qita: '16' },
     sectionShort: { xinan: '西南', chuanyu: '川渝', beifang: '北方', huanan: '华南', qinglv: '四季轻旅', qita: '其它' }
   };
   const brandAccount = (bid) => ACCOUNT_MAP.brands[bid] || '';
@@ -541,7 +541,7 @@
     const brandSel = h('select', { onchange: (e) => { posterState.brand = e.target.value; state.cur = '__posters:' + posterState.brand; posterState.list = null; posterState.editing = -1; posterState.form = null; renderSide(); renderEditor(); } },
       brands.map(b => { const o = h('option', { value: b, text: BRAND_LABEL[b] || b }); if (b === posterState.brand) o.selected = true; return o; }));
     box.append(h('div', { class: 'ed-top' },
-      h('h2', { text: '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) + '（' + brandOwnerTag(posterState.brand) + '）' }), brandSel,
+      h('h2', { text: posterState.brand === 'tongye' ? `当季重点产品（${brandAccount('tongye')} 同业总管 · 含当季首推）` : '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) + '（' + brandOwnerTag(posterState.brand) + '）' }), brandSel,
       h('span', { class: 'hint', text: `每板块上限 ${POSTER_LIMIT} 张（含本季首推${posterState.brand === 'tongye' ? '，由 ' + brandAccount('tongye') + ' 同业总管管理，分区账号不管首推' : ''}），满额新增须先删旧或编辑现有更换。只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。` }),
       h('a', { class: 'btn sm', href: 'https://www.4strip.com/#brand?id=' + posterState.brand, target: '_blank', rel: 'noopener', text: '打开前台品牌页确认 ↗' })));
     if (!posterState.list) {
