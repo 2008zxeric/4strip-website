@@ -399,6 +399,8 @@
     '目的地接待 · 浙江四季游': 'Destination Services · Zhejiang', '目的地接待 · 贵州四季游': 'Destination Services · Guizhou',
     '目的地接待 · 四川四季游': 'Destination Services · Sichuan', '目的地接待 · 印度尼西亚四季游': 'Destination Services · Indonesia',
     '目的地接待 · 四季游入境业务部': 'Destination Services · Inbound Division',
+    '浙江四季游': 'Zhejiang Sijiyou', '贵州四季游': 'Guizhou Sijiyou',
+    '四川四季游': 'Sichuan Sijiyou', '入境业务部 4Strip': 'Inbound Division 4Strip',
     '我们的价值观': 'Our Values',
     '品牌主张': 'Brand Proposition', '品牌特色': 'Brand Features', '四大产品': 'Four Product Lines',
     '活动亮点': 'Event Highlights', '三大定制': 'Three Signature Programs',
@@ -1014,14 +1016,24 @@
     const isProj = Array.isArray(b.projects) && b.projects.length > 0;
     const isTy = b.id === 'touyun'; // 投运专属电影级版式（20261224i），其它频道不受影响
 
-    const quotes = pg.sections ? pg.sections.map(sec => `
-      <section class="brand-sec">
+    // 20261225f 目的地接待：四个子公司各成一段（编号 + 名称 + 文字 + 该段产品网格），不再折叠
+    const inlineProd = !!pg.inlineProducts;
+    const firstGridSi = inlineProd ? pg.sections.findIndex(s => s.groupKey && (b.products || []).some(t => t.group === s.groupKey)) : -1;
+    const secGrid = (sec, si) => {
+      if (!inlineProd || !sec.groupKey) return '';
+      const items = (b.products || []).filter(t => t.group === sec.groupKey);
+      if (!items.length) return '';
+      return `<div class="brand-sec-grid"${si === firstGridSi ? ' id="channel-products"' : ''}><div class="tour-grid${items.length <= 2 ? ' few' : ''}" data-product-grid="${b.id}-${esc(sec.groupKey)}">${items.map((t) => prodCard(t, { brand: b.id, idx: (b.products || []).indexOf(t) }, b)).join('')}</div></div>`;
+    };
+    const quotes = pg.sections ? pg.sections.map((sec, si) => `
+      <section class="brand-sec${sec.groupKey && inlineProd ? ' has-products' : ''}">
         ${sec.h ? `<h3>${esc(T(sec.h, BRAND_SEC_EN[sec.h] || sec.h))}</h3>` : ''}
         ${sec.sub ? `<p class="brand-sub">${esc(sec.sub)}</p>` : ''}
         ${(sec.quotes || []).map(x => `<div class="brand-quote"><span class="k">${esc(x.k)}</span><span class="v">${esc(x.v)}</span></div>`).join('')}
         ${(sec.p || []).map(t => `<p>${esc(t)}</p>`).join('')}
         ${sec.listTitle ? `<div class="brand-list-title">${esc(sec.listTitle)}</div>` : ''}
         ${sec.list ? `<ul class="brand-list">${sec.list.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+        ${secGrid(sec, si)}
       </section>`).join('') : '';
 
     const ht = EN() ? { en: b.en, title: bizText(b, 'name') + ' · ' + bizText(b, 'desc'), sub: bizText(b, 'detail') } : (pg.heroText || { en: b.en, title: b.name, sub: b.desc });
@@ -1064,7 +1076,7 @@
         ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
         ${quotes}
       </div></section>
-      ${brandProductsSection(b)}
+      ${inlineProd ? '' : brandProductsSection(b)}
       ${brandProjects(b)}
       <section class="section${isTy ? ' is-touyun-cta' : ''}"><div class="wrap brand-wrap${isTy ? ' ty-wrap' : ''}">
         ${isTy ? `<div class="ty-kicker rv">04 · ${T('企业微信联系', 'WECOM CONTACT')}</div>
