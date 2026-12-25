@@ -1032,7 +1032,8 @@
     const pg = (C.brandPages || {})[b.id] || {};
     const others = C.business.filter(x => x.id !== b.id);
     const isProj = Array.isArray(b.projects) && b.projects.length > 0;
-    const isTy = b.id === 'touyun'; // 投运专属电影级版式（20261224i），其它频道不受影响
+    const isTy = b.id === 'touyun';
+    const isMd = b.id === 'mudidi'; // 目的地接待杂志风（20261225j，与产品详情页一致）
 
     // 20261225f 目的地接待：四个子公司各成一段（编号 + 名称 + 文字 + 该段产品网格），不再折叠
     const inlineProd = !!pg.inlineProducts;
@@ -1074,7 +1075,7 @@
         ${isTy ? `<div class="ty-vert" aria-hidden="true">${T('峡谷 · 溶洞 · 雨林', 'CANYONS · CAVES · RAINFOREST')}</div>
         <div class="ty-scrollhint" aria-hidden="true">${T('向下探索', 'EXPLORE')}</div>` : ''}
       </section>
-      <section class="section brand-body${isTy ? ' is-touyun-body' : '' }"><div class="wrap brand-wrap${isTy ? ' ty-wrap' : '' }">
+      <section class="section brand-body${isTy ? ' is-touyun-body' : ''}${isMd ? ' is-mudidi' : ''}"><div class="wrap brand-wrap${isTy ? ' ty-wrap' : '' }">
         <h1 class="sr-only">${esc(bizText(b, 'name'))} · ${esc(bizText(b, 'desc'))}</h1>
         <nav class="channel-steps" aria-label="${T('频道导航','Channel guide')}">
           <a href="#brand?id=${b.id}" data-scroll-to="channel-intro"><b>01</b>${T('品牌介绍','About the Brand')}</a>
@@ -1091,6 +1092,12 @@
         ${isTy ? `<div class="ty-kicker rv">01 · ${T('品牌介绍', 'ABOUT')}</div>
         <h2 class="ty-big rv">${T('不只是投资，<br>是陪一个目的地长大。', 'More than investment —<br>we grow a destination, together.')}</h2>` : ''}
         ${pg.lead ? `<p class="brand-lead">${esc(T(pg.lead, BRAND_LEAD_EN[b.id] || pg.lead))}</p>` : `<p class="brand-lead">${esc(bizText(b, 'detail'))}</p>`}
+        ${isMd ? `<div class="md-strip rv">
+          <div><b>04</b><span>${T('接待团队 · 浙江 / 贵州 / 四川 / 入境','Teams · Zhejiang / Guizhou / Sichuan / Inbound')}</span></div>
+          <div><b>2–6</b><span>${T('人小包团 · 一家一车','Guests · One Car per Family')}</span></div>
+          <div><b>${T('天天','Daily')}</b><span>${T('发班 · 酒店门口集合','Departures · Hotel Pickup')}</span></div>
+          <div><b>EST. 2013</b><span>${T('源于宁波 · 深耕长三角','From Ningbo · Yangtze Delta')}</span></div>
+        </div>` : ''}
         ${pg.photo ? `<figure class="brand-photo"><img src="${pg.photo}" alt="${esc(bizText(b, 'name'))}" loading="lazy"></figure>` : ''}
         ${quotes}
       </div></section>
@@ -1137,7 +1144,9 @@
     const ent = b ? BRAND_ENTRANCES[b.id] : null;
     const advisorLive = !!(ent && ent.wecom && ent.wecom.status === 'live' && (ent.wecom.qr || ent.wecom.link));
     const miniReady = !!(b && b.weapp && b.weapp.appId && wxReady(t));
-    const cta = miniReady
+    const cta = (b && b.id === 'mudidi' && !t.qrCard)
+      ? `<a class="btn-book" href="#product?brand=mudidi&idx=${i.idx}">${T('查看', 'View')}</a>`
+      : miniReady
       ? `<button class="btn-book" type="button" data-brand="${i.brand}" data-idx="${i.idx}">${T('去小程序订购', 'Book in Mini Program')}</button>`
       : (t.cta === 'wecom' && b && advisorLive
         ? `<button class="btn-book" type="button" data-brand-channel="wecom" data-brand-id="${esc(b.id)}">${t.qrCard ? T('查看二维码', 'Show QR code') : T('联系品牌顾问', 'Talk to the Brand Advisor')}</button>`
@@ -1268,7 +1277,7 @@
         <p class="proj-more">${T('更多投运项目陆续加入中，欢迎联系洽谈合作。', 'More projects are joining soon — reach out to talk partnership.')}</p>
       </div>
       <section class="ty-guide" id="ty-guide"><div class="wrap ty-wrap ty-guide-grid">
-        <div class="rv"><div class="ty-kicker">${T('完整投资指南', 'FULL INVESTMENT GUIDE')}</div>
+        <div><div class="ty-kicker">${T('完整投资指南', 'FULL INVESTMENT GUIDE')}</div>
           <h3 class="ty-big">${T('先读完这本书，<br>再决定同行。', 'Read the book first,<br>then decide to join us.')}</h3>
           <p class="ty-guide-p">${T('集团布局、代表项目、陪跑方式与合作路径，收进一册。把鼠标放上去，封面会为你打开——点击书本，翻开完整指南。', 'Our portfolio, signature projects, how we partner and how to work with us — bound in one volume. Hover to open the cover; click the book for the full guide.')}</p>
           <ul class="ty-toc">
@@ -1452,11 +1461,177 @@
   });
 
   /* ---------- 路由 ---------- */
+
+  /* ---------- 产品详情页（20261225j：目的地接待，杂志风+携程结构，仅展示无订购） ----------
+     idx1-4 专属真实行程数据，源自 Eric 提供的 4 份行程 docx（方案A/B/C 与 3天2晚），
+     温馨提示已改客户向口吻；站内价格以 content.js 为准，本页不改价。 */
+  const PD_CITY = (start, tianyi) => ({ h: '书藏古今 · 宁波市内一日', stay: '宿：宁波市区', nodes: [
+    [start, '集合出发', '在您入住的酒店门口集合，商务车接团，开启宁波一日。'],
+    [tianyi, '天一阁 · 月湖景区（约 70–90 分钟）', '亚洲现存最古老的私家藏书楼，明代范钦所建。游览宝书楼、天一池、尊经阁、明州碑林、秦氏支祠；出西门即入月湖，十洲烟柳，是宁波老城的文脉所在。'],
+    ['10:30', '宁波博物馆（约 60 分钟 · 免费需预约）', '普利兹克奖建筑师王澍代表作，百万片旧砖瓦砌成的「瓦爿墙」本身就是展品。常设展《东方神舟》《阿拉老宁波》，一小时读懂宁波七千年。9:00–17:00 开放（16:00 停止入馆），周一闭馆，须提前实名预约。'],
+    ['11:50', '中餐', '品尝宁波本地风味，稍事休整。'],
+    ['13:10', '东钱湖 · 小普陀景区（约 90 分钟）', '浙江第一大淡水湖的精华段：陶公堤 → 月波书楼 → 水上观音（10 米雪花白花岗岩立像）→ 霞屿禅寺 → 补陀洞天（南宋石窟）→ 圆融广场（电影《长江七号》取景地）。'],
+    ['15:00', '可选加游 · 韩岭老街 / 南塘老街', '韩岭是千年水乡古街；或回市区逛南塘老街，尝油赞子、缸鸭狗汤圆等宁波小吃。'],
+    ['17:00', '返回市区 · 入住酒店', '晚餐自理，可选天一广场、老外滩或南塘老街商圈，早些休整。']
+  ]});
+  const PD_XIKOU = (first, last) => ({ h: '民国故里 · 奉化溪口一日', stay: '车程约 40km / 1h', nodes: [
+    ...(first ? [['08:00', '赴奉化溪口（车程约 1 小时）', '从宁波市区出发，前往中国近代史名人故里——溪口。']] : [['07:40', '酒店早餐 · 退房', '早餐后办理退房，大件行李随车，轻装出游；08:00 发车赴奉化溪口。']]),
+    ['09:00', '乘景区环保车上雪窦山', '雪窦山核心区统一换乘景区环保车（联票已含景交）。山路弯多，易晕车的朋友请提前半小时服药；山上比山下低 3–5℃，请备一件薄外套。'],
+    ['09:30', '雪窦山景区（约 120 分钟）', '中国佛教五大名山、弥勒道场：妙高台别墅（蒋宋故居，海拔约 396 米）→ 晏坐石 → 千丈岩瀑布（落差 186 米）→ 张学良幽禁处 → 雪窦寺弥勒殿 → 将军楠 → 露天弥勒大佛（高 56.74 米，全球最高坐姿弥勒铜像）。'],
+    ['11:50', '溪口风味中餐（约 60 分钟）', '奉化芋艿头、溪口牛肉干面、千层饼、雪窦山素面、溪口白虾，都是当地招牌。'],
+    ['13:10', '溪口蒋氏故居景区（约 120 分钟）', '武岭门 → 三里老街 → 文昌阁（宋美龄下榻处）→ 武岭中学 → 小洋房（蒋经国读书处）→ 丰镐房 → 玉泰盐铺（蒋介石出生地），一条老街读完一段近代史。'],
+    ['15:20', '三里老街自由活动 · 伴手礼', '现烤千层饼最值得带，另有芋艿头、水蜜桃制品、油焖笋。'],
+    last
+  ]});
+  const PD_PUTUO = (variant) => ({ h: '海天佛国 · 普陀山祈福一日', stay: '车程约 100km / 1.5–2h', nodes: [
+    ['07:40', '酒店早餐 · 早出发', '在酒店门口集合出发，行李随车。'],
+    ['08:00', '经甬舟跨海大桥赴朱家尖（1.5–2 小时）', '走甬舟高速 G9211，穿越金塘大桥、西堠门大桥，海上行车视野极佳；抵朱家尖蜈蚣峙码头登船。'],
+    ['10:00', '乘船登岛（航程约 15 分钟）', '凭身份证原件刷证登船，晴日可在甲板上远望洛迦山卧佛轮廓。'],
+    [variant === '3day' ? '10:40' : '10:20', '西天景区（约 60–90 分钟）', '观音古洞（杨枝观音像、「二十五圆通」群像）→ 二龟听法石 → 磐陀石（天下第一石）→ 梅福庵（摸佛脚沾福气）→ 心字石。体力有限的长者可在观音古洞、心字石等平缓处休整，不必强登全程。'],
+    [variant === '3day' ? '12:30' : '11:30', '岛上中餐（约 60 分钟）', '寺院素斋或岛上团队桌餐，具体以确认方案为准。'],
+    [variant === '3day' ? '13:50' : '12:50', '普济禅寺（约 45 分钟）', '普陀山主刹：海印池 → 御碑亭 → 八大殿 →「活大殿」圆通宝殿，在中国第一个正身毗卢观音前为自己与亲人祈福求平安。'],
+    [variant === '3day' ? '15:00' : '14:00', '紫竹林 · 南海观音（约 60 分钟）', '不肯去观音院（普陀开山祖庙）→ 潮音洞 → 33 米露天南海观音大佛面朝大海，是全团必拍的合影点。'],
+    [variant === '3day' ? '16:20' : '15:20', '步行至客运码头 · 乘船出岛', '乘船返回朱家尖，原车接站返回宁波。'],
+    variant === '3day'
+      ? ['18:00', '返回市区 · 入住原酒店', '晚餐自理，可选老外滩、舟宿夜江；行李无需搬动，直接回房休整。']
+      : ['18:00', '抵宁波 · 结束愉快行程', '约 18:00 抵宁波原集合点散团；建议订 19:00 以后的返程班次。']
+  ]});
+  const PD_DETAIL = {
+    1: { imgs: [['img/pd-tianyi-v1.svg','天一阁','center'],['img/pd-mile-v1.svg','雪窦山弥勒大佛','center 42%'],['img/pd-jiang-v1.svg','蒋氏故居小洋房','center 40%']], days: '2 天 1 晚', stay: '宁波市区 1 晚', drive: '最长车程约 40km / 1h', end: 'Day 2 约 17:00 抵宁波散团',
+      intro: '两天一主题，周末短途首选：第一天读宁波的书香与湖光，第二天走进溪口的民国故里与雪窦山弥勒道场。Day 2 下午散团，不占用第三日。',
+      highlights: [
+        ['书藏古今', '天一阁藏书楼、王澍的宁波博物馆、东钱湖小普陀——一天读懂宁波七千年文脉。'],
+        ['民国故里', '雪窦山弥勒大佛与蒋氏故居三里老街，山水与近代史在同一天展开。'],
+        ['一家一车', '2–6 人小包团，7 座商务车全程跟随，酒店门口集合，天天发班。']],
+      itin: [PD_CITY('08:30', '08:50'), PD_XIKOU(false, ['16:00', '返回宁波 · 结束愉快行程', '约 17:00 抵达宁波，原集合点散团；建议订 19:00 以后的返程班次。'])],
+      notes: ['请携带身份证原件，溪口两景区为实名加人脸识别入园，16:30 停止入园。',
+        '宁波博物馆周一全天闭馆、天一阁周一上午闭馆（13:30 开馆）；如行程含周一，我们会提前与您确认调整顺序。',
+        '雪窦山上比山下低 3–5℃，请备薄外套与舒适平底鞋；易晕车的朋友请提前半小时服药。',
+        'Day 2 早餐后退房，大件行李随车；约 17:00 抵宁波散团，建议订 19:00 以后的返程班次。'] },
+    2: { imgs: [['img/pd-tianyi-v1.svg','天一阁','center'],['img/pd-guanyin-v1.svg','普陀山南海观音','center 62%'],['img/pd-yuelai-v1.svg','普陀山越来越好石刻','center']], days: '2 天 1 晚', stay: '宁波市区 1 晚', drive: '最长车程约 100km / 1.5–2h', end: 'Day 2 约 18:00 抵宁波散团',
+      intro: '两天一主题，周末短途首选：第一天读宁波的书香与湖光，第二天跨海登普陀山，在海天佛国祈福求平安。Day 2 下午散团，不占用第三日。',
+      highlights: [
+        ['书藏古今', '天一阁藏书楼、王澍的宁波博物馆、东钱湖小普陀——一天读懂宁波七千年文脉。'],
+        ['海天佛国', '西天景区、普济禅寺、紫竹林南海观音，普陀山精华一日走完。'],
+        ['一家一车', '2–6 人小包团，7 座商务车全程跟随，酒店门口集合，天天发班。']],
+      itin: [PD_CITY('08:30', '08:50'), PD_PUTUO('2day')],
+      notes: ['请携带身份证原件，普陀山登岛须刷证；门票为实名分时预约，请提前确认出行名单。',
+        '岛上寺院香花券只收现金（普济寺、紫竹林、南海观音合计约 21 元/人），请自备 50 元以内零钞。',
+        '普陀山步行量大且多台阶，建议穿舒适平底鞋；寺院区域请勿大声喧哗、不对佛像正面拍照。',
+        '宁波博物馆周一全天闭馆、天一阁周一上午闭馆（13:30 开馆）；如行程含周一，我们会提前与您确认调整顺序。',
+        '遇大风等天气普陀山可能调整船班，届时以景区公告为准，我们会提前与您沟通替代安排。',
+        'Day 2 约 18:00 抵宁波散团，建议订 19:00 以后的返程班次。'] },
+    3: { imgs: [['img/pd-mile-v1.svg','雪窦山弥勒大佛','center 42%'],['img/pd-guanyin-v1.svg','普陀山南海观音','center 62%'],['img/pd-jiang-v1.svg','蒋氏故居小洋房','center 40%']], days: '2 天 1 晚', stay: '宁波市区 1 晚', drive: '最长车程约 100km / 1.5–2h', end: 'Day 2 约 18:00 抵宁波散团',
+      intro: '两天一主题，周末短途首选：第一天走进溪口民国故里与雪窦山，第二天跨海登普陀山祈福。两天均不受周一闭馆影响，排期更从容。',
+      highlights: [
+        ['民国故里', '雪窦山弥勒大佛与蒋氏故居三里老街，山水与近代史在同一天展开。'],
+        ['海天佛国', '西天景区、普济禅寺、紫竹林南海观音，普陀山精华一日走完。'],
+        ['一家一车', '2–6 人小包团，7 座商务车全程跟随，酒店门口集合，天天发班。']],
+      itin: [PD_XIKOU(true, ['16:00', '返回宁波 · 入住酒店', '约 17:00 抵市区入住，早些休整；请提前备好次日零钞与平底鞋。']), PD_PUTUO('2day')],
+      notes: ['请携带身份证原件：溪口两景区为实名加人脸识别入园（16:30 停止入园），普陀山登岛须刷证，门票为实名分时预约。',
+        '岛上寺院香花券只收现金（普济寺、紫竹林、南海观音合计约 21 元/人），请自备 50 元以内零钞。',
+        '雪窦山上比山下低 3–5℃，请备薄外套；普陀山步行量大且多台阶，建议舒适平底鞋，寺院区域请勿大声喧哗、不对佛像正面拍照。',
+        '遇大风等天气普陀山可能调整船班，届时以景区公告为准，我们会提前与您沟通替代安排。',
+        'Day 2 约 18:00 抵宁波散团，建议订 19:00 以后的返程班次。'] },
+    4: { imgs: [['img/pd-qinshi-v1.svg','天一阁秦氏支祠','center'],['img/pd-guanyin-v1.svg','普陀山南海观音','center 62%'],['img/pd-mile-v1.svg','雪窦山弥勒大佛','center 42%']], days: '3 天 2 晚', stay: '宁波市区连住 2 晚', drive: '最长车程约 100km / 1.5–2h', end: 'Day 3 约 17:00 抵宁波散团',
+      intro: '宁波深度三日：书藏古今、海天佛国、民国故里三大主题一次走完。连住宁波市区两晚不挪窝，行李不必每日搬动，节奏从容。',
+      highlights: [
+        ['三大主题一次走完', '天一阁与东钱湖、普陀山祈福、溪口雪窦山——宁波最值得去的地方都在这三天里。'],
+        ['连住不挪窝', '宁波市区同一酒店连住 2 晚，含双早；去普陀山那天行李留在房间，回房即休整。'],
+        ['一家一车', '2–6 人小包团，7 座商务车全程跟随，酒店门口集合，天天发班。']],
+      itin: [PD_CITY('09:00', '09:20'), PD_PUTUO('3day'), PD_XIKOU(false, ['16:00', '乘车返回宁波 · 散团', '约 17:00 抵达宁波，原集合点散团，结束愉快行程；建议订 19:00 以后的返程班次。'])],
+      notes: ['请携带身份证原件：普陀山登岛须刷证（门票实名分时预约），溪口两景区为实名加人脸识别入园（16:30 停止入园）。',
+        '岛上寺院香花券只收现金（合计约 21 元/人），请自备 50 元以内零钞；普陀山步行量大且多台阶，建议舒适平底鞋，寺院区域请勿大声喧哗、不对佛像正面拍照。',
+        '宁波博物馆周一全天闭馆、天一阁周一上午闭馆（13:30 开馆）；如行程含周一，我们会提前与您确认调整三日顺序，普陀与溪口不受周一影响。',
+        '雪窦山上比山下低 3–5℃，请备薄外套；易晕车的朋友请提前半小时服药，雨天请穿防滑鞋。',
+        '遇大风等天气普陀山可能调整船班，届时以景区公告为准，我们会提前与您沟通替代安排。',
+        '标准双人房含双早，单人出行需补房差；Day 3 约 17:00 抵宁波散团，建议订 19:00 以后的返程班次。'] }
+  };
+  function productPage(q) {
+    const b = C.business.find(x => x.id === (q.brand || 'mudidi')) || C.business.find(x => x.id === 'mudidi');
+    const list = b.products || [];
+    const idx = Math.min(Math.max(parseInt(q.idx, 10) || 0, 0), list.length - 1);
+    const t = list[idx] || {};
+    const pg = (C.brandPages || {})[b.id] || {};
+    const sec = (pg.sections || []).find(s => s.groupKey && s.groupKey === t.group) || {};
+    const parts = String(t.tagline || '').split('|').map(s => s.trim()).filter(Boolean);
+    const route = parts[0] || t.tagline || '';
+    const facts = parts.slice(1);
+    const d = (b.id === 'mudidi') ? PD_DETAIL[idx] : null;
+    const gallery = (d && d.imgs)
+      ? [{ src: t.img, alt: t.title, pos: 'center' }].concat(d.imgs.map(x => ({ src: x[0], alt: x[1], pos: x[2] })))
+      : [t.img, pg.banner || b.img, 'img/hero-sea-b2-1600.webp'].filter((v, i, a) => v && a.indexOf(v) === i).map(src => ({ src, alt: t.title, pos: 'center' }));
+    const others = list.map((x, i) => ({ x, i })).filter(o => o.i !== idx && !o.x.qrCard && PD_DETAIL[o.i]).slice(0, 3);
+    const highlights = d ? d.highlights.map(x => ({ h: x[0], p: x[1] })) : [
+      { h: T('行程脉络', 'The Route'), p: route || bizText(b, 'detail') },
+      { h: T('出行方式', 'How You Travel'), p: facts.join(' · ') || T('资源直采到落地执行，一站式地接服务。', 'From direct sourcing to on-the-ground execution, one-stop destination service.') },
+      { h: T('所属团队', 'The Team'), p: (sec.h || bizText(b, 'name')) + (sec.sub ? ' · ' + sec.sub : '') }
+    ];
+    const itinHtml = d
+      ? d.itin.map((day, di) => `<div class="pd-day"><b>D${di + 1}</b><div>
+          <h3>${esc(day.h)}</h3><p class="pd-stay">${esc(day.stay)}</p>
+          <ol class="pd-timeline">${day.nodes.map(n => `<li><time>${esc(n[0])}</time><div><strong>${esc(n[1])}</strong><p>${esc(n[2])}</p></div></li>`).join('')}</ol>
+        </div></div>`).join('')
+      : `<div class="pd-day"><b>D1</b><div><h3>${esc(t.title)}</h3><p>${esc(t.tagline || '')}</p></div></div>`;
+    const stayHtml = d ? `<section class="pd-sec"><div class="pd-num">03 · STAY &amp; TRANSPORT</div><h2>${T('住宿 · 交通 · 用餐','Stay, Transport & Meals')}</h2>
+        <div class="pd-grid3">
+          <div class="pd-card"><b>${T('住宿','Stay')}</b>${esc(d.stay)}，建议天一广场 / 月湖 / 鄞州万达商圈，兼顾次日早出方向；标准双人房，单人出行补房差。</div>
+          <div class="pd-card"><b>${T('交通','Transport')}</b>7 座商务车全程跟随，酒店门口集合；${esc(d.drive)}。${d.itin.some(x => x.h.includes('普陀')) ? '普陀山经朱家尖蜈蚣峙码头乘船登岛，航程约 15 分钟。' : ''}${d.itin.some(x => x.h.includes('溪口')) ? '雪窦山核心区换乘景区环保车，联票已含景交。' : ''}</div>
+          <div class="pd-card"><b>${T('用餐','Meals')}</b>行程含每日中餐节点${idx === 4 ? '与酒店双早' : ''}，晚餐自理，可选天一广场、老外滩、南塘老街商圈；具体餐标以确认方案为准。</div>
+        </div></section>` : '';
+    const notes = d ? d.notes : [T('页面为产品展示，不设在线订购','Showcase only — no online booking'), T('行程可按团队需求调整','Itinerary can be tailored to your group'), T('最终方案以品牌顾问确认为准','Final plan confirmed with our advisor')];
+    return `<section class="pd-wrap"><div class="wrap">
+      <nav class="pd-crumb"><a href="#home">${T('首页','Home')}</a><i>/</i><a href="#business">${T('业务平台','Business Platform')}</a><i>/</i><a href="#brand?id=${b.id}">${esc(bizText(b,'name'))}</a><i>/</i><em>${T('产品详情','Product Detail')}</em></nav>
+      <div class="pd-gallery">
+        <figure class="pd-main"><img src="${esc(gallery[0].src)}" alt="${esc(gallery[0].alt)}" style="object-position:${esc(gallery[0].pos)}"><figcaption>${esc(b.en)} · ${esc(t.group || bizText(b,'name'))}</figcaption></figure>
+        <div class="pd-side">${gallery.slice(1).map(g => `<figure><img src="${esc(g.src)}" alt="${esc(g.alt)}" loading="lazy" style="object-position:${esc(g.pos)}"></figure>`).join('')}</div>
+      </div>
+      <div class="pd-head">
+        <div>
+          <div class="pd-eyebrow">FEATURED JOURNEY · ${T('精选产品展示','Featured Product')}</div>
+          <h1>${esc(t.title)}</h1>
+          <p class="pd-sub">${esc(d ? d.intro : (t.tagline || bizText(b,'detail')))}</p>
+          <div class="pd-tags">${(t.tags || []).map(x => `<span>${esc(x)}</span>`).join('')}${d ? `<span>${esc(d.days)}</span><span>${esc(d.stay)}</span>` : ''}</div>
+        </div>
+        <aside class="pd-panel"><h3>${T('产品概览','Overview')}</h3>
+          <div class="pd-row"><span>${T('所属业务','Business')}</span><b>${esc(bizText(b,'name'))}</b></div>
+          <div class="pd-row"><span>${T('服务团队','Team')}</span><b>${esc(sec.h || bizText(b,'name'))}</b></div>
+          ${d ? `<div class="pd-row"><span>${T('行程天数','Duration')}</span><b>${esc(d.days)}</b></div>
+          <div class="pd-row"><span>${T('住宿','Stay')}</span><b>${esc(d.stay)}</b></div>
+          <div class="pd-row"><span>${T('交通','Transport')}</span><b>7 座商务车 · 一家一车</b></div>
+          <div class="pd-row"><span>${T('散团','Ends')}</span><b>${esc(d.end)}</b></div>` : ''}
+          ${Number(t.price) > 0 ? `<div class="pd-row"><span>${T('参考价','From')}</span><b>¥${t.price} ${T('起/人','/ person')}</b></div>` : ''}
+          <div class="pd-row"><span>${T('展示状态','Status')}</span><b>${T('仅展示','Showcase only')}</b></div>
+          <p class="pd-note">${T('本页为产品展示，不设在线订购。具体行程、团期与报价以品牌顾问确认方案为准。','This page is a showcase only — no online booking. Itinerary, dates and pricing are confirmed with our advisor.')}</p>
+          <a class="pd-back" href="#brand?id=${b.id}">${T('返回目的地接待','Back to Destination Services')}</a>
+        </aside>
+      </div>
+      <section class="pd-sec"><div class="pd-num">01 · HIGHLIGHTS</div><h2>${T('产品亮点','Highlights')}</h2>
+        <div class="pd-grid3">${highlights.map(x => `<div class="pd-card"><b>${esc(x.h)}</b>${esc(x.p)}</div>`).join('')}</div></section>
+      <section class="pd-sec"><div class="pd-num">02 · ITINERARY</div><h2>${T('每日行程','Day by Day')}</h2>
+        ${itinHtml}
+        ${d ? `<p class="pd-fineprint">行程所列时间为参考安排，实际以出团当日景区公告与确认方案为准；景点开放与船班可能因天气等原因调整。</p>` : ''}</section>
+      ${stayHtml}
+      <section class="pd-sec"><div class="pd-num">${d ? '04' : '03'} · INCLUDED &amp; NOTES</div><h2>${T('服务包含与温馨提示','Included & Please Note')}</h2>
+        <div class="pd-two"><div><b>${T('服务包含','Included')}</b><ul>
+          <li>${T('目的地资源统筹与落地执行','Destination resources and on-the-ground execution')}</li>
+          <li>${T('专业导览与团队协调','Expert guiding and team coordination')}</li>
+          ${facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
+        <div><b>${T('温馨提示','Please Note')}</b><ul>
+          ${notes.map(n => `<li>${esc(n)}</li>`).join('')}
+          <li>${T('本页仅作产品展示，不设在线订购；最终方案以品牌顾问确认为准。','Showcase only — no online booking; final plan confirmed with our advisor.')}</li></ul></div></div></section>
+      ${others.length ? `<section class="pd-sec"><div class="pd-num">${d ? '05' : '04'} · MORE</div><h2>${T('更多目的地产品','More Destinations')}</h2>
+        <div class="pd-grid3">${others.map(o => `<a class="pd-more" href="#product?brand=${b.id}&idx=${o.i}"><img src="${esc(o.x.img)}" alt="${esc(o.x.title)}" loading="lazy"><b>${esc(o.x.title)}</b><span>${esc(o.x.tagline || '')}</span></a>`).join('')}</div></section>` : ''}
+      <div class="pd-foot">${T('用温暖陪伴每一段旅程','Warmth on Every Journey')} · SIJIYOU</div>
+    </div></section>`;
+  }
+
   const routes = {
     home: home,
     about: aboutPage,
     business: businessPage,
     brand: brandPage,
+    product: productPage,
     news: newsPage,
     cases: casesPage,
     moments: momentsPage,
@@ -1466,8 +1641,8 @@
     privacy: () => legalPage('privacy')
   };
 
-  const TITLES = { home: '', about: '集团介绍', business: '业务平台', news: '新闻资讯', cases: '活动案例', moments: '四季风采', cooperation: '商务合作', contact: '联系我们', statement: '网站声明', privacy: '隐私政策' };
-  const TITLES_EN = { home: '', about: 'About Us', business: 'Business Platform', news: 'News', cases: 'Case Studies', moments: 'Moments', cooperation: 'Partnerships', contact: 'Contact', statement: 'Site Statement', privacy: 'Privacy Policy' };
+  const TITLES = { home: '', product: '产品详情', about: '集团介绍', business: '业务平台', news: '新闻资讯', cases: '活动案例', moments: '四季风采', cooperation: '商务合作', contact: '联系我们', statement: '网站声明', privacy: '隐私政策' };
+  const TITLES_EN = { home: '', product: 'Product Detail', about: 'About Us', business: 'Business Platform', news: 'News', cases: 'Case Studies', moments: 'Moments', cooperation: 'Partnerships', contact: 'Contact', statement: 'Site Statement', privacy: 'Privacy Policy' };
   function initTimeline() {
     const tl = document.getElementById('tlDyn'); if (!tl) return;
     const prog = tl.querySelector('.tl-progress');
@@ -1571,7 +1746,7 @@
     document.querySelectorAll('#nav > .nav-item').forEach(li => {
       const a = li.querySelector('a');
       const target = (a.getAttribute('href') || '').replace(/^#/, '').split('?')[0];
-      const cur = (path === 'brand') ? 'business' : path;
+      const cur = (path === 'brand' || path === 'product') ? 'business' : path;
       li.classList.toggle('active', target === cur);
     });
     // 二级高亮

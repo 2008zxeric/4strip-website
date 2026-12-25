@@ -2362,3 +2362,74 @@ html[lang="en"] .guide-txt h3{letter-spacing:.01em}
   .font-toggle{min-width:38px;padding:5px 7px}
   .nav-wrap{gap:8px}
 }
+
+/* 产品详情页 20261225j 杂志风 */
+.pd-wrap{background:#f7f3ea;padding:150px 0 30px;color:#17233b}
+.pd-crumb{font-size:12px;letter-spacing:.2em;color:#8a7a5c;margin-bottom:18px}
+.pd-crumb i{margin:0 10px;font-style:normal}.pd-crumb em{color:#b08a3e;font-style:normal}
+.pd-gallery{display:grid;grid-template-columns:2fr 1fr;gap:10px;height:520px}
+.pd-gallery figure{margin:0;position:relative;overflow:hidden;border-radius:4px}
+.pd-gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s ease}
+.pd-gallery figure:hover img{transform:scale(1.04)}
+.pd-main figcaption{position:absolute;left:18px;bottom:16px;color:#fff;letter-spacing:.25em;font-size:12px;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.pd-side{display:grid;gap:10px}
+.pd-head{display:grid;grid-template-columns:1fr 320px;gap:44px;padding:38px 0 30px;border-bottom:1px solid #ddd2bd}
+.pd-eyebrow{color:#b08a3e;letter-spacing:.35em;font-size:12px}
+.pd-head h1{font-size:52px;line-height:1.15;margin:14px 0;font-weight:600}
+.pd-sub{font-size:17px;line-height:1.9;color:#556}
+.pd-tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.pd-tags span{border:1px solid #c9a45c;color:#8a6a2f;border-radius:999px;padding:7px 15px;font-size:13px;letter-spacing:.12em;background:rgba(255,255,255,.5)}
+.pd-panel{background:#10233f;color:#f3ead6;padding:26px;border-radius:6px;height:fit-content}
+.pd-panel h3{margin:0 0 18px;letter-spacing:.3em;font-weight:500}
+.pd-row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.13);font-size:14px}
+.pd-note{font-size:12px;line-height:1.8;color:#cbbd9d;margin:16px 0}
+.pd-back{display:block;text-align:center;background:#c9a45c;color:#10233f;padding:14px;border-radius:999px;letter-spacing:.2em;text-decoration:none;font-weight:600}
+.pd-sec{padding:42px 0;border-bottom:1px solid #ddd2bd}
+.pd-sec h2{font-size:32px;margin:8px 0 24px}
+.pd-num{color:#b08a3e;letter-spacing:.3em;font-size:12px}
+.pd-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pd-card{background:#fffdf7;padding:26px;border-top:3px solid #c9a45c;line-height:1.9;color:#445}
+.pd-card b{color:#17233b;font-size:19px;display:block;margin-bottom:8px}
+.pd-day{display:grid;grid-template-columns:110px 1fr;gap:28px;padding:24px 0;border-top:1px solid #e3d8c2}
+.pd-day>b{font-size:28px;color:#b08a3e;font-weight:500}
+.pd-day h3{margin:4px 0 10px;font-size:22px}.pd-day p{line-height:1.95;color:#556;margin:0}
+.pd-two{display:grid;grid-template-columns:1fr 1fr;gap:40px;line-height:2;color:#445}
+.pd-more{background:#fffdf7;text-decoration:none;color:#445;display:block;overflow:hidden;border-radius:4px}
+.pd-more img{width:100%;height:180px;object-fit:cover;display:block}
+.pd-more b{display:block;color:#17233b;font-size:18px;padding:16px 20px 4px}
+.pd-more span{display:block;padding:0 20px 18px;line-height:1.7;font-size:14px}
+.pd-foot{text-align:center;color:#8a7a5c;letter-spacing:.25em;font-size:12px;padding:34px}
+@media(max-width:1024px){.pd-wrap{padding-top:118px}}
+@media(max-width:760px){.pd-gallery{grid-template-columns:1fr;height:auto}.pd-main{height:420px}.pd-side{grid-template-columns:1fr 1fr;height:150px}.pd-head,.pd-grid3,.pd-two{grid-template-columns:1fr}.pd-head h1{font-size:36px}.pd-day{grid-template-columns:70px 1fr}}
+.pd-stay{color:#b08a3e!important;letter-spacing:.15em;font-size:13px;margin:-4px 0 14px!important}
+.pd-timeline{list-style:none;margin:0;padding:0}
+.pd-timeline li{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:14px 0;border-top:1px dashed #e3d8c2}
+.pd-timeline time{color:#b08a3e;font-weight:600;font-size:15px;padding-top:2px}
+.pd-timeline strong{color:#17233b;font-size:16px}
+.pd-timeline p{line-height:1.9;color:#556;margin:4px 0 0;font-size:15px}
+.pd-fineprint{color:#8a7a5c;font-size:13px;line-height:1.8;margin:18px 0 0}
+@media(max-width:760px){.pd-timeline li{grid-template-columns:52px 1fr;gap:12px}}
+
+/* 目的地接待品牌页杂志风 20261225j（与产品详情页一致，高级不花哨） */
+.hero-mudidi .brand-hero-txt .en{color:#e8d5a8;letter-spacing:.42em}
+.hero-mudidi .brand-hero-txt h2{font-weight:600;letter-spacing:.1em}
+.section.brand-body.is-mudidi{background:#f7f3ea}
+.is-mudidi .brand-lead{border-left-color:#c9a45c;color:#17233b;font-weight:500}
+.md-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid #ddd2bd;border-bottom:1px solid #ddd2bd;margin:0 0 54px}
+.md-strip>div{padding:24px 20px;border-left:1px solid #ddd2bd}
+.md-strip>div:first-child{border-left:none;padding-left:0}
+.md-strip b{display:block;font-family:var(--serif);font-size:30px;color:#b08a3e;font-weight:600;margin-bottom:6px}
+.md-strip span{font-size:13px;letter-spacing:.12em;color:#667;line-height:1.7}
+.is-mudidi .brand-sec{border-top:1px solid #ddd2bd;padding:48px 0}
+.is-mudidi .brand-sec h3{font-size:32px;font-weight:600;color:#17233b}
+.is-mudidi .brand-sec h3::before{color:#b08a3e}
+.is-mudidi .brand-sub{color:#b08a3e;letter-spacing:.14em;font-family:var(--serif)}
+.is-mudidi .brand-sec p{color:#445}
+.is-mudidi .brand-list-title{color:#b08a3e;letter-spacing:.25em}
+.is-mudidi .tour-card{background:#fffdf7;border-top:3px solid #c9a45c;border-radius:4px;box-shadow:0 10px 30px rgba(23,35,59,.06)}
+.is-mudidi .tour-title{font-family:var(--serif);color:#17233b}
+.is-mudidi .tour-price{color:#17233b}
+.is-mudidi .btn-book{background:#10233f;color:#f3ead6;border-radius:999px;letter-spacing:.18em}
+.is-mudidi .btn-book:hover{background:#c9a45c;color:#10233f}
+.is-mudidi .channel-steps a b{color:#b08a3e}
+@media(max-width:760px){.md-strip{grid-template-columns:1fr 1fr}.md-strip>div{padding:18px 14px}.md-strip>div:nth-child(3){border-left:none;padding-left:0}.md-strip b{font-size:24px}.is-mudidi .brand-sec h3{font-size:26px}}
