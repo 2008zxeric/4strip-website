@@ -1268,10 +1268,29 @@
     const subEn = live
       ? `Products and schedules update in the \u201c${wname}\u201d mini program and are mirrored here; booking and payment happen in the mini program`
       : 'Our product lines at a glance \u2014 contact us to book or customize; the mini program entrance above lights up when it opens';
+    // 20261225b 分组展示：产品带 group 字段时按 group 分块（同 group 连续归一块），各块单独小标题
+    const hasGroup = list.some(t => t.group);
+    let gridHtml;
+    if (hasGroup) {
+      const groups = [];
+      list.forEach((t) => {
+        const gname = t.group || '';
+        let g = groups.find(x => x.name === gname);
+        if (!g) { g = { name: gname, items: [] }; groups.push(g); }
+        g.items.push(t);
+      });
+      gridHtml = groups.map((g, gi) => `
+      <div class="prod-group">
+        ${g.name ? `<h3 class="prod-group-title">${esc(g.name)}</h3>` : ''}
+        <div class="tour-grid${g.items.length <= 2 ? ' few' : ''}" data-product-grid="${b.id}${gi ? '-' + gi : ''}">${g.items.map((t) => prodCard(t, { brand: b.id, idx: list.indexOf(t) }, b)).join('')}</div>
+      </div>`).join('');
+    } else {
+      gridHtml = `<div class="tour-grid${list.length <= 2 ? ' few' : ''}" data-product-grid="${b.id}">${list.map((t, idx) => prodCard(t, { brand: b.id, idx }, b)).join('')}</div>`;
+    }
     return `
     <section class="section alt brand-prods" id="channel-products"><div class="wrap">
       ${secHead('PRODUCTS', '产品展示', subZh, null, 'Products', subEn)}
-      <div class="tour-grid${list.length <= 2 ? ' few' : ''}" data-product-grid="${b.id}">${list.map((t, idx) => prodCard(t, { brand: b.id, idx }, b)).join('')}</div>
+      ${gridHtml}
       <p class="prod-sync-note" data-sync-note="${b.id}" hidden></p>
     </div></section>`;
   }
