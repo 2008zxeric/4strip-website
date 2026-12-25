@@ -436,21 +436,23 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/health') return json(res, 200, { ok: true, siteDir: SITE_DIR, hasPass: fs.existsSync(AUTH_FILE), preview: PREVIEW_URL });
 
     if (p === '/api/login' && req.method === 'POST') {
-      const f = fails.get(ip);
-      if (f && f.until && Date.now() < f.until) return json(res, 429, { error: 'locked', retryIn: Math.ceil((f.until - Date.now()) / 1000) });
       let body = {};
       try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
       const username = String(body.username || 'eric').trim();
+      // 锁定按 IP+账号计：办公室同 IP 下一人输错不锁全员（20261225 整体检查小修）
+      const failKey = ip + '|' + username;
+      const f = fails.get(failKey);
+      if (f && f.until && Date.now() < f.until) return json(res, 429, { error: 'locked', retryIn: Math.ceil((f.until - Date.now()) / 1000) });
       const users = loadUsers(); const rec = users[username];
       const okUser = rec && !rec.disabled && verifyUserPass(rec, body.password || '');
       const okLegacy = username === 'eric' && fs.existsSync(AUTH_FILE) && verifyPass(body.password || '');
       if (okUser || okLegacy) {
-        fails.delete(ip); audit(`login ok ${username} ${ip}`);
+        fails.delete(failKey); audit(`login ok ${username} ${ip}`);
         const r = rec || { scopes: ['*'], mustChange: false, ver: 1 };
         return json(res, 200, { ok: true, username, scopes: r.scopes, admin: isAdmin(r), mustChange: !!r.mustChange }, { 'Set-Cookie': makeCookie(username, r.ver) });
       }
       const n = ((f && f.n) || 0) + 1;
-      fails.set(ip, { n, until: n >= MAX_FAIL ? Date.now() + LOCK_MS : 0 });
+      fails.set(failKey, { n, until: n >= MAX_FAIL ? Date.now() + LOCK_MS : 0 });
       audit(`login fail ${username} ${ip} n=${n}`);
       return json(res, 401, { error: 'bad_password', left: Math.max(0, MAX_FAIL - n) });
     }
@@ -547,7 +549,7 @@ const server = http.createServer(async (req, res) => {
         fs.mkdirSync(dir, { recursive: true });
         const name = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10) + '.' + ext;
         fs.writeFileSync(path.join(dir, name), buf);
-        audit(`upload ${name} ${buf.length}B`);
+        audit(`upload ${name} ${buf.length}B by ${me.username}`);
         return json(res, 200, { ok: true, url: 'img/uploads/' + name });
       }
       if (p === '/api/restore' && req.method === 'POST') {
