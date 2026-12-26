@@ -227,3 +227,10 @@ body.in-posters .overview{display:none}
 .poster-search-input{flex:1 1 280px;min-width:0;padding:9px 12px;border:1.5px solid #c9d4e2;border-radius:9px;font-size:14px;background:#fff}
 .poster-search-input:focus{outline:none;border-color:#c9a227;box-shadow:0 0 0 3px rgba(201,162,39,.18)}
 .poster-search-count{font-size:13px;color:#68788A;white-space:nowrap}
+
+/* 口令小眼睛 */
+.pw-wrap{position:relative;width:100%}
+.pw-wrap input{padding-right:52px!important}
+.pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;font-size:19px;cursor:pointer;opacity:.45;border-radius:10px;line-height:1}
+.pw-eye:hover{opacity:.85;background:rgba(200,164,92,.14)}
+.pw-eye.on{opacity:1}

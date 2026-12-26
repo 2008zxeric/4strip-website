@@ -31,7 +31,7 @@
         <label for="un">账号</label>
         <input id="un" type="text" placeholder="选择部门后自动填入，也可手动输入" autocomplete="username" required>
         <label for="pw">口令</label>
-        <input id="pw" type="password" placeholder="请输入口令" autocomplete="current-password" required>
+        <div class="pw-wrap"><input id="pw" type="password" placeholder="请输入口令" autocomplete="current-password" required><button class="pw-eye" id="pwEye" type="button" aria-label="显示或隐藏口令" title="显示/隐藏口令">👁</button></div>
         <button type="submit" class="btn primary">登录</button>
         <p id="loginMsg" class="login-msg" role="alert"></p>
       </form>
