@@ -333,6 +333,43 @@
     .chapter{padding-top:72px}
   }
   @media (prefers-reduced-motion:reduce){.hero .photos img{animation:none;opacity:1}.hero .photos img:nth-child(n+2){display:none}.rv{opacity:1;transform:none;transition:none}}
+
+  /* 招牌陪伴+积分 编辑式重做 20261225 */
+  .featcard,.featcard.alt{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:0;overflow:hidden;cursor:pointer;transition:transform .25s cubic-bezier(.22,.8,.32,1),box-shadow .25s}
+  .featcard:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(150,90,40,.18)}
+  .featcard .fimg{height:168px;position:relative;overflow:hidden}
+  .featcard .fimg>img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;transition:transform .6s cubic-bezier(.22,.8,.32,1)}
+  .featcard:hover .fimg>img{transform:scale(1.045)}
+  .featcard .fimg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(45,26,14,.48))}
+  .featcard .fcap{position:absolute;left:18px;bottom:12px;z-index:2;color:#fff;font-size:12.5px;letter-spacing:.06em;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+  .featcard .fnum{position:absolute;right:16px;top:14px;z-index:2;background:rgba(255,252,246,.92);color:#8A4B2A;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
+  .featcard .fbody{padding:20px 22px 22px}
+  .featcard .fen{color:var(--rose);font-weight:700}
+  .featcard.alt .fen{color:var(--teal)}
+  .featcard h4{font-family:"Songti SC","STSong",serif;font-size:27px;color:#4A2E1B;margin:6px 0 8px}
+  .featcard p{color:#6E5546;font-size:14px}
+  .featcard .fquote{font-family:"Songti SC","STSong",serif;font-size:15.5px;color:#8A4B2A;border-left:3px solid var(--coral2);padding-left:12px;margin:14px 0;line-height:1.7}
+  .featcard .fdata{display:flex;gap:18px;border-top:1px dashed var(--line);padding-top:14px;margin-top:4px}
+  .featcard .fdata b{display:block;font-family:"Songti SC","STSong",serif;font-size:21px;color:#4A2E1B}
+  .featcard .fdata span{font-size:11.5px;color:var(--mut)}
+  .featcard .fgo{margin-top:14px;font-size:13.5px;font-weight:700;color:var(--coral)}
+  .featcard.alt .fgo{color:var(--teal)}
+  .featcard .faces{display:flex;align-items:center}
+  .featcard .faces img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid var(--card);margin-left:-13px;box-shadow:0 4px 12px rgba(120,70,30,.22)}
+  .featcard .faces img:first-child{margin-left:0}
+  .featcard .faces .more{width:52px;height:52px;border-radius:50%;background:#E4F0EC;color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:3px solid var(--card);margin-left:-13px}
+  .pointsbar{background:linear-gradient(140deg,#4A2E1B,#6B3E22 58%,#8A4B2A);padding:26px 24px}
+  .pointsbar::before{content:'POINTS';position:absolute;right:-8px;top:6px;font-family:"Songti SC",serif;font-size:92px;letter-spacing:.08em;color:rgba(255,220,180,.09);font-weight:700;pointer-events:none}
+  .pointsbar h4{font-family:"Songti SC","STSong",serif;font-size:29px}
+  .pointsbar .bal{background:rgba(255,240,220,.12);border:1px solid rgba(255,220,180,.35);backdrop-filter:blur(4px)}
+  .pointsbar .bal b{font-family:"Songti SC","STSong",serif;font-size:34px;letter-spacing:.02em}
+  .pointsbar .bal small{display:block;font-size:11px;opacity:.75;margin-top:3px;letter-spacing:.14em}
+  .pointsbar .gifts{display:flex;gap:10px;margin-top:18px;position:relative;z-index:2}
+  .pointsbar .gift{flex:1;background:rgba(255,252,246,.96);border-radius:16px;overflow:hidden;color:var(--ink)}
+  .pointsbar .gift img{width:100%;height:64px;object-fit:cover;display:block}
+  .pointsbar .gift div{padding:8px 10px 10px;font-size:12px;font-weight:700;line-height:1.4}
+  .pointsbar .gift span{display:block;font-size:11.5px;color:var(--coral);font-weight:700;margin-top:2px}
+  @media(min-width:900px){.featcard .fimg{height:210px}.pointsbar .gift img{height:92px}.pointsbar{padding:42px 46px}}
 </style>
 </head>
 <body>
@@ -375,16 +412,36 @@
 <div class="sec" id="browseSec" style="padding-top:6px"><div><h3>你是谁、和谁出门，就进哪个品牌的店</h3></div><span>六个品牌 · 积分全店通用</span></div>
 <p class="logic">不想用 AI 也没关系，货架都在：带娃进亲子、陪爸妈进乐龄、和朋友进青年、看馆进博物馆精讲、去远方进目的地接待、要人陪进 TGO。旅行社同行请走右上角「同行入口」。</p>
 <div class="lines" id="lines"></div>
-<div class="sec"><div><h3>四季游的招牌陪伴</h3></div><span>栏目结构位 · 示例数据，待对齐真实供给</span></div>
+<div class="sec"><div><h3>四季游的招牌陪伴</h3></div><span>真实档案 · 来自老友记</span></div>
 <div class="feat">
-  <div class="featcard" onclick="openMasters()" style="cursor:pointer"><div class="fen">MASTER TALKS</div><h4>随行名师</h4><p>一路上有人讲：历史、地理、风物，孩子听得进、爸妈听得懂。亲子研学、乐龄文化团、博物馆精讲都能配名师随行。（点开看名师档案）</p><span class="ftag">亲子 · 乐龄 · 博物馆</span></div>
-  <div class="featcard alt" onclick="openTgoProfiles()" style="cursor:pointer"><div class="fen">TGO COMPANION</div><h4>TGO旅伴</h4><p>不想跟大团、又不想一个人操心？旅伴陪你走：翻译、讲解、照应行程，像多了一个靠谱的朋友。（点开看名师档案）</p><span class="ftag">自由行 · 陪爸妈 · 机构接待</span></div>
+  <div class="featcard" onclick="openMasters()">
+    <div class="fimg"><img src="https://636c-cloud1-d4gbbp3xkfe3601e5-1433216414.tcb.qcloud.la/master/1788434128193-master-master-qian-1788434128063.jpg" alt="钱仲祥教授肖像" loading="lazy"><span class="fnum">4 位名师 · 均可约</span><span class="fcap">钱仲祥教授 · 江南园林泰斗</span></div>
+    <div class="fbody"><div class="fen">MASTER TALKS</div><h4>随行名师</h4>
+    <p>一路上有人讲：历史、地理、风物，孩子听得进、爸妈听得懂。亲子研学、乐龄文化团、博物馆精讲都能配名师随行。</p>
+    <div class="fquote">「把每座园林，读成一首诗。」</div>
+    <div class="fdata"><div><b>4 位</b><span>杜秋霞 · 钱仲祥 · 严明达 · 李晟昱</span></div><div><b>3 线</b><span>亲子 · 乐龄 · 博物馆</span></div></div>
+    <div class="fgo">点开看名师档案 ›</div></div>
+  </div>
+  <div class="featcard alt" onclick="openTgoProfiles()">
+    <div class="fimg"><img src="https://636c-cloud1-d4gbbp3xkfe3601e5-1433216414.tcb.qcloud.la/tgo/1788337934541-tgo-tgo_gu_changle-1788337934306.jpg" alt="TGO旅伴顾长乐肖像" loading="lazy"><span class="fnum">10 位旅伴</span><span class="fcap">顾长乐 · 金牌领队 · 文化讲解专家</span></div>
+    <div class="fbody"><div class="fen">TGO COMPANION</div><h4>TGO旅伴</h4>
+    <p>不想跟大团、又不想一个人操心？旅伴陪你走：翻译、讲解、照应行程，像多了一个靠谱的朋友。</p>
+    <div class="faces" style="margin:14px 0"><img src="https://636c-cloud1-d4gbbp3xkfe3601e5-1433216414.tcb.qcloud.la/tgo/1788337934541-tgo-tgo_gu_changle-1788337934306.jpg" alt="顾长乐" loading="lazy"><img src="https://636c-cloud1-d4gbbp3xkfe3601e5-1433216414.tcb.qcloud.la/tgo/1796891630966-tgo-tgo_tang_huimin-1796891630840.jpg" alt="唐慧敏" loading="lazy"><img src="https://636c-cloud1-d4gbbp3xkfe3601e5-1433216414.tcb.qcloud.la/tgo/1788334640913-tgo-tgo_mt9qyh5c-1788334635493.jpg" alt="圈圈" loading="lazy" onerror="this.remove()"><img src="https://636c-cloud1-d4gbbp3xkfe3601e5-1433216414.tcb.qcloud.la/tgo/1788334819173-tgo-tgo_mt9r5cjk-1788334817699.jpg" alt="阿鱼" loading="lazy" onerror="this.remove()"><span class="more">+6</span></div>
+    <div class="fdata"><div><b>4.9 分</b><span>顾长乐评分 · 带队 260 场</span></div><div><b>金银铜</b><span>三级认证 · 档期可查</span></div></div>
+    <div class="fgo">点开看旅伴档案 ›</div></div>
+  </div>
 </div>
 <div class="pointsbar" onclick="openPoints()">
   <div class="en">POINTS · 每一趟都算数</div>
   <h4>攒积分，换好礼</h4>
   <p>不管跟哪条线出去玩，花出去的钱都会变成积分攒起来。攒够了，在积分商城换礼品、优惠券，或者一次免费体验——就像老朋友的回礼。</p>
-  <div class="bal"><b>8,620 分</b><span>有 620 分快到期了，别浪费哦</span></div>
+  <div class="bal"><b>8,620 分</b><span>有 620 分快到期了，别浪费哦</span><small>积分余额为示例 · 商品为真实在售</small></div>
+  <div class="gifts">
+    <div class="gift"><img src="https://636c-cloud1-d4gbbp3xkfe3601e5-1433216414.tcb.qcloud.la/mall/mall_01_thermos.jpg" alt="老友记定制保温杯" loading="lazy"><div>定制保温杯<span>4,500 分</span></div></div>
+    <div class="gift"><img src="https://636c-cloud1-d4gbbp3xkfe3601e5-1433216414.tcb.qcloud.la/mall/mall_06_tea.jpg" alt="养生茶礼盒" loading="lazy"><div>养生茶礼盒<span>6,800 分</span></div></div>
+    <div class="gift"><img src="https://636c-cloud1-d4gbbp3xkfe3601e5-1433216414.tcb.qcloud.la/mall/mall_02_tote.jpg" alt="文创帆布包" loading="lazy"><div>文创帆布包<span>2,500 分</span></div></div>
+    <div class="gift"><img src="https://636c-cloud1-d4gbbp3xkfe3601e5-1433216414.tcb.qcloud.la/mall/mall_03_hat.jpg" alt="旅行折叠遮阳帽" loading="lazy"><div>折叠遮阳帽<span>3,000 分</span></div></div>
+  </div>
 </div>
 <div class="sec"><div><h3>猜你会喜欢</h3></div><span>按你刚看的推荐 · 示意</span></div>
 <div class="reco" id="reco"></div>
