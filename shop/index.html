@@ -326,8 +326,8 @@
 <div class="lines" id="lines"></div>
 <div class="sec"><div><h3>四季游的招牌陪伴</h3></div><span>栏目结构位 · 示例数据，待对齐真实供给</span></div>
 <div class="feat">
-  <div class="featcard"><div class="fen">MASTER TALKS</div><h4>随行名师</h4><p>一路上有人讲：历史、地理、风物，孩子听得进、爸妈听得懂。亲子研学、乐龄文化团、博物馆精讲都能配名师随行。（示例栏目）</p><span class="ftag">亲子 · 乐龄 · 博物馆</span></div>
-  <div class="featcard alt" onclick="openChannel('tgo')" style="cursor:pointer"><div class="fen">TGO COMPANION</div><h4>TGO旅伴</h4><p>不想跟大团、又不想一个人操心？旅伴陪你走：翻译、讲解、照应行程，像多了一个靠谱的朋友。（示例栏目）</p><span class="ftag">自由行 · 陪爸妈 · 机构接待</span></div>
+  <div class="featcard" onclick="openMasters()" style="cursor:pointer"><div class="fen">MASTER TALKS</div><h4>随行名师</h4><p>一路上有人讲：历史、地理、风物，孩子听得进、爸妈听得懂。亲子研学、乐龄文化团、博物馆精讲都能配名师随行。（点开看名师档案）</p><span class="ftag">亲子 · 乐龄 · 博物馆</span></div>
+  <div class="featcard alt" onclick="openTgoProfiles()" style="cursor:pointer"><div class="fen">TGO COMPANION</div><h4>TGO旅伴</h4><p>不想跟大团、又不想一个人操心？旅伴陪你走：翻译、讲解、照应行程，像多了一个靠谱的朋友。（点开看名师档案）</p><span class="ftag">自由行 · 陪爸妈 · 机构接待</span></div>
 </div>
 <div class="pointsbar" onclick="openPoints()">
   <div class="en">POINTS · 每一趟都算数</div>
@@ -567,6 +567,51 @@ function openDetail(k,i){
   go('detail');
 }
 
+
+/* 名师档案与 TGO 旅伴档案：结构迁移自 lyj（m_masters 4 位 / tgos 10 位，字段同构）；
+   仓库只导出结构未导出档案值，真实姓名/肖像待从 lyj 后台同步，暂以档案位呈现不编造 */
+const MASTERS=Array.from({length:4},(_,i)=>({name:'名师档案 '+(i+1),title:'随行名师',fields:['历史','地理','风物'],badge:'待同步',quote:'真实档案同步后显示名师寄语',intro:'姓名、领域、荣誉与可约状态待从老友记后台同步。',status:'待同步'}));
+const TIER={gold:'🥇 金旅伴 · 学者名师',silver:'🥈 银旅伴 · 资深金牌',bronze:'🥉 铜旅伴 · 认证管家'};
+const TGOS=Array.from({length:10},(_,i)=>({name:'TGO旅伴档案 '+(i+1),title:'认证伴游管家',tier:i<3?'gold':(i<7?'silver':'bronze'),specialty:['陪伴照应','文化讲解'],rating:'—',trips:'—',certified:true,status:'待同步',intro:'姓名、专长、评分、带队场次与档期日历待从老友记后台同步。'}));
+function profileCards(list,kind){return list.map((m,i)=>`
+  <div class="pcard" style="animation-delay:${i*60}ms" onclick="openProfile('${kind}',${i})"><div class="cover" style="background:linear-gradient(150deg,#8C7B6B,#C9A86A)"><span class="tag">${kind==='master'?'随行名师':TIER[m.tier]}</span><div class="big" style="font-size:64px">👤</div></div>
+  <div class="pbody"><h5>${m.name}</h5><div class="meta"><i>${m.title}</i>${(m.fields||m.specialty).map(f=>`<i>${f}</i>`).join('')}<i>肖像待同步</i></div>
+  <div class="price"><b>${m.status}</b><span class="pts">${kind==='tgo'?'评分 '+m.rating+' · 带队 '+m.trips:'可约状态待同步'}</span></div></div></div>`).join('')}
+function openMasters(){
+  $('view-channel').innerHTML=`<button class="back" onclick="go('home')">‹ 返回首页</button>
+   <div class="chanhead" style="background:linear-gradient(150deg,#7A5A42,#C9A86A)"><div class="en">MASTER TALKS</div><h2>随行名师档案</h2>
+   <p>一路上有人讲：历史、地理、风物。老友记现有 4 位名师档案，结构已迁入 shop，真实姓名与肖像待后台同步后显示。</p></div>
+   <div class="note">💡 名师可配亲子研学、乐龄文化团与博物馆精讲，咨询产品时一起约。</div>
+   <div class="grid">${profileCards(MASTERS,'master')}</div>
+   <p class="foot">档案结构来自老友记 m_masters · 真实档案待同步，不编造姓名肖像</p>`;
+  go('channel');
+}
+function openTgoProfiles(tier){
+  const list=tier?TGOS.filter(t=>t.tier===tier):TGOS;
+  $('view-channel').innerHTML=`<button class="back" onclick="go('home')">‹ 返回首页</button>
+   <div class="chanhead" style="background:linear-gradient(150deg,#5C3A22,#A87F57)"><div class="en">TGO COMPANION</div><h2>TGO旅伴 · 认证伴游管家</h2>
+   <p>老友记现有 10 位认证旅伴：金旅伴学者名师、银旅伴资深金牌、铜旅伴认证管家。真实档案待后台同步。</p></div>
+   <div class="filters" style="margin-top:18px"><div class="frow"><span class="flabel">等级</span>
+   ${[['','全部管家'],['gold','🥇 金旅伴'],['silver','🥈 银旅伴'],['bronze','🥉 铜旅伴']].map(x=>`<button class="chip ${tier===x[0]||(!tier&&!x[0])?'on':''}" onclick="openTgoProfiles('${x[0]}')">${x[1]}</button>`).join('')}</div></div>
+   <div class="grid">${profileCards(list,'tgo')}</div>
+   <p class="foot">档案结构来自老友记 tgos · 评分/档期/费用待同步 · <a onclick="openChannel('tgo')" style="cursor:pointer;color:#8A4B2A;font-weight:700">看 TGO 服务频道 ›</a></p>`;
+  go('channel');
+}
+function openProfile(kind,i){
+  const m=(kind==='master'?MASTERS:TGOS)[i];
+  $('view-detail').innerHTML=`<button class="back" onclick="${kind==='master'?'openMasters()':'openTgoProfiles()'}">‹ 返回档案列表</button>
+   <div class="detail"><div class="dcover" style="background:linear-gradient(150deg,#7A5A42,#C9A86A)"><span class="tag">${kind==='master'?'随行名师':TIER[m.tier]}</span><h2>${m.name}</h2></div>
+   <div class="dgrid"><div><div class="dcard"><h4>档案介绍</h4><p>${m.intro}</p>
+   <h4 style="margin-top:16px">${kind==='master'?'领域':'专长'}</h4><div class="meta">${(m.fields||m.specialty).map(f=>`<i>${f}</i>`).join('')}</div>
+   ${kind==='master'?`<h4 style="margin-top:16px">名师寄语</h4><p>${m.quote}</p>`:`<h4 style="margin-top:16px">服务记录</h4><p>评分 ${m.rating} · 带队 ${m.trips} · 档期日历待同步</p>`}</div></div>
+   <div><div class="dcard"><div class="dprice"><b>${m.status}</b></div>
+   <p style="margin-top:8px">肖像与可约状态待从老友记后台同步</p>
+   <button class="consult" onclick="alert('示意：正式版这里提交陪伴/随行需求（对应老友记 companion_requests），转人工确认档期。')">咨询预约${kind==='master'?'随行名师':'TGO旅伴'}</button>
+   <p class="soon">先咨询，我们帮你把档期留住</p></div></div></div></div>
+   <p class="foot">未公开预览 · 档案结构已迁移，真实内容待同步</p>`;
+  go('detail');
+}
+
 function aiExample(t){document.getElementById('aiq').value=t;aiAsk()}
 function aiVoice(){const q=document.getElementById('aiq');q.value='下周末带爸妈和5岁孩子，不要太累';aiAsk()}
 function recoCards(list,why){
@@ -611,6 +656,8 @@ $('reco').innerHTML=`不知道选哪条线？带娃看 <b>亲子</b>、陪爸妈
 const h=location.hash.slice(1);
 if(h==='points')openPoints();
 else if(h==='tongye')openChannel('tongye');
+else if(h==='masters')openMasters();
+else if(h==='tgo-profiles')openTgoProfiles();
 else if(h.startsWith('mall-'))openMallDetail(+h.slice(5)||0);
 else if(h.startsWith('detail-')){const p=h.split('-');openDetail(p[1],+p[2]||0)}
 else if(LINES[h])openChannel(h);
