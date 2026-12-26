@@ -299,6 +299,12 @@
     });
   }
 
+  /* 口令小眼睛（Eric 20261225）：所有口令框右侧显隐切换，登录/改密/重置一致 */
+  function pwEye(input) {
+    const btn = h('button', { class: 'pw-eye', type: 'button', 'aria-label': '显示或隐藏口令', title: '显示/隐藏口令', text: '👁' });
+    btn.addEventListener('click', () => { const show = input.type === 'password'; input.type = show ? 'text' : 'password'; btn.classList.toggle('on', show); input.focus(); });
+    return h('div', { class: 'pw-wrap' }, input, btn);
+  }
   async function renderUsersPanel(box) {
     box.append(h('div', { class: 'ed-top' }, h('h2', { text: '账号与管理范围' }),
       h('span', { class: 'hint', text: '勾选即授权：品牌=可管该品牌全部海报；同业分区=只管该区。保存后该账号需重新登录。' })));
@@ -319,10 +325,24 @@
           try { await api('/api/users', { username: u.username, scopes: u.username === 'eric' ? ['*'] : checks.filter(([, c]) => c.checked).map(([v]) => v), disabled: dis.checked });
             toast(u.username + ' 范围已保存'); renderEditor(); } catch (e) { toast('保存失败：' + e.message, true); }
         } }, '保存范围'),
-        h('button', { class: 'btn sm', type: 'button', onclick: async () => {
-          const tp = prompt('给 ' + u.username + ' 设置临时口令（≥8 位，首次登录强制改）：'); if (!tp) return;
-          try { await api('/api/users', { username: u.username, resetPassword: tp }); toast('已重置，通知本人用临时口令登录改密'); }
-          catch (e) { toast('重置失败：' + e.message, true); }
+        h('button', { class: 'btn sm', type: 'button', onclick: () => {
+          const input = h('input', { type: 'password', placeholder: '至少 8 位，含字母和数字', autocomplete: 'new-password', 'aria-label': '临时口令' });
+          const err = h('p', { class: 'cpw-err', role: 'alert', hidden: true });
+          const okBtn = h('button', { class: 'btn primary cpw-submit', type: 'submit', text: '确认重置' });
+          const noBtn = h('button', { class: 'btn cpw-cancel', type: 'button', text: '取消' });
+          const form = h('form', { class: 'cpw-card', autocomplete: 'off', novalidate: true },
+            h('h1', { text: '重置 ' + u.username + ' 的口令' }),
+            h('p', { class: 'lc-sub', text: '设置临时口令，本人首次登录强制改密。临时口令请私下告知本人，不要发群聊。' }),
+            h('div', { class: 'cpw-field' }, h('label', { text: '临时口令' }), pwEye(input), err),
+            h('div', { class: 'cpw-actions' }, noBtn, okBtn));
+          const overlay = h('div', { class: 'cpw-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': '重置口令' }, form);
+          document.body.append(overlay); input.focus();
+          noBtn.addEventListener('click', () => overlay.remove());
+          form.addEventListener('submit', async (e) => { e.preventDefault(); const tp = input.value;
+            if (tp.length < 8 || !/[A-Za-z]/.test(tp) || !/[0-9]/.test(tp)) { err.textContent = '临时口令至少 8 位，且要同时含字母和数字。'; err.hidden = false; return; }
+            okBtn.disabled = true;
+            try { await api('/api/users', { username: u.username, resetPassword: tp }); toast('已重置，通知本人用临时口令登录改密'); overlay.remove(); }
+            catch (e2) { okBtn.disabled = false; err.textContent = '重置失败：' + e2.message; err.hidden = false; } });
         } }, '重置口令')));
       box.append(g);
     });
@@ -336,12 +356,11 @@
         const input = h('input', { type: 'password', placeholder, autocomplete, 'aria-label': label });
         const err = h('p', { class: 'cpw-err', role: 'alert', hidden: true });
         fields[key] = { input, err };
-        return h('div', { class: 'cpw-field' }, h('label', { text: label }), input, err);
+        return h('div', { class: 'cpw-field' }, h('label', { text: label }), pwEye(input), err);
       };
       const general = h('p', { class: 'cpw-general', role: 'alert', hidden: true });
       const submitBtn = h('button', { class: 'btn primary cpw-submit', type: 'submit', text: '确认修改口令' });
       const cancelBtn = h('button', { class: 'btn cpw-cancel', type: 'button', text: '取消并退出登录' });
-      const toggleBtn = h('button', { class: 'cpw-toggle', type: 'button', text: '显示口令' });
       const form = h('form', { class: 'cpw-card', autocomplete: 'off', novalidate: true },
         h('div', { class: 'lc-kicker', text: 'FIRST LOGIN' }),
         h('h1', { text: '首次登录，请修改口令' }),
@@ -349,7 +368,7 @@
         mkField('old', '① 当前口令（初始口令）', '填登录时用的初始口令，不是新设的', 'current-password'),
         mkField('new', '② 新口令', '至少 8 位，含字母和数字', 'new-password'),
         mkField('confirm', '③ 确认新口令', '再输入一次新口令', 'new-password'),
-        toggleBtn, general,
+        general,
         h('div', { class: 'cpw-actions' }, cancelBtn, submitBtn));
       const overlay = h('div', { class: 'cpw-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': '首次登录修改口令' }, form);
       document.body.append(overlay);
@@ -366,11 +385,6 @@
       const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); finish(false); } };
       document.addEventListener('keydown', onKey, true);
       cancelBtn.addEventListener('click', () => finish(false));
-      toggleBtn.addEventListener('click', () => {
-        const show = fields.old.input.type === 'password';
-        Object.values(fields).forEach(f => { f.input.type = show ? 'text' : 'password'; });
-        toggleBtn.textContent = show ? '隐藏口令' : '显示口令';
-      });
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (submitBtn.disabled) return;
@@ -929,6 +943,8 @@
   }
 
   // 登录页部门下拉：选中自动填账号（只填账号，口令仍由本人输入）；手动改账号时下拉同步/清空
+  const pwEyeBtn = $('#pwEye');
+  if (pwEyeBtn) pwEyeBtn.addEventListener('click', () => { const inp = $('#pw'); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; pwEyeBtn.classList.toggle('on', show); inp.focus(); });
   const unSelect = $('#unSelect');
   if (unSelect) {
     // 选项由 ACCOUNT_MAP 生成（编号可配置，换号只改映射）；只显示部门与账号，不含任何口令信息
