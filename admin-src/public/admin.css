@@ -334,3 +334,9 @@ body.in-posters .overview{display:none}
 @keyframes kbBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 .kb-index-hero:focus-within .kb-orb-core{box-shadow:0 0 40px rgba(228,200,138,.95)}
 @media(prefers-reduced-motion:reduce){.kb-orb{animation:none}}
+
+/* 侧栏分组折叠 20261225 */
+.side-fold{font-weight:600}
+.side-fold .fold-arrow{color:rgba(228,200,138,.85);font-size:13px;min-width:14px;text-align:center}
+.side-sub{margin-left:18px;padding-top:9px;padding-bottom:9px;min-height:42px;font-size:13.5px}
+@media(max-width:760px){.side-sub{margin-left:0}}
