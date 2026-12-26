@@ -471,7 +471,7 @@ function openChannel(k){
   $('view-channel').innerHTML=`<div class="${k==='leling'?'leling-big':''}">
    <button class="back" onclick="go('home')">‹ 返回首页</button>
    <div class="chanhead" style="background:${v.color}">${ph((BRAND_IMG[k]||{}).head,(BRAND_IMG[k]||{}).alt||v.name)}<div class="en">${v.en}${isB?' · 同行专区':''}</div><h2>${isB?'同业服务 · 同行分销':v.name}</h2>
-   <p>${isB?'旅行社同行专区：分销四季游产品，结算价只在这里显示，C 端首页不露。官网全部 13 张当季海报已加满，结算价登录同行账号后查看，不编造。':v.sub+' · 服务：'+v.who}</p></div>
+   <p>${isB?'旅行社同行专区：分销四季游产品，结算价只在这里显示，C 端首页不露。当季海报与官网后台实时联动（当前 '+v.items.length+' 张，来源：'+posterSyncSource+'），官网增删改这里自动跟随；结算价登录同行账号后查看，不编造。':v.sub+' · 服务：'+v.who}</p></div>
    <div class="filters" style="margin-top:18px">${v.filters.map(f=>`<div class="frow"><span class="flabel">${f[0]}</span>${f[1].map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="chip(this)">${c}</button>`).join('')}</div>`).join('')}
    <div class="frow"><span class="flabel">排个序</span>${['出发时间','价格从低到高','大家都爱去'].map(c=>`<button class="chip" onclick="chip(this)">${c}</button>`).join('')}</div></div>
    <div class="note">💡 ${v.note}</div>
@@ -651,6 +651,47 @@ function genCopy(){
   c.textContent='【万人游潮汕】\n潮汕的年味和美食，值得专程去一趟。5日行程，宁波动车往返厦门，四季游带队履约，报名咨询我。\n（文案示例 · 可换海报图一键转发，结算价不进文案）';
 }
 function chip(el){[...el.parentElement.querySelectorAll('.chip')].forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+/* ===== 数据联动：同行海报以官网后台为单一数据源 =====
+   官网 content.js（GitHub 发布）+ content.json（后台发布覆盖）为源，
+   shop 运行时拉取渲染，不再手工复制。失败兜底：localStorage 上次成功数据 → 内置快照。
+   注：content.json 跨域读取需官网加 CORS 头（待 Hermes），未通时自动只用 content.js。 */
+const POSTER_SECTIONS={xinan:'西南',chuanyu:'川渝',beifang:'北方',huanan:'华南',qinglv:'四季轻旅',qita:'其它'};
+let posterSyncSource='内置快照';
+function mapPosters(posters){
+  return (posters||[]).slice()
+    .sort((a,b)=>((b.featured?1:0)-(a.featured?1:0))||((a.fsort??a.sort??99)-(b.fsort??b.sort??99)))
+    .map(p=>({t:p.title,tag:POSTER_SECTIONS[p.section]||'其它',
+      meta:[p.days,p.from,p.qrBox?'海报含二维码':''].filter(Boolean),
+      price:p.price>0?('¥'+Number(p.price).toLocaleString('zh-CN')+'起'):'价格详询',
+      pts:'',img:String(p.img||'').replace(/^img\//,''),src:'官网海报',
+      featured:!!p.featured,settle:'待同行账号查看'}));
+}
+function applyPosters(items,source){
+  if(!items||!items.length)return false;
+  LINES.tongye.items=items;posterSyncSource=source;
+  try{localStorage.setItem('shop-tongye-posters',JSON.stringify({at:Date.now(),items}))}catch(e){}
+  if(curBrand==='tongye'&&document.getElementById('view-channel').classList.contains('on'))openChannel('tongye');
+  return true;
+}
+function postersFromContent(C){
+  const t=((C&&C.business)||[]).find(b=>b.id==='tongye');
+  return t?mapPosters(t.posters):[];
+}
+(function syncTongyePosters(){
+  try{const c=JSON.parse(localStorage.getItem('shop-tongye-posters')||'null');
+    if(c&&c.items)applyPosters(c.items,'上次同步缓存');}catch(e){}
+  const s=document.createElement('script');
+  s.src='https://www.4strip.com/content.js?v='+Math.floor(Date.now()/300000);
+  s.onload=()=>{
+    const base=window.SITE_CONTENT;
+    if(applyPosters(postersFromContent(base),'官网实时数据'))window.__shopPosterSync='content.js';
+    fetch('https://www.4strip.com/content.json',{cache:'no-store'})
+      .then(r=>r.ok?r.json():null)
+      .then(j=>{if(j&&j.business&&applyPosters(postersFromContent(j),'官网后台发布数据'))window.__shopPosterSync='content.json';})
+      .catch(()=>{});
+  };
+  document.head.appendChild(s);
+})();
 renderPeople();renderLines();
 $('reco').innerHTML=`不知道选哪条线？带娃看 <b>亲子</b>、陪爸妈看 <b>乐龄</b>、想听故事看 <b>博物馆精讲</b>——点进品牌店慢慢挑，看到喜欢的先咨询留名额。（示意）`;
 const h=location.hash.slice(1);
