@@ -265,3 +265,72 @@ body.in-posters .overview{display:none}
 .kb-cta{padding:14px 26px;font-size:16px;border-radius:13px;min-height:52px}
 .kb-dash-big{font-family:var(--serif);font-size:22px;color:var(--navy);font-weight:700;margin-bottom:6px}
 @media(max-width:900px){.kb-feed-grid{grid-template-columns:1fr}.kb-confirm{position:static}.kb-drop-big{padding:44px 18px}}
+
+/* 知识索引（Eric 20261225）：贾维斯光圈 + 书架目录 */
+.kb-index-hero{display:flex;gap:22px;align-items:center;background:radial-gradient(520px 240px at 12% 20%,rgba(200,164,92,.35),transparent 60%),linear-gradient(140deg,var(--navy),var(--navy-deep));border-radius:20px;padding:24px 26px;color:#fff;margin-bottom:14px;overflow:hidden}
+.kb-orb{position:relative;width:118px;height:118px;flex:0 0 auto}
+.kb-orb-ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent}
+.kb-orb-ring.r1{border-top-color:var(--gold-light);border-right-color:rgba(228,200,138,.35);animation:kbSpin 9s linear infinite}
+.kb-orb-ring.r2{inset:13px;border-bottom-color:#7fd4e0;border-left-color:rgba(127,212,224,.3);animation:kbSpinRev 7s linear infinite}
+.kb-orb-ring.r3{inset:26px;border-top-color:rgba(255,255,255,.75);border-left-color:rgba(255,255,255,.2);animation:kbSpin 5s linear infinite}
+.kb-orb-core{position:absolute;inset:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9bd,var(--gold) 55%,#9a7a3c);color:var(--navy-deep);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:800;font-size:15px;letter-spacing:.18em;box-shadow:0 0 26px rgba(228,200,138,.65)}
+.kb-orb.listening .kb-orb-core{animation:kbPulse .9s ease-in-out infinite}
+@keyframes kbSpin{to{transform:rotate(360deg)}}
+@keyframes kbSpinRev{to{transform:rotate(-360deg)}}
+@keyframes kbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.kb-index-hero-main{flex:1;min-width:0}
+.kb-index-hello{font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:.06em;margin-bottom:12px}
+.kb-index-search{display:flex;gap:10px;flex-wrap:wrap}
+.kb-index-input{flex:1;min-width:220px;padding:14px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.96);font-size:16px;font-family:inherit;color:var(--ink)}
+.kb-index-input:focus{outline:none;border-color:var(--gold-light);box-shadow:0 0 0 4px rgba(228,200,138,.35)}
+.kb-mic{min-height:52px;border-radius:999px;padding:0 20px;font-size:15px;background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.kb-mic.listening{background:#c0392b;border-color:#ff9d8a;color:#fff}
+.kb-index-hint{color:rgba(255,255,255,.78);font-size:13px;margin:10px 2px 0}
+.kb-redline{border:1.5px solid #9E5B32;background:#fbf4ec;box-shadow:inset 0 0 0 1px rgba(200,164,92,.35);border-radius:14px;padding:0 18px;margin-bottom:16px}
+.kb-redline summary{cursor:pointer;list-style:none;padding:13px 0;font-weight:800;color:#8a4b24;font-family:var(--serif);font-size:16.5px;letter-spacing:.04em;display:flex;align-items:center;gap:10px;min-height:48px}
+.kb-redline summary::-webkit-details-marker{display:none}
+.kb-redline-dot{width:11px;height:11px;border-radius:50%;background:#9E5B32;box-shadow:0 0 0 4px rgba(158,91,50,.16);flex:0 0 auto}
+.kb-redline-list{margin:0 0 14px;padding-left:22px;color:#5b3a26;line-height:1.9;font-size:14.5px}
+.kb-index-layout{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+.kb-shelf{background:linear-gradient(180deg,#fbf7ec,#f3ead6);border:1.5px solid var(--line);border-radius:16px;padding:14px 12px;position:sticky;top:92px}
+.kb-shelf-title{font-family:var(--serif);font-weight:800;color:var(--navy);font-size:16px;letter-spacing:.12em;padding:2px 8px 10px;border-bottom:3px double var(--gold);margin-bottom:8px}
+.kb-tree-brand,.kb-tree-cat{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:none;border-radius:9px;padding:9px 10px;font-size:14.5px;font-family:inherit;color:var(--ink);cursor:pointer;min-height:42px}
+.kb-tree-brand{font-weight:700}
+.kb-tree-cat{padding-left:28px;font-size:13.5px;color:var(--muted)}
+.kb-tree-brand:hover,.kb-tree-cat:hover{background:rgba(200,164,92,.16)}
+.kb-tree-brand.on,.kb-tree-cat.on{background:var(--navy);color:#fff}
+.kb-tree-n{background:rgba(200,164,92,.3);border-radius:999px;padding:0 9px;font-size:12.5px;font-weight:800}
+.kb-tree-brand.on .kb-tree-n,.kb-tree-cat.on .kb-tree-n{background:var(--gold);color:var(--navy-deep)}
+.kb-filter-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.kb-filter-row{display:flex;gap:7px;flex-wrap:wrap}
+.kb-fchip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13.5px;font-family:inherit;cursor:pointer;min-height:38px;color:var(--ink)}
+.kb-fchip.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.kb-index-count{color:var(--muted);font-size:13.5px;margin:10px 2px}
+.kb-book{display:flex;background:#fff;border:1.5px solid var(--line);border-radius:6px 14px 14px 6px;margin-bottom:12px;overflow:hidden;box-shadow:0 4px 14px rgba(8,30,51,.05)}
+.kb-book-spine{flex:0 0 8px;background:var(--gold)}
+.kb-spine-tongye{background:#1C4F7C}.kb-spine-mudidi{background:#2F7E8C}.kb-spine-qinzi{background:#e08a3c}
+.kb-spine-qinnian{background:#4A6FA5}.kb-spine-leling{background:#7A9B57}.kb-spine-museum{background:#8a6d3b}
+.kb-spine-tgo{background:#c25a2a}.kb-spine-touyun{background:#68788A}.kb-spine-all{background:var(--gold)}
+.kb-book-main{padding:14px 18px;flex:1;min-width:0}
+.kb-book-title{font-family:var(--serif);font-size:17.5px;font-weight:800;color:var(--navy);display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.kb-mine-badge{background:rgba(31,138,91,.14);color:var(--ok);border-radius:999px;padding:1px 10px;font-size:12px;font-family:inherit;font-weight:800}
+.kb-book-sum{margin:6px 0;color:var(--ink);font-size:14.5px}
+.kb-book-meta{margin:4px 0 0}
+.kb-index-empty{text-align:center;padding:38px 18px;background:#fff;border:1.5px dashed var(--line);border-radius:16px;color:var(--muted)}
+@media(max-width:900px){
+  .kb-index-layout{grid-template-columns:1fr}
+  .kb-shelf{position:static}
+  .kb-tree{display:flex;flex-wrap:wrap;gap:6px}
+  .kb-tree-brand,.kb-tree-cat{width:auto;border:1.5px solid var(--line);background:#fff}
+  .kb-tree-cat{padding-left:12px}
+  .kb-index-hero{flex-direction:column;text-align:center;padding:22px 18px}
+  .kb-index-search{justify-content:center}
+  .kb-index-input{min-width:0;flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){.kb-orb-ring,.kb-orb.listening .kb-orb-core{animation:none}}
+
+/* Gemini 设计建议落地：光圈呼吸、搜索聚焦时光圈呼应 */
+.kb-orb{animation:kbBreathe 4.5s ease-in-out infinite}
+@keyframes kbBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.kb-index-hero:focus-within .kb-orb-core{box-shadow:0 0 40px rgba(228,200,138,.95)}
+@media(prefers-reduced-motion:reduce){.kb-orb{animation:none}}

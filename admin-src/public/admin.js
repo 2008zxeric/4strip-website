@@ -217,7 +217,7 @@
     /* 员工导航四项（Eric 20261225）：看板/投喂/查知识/我的海报；管理员加审核与管理，eric 完整 */
     side.append(navItem('__kb_dashboard', '▦', '看板'));
     side.append(navItem('__kb_feed', '＋', '投喂'));
-    side.append(navItem('__kb_search', '⌕', '查知识'));
+    side.append(navItem('__kb_search', '⌕', '知识索引'));
     side.append(h('div', { class: 'side-group', text: '我的海报' }));
     myBrands().forEach((bid) => {
       const biz = ((state.content && state.content.business) || []).find(x => x.id === bid);
@@ -272,7 +272,7 @@
     }
     if (state.cur === '__kb_dashboard') { renderKbDashboard(box); return; }
     if (state.cur === '__kb_feed') { renderKbFeed(box); return; }
-    if (state.cur === '__kb_search') { renderKbSearch(box); return; }
+    if (state.cur === '__kb_search') { renderKbIndex(box); return; }
     if (state.cur === '__kb_review') { renderKbReview(box); return; }
     if (state.cur === '__users') { renderUsersPanel(box); return; }
     if (String(state.cur || '').startsWith('__posters:')) {
@@ -474,7 +474,7 @@
       h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},
         h('button',{class:'btn primary kb-cta',type:'button',onclick:go('__kb_feed')},'＋ 投喂知识（拖文件就行）'),
         state.me.admin?h('button',{class:'btn',type:'button',onclick:go('__kb_review')},'审核队列'):null,
-        h('button',{class:'btn',type:'button',onclick:go('__kb_search')},'查知识'))));
+        h('button',{class:'btn',type:'button',onclick:go('__kb_search')},'知识索引'))));
     if(d.recent.length) box.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'我最近投喂的'}),
       d.recent.slice(0,3).map(e=>kbCard(e,{mine:true}))));
   }
@@ -643,20 +643,134 @@
       r.entries.forEach(e=>mineBox.append(kbCard(e,{mine:true,full:true})));
     }).catch(e=>{ mineBox.append(h('p',{text:'载入失败：'+e.message})); });
   }
-  function renderKbSearch(box){
-    box.append(h('div',{class:'ed-top'},h('h2',{text:'查知识'}),
-      h('span',{class:'hint',text:'只查已入库条目；他人条目只看摘要与出处，原文不交叉开放。'})));
-    const input=h('input',{type:'search',placeholder:'输入关键词，如：贵州 退改 / 集合点',class:'poster-search-input'});
-    const results=h('div',{});
-    const run=async()=>{ results.innerHTML='查找中…';
-      try{ const r=await api('/api/kb/search?q='+encodeURIComponent(input.value));
+  /* 知识索引（Eric 20261225）：贾维斯光圈 + 书架目录；目录/模糊/分类/时间，语音查找；
+   * 只看全公司已审核目录与摘要出处，无导出无下载；红线原则折叠置顶（标题醒目）。 */
+  function renderKbIndex(box){
+    const st = { q:'', brand:'', category:'', sort:'new', range:'all', brands:[], total:0 };
+    box.append(h('div',{class:'ed-top'},h('h2',{text:'知识索引'}),
+      h('span',{class:'hint',text:'全公司已审核知识的目录在这里。看摘要与出处；生成出品以后在企业微信里调用。'})));
+
+    const orb = h('div',{class:'kb-orb','aria-hidden':'true'},
+      h('span',{class:'kb-orb-ring r1'}),h('span',{class:'kb-orb-ring r2'}),h('span',{class:'kb-orb-ring r3'}),
+      h('span',{class:'kb-orb-core',text:'四季'}));
+    const input = h('input',{type:'search',class:'kb-index-input',placeholder:'想找什么？打几个字，或点话筒说一句，如：贵州集合点 / gz / 退改'});
+    const micBtn = h('button',{class:'btn kb-mic',type:'button','aria-label':'语音查找'},'🎙 说一句');
+    const heroHint = h('p',{class:'kb-index-hint',text:'支持模糊搜索与拼音首字母（如 gz=贵州、cs=潮汕）；也可以点左侧书架按品牌与类型翻。'});
+    box.append(h('div',{class:'kb-index-hero'}, orb,
+      h('div',{class:'kb-index-hero-main'},
+        h('div',{class:'kb-index-hello',text:'你好，我是四季游知识管家，想找什么尽管说'}),
+        h('div',{class:'kb-index-search'}, input, micBtn,
+          h('button',{class:'btn primary',type:'button',onclick:()=>run()},'查找')),
+        heroHint)));
+
+    /* 红线原则折叠区：仅标题醒目，展开看铁律摘要 */
+    const red = h('details',{class:'kb-redline'},
+      h('summary',{}, h('span',{class:'kb-redline-dot'}), '红线原则 · 知识引用与对外输出铁律（点开看）'),
+      h('ul',{class:'kb-redline-list'},
+        h('li',{text:'对外输出只能走已批准模板，员工不得任意对外发送随意内容；无批准模板，AI 拒绝生成。'}),
+        h('li',{text:'价格、集合点、退改等事实只能引用已审核入库条目；查不到留空待确认，绝不编造。'}),
+        h('li',{text:'索引只看目录、摘要与出处；知识原文与附件不导出、不下载（拍照不管，批量带走不行）。'}),
+        h('li',{text:'机密级（成本/底价类）不进对外引用；内部级只供员工与同行按权限调用，公开级才可答客户。'}),
+        h('li',{text:'引用知识生成出品时注明出处；铁律与普通知识冲突时，以铁律为准。铁律增删改需管理员批准留痕。'})));
+    box.append(red);
+
+    const treeBox = h('div',{class:'kb-tree'});
+    const results = h('div',{class:'kb-index-results'});
+    const countLine = h('div',{class:'kb-index-count',text:'正在翻书架…'});
+    const rangeChips = h('div',{class:'kb-filter-row'});
+    const catChips = h('div',{class:'kb-filter-row'});
+    const sortSel = h('select',{class:'kb-mini-sel','aria-label':'排序'},
+      h('option',{value:'new',text:'最新在前'}), h('option',{value:'old',text:'最早在前'}));
+    sortSel.addEventListener('change',()=>{ st.sort=sortSel.value; run(); });
+    [['all','全部时间'],['7d','近7天'],['30d','近30天'],['90d','近90天'],['year','今年']].forEach(([v,label])=>{
+      const c=h('button',{class:'kb-fchip'+(st.range===v?' on':''),type:'button',text:label,onclick:()=>{
+        st.range=v; rangeChips.querySelectorAll('.kb-fchip').forEach(x=>x.classList.toggle('on',x===c)); run(); }});
+      rangeChips.append(c);
+    });
+    const clearBtn = h('button',{class:'btn sm',type:'button',text:'清除筛选',onclick:()=>{
+      st.q=''; input.value=''; st.brand=''; st.category=''; st.range='all'; st.sort='new'; sortSel.value='new';
+      rangeChips.querySelectorAll('.kb-fchip').forEach((x,i)=>x.classList.toggle('on',i===0)); run(); }});
+    box.append(h('div',{class:'kb-index-layout'},
+      h('aside',{class:'kb-shelf'}, h('div',{class:'kb-shelf-title',text:'书架目录'}), treeBox),
+      h('section',{class:'kb-index-main'},
+        h('div',{class:'kb-filter-bar'}, rangeChips, sortSel, clearBtn),
+        catChips, countLine, results)));
+
+    function renderTree(){
+      treeBox.innerHTML='';
+      const allBtn=h('button',{class:'kb-tree-brand'+(!st.brand?' on':''),type:'button',
+        onclick:()=>{ st.brand=''; st.category=''; run(); }},
+        h('span',{text:'全部知识'}), h('span',{class:'kb-tree-n',text:String(st.total)}));
+      treeBox.append(allBtn);
+      st.brands.forEach(b=>{
+        const open = st.brand===b.id;
+        treeBox.append(h('button',{class:'kb-tree-brand'+(open?' on':''),type:'button',
+          onclick:()=>{ st.brand=open?'':b.id; st.category=''; run(); }},
+          h('span',{text:(open?'▾ ':'▸ ')+b.label}), h('span',{class:'kb-tree-n',text:String(b.total)})));
+        if(open) b.cats.forEach(c=>{
+          treeBox.append(h('button',{class:'kb-tree-cat'+(st.category===c.name?' on':''),type:'button',
+            onclick:()=>{ st.category=st.category===c.name?'':c.name; run(); }},
+            h('span',{text:c.name}), h('span',{class:'kb-tree-n',text:String(c.n)})));
+        });
+      });
+      /* 类型快捷 chips（全库类型汇总） */
+      catChips.innerHTML='';
+      const catTotals={};
+      st.brands.forEach(b=>b.cats.forEach(c=>{ catTotals[c.name]=(catTotals[c.name]||0)+c.n; }));
+      Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).forEach(([name,n])=>{
+        catChips.append(h('button',{class:'kb-fchip'+(st.category===name?' on':''),type:'button',
+          text:name+' '+n, onclick:()=>{ st.category=st.category===name?'':name; run(); }}));
+      });
+    }
+    function indexCard(e){
+      const d=new Date(e.updatedAt);
+      const meta=`${e.brandLabel||kbBrandLabel(e.brand)} · ${e.category} · 作者 ${e.author} · ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      return h('article',{class:'kb-book'},
+        h('div',{class:'kb-book-spine kb-spine-'+(e.brand||'all')}),
+        h('div',{class:'kb-book-main'},
+          h('div',{class:'kb-book-title'}, e.title, e.mine?h('span',{class:'kb-mine-badge',text:'我投喂的'}):null),
+          h('p',{class:'kb-book-sum',text:e.summary||e.excerpt||''}),
+          (e.tags&&e.tags.length)?h('p',{class:'kb-tags'},e.tags.map(t=>h('span',{class:'kb-chip',text:t}))):null,
+          h('p',{class:'hint kb-book-meta',text:'出处：'+meta+(e.fileName?' · 附件 '+e.fileName+'（原件归档，不下载）':'')})));
+    }
+    let timer=null;
+    async function run(){
+      st.q=input.value.trim();
+      const qs=new URLSearchParams({q:st.q,brand:st.brand,category:st.category,sort:st.sort,range:st.range});
+      countLine.textContent='正在翻书架…';
+      try{
+        const r=await api('/api/kb/index?'+qs.toString());
+        st.brands=r.brands||[]; st.total=r.total||0; renderTree();
+        const parts=[];
+        if(st.q) parts.push('「'+st.q+'」');
+        if(st.brand) parts.push(kbBrandLabel(st.brand));
+        if(st.category) parts.push(st.category);
+        countLine.textContent=(parts.length?parts.join(' · ')+'：':'')+`共 ${r.hits} 条已入库知识`+(st.total?`（全库 ${st.total} 条）`:'');
         results.innerHTML='';
-        if(!r.entries.length) results.append(h('p',{class:'hint',text:'没查到已入库知识，换个关键词，或去投喂一条。'}));
-        r.entries.forEach(e=>results.append(kbCard(e,{full:!!e.body})));
-      }catch(e){ results.innerHTML=''; results.append(h('p',{text:'查找失败：'+e.message})); } };
+        if(!r.entries.length) results.append(h('div',{class:'kb-index-empty'},
+          h('p',{text: st.total? '这一格书架是空的，换个关键词或清掉筛选再看看。'
+                                : '书架还空着——第一条知识等你投喂，审核入库后就会出现在这里。'}),
+          h('button',{class:'btn primary',type:'button',text:'＋ 去投喂一条',
+            onclick:()=>{ state.cur='__kb_feed'; renderSide(); renderEditor(); }})));
+        r.entries.forEach(e=>results.append(indexCard(e)));
+      }catch(err){ countLine.textContent='查找失败：'+err.message; }
+    }
+    input.addEventListener('input',()=>{ clearTimeout(timer); timer=setTimeout(run,280); });
     input.addEventListener('keydown',e=>{ if(e.key==='Enter') run(); });
-    box.append(h('div',{class:'group'},h('div',{class:'poster-search'},input,
-      h('button',{class:'btn primary',type:'button',onclick:run},'查找'))),results);
+
+    /* 语音查找：浏览器语音识别，降级文字输入 */
+    micBtn.addEventListener('click',()=>{
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){ toast('这个浏览器不支持语音查找，请打字查找（推荐 Chrome）',true); input.focus(); return; }
+      const rec=new SR(); rec.lang='zh-CN'; rec.interimResults=true; rec.maxAlternatives=1;
+      micBtn.classList.add('listening'); micBtn.textContent='● 正在听…说完自动查找';
+      orb.classList.add('listening');
+      rec.onresult=(ev)=>{ let t=''; for(const r of ev.results) t+=r[0].transcript;
+        input.value=t.replace(/[。！？，、\s]+$/,''); if(ev.results[ev.results.length-1].isFinal) run(); };
+      rec.onerror=(ev)=>{ toast(ev.error==='not-allowed'?'麦克风没授权，请在浏览器允许麦克风后再说':'没听清，再试一次或打字查找',true); };
+      rec.onend=()=>{ micBtn.classList.remove('listening'); micBtn.textContent='🎙 说一句'; orb.classList.remove('listening'); };
+      try{ rec.start(); }catch(_){ toast('语音启动失败，请打字查找',true); }
+    });
     run();
   }
   async function renderKbReview(box){

@@ -76,6 +76,39 @@ function kbCanSee(e, me){
   return true;
 }
 
+/* 知识索引（Eric 20261225）：员工看全公司已审核目录与摘要出处，不看他人原文、无导出无下载。
+ * 模糊搜索只匹配标题/标签/摘要/分类/品牌（不搜正文，防套取他人原文），支持拼音首字母与子序列。 */
+const KB_BRAND_CN = { tongye:'同业服务', mudidi:'目的地接待', qinzi:'亲子品牌', qinnian:'青年品牌', leling:'乐龄品牌', museum:'博物馆精讲', touyun:'投资与运作部', tgo:'TGO部门', all:'全公司通用' };
+const KB_PY = (()=>{ const m={}; const pairs='贵g 州z 云y 南n 四s 川c 重c 庆q 潮c 汕s 港g 澳a 海h 三s 亚y 新x 疆j 西x 藏z 东d 北b 哈h 尔e 滨b 博b 物w 馆g 研y 学x 冬d 令l 营y 夏x 亲q 子z 老l 人r 爸b 妈m 长c 辈b 乐l 龄l 青q 年n 徒t 步b 露l 营y 旅l 伴b 名m 师s 产c 品p 知z 识s 线x 路l 行h 程c 价j 格g 政z 策c 退t 改g 规g 则z 集j 合h 交j 通t 适s 童t 销x 售s 话h 术s 同t 业y 内n 部b 流l 沉c 见j 闻w 目m 的d 地d 接j 待d 服f 务w 投t 资z 运y 作z 黄h 果g 树s 西x 江j 成c 都d 汕s 头t 景j 点d 酒j 店d 住z 宿s 餐c 饮y 门m 票p 车c 队d 导d 游y 团t 费f 优y 惠h 报b 价j 结j 算s 批p 发f 返f 佣y 分f 销x 话h 异y 议y 成c 交j 推t 车c 轮l 椅y 步b 行h 强q 度d 慢m 节j 奏z 审s 批p 报b 销x 排p 操c 作z 规g 范f 攻略l 好h 吃c 避b 坑k 当d 地d 集j 合h 点d 接j 送s 大d 巴b 航h 班b 高g 铁t 退t 款k 取q 消x 违w 约y 金j 费f 用y 包b 含h 适s 老l 孩h 子z 家j 庭t 朋p 友y 朋p 友y 温w 泉q 雪x 山s 湖h 岛d 寺s 庙m 园y 林l 古g 镇z 村c 寨z 峡x 谷g 草c 原y 沙s 漠m 森s 林l 海h 滩t 日r 出c 夜y 市s 美m 食s 特t 产c 购g 物w 免m 税s 证z 件j 签q 证z 护h 照z 保b 险x 安a 全q 医y 疗l 紧j 急j 联l 系x 电d 话h 微w 信x 客k 服f 咨z 询x 预y 订d 订d 单d 支z 付f 发f 票p 合h 同t 协x 议y 资z 质z 许x 可k 营y 业y 执z 照z 备b 案a 审s 核h 入r 库k 投t 喂w 分f 类l 标b 签q 摘z 要y 出c 处c 红h 线x 铁t 律l 模m 板b 样y 张z 对d 外w 输s 出c 引y 用y 原y 文w 下x 载z 导d 出c 机j 密m 公g 开k 权q 限x 账z 号h 密m 码m 登d 录l 注z 册c 会h 员y 积j 分f 兑d 换h 礼l 品p 商s 城c 店d 铺p 频p 道d 详x 情q 首s 页y 推t 荐j 热r 门m 精j 选x 榜b 单d 口k 碑b 放f 心x 榜b';
+  pairs.split(' ').forEach(x=>{ if(x.length>=2) m[x[0]]=x[1]; }); return m; })();
+const kbPyInitials = (t)=>String(t||'').split('').map(c=>KB_PY[c]||(/[a-z0-9]/i.test(c)?c.toLowerCase():'')).join('');
+const kbSubseq = (q, hay)=>{ let i=0; for(const c of hay){ if(c===q[i]) i++; if(i>=q.length) return true; } return i>=q.length; };
+function kbIndexScore(e, tokens){
+  if(!tokens.length) return 1;
+  const title=(e.title||'').toLowerCase(), tags=(e.tags||[]).join(' ').toLowerCase(),
+        sum=(e.summary||'').toLowerCase(), cat=(e.category||'').toLowerCase(),
+        brand=(KB_BRAND_CN[e.brand]||e.brand||'').toLowerCase();
+  const pySegs=[kbPyInitials(e.title),kbPyInitials(e.category),kbPyInitials(KB_BRAND_CN[e.brand]||''),...(e.tags||[]).map(t=>kbPyInitials(t))];
+  let score=0;
+  for(const t of tokens){
+    let s=0;
+    if(title.includes(t)) s=Math.max(s,10);
+    if(tags.includes(t)) s=Math.max(s,8);
+    if(cat.includes(t)||brand.includes(t)) s=Math.max(s,6);
+    if(sum.includes(t)) s=Math.max(s,4);
+    if(/^[a-z0-9]+$/.test(t) && pySegs.some(seg=>seg.startsWith(t))) s=Math.max(s,7);
+    if(!s && t.length>=2 && kbSubseq(t,title+tags)) s=2;
+    if(!s) return 0;
+    score+=s;
+  }
+  return score;
+}
+function kbIndexEntry(e, me){
+  const pub=kbPublic(e,me); delete pub.body; pub.excerpt=pub.summary; /* 索引只回摘要出处，原文/正文片段不外发（含本人/管理员，原文走各自页面） */
+  pub.brandLabel=KB_BRAND_CN[e.brand]||e.brand;
+  return pub;
+}
+
 
 /* AI 自动整理（Eric 20261225 极简投喂）：员工只拖文件/粘贴，标题/摘要/品牌/类型/标签/密级全自动，
  * 员工在确认卡看一眼概况、点确认即可（可改分类）。规则引擎先行，FastGPT 接入后同接口换模型。 */
@@ -608,6 +641,31 @@ const server = http.createServer(async (req, res) => {
           const list = kb.entries.filter(e=>!e.deleted && (mineOnly ? e.author===me.username : kbCanSee(e,me)))
             .sort((a,b)=>b.updatedAt-a.updatedAt).map(e=>kbPublic(e,me));
           return json(res,200,{ ok:true, entries:list });
+        }
+        if (p === '/api/kb/index' && req.method === 'GET') {
+          const q = String(u.searchParams.get('q')||'').trim().toLowerCase();
+          const tokens = q.split(/\s+/).filter(Boolean);
+          const brand = String(u.searchParams.get('brand')||'');
+          const category = String(u.searchParams.get('category')||'');
+          const sort = u.searchParams.get('sort')==='old' ? 'old' : 'new';
+          const range = String(u.searchParams.get('range')||'all');
+          const now = Date.now();
+          const since = range==='7d' ? now-7*864e5 : range==='30d' ? now-30*864e5 : range==='90d' ? now-90*864e5
+            : range==='year' ? new Date(new Date().getFullYear(),0,1).getTime() : 0;
+          const visible = kb.entries.filter(e=>kbCanSee(e,me) && e.status==='approved');
+          const tree = {};
+          visible.forEach(e=>{ const b=e.brand||'all'; tree[b]=tree[b]||{total:0,cats:{}};
+            tree[b].total++; tree[b].cats[e.category]=(tree[b].cats[e.category]||0)+1; });
+          const scored = visible
+            .filter(e=>(!brand||e.brand===brand) && (!category||e.category===category) && e.updatedAt>=since)
+            .map(e=>({e,score:kbIndexScore(e,tokens)})).filter(x=>x.score>0)
+            .sort((a,b)=> tokens.length ? (b.score-a.score || b.e.updatedAt-a.e.updatedAt)
+                                         : (sort==='old' ? a.e.updatedAt-b.e.updatedAt : b.e.updatedAt-a.e.updatedAt));
+          const hits = scored.slice(0,200).map(x=>kbIndexEntry(x.e,me));
+          audit(`kb index q="${q.slice(0,40)}" brand=${brand} cat=${category} range=${range} hits=${scored.length} by ${me.username}`);
+          return json(res,200,{ ok:true, total:visible.length, hits:scored.length, entries:hits,
+            tree, brands:Object.keys(tree).map(b=>({id:b,label:KB_BRAND_CN[b]||b,total:tree[b].total,
+              cats:Object.entries(tree[b].cats).sort((a,b)=>b[1]-a[1]).map(([name,n])=>({name,n}))})) });
         }
         if (p === '/api/kb/search' && req.method === 'GET') {
           const q = String(u.searchParams.get('q')||'').trim().toLowerCase();
