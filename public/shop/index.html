@@ -399,6 +399,40 @@
   .cover .pcov .tt{font-size:12px;opacity:.92;margin-top:4px}
   .okbadge{display:inline-flex;align-items:center;gap:5px;background:#E3F2EE;color:#1E7A5A;font-size:13px;font-weight:800;border-radius:999px;padding:4px 12px}
   .okbadge:before{content:'';width:7px;height:7px;border-radius:50%;background:#2FA97C}
+
+  /* 质感精修 20261225 · Gemini评审+设计规范落地，不改结构 */
+  html{scroll-behavior:smooth}
+  body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"tnum" 1}
+  ::selection{background:rgba(232,115,74,.28)}
+  h1,h2,h3,h4{text-wrap:balance}
+  p{text-wrap:pretty}
+  :focus-visible{outline:2px solid var(--coral);outline-offset:3px;border-radius:8px}
+  .airow input::placeholder{color:rgba(61,44,34,.55);font-size:15px}
+  .hero{box-shadow:0 24px 60px rgba(120,60,20,.22),inset 0 0 0 1px rgba(255,248,238,.35)}
+  .hero h1{letter-spacing:.01em;text-shadow:0 2px 24px rgba(45,26,14,.28)}
+  .aiask.first{box-shadow:0 24px 60px rgba(150,80,30,.24),inset 0 0 0 1px rgba(201,155,74,.35)}
+  .pcard,.dcard,.featcard,.line{border-color:rgba(201,155,74,.28)}
+  .pcard img,.line .limg img,.featcard .fimg>img,.pointsbar .gift img{filter:saturate(1.05) contrast(1.02)}
+  @media(hover:hover){
+    .pcard,.line{transition:transform .25s cubic-bezier(.22,.8,.32,1),box-shadow .25s}
+    .pcard:hover,.line:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(61,44,34,.12)}
+  }
+  .chip{min-height:44px;display:inline-flex;align-items:center;transition:background .2s,color .2s,border-color .2s}
+  .chip:active{transform:scale(.97)}
+  button,.member,.consult,.fgo{transition:transform .15s ease,box-shadow .2s}
+  button:active{transform:scale(.98)}
+  .sec h3{letter-spacing:.02em}
+  .chapter i{color:var(--gold)}
+  .pointsbar{box-shadow:0 20px 48px rgba(74,46,27,.28)}
+  .foot{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  @media(max-width:640px){
+    .chapter{padding-top:44px}
+    .sec{padding-top:24px}
+    .aiask.first{border-radius:26px;padding:22px 18px}
+    .chip{min-height:48px;font-size:14px}
+    .line .limg{height:108px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
