@@ -477,7 +477,7 @@
   /* 账号编号映射（可配置）：登录下拉与各海报页「谁管」标注都从这里生成。
      Eric 确认新编号后只改这里的编号值（服务端账号改名另行同步），不要在别处写死编号。 */
   const ACCOUNT_MAP = {
-    admin: 'eric',
+    admins: ['17', '18'], /* eric 超级管理员：下拉/列表隐藏，手动输入登录 */
     brands: { tongye: '01', qinzi: '02', mudidi: '03', qinnian: '04', leling: '05', museum: '06', touyun: '07', tgo: '08' },
     sections: { xinan: '11', chuanyu: '12', beifang: '13', huanan: '14', qinglv: '15', qita: '16' },
     sectionShort: { xinan: '西南', chuanyu: '川渝', beifang: '北方', huanan: '华南', qinglv: '四季轻旅', qita: '其它' }
@@ -956,7 +956,7 @@
     mkGroup('品牌账号', BRAND_ORDER.map(bid => [brandAccount(bid),
       bid === 'tongye' ? `${BRAND_LABEL[bid]}（总管 · 含当季首推）· ${brandAccount(bid)}` : `${BRAND_LABEL[bid]} · ${brandAccount(bid)}`]));
     mkGroup('同业区域（不管首推）', POSTER_SECS.map(([key]) => [ACCOUNT_MAP.sections[key], `同业-${ACCOUNT_MAP.sectionShort[key]} · ${ACCOUNT_MAP.sections[key]}`]));
-    mkGroup('管理员', [[ACCOUNT_MAP.admin, `管理员 · ${ACCOUNT_MAP.admin}`]]);
+    mkGroup('管理员', ACCOUNT_MAP.admins.map(n => [n, `管理员 · ${n}`]));
     unSelect.addEventListener('change', () => {
       if (unSelect.value) { $('#un').value = unSelect.value; $('#pw').focus(); }
     });
