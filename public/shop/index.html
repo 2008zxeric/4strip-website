@@ -146,16 +146,47 @@
     .foot{padding:52px 22px 24px}
     nav{display:none}
   }
+
+  .tongyeBtn{font-size:13px;font-weight:700;color:#FFF3E2;background:#5C3A22;border-radius:999px;padding:9px 17px;cursor:pointer;white-space:nowrap}
+  .headright{display:flex;gap:10px;align-items:center}
+  .back{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:#8A4B2A;background:#FFE8CF;border:none;border-radius:999px;padding:9px 17px;cursor:pointer;margin:20px 0 4px}
+  .chanhead{margin-top:18px;border-radius:28px;padding:30px 26px;color:#fff;box-shadow:var(--shadow)}
+  .chanhead .en{font-size:10px;letter-spacing:.3em;opacity:.85}
+  .chanhead h2{font-size:32px;margin:8px 0 6px}
+  .chanhead p{font-size:14px;line-height:1.8;opacity:.96}
+  .detail{margin-top:16px}
+  .dcover{border-radius:28px;padding:34px 28px;color:#fff;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
+  .dcover .tag{align-self:flex-start;font-size:12px;background:rgba(255,255,255,.28);border-radius:999px;padding:4px 12px}
+  .dcover h2{font-size:30px;line-height:1.4;margin-top:36px}
+  .dcard{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:22px;margin-top:16px;box-shadow:0 4px 14px rgba(180,110,60,.08)}
+  .dcard h4{font-size:17px;color:#5C3A22;margin-bottom:12px}
+  .dcard p,.dcard li{font-size:14px;line-height:1.9;color:#6B4E38}
+  .dcard ul{padding-left:20px}
+  .dprice{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .dprice b{font-size:30px;color:var(--coral)}
+  .dprice s{color:var(--mut);font-size:15px}
+  .consult{display:block;width:100%;margin-top:18px;background:linear-gradient(150deg,#E8734A,#C65D7B);color:#fff;border:none;border-radius:999px;padding:17px;font-size:16.5px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .soon{text-align:center;font-size:12.5px;color:var(--mut);margin-top:12px;line-height:1.8}
+  .settle{font-size:11px;color:#fff;background:#5C3A22;border-radius:999px;padding:3px 10px}
+  @media (min-width:900px){
+    .chanhead{padding:44px 48px}.chanhead h2{font-size:42px}
+    .dcover{padding:48px;min-height:260px}.dcover h2{font-size:44px}
+    .dgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}
+    .consult{max-width:420px}
+  }
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">四季游 · 用温暖陪伴每一段旅程<small>SHOP · 4STRIP</small></div>
-  <div class="topnav"><a onclick="window.scrollTo({top:0,behavior:'smooth'})">首页</a><a onclick="document.getElementById('lines').scrollIntoView({behavior:'smooth'})">去哪儿玩</a><a onclick="showPoints()">攒积分换好礼</a><a onclick="showMember()">我的</a></div>
-  <div class="member" onclick="showPoints()">我的积分 <b>8,620</b> ›</div>
+  <div class="logo" onclick="go('home')" style="cursor:pointer">四季游 · 用温暖陪伴每一段旅程<small>SHOP · 4STRIP</small></div>
+  <div class="topnav"><a onclick="go('home')">首页</a><a onclick="go('home');setTimeout(()=>document.getElementById('lines').scrollIntoView({behavior:'smooth'}),50)">去哪儿玩</a><a onclick="openPoints()">积分商城</a></div>
+  <div class="headright">
+    <div class="member" onclick="openPoints()">我的积分 <b>8,620</b> ›</div>
+    <div class="tongyeBtn" onclick="openChannel('tongye')">同行入口 ›</div>
+  </div>
 </header>
 <div class="wrap">
-
+<div id="view-home">
 <section class="hero">
   <div>
     <span class="kicker">四季游的朋友们，欢迎回来</span>
@@ -170,41 +201,34 @@
   <p class="cap">照片取自四季游官网现有图片，正式版换各产品线真实出行照。</p>
 </section>
 <div class="search"><span>想去哪儿？搜搜看，比如「潮汕」「博物馆」</span><b>搜索</b></div>
-
 <div class="sec"><div><h3>先说你想怎么玩，我们带你进对的店</h3></div><span>按需求进店，不用大海捞针</span></div>
-<p class="logic">分类就一句话：<b>你是谁、和谁出门，就进哪个品牌的店</b>——带娃进亲子、陪爸妈进乐龄、同行进同业、看馆进博物馆精讲、去远方进目的地、要人陪进 TGO。七个品牌各管一摊，积分全店通用。</p>
+<p class="logic">分类就一句话：<b>你是谁、和谁出门，就进哪个品牌的店</b>——带娃进亲子、陪爸妈进乐龄、和朋友进青年、看馆进博物馆精讲、去远方进目的地接待、要人陪进 TGO。六个品牌各管一摊，积分全店通用。旅行社同行请走右上角「同行入口」。</p>
 <div class="people" id="people"></div>
-
-<div class="sec"><div><h3>七个品牌，七家店</h3></div><span>每个品牌服务一类人，点进去慢慢看</span></div>
+<div class="sec" id="linesSec"><div><h3>六个品牌，六家店</h3></div><span>每个品牌服务一类人，点进去慢慢看</span></div>
 <div class="lines" id="lines"></div>
-
-<div id="shelf"></div>
-
 <div class="sec"><div><h3>四季游的招牌陪伴</h3></div><span>参考老友记结构 · 示例，待对齐真实功能</span></div>
 <div class="feat">
   <div class="featcard"><div class="fen">MASTER TALKS</div><h4>随行名师</h4><p>一路上有人讲：历史、地理、风物，孩子听得进、爸妈听得懂。亲子研学、乐龄文化团、博物馆精讲都能配名师随行。（示例栏目）</p><span class="ftag">亲子 · 乐龄 · 博物馆</span></div>
-  <div class="featcard alt"><div class="fen">TGO COMPANION</div><h4>TGO旅伴</h4><p>不想跟大团、又不想一个人操心？旅伴陪你走：翻译、讲解、照应行程，像多了一个靠谱的朋友。（示例栏目）</p><span class="ftag">自由行 · 陪爸妈 · 机构接待</span></div>
+  <div class="featcard alt" onclick="openChannel('tgo')" style="cursor:pointer"><div class="fen">TGO COMPANION</div><h4>TGO旅伴</h4><p>不想跟大团、又不想一个人操心？旅伴陪你走：翻译、讲解、照应行程，像多了一个靠谱的朋友。（示例栏目）</p><span class="ftag">自由行 · 陪爸妈 · 机构接待</span></div>
 </div>
-<div class="pointsbar" onclick="showPoints()">
+<div class="pointsbar" onclick="openPoints()">
   <div class="en">POINTS · 每一趟都算数</div>
   <h4>攒积分，换好礼</h4>
-  <p>不管跟哪条线出去玩，花出去的钱都会变成积分攒起来。攒够了，在这里换礼品、优惠券，或者一次免费体验——就像老朋友的回礼。</p>
+  <p>不管跟哪条线出去玩，花出去的钱都会变成积分攒起来。攒够了，在积分商城换礼品、优惠券，或者一次免费体验——就像老朋友的回礼。</p>
   <div class="bal"><b>8,620 分</b><span>有 620 分快到期了，别浪费哦</span></div>
 </div>
-<div id="pointsShelf"></div>
-
 <div class="sec"><div><h3>猜你会喜欢</h3></div><span>按你刚看的推荐 · 示意</span></div>
 <div class="reco" id="reco"></div>
-
-<div id="memberShelf"></div>
-<p class="foot">未公开预览 · 页面示意，产品名取自官网现有内容<br>价格 / 积分 / 余位均为示例，正式上线前不对外链接</p>
-
+<p class="foot">未公开预览 · 页面示意，产品名取自官网现有内容<br>价格 / 积分 / 余位均为示例，正式上线前不对外链接<br><a onclick="openChannel('tongye')" style="cursor:pointer;color:#8A4B2A;font-weight:700">旅行社同行入口（分销 · 结算价）›</a></p>
+</div>
+<div id="view-channel" style="display:none"></div>
+<div id="view-detail" style="display:none"></div>
 </div>
 <nav>
-  <a class="on"><b>🏠</b>首页</a>
-  <a onclick="document.getElementById('lines').scrollIntoView({behavior:'smooth'})"><b>🧭</b>去哪儿玩</a>
-  <a onclick="showPoints()"><b>🎁</b>换好礼</a>
-  <a onclick="showMember()"><b>😊</b>我的</a>
+  <a class="on" onclick="go('home')"><b>🏠</b>首页</a>
+  <a onclick="go('home');setTimeout(()=>document.getElementById('lines').scrollIntoView({behavior:'smooth'}),50)"><b>🧭</b>去哪儿玩</a>
+  <a onclick="openPoints()"><b>🎁</b>积分商城</a>
+  <a onclick="openChannel('tongye')"><b>🤝</b>同行入口</a>
 </nav>
 
 <script>
@@ -229,10 +253,10 @@ const LINES = {
     filters:[['哪个区',['本季首推','西南','川渝','北方','华南','四季轻旅','其它']],['余位',['都看看','有余位','即将满团']]],
     note:'同行这样挑：按区域看，再看余位和团期。批发价登录后可见，不对外公开。',
     items:[
-      {t:'祥羊迎春 · 福满乾坤',tag:'本季首推',meta:['团期多选','余位充足'],lock:'同业价 · 登录可见'},
-      {t:'万人游潮汕',tag:'华南',meta:['团期多选','余位充足'],lock:'同业价 · 登录可见'},
-      {t:'遇见腾冲',tag:'西南',meta:['团期多选','即将满团'],lock:'同业价 · 登录可见'},
-      {t:'四季轻旅 · 当季产品',tag:'四季轻旅',meta:['轻旅专线','余位充足'],lock:'同业价 · 登录可见'}]},
+      {t:'祥羊迎春 · 福满乾坤',tag:'本季首推',meta:['团期多选','余位充足'],settle:'结算价 ¥2,380',retail:'门市价 ¥2,980'},
+      {t:'万人游潮汕',tag:'华南',meta:['团期多选','余位充足'],settle:'结算价 ¥1,980',retail:'门市价 ¥2,480'},
+      {t:'遇见腾冲',tag:'西南',meta:['团期多选','即将满团'],settle:'结算价 ¥2,380',retail:'门市价 ¥2,980'},
+      {t:'四季轻旅 · 当季产品',tag:'四季轻旅',meta:['轻旅专线','余位充足'],settle:'结算价 ¥2,380',retail:'门市价 ¥2,980'}]},
   mudidi:{name:'目的地接待',en:'DESTINATION',sub:'到了当地有人接，玩得踏实',who:'想去远方的',color:'linear-gradient(150deg,#3E8E7E,#6FB3A1)',big:'目的地',
     filters:[['去哪儿',['都看看','浙江','贵州','四川','入境']],['玩几天',['都看看','1日','2-3日','4日+']]],
     note:'想去哪儿就点哪儿，拼团和包团都标清楚了，到了当地我们的人接你。',
@@ -268,63 +292,83 @@ const PEOPLE=[
   ['🧒','带娃','孩子放假这样玩 → 亲子品牌','qinzi'],
   ['🌸','陪爸妈','慢节奏、有照应 → 乐龄品牌','leling'],
   ['🎒','和朋友','组个队说走就走 → 青年品牌','qinnian'],
-  ['🤝','同业伙伴','团期余位看这里 → 同业服务','tongye'],
   ['🏛️','看馆研学','两小时听懂一座馆 → 博物馆精讲','museum'],
   ['✈️','目的地拼团','到了当地有人接 → 目的地接待','mudidi'],
   ['🧭','TGO旅伴','有人陪、有人讲 → TGO部门','tgo']];
-let cur='qinzi';
+const ORDER=['mudidi','qinzi','qinnian','leling','museum','tgo'];
 const $=id=>document.getElementById(id);
-function renderPeople(){$('people').innerHTML=PEOPLE.map(p=>`<button class="person ${p[3]===cur?'on':''}" onclick="pick('${p[3]}')"><div class="face">${p[0]}</div><b>${p[1]}</b><span>${p[2]}</span></button>`).join('')}
-const ORDER=['tongye','mudidi','qinzi','qinnian','leling','museum','tgo'];
-function renderLines(){$('lines').innerHTML=ORDER.map(k=>[k,LINES[k]]).map(([k,v])=>`
-  <div class="line ${k===cur?'on':''}" style="background:${v.color}" onclick="pick('${k}')">
+let curBrand='qinzi';
+function go(v){['home','channel','detail'].forEach(x=>$('view-'+x).style.display=x===v?'':'none');window.scrollTo({top:0})}
+function renderPeople(){$('people').innerHTML=PEOPLE.map(p=>`<button class="person" onclick="openChannel('${p[3]}')"><div class="face">${p[0]}</div><b>${p[1]}</b><span>${p[2]}</span></button>`).join('')}
+function renderLines(){$('lines').innerHTML=ORDER.map(k=>{const v=LINES[k];return `
+  <div class="line" style="background:${v.color}" onclick="openChannel('${k}')">
     <span class="cnt">${v.items.length} 个示例</span><div class="en">${v.en}</div><h4>${v.name}</h4><p>${v.sub}</p><span class="who">服务：${v.who}</span>
-  </div>`).join('')}
-function renderShelf(){
-  const v=LINES[cur];
-  $('shelf').innerHTML=`
-   <div class="shelfhead"><h3>${v.name}，慢慢挑</h3><span>${v.who} · ${v.sub}</span></div>
-   <div class="filters">${v.filters.map(f=>`<div class="frow"><span class="flabel">${f[0]}</span>${f[1].map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="chip(this)">${c}</button>`).join('')}</div>`).join('')}
+  </div>`}).join('')}
+function priceHtml(it){
+  if(it.settle)return `<span class="settle">同行结算价</span><b>${it.settle.replace('结算价 ','')}</b><s style="color:var(--mut);font-size:12px">${it.retail}</s>`;
+  return `<b>${it.price}</b>${it.pts?`<span class="pts">${it.pts}</span>`:''}`;
+}
+function cards(k){const v=LINES[k];return v.items.map((it,i)=>`
+  <div class="pcard" onclick="openDetail('${k}',${i})"><div class="cover" style="background:${v.color}"><span class="tag">${it.tag}</span><div class="big">${v.big}</div></div>
+  <div class="pbody"><h5>${it.t}</h5><div class="meta">${it.meta.map(m=>`<i>${m}</i>`).join('')}</div>
+  <div class="price">${priceHtml(it)}</div></div></div>`).join('')}
+function openChannel(k){
+  curBrand=k;const v=LINES[k];const isB=k==='tongye';
+  $('view-channel').innerHTML=`
+   <button class="back" onclick="go('home')">‹ 返回首页</button>
+   <div class="chanhead" style="background:${v.color}"><div class="en">${v.en}${isB?' · 同行专区':''}</div><h2>${isB?'同业服务 · 同行分销':v.name}</h2>
+   <p>${isB?'旅行社同行专区：分销四季游产品，结算价只在这里显示，C 端首页不露。正式版需同行账号登录后查看与分销（示例数据）。':v.sub+' · 服务：'+v.who}</p></div>
+   <div class="filters" style="margin-top:18px">${v.filters.map(f=>`<div class="frow"><span class="flabel">${f[0]}</span>${f[1].map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="chip(this)">${c}</button>`).join('')}</div>`).join('')}
    <div class="frow"><span class="flabel">排个序</span>${['出发时间','价格从低到高','大家都爱去'].map(c=>`<button class="chip" onclick="chip(this)">${c}</button>`).join('')}</div></div>
    <div class="note">💡 ${v.note}</div>
-   <div class="grid">${v.items.map(it=>`
-     <div class="pcard"><div class="cover" style="background:${v.color}"><span class="tag">${it.tag}</span><div class="big">${v.big}</div></div>
-     <div class="pbody"><h5>${it.t}</h5><div class="meta">${it.meta.map(m=>`<i>${m}</i>`).join('')}</div>
-     <div class="price">${it.lock?`<span class="lock">${it.lock}</span>`:`<b>${it.price}</b>${it.pts?`<span class="pts">${it.pts}</span>`:''}`}</div></div></div>`).join('')}
-   </div>`;
-  $('reco').innerHTML=`你刚看了 <b>${v.name}</b>，我们给你留了这条线当季最受欢迎的，还有能用积分抵的。换一条线看看，推荐也会跟着换——就像朋友给你支招，只推你用得上的。（示意）`;
+   <div class="grid">${cards(k)}</div>
+   <p class="foot">${isB?'同行专区 · 结算价为示例，正式分销规则确认后再开通':'未公开预览 · 价格为示例'}<br><a onclick="go('home')" style="cursor:pointer;color:#8A4B2A;font-weight:700">‹ 回首页看其它品牌</a></p>`;
+  go('channel');
 }
-function pick(k){cur=k;renderPeople();renderLines();renderShelf();$('shelf').scrollIntoView({behavior:'smooth',block:'start'})}
-function chip(el){[...el.parentElement.querySelectorAll('.chip')].forEach(c=>c.classList.remove('on'));el.classList.add('on')}
-let pointsOpen=false;
-function showPoints(){
-  pointsOpen=!pointsOpen;
-  $('pointsShelf').innerHTML=pointsOpen?`
-   <div class="shelfhead"><h3>积分能换这些</h3><span>你有 8,620 分 · 示例</span></div>
+function openPoints(){
+  $('view-channel').innerHTML=`
+   <button class="back" onclick="go('home')">‹ 返回首页</button>
+   <div class="chanhead" style="background:linear-gradient(150deg,#E8734A,#C65D7B)"><div class="en">POINTS MALL</div><h2>积分商城</h2>
+   <p>你有 8,620 分（示例）。攒够了换礼品、优惠券或免费体验——兑换功能即将开通，先看看能换什么。</p></div>
    <div class="grid">
      ${[['老友记沙龙体验券','体验','3,000 分'],['亲子研学抵扣券 ¥100','优惠券','9,000 分'],['博物馆精讲名额','体验','15,000 分'],['四季游定制礼品','礼品','6,000 分']].map(x=>`
      <div class="pcard"><div class="cover" style="background:linear-gradient(150deg,#E8734A,#C65D7B)"><span class="tag">${x[1]}</span><div class="big">积分换</div></div>
-     <div class="pbody"><h5>${x[0]}</h5><div class="price"><b>${x[2]}</b></div></div></div>`).join('')}
-   </div>`:'';
-  if(pointsOpen)$('pointsShelf').scrollIntoView({behavior:'smooth'});
+     <div class="pbody"><h5>${x[0]}</h5><div class="price"><b>${x[2]}</b></div><p class="soon" style="text-align:left;margin-top:6px">兑换即将开通</p></div></div>`).join('')}
+   </div>
+   <p class="foot">积分商城 · 示例数据，兑换动作暂缓开通</p>`;
+  go('channel');
 }
-let memberOpen=false;
-function showMember(){
-  memberOpen=!memberOpen;
-  $('memberShelf').innerHTML=memberOpen?`
-   <div class="sec"><div><h3>我的四季游</h3></div><span>页面示意</span></div>
-   <div class="membergrid">
-     <div class="mcard dark"><span>我的积分</span><b>8,620 分</b><p>620 分快到期了，记得用掉；每一趟出行都会往这里攒。</p></div>
-     <div class="mcard"><span>我报名的活动</span><b>2 个</b><p>老友记沙龙（还没去）· 博物馆精讲（去过了）</p></div>
-     <div class="mcard"><span>我的订单</span><b>1 个</b><p>亲子研学团 · 还没出发（示例）</p></div>
-     <div class="mcard"><span>积分进出</span><b>最近 3 笔</b><p>+4,980 亲子出行攒的<br>-3,000 换了沙龙体验券<br>+200 活动签到</p></div>
-   </div>`:'';
-  if(memberOpen)$('memberShelf').scrollIntoView({behavior:'smooth'});
+function openDetail(k,i){
+  const v=LINES[k],it=v.items[i],isB=k==='tongye';
+  $('view-detail').innerHTML=`
+   <button class="back" onclick="openChannel('${k}')">‹ 返回${v.name}</button>
+   <div class="detail">
+   <div class="dcover" style="background:${v.color}"><span class="tag">${v.name} · ${it.tag}</span><h2>${it.t}</h2></div>
+   <div class="dgrid"><div>
+   <div class="dcard"><h4>${isB?'团期与余位':'行程 / 场次安排'}（示例）</h4><ul>
+     <li>${it.meta.join(' · ')}</li>
+     <li>${isB?'团期多选，余位实时更新（正式版）；分销后由同行对客收款，四季游负责履约。':'集合出发，专人带队；具体日期与集合点咨询时确认。'}</li>
+     <li>随行名师 / 旅伴可按需加配，咨询时一起聊。</li></ul></div>
+   <div class="dcard"><h4>费用包含</h4><ul><li>行程内交通、住宿与门票（以正式行程单为准）</li><li>带队 / 讲解服务与旅行保险</li></ul>
+   <h4 style="margin-top:16px">报名须知</h4><ul><li>${isB?'结算价为同行分销价，不对 C 端公开；退改规则按同行协议。':'名额有限，先咨询确认名额再报名；退改规则报名时讲清。'}</li><li>页面价格为示例，正式价格以咨询确认为准。</li></ul></div>
+   </div><div>
+   <div class="dcard"><div class="dprice">${priceHtml(it)}</div>
+   <p style="margin-top:8px">${isB?'同行结算价 · 需同行账号分销':'参考价 · 咨询确认名额与日期'}</p>
+   <button class="consult" onclick="alert('示意：正式版这里接咨询/报名意向（企微/电话），在线下单后续开通。')">${isB?'咨询分销 / 锁团期':'咨询 / 报名意向'}</button>
+   <p class="soon">在线选购与支付即将开通<br>先咨询，我们帮你把名额留住</p></div>
+   </div></div></div>
+   <p class="foot">未公开预览 · 产品详情示例</p>`;
+  go('detail');
 }
-if(location.hash&&LINES[location.hash.slice(1)])cur=location.hash.slice(1);
-renderPeople();renderLines();renderShelf();
-if(location.hash==='#points')showPoints();
-if(location.hash==='#member')showMember();
+function chip(el){[...el.parentElement.querySelectorAll('.chip')].forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+renderPeople();renderLines();
+$('reco').innerHTML=`不知道选哪条线？带娃看 <b>亲子</b>、陪爸妈看 <b>乐龄</b>、想听故事看 <b>博物馆精讲</b>——点进品牌店慢慢挑，看到喜欢的先咨询留名额。（示意）`;
+const h=location.hash.slice(1);
+if(h==='points')openPoints();
+else if(h==='tongye')openChannel('tongye');
+else if(h.startsWith('detail-')){const p=h.split('-');openDetail(p[1],+p[2]||0)}
+else if(LINES[h])openChannel(h);
+
 </script>
 </body>
 </html>
