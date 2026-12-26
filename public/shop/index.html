@@ -255,6 +255,7 @@
   .senior-bar button.ghost{background:#fff;color:#8A3A52;border:1.5px solid #EFC3CF}
   @media(max-width:640px){.airow{flex-wrap:wrap}.airow input{flex:1 1 100%}.voicebtn{padding:13px 20px}.airow>button:last-child{padding:13px 26px}}
   @media(min-width:900px){.recos{grid-template-columns:repeat(3,1fr)}.aiask.first{padding:30px 34px}.aiask.first .ait{font-size:20px}}
+.cmp{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.cmp span{background:#FFF3E4;border:1px solid #F0D9B5;border-radius:999px;padding:2px 9px;font-size:12px}
 </style>
 </head>
 <body>
@@ -380,6 +381,9 @@ const LINES = {
       {t:'政府与会务接待',tag:'服务',meta:['会务','预约制'],price:'聊聊报价',pts:''},
       {t:'专业类派遣',tag:'服务',meta:['派遣','预约制'],price:'聊聊报价',pts:''}]}
 };
+const TAGS={qinzi:['7-12岁','步行适中','节奏适中'],leling:['50岁+','步行轻松','慢节奏'],tongye:['同业分销','团期余位','结算价'],mudidi:['全年龄','步行适中','节奏适中'],qinnian:['18-35岁','步行适中','节奏紧凑'],museum:['6岁+','步行轻松','慢节奏'],tgo:['机构','预约制','专人服务']};
+const POOL={qinzi:'亲子口碑榜',leling:'乐龄放心榜',museum:'博物馆精讲榜',mudidi:'本季首推',qinnian:'本季首推',tgo:'本季首推'};
+const CMP={qinzi:['步行适中','车程以行程单为准','含餐见包含项','退改见须知'],leling:['步行轻松','专车接送','含餐见包含项','退改见须知'],museum:['步行轻松','宁波本地','不含餐','可改场次'],mudidi:['步行适中','周边车程','含餐见包含项','退改见须知'],qinnian:['步行适中','周末短途','含餐见包含项','退改见须知'],tgo:['专人服务','预约制','—','按协议']};
 const PEOPLE=[
   ['🧒','带娃','孩子放假这样玩 → 亲子品牌','qinzi'],
   ['🌸','陪爸妈','慢节奏、有照应 → 乐龄品牌','leling'],
@@ -402,7 +406,7 @@ function priceHtml(it){
 }
 function cards(k){const v=LINES[k];return v.items.map((it,i)=>`
   <div class="pcard" onclick="openDetail('${k}',${i})"><div class="cover" style="background:${v.color}"><span class="tag">${it.tag}</span><div class="big">${v.big}</div></div>
-  <div class="pbody"><h5>${it.t}</h5><div class="meta">${it.meta.map(m=>`<i>${m}</i>`).join('')}</div>
+  <div class="pbody"><h5>${it.t}</h5><div class="meta">${it.meta.map(m=>`<i>${m}</i>`).join('')}${(TAGS[k]||[]).map(m=>`<i>${m}</i>`).join('')}</div>
   <div class="price">${priceHtml(it)}</div></div></div>`).join('')}
 function openChannel(k){
   curBrand=k;const v=LINES[k];const isB=k==='tongye';
@@ -495,10 +499,10 @@ function openDetail(k,i){
    <div class="askq">
      <button onclick="askA(0)">大巴坐多久？</button><button onclick="askA(1)">适合老人孩子吗？</button><button onclick="askA(2)">能改期吗？</button>
    </div><div class="aska" id="aska"></div>
-   <p class="soon" style="text-align:left">正式版事实只读产品数据库，答不出转人工；价格余位以咨询确认为准。</p></div>
+   <p class="soon" style="text-align:left">回答只引用本产品字段（适龄/步行强度/节奏/团期余位/包含须知），字段里没有的转人工客服，不编造。</p></div>
    <div class="dcard"><div class="dprice">${priceHtml(it)}</div>
    <p style="margin-top:8px">${isB?'同行结算价 · 需同行账号分销':'参考价 · 咨询确认名额与日期'}</p>
-   <button class="consult" onclick="alert('示意：正式版这里接咨询/报名意向（企微/电话），在线下单后续开通。')">${isB?'咨询分销 / 锁团期':'咨询 / 报名意向'}</button>
+   <button class="consult" onclick="alert('示意：正式版这里接咨询/报名意向（企微/电话），在线下单后续开通。')">${isB?'同行助手 · 咨询分销 / 锁团期':'C端咨询承接 · 咨询 / 报名意向（转人工带上下文）'}</button>
    <p class="soon">在线选购与支付即将开通<br>先咨询，我们帮你把名额留住</p></div>
    </div></div></div>
    <p class="foot">未公开预览 · 产品详情示例</p></div>`;
@@ -508,10 +512,12 @@ function openDetail(k,i){
 function aiExample(t){document.getElementById('aiq').value=t;aiAsk()}
 function aiVoice(){const q=document.getElementById('aiq');q.value='下周末带爸妈和5岁孩子，不要太累';aiAsk()}
 function recoCards(list,why){
-  return '<div class="recos">'+list.map(x=>{const v=LINES[x[0]],it=v.items[x[1]];
-    return `<div class="reco-card" onclick="openDetail('${x[0]}',${x[1]})"><div class="rt">${v.name} · ${it.tag}</div><h4>${it.t}</h4><p>推荐理由：${x[2]}</p><div class="rp"><b>${it.price||''}</b><span>${it.meta.join(' · ')} ›</span></div></div>`}).join('')+'</div>'
+  return '<div class="recos">'+list.map(x=>{const v=LINES[x[0]],it=v.items[x[1]],c=CMP[x[0]]||[];
+    return `<div class="reco-card" onclick="openDetail('${x[0]}',${x[1]})"><div class="rt">${v.name} · ${it.tag} · 入选${POOL[x[0]]||'本季首推'}（人工校验池）</div><h4>${it.t}</h4><p>推荐理由：${x[2]}</p>
+    <div class="cmp"><span>🚶 ${c[0]||''}</span><span>🚌 ${c[1]||''}</span><span>🍚 ${c[2]||''}</span><span>↩️ ${c[3]||''}</span><span>🎁 ${it.pts||'积分见详情'}</span></div>
+    <div class="rp"><b>${it.price||''}</b><span>${it.meta.join(' · ')} ›</span></div></div>`}).join('')+'</div>'
   +`<div class="ai-switch"><button onclick="document.getElementById('browseSec').scrollIntoView({behavior:'smooth'})">不合心意？去货架自己筛选 ›</button><button onclick="document.getElementById('aiq').focus()">换个说法再挑</button></div>`
-  +'<p style="margin-top:10px;font-size:12.5px;color:var(--mut)">'+why+'（示例推荐，正式版按产品标签与家庭偏好挑，价格余位以咨询确认为准）</p>';
+  +'<p style="margin-top:10px;font-size:12.5px;color:var(--mut)">'+why+'（示例数据；正式版 AI 只从人工校验榜单池里选，价格余位工具查询、不编造）</p>';
 }
 function aiAsk(){
   const q=document.getElementById('aiq').value||'';const a=document.getElementById('aians');a.style.display='block';
