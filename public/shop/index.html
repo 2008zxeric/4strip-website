@@ -337,7 +337,7 @@
 </div>
 <div class="sec"><div><h3>猜你会喜欢</h3></div><span>按你刚看的推荐 · 示意</span></div>
 <div class="reco" id="reco"></div>
-<p class="foot">未公开预览 · 页面示意，产品名取自官网现有内容<br>价格 / 积分 / 余位均为示例，正式上线前不对外链接<br><a onclick="openChannel('tongye')" style="cursor:pointer;color:#8A4B2A;font-weight:700">旅行社同行入口（分销 · 结算价）›</a></p>
+<p class="foot">未公开预览 · 产品与海报来自官网真实内容，积分与余位为示例<br>正式上线前不对外链接<br><a onclick="openChannel('tongye')" style="cursor:pointer;color:#8A4B2A;font-weight:700">旅行社同行入口（分销 · 结算价）›</a></p>
 </div>
 <div id="view-channel" style="display:none"></div>
 <div id="view-detail" style="display:none"></div>
@@ -355,57 +355,76 @@ const LINES = {
     filters:[['孩子几岁',['都看看','3-6岁','7-12岁','13岁+']],['什么时候',['都看看','寒假','暑假','周末']],['去多远',['都看看','国内','周边']]],
     note:'带娃这样挑最省心：先看孩子年龄和假期，再看去哪儿。每张卡都写清了年龄、天数和学什么。',
     items:[
-      {t:'西双版纳 · 雨林秘境',tag:'研学',meta:['7-12岁','5天4晚'],price:'¥4,980起',pts:'攒 4,980 分'},
-      {t:'崇左秘境 · 北海追鲸',tag:'自然',meta:['7-12岁','4天3晚'],price:'¥3,680起',pts:'攒 3,680 分'},
-      {t:'惹味岭南 · 年味天花板',tag:'寒假',meta:['全家','5天4晚'],price:'¥3,280起',pts:'攒 3,280 分'},
-      {t:'魔法北京 · 环球版本',tag:'城市',meta:['7岁+','4天3晚'],price:'¥4,480起',pts:'攒 4,480 分'}]},
+      {t:'西双版纳-雨林秘境',tag:'四季豆冬令营',meta:['雨林徒步','探秘野象谷'],price:'价格详询',pts:'',img:'qinzi-prod-banna-v1.webp',src:'官网在售'},
+      {t:'崇左秘境-北海追鲸',tag:'四季豆冬令营',meta:['德天瀑布','观察白头叶猴'],price:'价格详询',pts:'',img:'qinzi-prod-chongzuo-v1.webp',src:'官网在售'},
+      {t:'惹味岭南-年味天花板',tag:'四季豆冬令营',meta:['祖庙醒狮','长隆乐园'],price:'价格详询',pts:'',img:'qinzi-prod-lingnan-v1.webp',src:'官网在售'},
+      {t:'童趣沙漠',tag:'四季豆冬令营',meta:['贺兰山追踪','沙漠星星酒店'],price:'价格详询',pts:'',img:'qinzi-prod-shimo-v1.webp',src:'官网在售'},
+      {t:'魔法北京-环球版本',tag:'四季豆冬令营',meta:['环球影城','走进清北'],price:'价格详询',pts:'',img:'qinzi-prod-beijing-v1.webp',src:'官网在售'},
+      {t:'雪境之巅-顶奢长白山',tag:'四季豆冬令营',meta:['长白山北坡','一站式玩转冰雪'],price:'价格详询',pts:'',img:'qinzi-prod-changbaishan-v1.webp',src:'官网在售'}
+    ]},
   leling:{name:'乐龄品牌',en:'GOLDEN YEARS',sub:'退休不是退场，是换一种玩法',who:'陪爸妈出门',color:'linear-gradient(150deg,#C65D7B,#E08CA4)',big:'老友记',
     filters:[['节奏',['都看看','慢节奏','适中']],['放心',['都看看','随团医生','无购物']],['想玩啥',['都看看','文化旅游','沙龙讲座','旅居养生']]],
     note:'陪爸妈出门，先看节奏慢不慢、有没有人照应，再看去哪儿。不放心的话，先打个电话聊聊也行。',
     items:[
-      {t:'国内外文化旅游',tag:'慢节奏',meta:['无购物','随团保障'],price:'¥2,980起',pts:'攒 2,980 分'},
-      {t:'文化沙龙与主题讲座',tag:'沙龙',meta:['宁波本地','半日'],price:'¥99起',pts:'攒 99 分'},
-      {t:'旅居养生服务',tag:'旅居',meta:['7天+','慢节奏'],price:'¥5,980起',pts:'攒 5,980 分'},
-      {t:'老友记 · 当季精选团',tag:'精选',meta:['无购物','专车接送'],price:'¥3,480起',pts:'攒 3,480 分'}]},
+      {t:'文化沙龙与主题讲座',tag:'老友记',meta:['文化沙龙','主题艺术讲座'],price:'价格详询',pts:'',img:'ccaf860628.webp',src:'官网在售'},
+      {t:'国内外文化旅游',tag:'老友记',meta:['定制组织','专业生活管家'],price:'价格详询',pts:'',img:'c5ccb8cbdf.webp',src:'官网在售'},
+      {t:'旅居养生服务',tag:'老友记',meta:['度假酒店','欢迎仪式与升级晚宴'],price:'价格详询',pts:'',img:'c2feb9dab6.webp',src:'官网在售'}
+    ]},
   tongye:{name:'同业服务',en:'WHOLESALE',sub:'旅行社同行看这里，团期余位一目了然',who:'同业伙伴',color:'linear-gradient(150deg,#7A5A42,#A87F57)',big:'同业批发',
     filters:[['哪个区',['本季首推','西南','川渝','北方','华南','四季轻旅','其它']],['余位',['都看看','有余位','即将满团']]],
     note:'同行这样挑：按区域看，再看余位和团期。批发价登录后可见，不对外公开。',
     items:[
-      {t:'祥羊迎春 · 福满乾坤',tag:'本季首推',meta:['团期多选','余位充足'],settle:'结算价 ¥2,380',retail:'门市价 ¥2,980'},
-      {t:'万人游潮汕',tag:'华南',meta:['团期多选','余位充足'],settle:'结算价 ¥1,980',retail:'门市价 ¥2,480'},
-      {t:'遇见腾冲',tag:'西南',meta:['团期多选','即将满团'],settle:'结算价 ¥2,380',retail:'门市价 ¥2,980'},
-      {t:'四季轻旅 · 当季产品',tag:'四季轻旅',meta:['轻旅专线','余位充足'],settle:'结算价 ¥2,380',retail:'门市价 ¥2,980'}]},
+      {t:'祥羊迎春 · 福满乾坤',tag:'其它',meta:['2027 春节产品汇总', '海报含二维码'],price:'价格详询',pts:'',img:'tongye-poster-cover-v1.svg',src:'官网海报',featured:true,settle:'待同行账号查看'},
+      {t:'万人游潮汕',tag:'华南',meta:['5日', '宁波动车往返厦门', '海报含二维码'],price:'¥1,690起',pts:'',img:'tongye-poster-chaoshan-v1.svg',src:'官网海报',featured:true,settle:'待同行账号查看'},
+      {t:'遇见腾冲',tag:'西南',meta:['双飞6日', '宁波双飞', '海报含二维码'],price:'¥2,990起',pts:'',img:'tongye-poster-tengchong-v1.svg',src:'官网海报',featured:true,settle:'待同行账号查看'},
+      {t:'爆款港澳六城',tag:'华南',meta:['双飞5日', '宁波双飞 · 惠州进出'],price:'¥2,490起',pts:'',img:'tongye-poster-gangao-v1.svg',src:'官网海报',featured:true,settle:'待同行账号查看'},
+      {t:'宁波—乐山直飞首航',tag:'川渝',meta:['1月22日盛大首航', '宁波直飞'],price:'价格详询',pts:'',img:'tongye-poster-leshan-v1.svg',src:'官网海报',featured:true,settle:'待同行账号查看'},
+      {t:'出发！去贵州过年',tag:'西南',meta:['纯玩5日 · 春节限定', '海报含二维码'],price:'¥5,390起',pts:'',img:'tongye-poster-guizhou-gonyear-v1.svg',src:'官网海报',featured:true,settle:'待同行账号查看'},
+      {t:'三阳开泰 · 天府贺岁',tag:'川渝',meta:['4晚5天'],price:'¥6,390起',pts:'',img:'tongye-poster-sanyang-v1.svg',src:'官网海报',featured:true,settle:'待同行账号查看'},
+      {t:'雪遇喀伊 · 新疆',tag:'北方',meta:['9晚10日', '乌鲁木齐起止', '海报含二维码'],price:'¥5,990起',pts:'',img:'tongye-poster-xueyu-v1.svg',src:'官网海报',featured:true,settle:'待同行账号查看'},
+      {t:'九点贵州 HELLO 2027',tag:'西南',meta:['5日', '海报含二维码'],price:'¥4,790起',pts:'',img:'tongye-poster-jiudian-guizhou-v1.svg',src:'官网海报',featured:false,settle:'待同行账号查看'},
+      {t:'蜀童行 · 成都春节亲子',tag:'川渝',meta:['双飞6天5晚'],price:'¥5,690起',pts:'',img:'tongye-poster-shutong-v1.svg',src:'官网海报',featured:false,settle:'待同行账号查看'},
+      {t:'冰湖逐橙 · 北疆双湖',tag:'北方',meta:['7晚8日', '乌鲁木齐起止', '海报含二维码'],price:'¥4,090起',pts:'',img:'tongye-poster-binghu-v1.svg',src:'官网海报',featured:false,settle:'待同行账号查看'},
+      {t:'久居喀禾 · 阿勒泰',tag:'北方',meta:['5晚6日', '阿勒泰起止', '海报含二维码'],price:'¥3,990起',pts:'',img:'tongye-poster-jiuju-v1.svg',src:'官网海报',featured:false,settle:'待同行账号查看'},
+      {t:'雪境双栖 · 北疆双湖',tag:'北方',meta:['7晚8日', '乌鲁木齐起止', '海报含二维码'],price:'¥4,590起',pts:'',img:'tongye-poster-xuejing-v1.svg',src:'官网海报',featured:false,settle:'待同行账号查看'}
+    ]},
   mudidi:{name:'目的地接待',en:'DESTINATION',sub:'到了当地有人接，玩得踏实',who:'想去远方的',color:'linear-gradient(150deg,#3E8E7E,#6FB3A1)',big:'目的地',
     filters:[['去哪儿',['都看看','浙江','贵州','四川','入境']],['玩几天',['都看看','1日','2-3日','4日+']]],
     note:'想去哪儿就点哪儿，拼团和包团都标清楚了，到了当地我们的人接你。',
     items:[
-      {t:'书藏古今 · 民国故里',tag:'浙江',meta:['2日','散客拼团'],price:'¥1,480起',pts:'攒 1,480 分'},
-      {t:'书藏古今 · 海天佛国',tag:'浙江',meta:['2日','散客拼团'],price:'¥1,480起',pts:'攒 1,480 分'},
-      {t:'民国故里 · 海天佛国',tag:'浙江',meta:['3日','散客拼团'],price:'¥1,680起',pts:'攒 1,680 分'},
-      {t:'浙江目的地接待 · 包团定制',tag:'定制',meta:['包团','一团一议'],price:'聊聊定价',pts:''}]},
+      {t:'书藏古今 · 民国故里',tag:'浙江地接',meta:['宁波+溪口 2日游','2-6人小包团','天天发班'],price:'¥1,480起',pts:'',img:'zj-line-ningbo-xikou-v1.webp',src:'官网在售'},
+      {t:'书藏古今 · 海天佛国',tag:'浙江地接',meta:['宁波+舟山 2日游','2-6人小包团','天天发班'],price:'¥1,480起',pts:'',img:'zj-line-ningbo-zhoushan-v1.webp',src:'官网在售'},
+      {t:'民国故里 · 海天佛国',tag:'浙江地接',meta:['溪口+舟山 2日游','2-6人小包团','天天发班'],price:'¥1,680起',pts:'',img:'zj-line-xikou-zhoushan-v1.webp',src:'官网在售'},
+      {t:'书藏古今 · 民国故里 · 海天佛国',tag:'浙江地接',meta:['溪口+舟山+宁波 3日游','2-6人小包团','天天发班'],price:'¥2,380起',pts:'',img:'zj-line-3day-v1.webp',src:'官网在售'},
+      {t:'贵州目的地接待',tag:'贵州地接',meta:['深度游','红培','康养'],price:'价格详询',pts:'',img:'db2811ba4c-opt.webp',src:'官网在售'},
+      {t:'四川目的地接待',tag:'四川地接',meta:['全川及西南线路','每团定制'],price:'价格详询',pts:'',img:'c2feb9dab6.webp',src:'官网在售'}
+    ]},
   qinnian:{name:'青年品牌',en:'YOUTH',sub:'和朋友组个队，说走就走',who:'和朋友一起',color:'linear-gradient(150deg,#8A7AE0,#B3A6F2)',big:'青遇',
     filters:[['怎么玩',['都看看','短途','户外','活动定制']],['什么时候',['都看看','周末','假期']]],
     note:'组队这样挑：先看玩法，再看队里都是什么年纪的伙伴，合得来再上车。',
     items:[
-      {t:'青年短途旅行',tag:'短途',meta:['周末','组队中'],price:'¥680起',pts:'攒 680 分'},
-      {t:'青年户外定制',tag:'户外',meta:['定制','小团'],price:'聊聊定价',pts:''},
-      {t:'青年活动定制',tag:'活动',meta:['团建','定制'],price:'聊聊定价',pts:''}]},
+      {t:'青年活动定制',tag:'青遇',meta:['班级团建','社团团建','市集音乐节'],price:'价格详询',pts:'',img:'41c3a4c9ee.webp',src:'官网在售'},
+      {t:'青年短途旅行',tag:'青遇',meta:['两天一夜周边游','酒店+定制产品'],price:'价格详询',pts:'',img:'789226f40c.webp',src:'官网在售'},
+      {t:'青年户外定制',tag:'青遇',meta:['徒步','攀岩','桨板','骑行'],price:'价格详询',pts:'',img:'c433245db3.webp',src:'官网在售'}
+    ]},
   museum:{name:'博物馆精讲',en:'MUSEUM TALKS',sub:'两小时，听懂一座博物馆',who:'爱看展的',color:'linear-gradient(150deg,#C99B4A,#E0BC77)',big:'精讲',
     filters:[['哪座馆',['都看看','宁波博物馆','天一阁','河姆渡','宁波帮']],['哪一场',['都看看','周末','平日']]],
     note:'看馆这样挑：选一座馆，再选一场的时间，小团慢慢听，不赶场。',
     items:[
-      {t:'宁波博物馆 · 城市与海丝',tag:'精讲',meta:['2小时','小团'],price:'¥198起',pts:'攒 198 分'},
-      {t:'天一阁博物院 · 藏书与书香',tag:'精讲',meta:['2小时','小团'],price:'¥198起',pts:'攒 198 分'},
-      {t:'河姆渡遗址 · 七千年前的江南',tag:'精讲',meta:['2小时','小团'],price:'¥168起',pts:'攒 168 分'},
-      {t:'宁波一日史 · 三馆联线',tag:'联线',meta:['1日','三馆'],price:'¥498起',pts:'攒 498 分'}]},
+      {t:'宁波博物馆 · 城市与海丝',tag:'精讲',meta:['河姆渡文化','越窑青瓷','海上丝路'],price:'价格详询',pts:'',img:'museum-talk-v1.webp',src:'官网在售'},
+      {t:'天一阁博物院 · 藏书与书香',tag:'精讲',meta:['450年藏书传奇','碑林与园林'],price:'价格详询',pts:'',img:'1e777e72ef.webp',src:'官网在售'},
+      {t:'河姆渡遗址博物馆 · 七千年前的江南',tag:'精讲',meta:['稻作起源','干栏式建筑榫卯'],price:'价格详询',pts:'',img:'c433245db3.webp',src:'官网在售'},
+      {t:'宁波帮博物馆 · 商帮与家国',tag:'精讲',meta:['宁波帮群像','企业与党建定制'],price:'价格详询',pts:'',img:'3a52bcaee0.webp',src:'官网在售'},
+      {t:'宁波一日史 · 三馆联线',tag:'联线',meta:['文明—藏书—城市—商帮','一日串联'],price:'价格详询',pts:'',img:'about-sea-group-opt.webp',src:'官网在售'}
+    ]},
   tgo:{name:'TGO部门',en:'TGO',sub:'翻译、会务、接待，交给专业的人',who:'机构与会务',color:'linear-gradient(150deg,#8C7B6B,#B09A86)',big:'导行家',
     filters:[['需要啥',['都看看','翻译讲解','会务接待','专业派遣']]],
     note:'这类服务先聊需求再报价，点一张卡告诉我们你需要什么，我们尽快回你。',
     items:[
-      {t:'翻译讲解',tag:'服务',meta:['多语种','预约制'],price:'聊聊报价',pts:''},
-      {t:'政府与会务接待',tag:'服务',meta:['会务','预约制'],price:'聊聊报价',pts:''},
-      {t:'专业类派遣',tag:'服务',meta:['派遣','预约制'],price:'聊聊报价',pts:''}]}
-};
+      {t:'翻译讲解',tag:'TGO',meta:['多语种翻译','讲解服务'],price:'聊聊报价',pts:'',img:'c9217b3602.webp',src:'官网在售'},
+      {t:'政府与会务接待',tag:'TGO',meta:['政府考察团','会议活动'],price:'聊聊报价',pts:'',img:'e13703cf15-opt.webp',src:'官网在售'},
+      {t:'专业类派遣',tag:'TGO',meta:['专业人员派遣','定制化服务'],price:'聊聊报价',pts:'',img:'c433245db3.webp',src:'官网在售'}
+    ]}};
 
 /* 配图：均取自四季游官网现有资产（盘点 shop-image-inventory-20261225），版权待确认项不用；一图一归属 */
 const IMG='https://www.4strip.com/img/';
@@ -437,14 +456,14 @@ function go(v){['home','channel','detail'].forEach(x=>$('view-'+x).style.display
 function renderPeople(){$('people').innerHTML=PEOPLE.map(p=>`<button class="person" onclick="openChannel('${p[3]}')"><div class="face">${p[0]}</div><b>${p[1]}</b><span>${p[2]}</span></button>`).join('')}
 function renderLines(){$('lines').innerHTML=ORDER.map(k=>{const v=LINES[k];return `
   <div class="line" style="background:${v.color};animation-delay:${ORDER.indexOf(k)*60}ms" onclick="openChannel('${k}')">
-    <span class="cnt">${v.items.length} 个示例</span><div class="en">${v.en}</div><h4>${v.name}</h4><p>${v.sub}</p><span class="who">服务：${v.who}</span>
+    <span class="cnt">${v.items.length} 个产品</span><div class="en">${v.en}</div><h4>${v.name}</h4><p>${v.sub}</p><span class="who">服务：${v.who}</span>
   </div>`}).join('')}
 function priceHtml(it){
-  if(it.settle)return `<span class="settle">同行结算价</span><b>${it.settle.replace('结算价 ','')}</b><s style="color:var(--mut);font-size:12px">${it.retail}</s>`;
+  if(it.settle)return `<b>${it.price}</b><span class="settle">结算价${it.settle}</span>`;
   return `<b>${it.price}</b>${it.pts?`<span class="pts">${it.pts}</span>`:''}`;
 }
 function cards(k){const v=LINES[k];return v.items.map((it,i)=>`
-  <div class="pcard" style="animation-delay:${i*70}ms" onclick="openDetail('${k}',${i})"><div class="cover" style="background:${v.color}">${ph((BRAND_IMG[k]||{}).items?.[i],(BRAND_IMG[k]||{}).alt||v.name)}<span class="tag">${it.tag}</span><div class="big">${v.big}</div></div>
+  <div class="pcard" style="animation-delay:${i*70}ms" onclick="openDetail('${k}',${i})"><div class="cover" style="background:${v.color}">${ph(it.img||(BRAND_IMG[k]||{}).items?.[i],it.t)}<span class="tag">${it.featured?'本季首推 · ':''}${it.tag}</span><div class="big">${v.big}</div></div>
   <div class="pbody"><h5>${it.t}</h5><div class="meta">${it.meta.map(m=>`<i>${m}</i>`).join('')}${(TAGS[k]||[]).map(m=>`<i>${m}</i>`).join('')}</div>
   <div class="price">${priceHtml(it)}</div></div></div>`).join('')}
 function openChannel(k){
@@ -452,7 +471,7 @@ function openChannel(k){
   $('view-channel').innerHTML=`<div class="${k==='leling'?'leling-big':''}">
    <button class="back" onclick="go('home')">‹ 返回首页</button>
    <div class="chanhead" style="background:${v.color}">${ph((BRAND_IMG[k]||{}).head,(BRAND_IMG[k]||{}).alt||v.name)}<div class="en">${v.en}${isB?' · 同行专区':''}</div><h2>${isB?'同业服务 · 同行分销':v.name}</h2>
-   <p>${isB?'旅行社同行专区：分销四季游产品，结算价只在这里显示，C 端首页不露。正式版需同行账号登录后查看与分销（示例数据）。':v.sub+' · 服务：'+v.who}</p></div>
+   <p>${isB?'旅行社同行专区：分销四季游产品，结算价只在这里显示，C 端首页不露。官网全部 13 张当季海报已加满，结算价登录同行账号后查看，不编造。':v.sub+' · 服务：'+v.who}</p></div>
    <div class="filters" style="margin-top:18px">${v.filters.map(f=>`<div class="frow"><span class="flabel">${f[0]}</span>${f[1].map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="chip(this)">${c}</button>`).join('')}</div>`).join('')}
    <div class="frow"><span class="flabel">排个序</span>${['出发时间','价格从低到高','大家都爱去'].map(c=>`<button class="chip" onclick="chip(this)">${c}</button>`).join('')}</div></div>
    <div class="note">💡 ${v.note}</div>
@@ -461,7 +480,7 @@ function openChannel(k){
    <div class="askq"><button onclick="genCopy()">生成「万人游潮汕」推广文案</button></div>
    <div class="copybox" id="copybox"></div></div>`:''}
    <div class="grid">${cards(k)}</div>
-   <p class="foot">${isB?'同行专区 · 结算价为示例，正式分销规则确认后再开通':'未公开预览 · 价格为示例'}<br><a onclick="go('home')" style="cursor:pointer;color:#8A4B2A;font-weight:700">‹ 回首页看其它品牌</a></p></div>`;
+   <p class="foot">${isB?'同行专区 · 海报与起价来自官网，结算价待同行账号查看':'产品与价格来自官网，余位咨询确认'}<br><a onclick="go('home')" style="cursor:pointer;color:#8A4B2A;font-weight:700">‹ 回首页看其它品牌</a></p></div>`;
   go('channel');
 }
 /* 积分商城：字段与 lyj manageMall 的 mall_products 同构（示例数据，未接后端） */
@@ -517,22 +536,22 @@ function galleryHtml(label,k){
 function sessionsFor(k){
   const label=k==='museum'?'场次':(k==='tongye'?'团期':'出发团期');
   return {label,rows:[
-    ['2027年1月9日 周六','余位 12',12],['2027年1月16日 周六','余位 4 · 即将满团',4],['2027年1月23日 周六','已满团',0]]};
+    ['团期以海报/行程单为准','咨询确认',9],['余位实时变化','咨询确认',9]]};
 }
 function openDetail(k,i){
   const v=LINES[k],it=v.items[i],isB=k==='tongye',ss=sessionsFor(k);
   $('view-detail').innerHTML=`<div class="${k==='leling'?'leling-big':''}">
    <button class="back" onclick="openChannel('${k}')">‹ 返回${v.name}</button>
    <div class="detail">
-   <div class="dcover" style="background:${v.color}">${ph((BRAND_IMG[k]||{}).items?.[i]||(BRAND_IMG[k]||{}).head,(BRAND_IMG[k]||{}).alt||v.name)}<span class="tag">${v.name} · ${it.tag}</span><h2>${it.t}</h2></div>
+   <div class="dcover" style="background:${v.color}">${ph(it.img||(BRAND_IMG[k]||{}).head,it.t)}<span class="tag">${v.name} · ${it.tag}</span><h2>${it.t}</h2></div>
    ${galleryHtml(v.name,k)}
    <div class="dgrid"><div>
-   <div class="dcard"><h4>${ss.label}与余位（示例）</h4><div class="sessions">
+   <div class="dcard"><h4>${ss.label}与余位（咨询确认）</h4><div class="sessions">
      ${ss.rows.map(r=>`<div class="sess"><div><b>${r[0]}</b><span>${it.meta.join(' · ')}${isB?' · 同行锁团期后履约':''}</span></div><span class="left ${r[2]===0?'full':(r[2]<=5?'low':'')}">${r[1]}</span></div>`).join('')}
    </div><p style="margin-top:12px">${isB?'团期多选，余位正式版实时更新；分销后由同行对客收款，四季游负责履约。':'选好日期先咨询留名额，集合点与具体安排确认时讲清。'}随行名师 / TGO旅伴可按需加配，咨询时一起聊。</p></div>
    <div class="dcard"><h4>费用包含</h4><ul><li>行程内交通、住宿与门票（以正式行程单为准）</li><li>带队 / 讲解服务与旅行保险</li></ul>
    <h4 style="margin-top:16px">费用不包含</h4><ul><li>个人消费与行程外自费项目</li><li>单房差等可选加项（咨询时明示）</li></ul>
-   <h4 style="margin-top:16px">报名须知</h4><ul><li>${isB?'结算价为同行分销价，不对 C 端公开；退改规则按同行协议。':'名额有限，先咨询确认名额再报名；退改规则报名时讲清。'}</li><li>页面价格、团期与余位均为示例，正式信息以咨询确认为准。</li></ul></div>
+   <h4 style="margin-top:16px">报名须知</h4><ul><li>${isB?'结算价为同行分销价，不对 C 端公开；退改规则按同行协议。':'名额有限，先咨询确认名额再报名；退改规则报名时讲清。'}</li><li>产品与起价来自官网；团期、余位与结算价以咨询/同行账号确认为准。</li></ul></div>
    </div><div>
    <div class="dcard"><h4>🤖 问问旅伴（示例问答）</h4>
    <div class="askq">
@@ -540,11 +559,11 @@ function openDetail(k,i){
    </div><div class="aska" id="aska"></div>
    <p class="soon" style="text-align:left">回答只引用本产品字段（适龄/步行强度/节奏/团期余位/包含须知），字段里没有的转人工客服，不编造。</p></div>
    <div class="dcard"><div class="dprice">${priceHtml(it)}</div>
-   <p style="margin-top:8px">${isB?'同行结算价 · 需同行账号分销':'参考价 · 咨询确认名额与日期'}</p>
+   <p style="margin-top:8px">${isB?'官网起价 · 结算价待同行账号查看':'官网价格 · 咨询确认名额与日期'}</p>
    <button class="consult" onclick="alert('示意：正式版这里接咨询/报名意向（企微/电话），在线下单后续开通。')">${isB?'同行助手 · 咨询分销 / 锁团期':'C端咨询承接 · 咨询 / 报名意向（转人工带上下文）'}</button>
    <p class="soon">在线选购与支付即将开通<br>先咨询，我们帮你把名额留住</p></div>
    </div></div></div>
-   <p class="foot">未公开预览 · 产品详情示例</p></div>`;
+   <p class="foot">未公开预览 · 产品来自官网，详情以咨询确认为准</p></div>`;
   go('detail');
 }
 
@@ -552,7 +571,7 @@ function aiExample(t){document.getElementById('aiq').value=t;aiAsk()}
 function aiVoice(){const q=document.getElementById('aiq');q.value='下周末带爸妈和5岁孩子，不要太累';aiAsk()}
 function recoCards(list,why){
   return '<div class="recos">'+list.map(x=>{const v=LINES[x[0]],it=v.items[x[1]],c=CMP[x[0]]||[];
-    return `<div class="reco-card" style="animation-delay:${list.indexOf(x)*90}ms" onclick="openDetail('${x[0]}',${x[1]})"><img class="thumb" src="${IMG}${(BRAND_IMG[x[0]]||{}).items?.[x[1]]||''}" alt="${v.name}场景（来源：四季游官网）" loading="lazy" decoding="async"><div class="rbody"><div class="rt">${v.name} · ${it.tag} · 入选${POOL[x[0]]||'本季首推'}（人工校验池）</div><h4>${it.t}</h4><p>推荐理由：${x[2]}</p>
+    return `<div class="reco-card" style="animation-delay:${list.indexOf(x)*90}ms" onclick="openDetail('${x[0]}',${x[1]})"><img class="thumb" src="${IMG}${it.img||''}" alt="${v.name}场景（来源：四季游官网）" loading="lazy" decoding="async"><div class="rbody"><div class="rt">${v.name} · ${it.tag} · 入选${POOL[x[0]]||'本季首推'}（人工校验池）</div><h4>${it.t}</h4><p>推荐理由：${x[2]}</p>
     <div class="cmp"><span>🚶 ${c[0]||''}</span><span>🚌 ${c[1]||''}</span><span>🍚 ${c[2]||''}</span><span>↩️ ${c[3]||''}</span><span>🎁 ${it.pts||'积分见详情'}</span></div>
     <div class="rp"><b>${it.price||''}</b><span>${it.meta.join(' · ')} ›</span></div></div></div>`}).join('')+'</div>'
   +`<div class="ai-switch"><button onclick="document.getElementById('browseSec').scrollIntoView({behavior:'smooth'})">不合心意？去货架自己筛选 ›</button><button onclick="document.getElementById('aiq').focus()">换个说法再挑</button></div>`
@@ -562,7 +581,7 @@ function aiAsk(){
   const q=document.getElementById('aiq').value||'';const a=document.getElementById('aians');a.style.display='block';
   let head,list;
   if(/爸妈|老人|退休/.test(q)&&/孩子|娃/.test(q)){head='听懂了：一家三代、不要太累。给你挑好这 3 个：';
-    list=[['leling',3,'慢节奏无购物，孩子能同行，步行少有午休'],['qinzi',2,'全家能一起玩，年味足、节奏不赶'],['leling',0,'随团保障齐全，爸妈省心你也省心']];}
+    list=[['leling',1,'国内外文化旅游，慢节奏有管家照应'],['qinzi',2,'惹味岭南年味足，全家能一起玩'],['leling',0,'文化沙龙先试试，爸妈省心你也省心']];}
   else if(/研学|暑假|寒假|孩子/.test(q)){head='给孩子挑研学，先看年龄和假期。这 3 个最对路：';
     list=[['qinzi',0,'7-12岁雨林研学，边玩边长见识'],['qinzi',1,'追鲸自然课，孩子记得住'],['qinzi',3,'城市研学，假期天数刚好']];}
   else if(/博物馆|看馆|天一阁/.test(q)){head='周末看馆，小团慢慢听。这 3 场推荐你：';
@@ -570,9 +589,9 @@ function aiAsk(){
   else if(/朋友|组队|青年/.test(q)){head='和朋友组队，年纪相仿合得来再上车：';
     list=[['qinnian',0,'周末短途正在组队'],['qinnian',1,'小团户外定制，自己定节奏'],['mudidi',0,'周边2日拼团，说走就走']];}
   else if(/爸妈|老人|退休|慢/.test(q)){head='陪爸妈出门，慢和放心最重要。这 3 个：';
-    list=[['leling',3,'当季精选，专车接送无购物'],['leling',2,'旅居养生，住下来慢慢玩'],['leling',1,'宁波本地沙龙，先试试合不合']];}
+    list=[['leling',1,'国内外文化旅游，专业生活管家跟踪'],['leling',2,'旅居养生，住下来慢慢玩'],['leling',0,'文化沙龙讲座，先试试合不合']];}
   else {head='先按「和谁出门」给你 3 个方向，点开看看，合心意再细聊：';
-    list=[['qinzi',0,'带娃家庭最受欢迎的研学'],['leling',3,'陪爸妈的慢节奏精选'],['museum',0,'周末两小时的精讲小团']];}
+    list=[['qinzi',0,'西双版纳雨林秘境冬令营'],['leling',1,'陪爸妈的文化旅游'],['museum',0,'宁波博物馆精讲']];}
   a.innerHTML='<b>'+head+'</b>'+recoCards(list,'两条路互通：AI 挑的点开就是详情，不合心意一键回货架筛选。');
   a.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -584,7 +603,7 @@ function askA(i){
 }
 function genCopy(){
   const c=document.getElementById('copybox');c.style.display='block';
-  c.textContent='【万人游潮汕】\n潮汕的年味和美食，值得专程去一趟。团期多选、余位充足，四季游带队履约，报名咨询我。\n（示例文案 · 正式版可换海报图一键转发，结算价不进文案）';
+  c.textContent='【万人游潮汕】\n潮汕的年味和美食，值得专程去一趟。5日行程，宁波动车往返厦门，四季游带队履约，报名咨询我。\n（文案示例 · 可换海报图一键转发，结算价不进文案）';
 }
 function chip(el){[...el.parentElement.querySelectorAll('.chip')].forEach(c=>c.classList.remove('on'));el.classList.add('on')}
 renderPeople();renderLines();
