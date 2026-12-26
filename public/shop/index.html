@@ -256,6 +256,31 @@
   @media(max-width:640px){.airow{flex-wrap:wrap}.airow input{flex:1 1 100%}.voicebtn{padding:13px 20px}.airow>button:last-child{padding:13px 26px}}
   @media(min-width:900px){.recos{grid-template-columns:repeat(3,1fr)}.aiask.first{padding:30px 34px}.aiask.first .ait{font-size:20px}}
 .cmp{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.cmp span{background:#FFF3E4;border:1px solid #F0D9B5;border-radius:999px;padding:2px 9px;font-size:12px}
+
+  /* 配图·审美·动效（2026-12-25 同步批） */
+  :root{--mut:#7A5A42}
+  .chip{padding:10px 16px;min-height:44px}
+  .aichips button,.askq button{min-height:44px}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(232,115,74,.55);outline-offset:2px}
+  .cover{position:relative;overflow:hidden}
+  .cover img.ph,.dcover img.ph,.chanhead img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cover::after,.dcover::after,.chanhead::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(61,44,34,.06),rgba(61,44,34,.42))}
+  .cover>* ,.dcover>* ,.chanhead>*{position:relative;z-index:1}
+  .cover .big{text-shadow:0 2px 12px rgba(61,44,34,.45)}
+  .chanhead{position:relative;overflow:hidden}
+  .dcover{position:relative;overflow:hidden}
+  .reco-card{display:flex;gap:14px}
+  .reco-card img.thumb{width:104px;height:104px;flex:none;object-fit:cover;border-radius:16px}
+  .reco-card .rbody{min-width:0;flex:1}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .pcard,.reco-card,.line,.person,.featcard{animation:fadeUp .55s cubic-bezier(.22,.8,.32,1) both}
+  .pcard,.line,.person,.reco-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+  @media(hover:hover){.pcard:hover,.line:hover,.reco-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(180,110,60,.20)}}
+  button:active,.person:active,.line:active{transform:scale(.98)}
+  .hero .photos img{transition:transform .4s ease}
+  @media(hover:hover){.hero .photos img:hover{transform:translateY(-4px) rotate(-1deg)}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media(max-width:640px){.reco-card img.thumb{width:82px;height:82px}}
 </style>
 </head>
 <body>
@@ -276,9 +301,9 @@
     <p>不用翻货架。一句话告诉旅伴你和谁出门、想怎么玩，我们直接挑好 3 个最合适的给你；想自己逛，下面也有六家品牌店。</p>
   </div>
   <div class="photos">
-    <img src="https://www.4strip.com/img/hero-mountain-b2-1600.webp" alt="山间风景（官网现有图，示例）">
-    <img src="https://www.4strip.com/img/hero-sea-b2-1600.webp" alt="海边风景（官网现有图，示例）">
-    <img src="https://www.4strip.com/img/hero-sky-c2-1600.webp" alt="天空与远山（官网现有图，示例）">
+    <img src="https://www.4strip.com/img/hero-mountain-b2-1600.webp" alt="山间风景（来源：四季游官网）" fetchpriority="high" decoding="async">
+    <img src="https://www.4strip.com/img/hero-sea-b2-900.webp" alt="东钱湖海边风景（来源：四季游官网）" loading="lazy" decoding="async">
+    <img src="https://www.4strip.com/img/hero-sky-c2-1600.webp" alt="天空与远山（来源：四季游官网）" loading="lazy" decoding="async">
   </div>
   <p class="cap">照片取自四季游官网现有图片，正式版换各产品线真实出行照。</p>
 </section>
@@ -381,6 +406,20 @@ const LINES = {
       {t:'政府与会务接待',tag:'服务',meta:['会务','预约制'],price:'聊聊报价',pts:''},
       {t:'专业类派遣',tag:'服务',meta:['派遣','预约制'],price:'聊聊报价',pts:''}]}
 };
+
+/* 配图：均取自四季游官网现有资产（盘点 shop-image-inventory-20261225），版权待确认项不用；一图一归属 */
+const IMG='https://www.4strip.com/img/';
+const BRAND_IMG={
+ qinzi:{head:'qinzi-banner-v2.webp',items:['3d6d00ad9e.webp','ec3f6385ce.webp','qinzi-banner-v2.webp','2c02f3db3f.webp'],alt:'亲子活动实拍'},
+ leling:{head:'c5ccb8cbdf.webp',items:['ccaf860628.webp','f74f450090-opt.webp','c2feb9dab6.webp','c5ccb8cbdf.webp'],alt:'乐龄活动场景'},
+ qinnian:{head:'41c3a4c9ee.webp',items:['789226f40c.webp','c5ccb8cbdf-opt.webp','41c3a4c9ee.webp'],alt:'青年活动场景'},
+ museum:{head:'museum-talk-v1.webp',items:['museum-talk-v1.webp','1e777e72ef.webp','c433245db3.webp','3a52bcaee0.webp'],alt:'博物馆精讲场景'},
+ mudidi:{head:'mudidi-banner-v2.webp',items:['mudidi-banner-v2.webp','md-dongqian-v2.svg','md-simingshan-v3.svg','db2811ba4c-opt.webp'],alt:'目的地风景'},
+ tgo:{head:'e13703cf15-opt.webp',items:['c9217b3602.webp','e13703cf15-opt.webp','about-sea-group-opt.webp'],alt:'TGO接待场景'},
+ tongye:{head:'7d5b9809ca.webp',items:['7d5b9809ca.webp','tongye-poster-chaoshan-v1.svg','tongye-poster-tengchong-v1.svg','hero-mountain-b2-1600.webp'],alt:'同业产品图'}
+};
+const MALL_IMG=['f74f450090-opt.webp','2c02f3db3f.webp','museum-talk-v1.webp','370eeb56ac-opt.webp'];
+function ph(file,alt){return file?`<img class="ph" src="${IMG}${file}" alt="${alt}（来源：四季游官网）" loading="lazy" decoding="async">`:''}
 const TAGS={qinzi:['7-12岁','步行适中','节奏适中'],leling:['50岁+','步行轻松','慢节奏'],tongye:['同业分销','团期余位','结算价'],mudidi:['全年龄','步行适中','节奏适中'],qinnian:['18-35岁','步行适中','节奏紧凑'],museum:['6岁+','步行轻松','慢节奏'],tgo:['机构','预约制','专人服务']};
 const POOL={qinzi:'亲子口碑榜',leling:'乐龄放心榜',museum:'博物馆精讲榜',mudidi:'本季首推',qinnian:'本季首推',tgo:'本季首推'};
 const CMP={qinzi:['步行适中','车程以行程单为准','含餐见包含项','退改见须知'],leling:['步行轻松','专车接送','含餐见包含项','退改见须知'],museum:['步行轻松','宁波本地','不含餐','可改场次'],mudidi:['步行适中','周边车程','含餐见包含项','退改见须知'],qinnian:['步行适中','周末短途','含餐见包含项','退改见须知'],tgo:['专人服务','预约制','—','按协议']};
@@ -397,7 +436,7 @@ let curBrand='qinzi';
 function go(v){['home','channel','detail'].forEach(x=>$('view-'+x).style.display=x===v?'':'none');window.scrollTo({top:0})}
 function renderPeople(){$('people').innerHTML=PEOPLE.map(p=>`<button class="person" onclick="openChannel('${p[3]}')"><div class="face">${p[0]}</div><b>${p[1]}</b><span>${p[2]}</span></button>`).join('')}
 function renderLines(){$('lines').innerHTML=ORDER.map(k=>{const v=LINES[k];return `
-  <div class="line" style="background:${v.color}" onclick="openChannel('${k}')">
+  <div class="line" style="background:${v.color};animation-delay:${ORDER.indexOf(k)*60}ms" onclick="openChannel('${k}')">
     <span class="cnt">${v.items.length} 个示例</span><div class="en">${v.en}</div><h4>${v.name}</h4><p>${v.sub}</p><span class="who">服务：${v.who}</span>
   </div>`}).join('')}
 function priceHtml(it){
@@ -405,14 +444,14 @@ function priceHtml(it){
   return `<b>${it.price}</b>${it.pts?`<span class="pts">${it.pts}</span>`:''}`;
 }
 function cards(k){const v=LINES[k];return v.items.map((it,i)=>`
-  <div class="pcard" onclick="openDetail('${k}',${i})"><div class="cover" style="background:${v.color}"><span class="tag">${it.tag}</span><div class="big">${v.big}</div></div>
+  <div class="pcard" style="animation-delay:${i*70}ms" onclick="openDetail('${k}',${i})"><div class="cover" style="background:${v.color}">${ph((BRAND_IMG[k]||{}).items?.[i],(BRAND_IMG[k]||{}).alt||v.name)}<span class="tag">${it.tag}</span><div class="big">${v.big}</div></div>
   <div class="pbody"><h5>${it.t}</h5><div class="meta">${it.meta.map(m=>`<i>${m}</i>`).join('')}${(TAGS[k]||[]).map(m=>`<i>${m}</i>`).join('')}</div>
   <div class="price">${priceHtml(it)}</div></div></div>`).join('')}
 function openChannel(k){
   curBrand=k;const v=LINES[k];const isB=k==='tongye';
   $('view-channel').innerHTML=`<div class="${k==='leling'?'leling-big':''}">
    <button class="back" onclick="go('home')">‹ 返回首页</button>
-   <div class="chanhead" style="background:${v.color}"><div class="en">${v.en}${isB?' · 同行专区':''}</div><h2>${isB?'同业服务 · 同行分销':v.name}</h2>
+   <div class="chanhead" style="background:${v.color}">${ph((BRAND_IMG[k]||{}).head,(BRAND_IMG[k]||{}).alt||v.name)}<div class="en">${v.en}${isB?' · 同行专区':''}</div><h2>${isB?'同业服务 · 同行分销':v.name}</h2>
    <p>${isB?'旅行社同行专区：分销四季游产品，结算价只在这里显示，C 端首页不露。正式版需同行账号登录后查看与分销（示例数据）。':v.sub+' · 服务：'+v.who}</p></div>
    <div class="filters" style="margin-top:18px">${v.filters.map(f=>`<div class="frow"><span class="flabel">${f[0]}</span>${f[1].map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="chip(this)">${c}</button>`).join('')}</div>`).join('')}
    <div class="frow"><span class="flabel">排个序</span>${['出发时间','价格从低到高','大家都爱去'].map(c=>`<button class="chip" onclick="chip(this)">${c}</button>`).join('')}</div></div>
@@ -436,14 +475,14 @@ function mallStatus(m){return m.status==='on'?'<span class="statusTag">上架中
 function openPoints(){
   $('view-channel').innerHTML=`
    <button class="back" onclick="go('home')">‹ 返回首页</button>
-   <div class="chanhead" style="background:linear-gradient(150deg,#E8734A,#C65D7B)"><div class="en">POINTS MALL</div><h2>积分商城</h2>
+   <div class="chanhead" style="background:linear-gradient(150deg,#E8734A,#C65D7B)">${ph('370eeb56ac-opt.webp','四季游活动氛围')}<div class="en">POINTS MALL</div><h2>积分商城</h2>
    <p>你有 8,620 分（示例），其中 620 分快到期。攒够了换礼品、优惠券或免费体验——兑换功能即将开通，先看看能换什么。</p></div>
    <div class="advisor"><h4>🤖 积分顾问（示例）</h4>
    <p>你有 <b>8,620 分</b>，其中 <b>620 分</b>快到期。我的建议：先用 <b>3,000 分</b>换老友记沙龙体验券陪爸妈去听一场，剩下的攒到 <b>9,000 分</b>换亲子研学抵扣券 ¥100 最划算——再跟一条亲子线就够了。</p></div>
    <div class="filters" style="margin-top:18px"><div class="frow"><span class="flabel">换什么</span>${['都看看','礼品','优惠券','体验'].map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="chip(this)">${c}</button>`).join('')}</div></div>
    <div class="grid">
      ${MALL_PRODUCTS.map((m,i)=>`
-     <div class="pcard" onclick="openMallDetail(${i})"><div class="cover" style="background:linear-gradient(150deg,#E8734A,#C65D7B)"><span class="tag">${m.category} · ${m.type}</span><div class="big">积分换</div></div>
+     <div class="pcard" style="animation-delay:${i*70}ms" onclick="openMallDetail(${i})"><div class="cover" style="background:linear-gradient(150deg,#E8734A,#C65D7B)">${ph(MALL_IMG[i],'积分商城示例图')}<span class="tag">${m.category} · ${m.type}</span><div class="big">积分换</div></div>
      <div class="pbody"><h5>${m.name}</h5>
      <div class="price"><b>${m.points.toLocaleString()} 分</b>${mallStatus(m)}</div>
      <div class="mallmeta">剩余库存 <b class="${m.stock>0&&m.stock<=10?'stocklow':''}">${m.stock} 件${m.stock>0&&m.stock<=10?' · 快兑完了':''}</b> · 已兑 ${m.soldCount}<br>每人限兑 <b>${m.limitPerUser} 件</b></div>
@@ -457,7 +496,7 @@ function openMallDetail(i){
   $('view-detail').innerHTML=`
    <button class="back" onclick="openPoints()">‹ 返回积分商城</button>
    <div class="detail">
-   <div class="dcover" style="background:linear-gradient(150deg,#E8734A,#C65D7B)"><span class="tag">积分商城 · ${m.category} · ${m.type}</span><h2>${m.name}</h2></div>
+   <div class="dcover" style="background:linear-gradient(150deg,#E8734A,#C65D7B)">${ph(MALL_IMG[i],'积分商城示例图')}<span class="tag">积分商城 · ${m.category} · ${m.type}</span><h2>${m.name}</h2></div>
    ${galleryHtml('积分商品')}
    <div class="dgrid"><div>
    <div class="dcard"><h4>兑换说明</h4><p>${m.redeemNote}</p>
@@ -471,9 +510,9 @@ function openMallDetail(i){
    <p class="foot">未公开预览 · 积分商品详情示例</p>`;
   go('detail');
 }
-function galleryHtml(label){
-  const imgs=[['https://www.4strip.com/img/hero-mountain-b2-1600.webp','山间风景'],['https://www.4strip.com/img/hero-sea-b2-1600.webp','海边风景'],['https://www.4strip.com/img/hero-sky-c2-1600.webp','天空与远山']];
-  return `<div class="gallery">${imgs.map(x=>`<figure><img src="${x[0]}" alt="${x[1]}（官网现有图，示例）"><figcaption>${label}图集 · 示例</figcaption></figure>`).join('')}</div>`;
+function galleryHtml(label,k){
+  const b=BRAND_IMG[k];const files=b?[...new Set([b.head,...b.items])].slice(0,3):['hero-mountain-b2-1600.webp','hero-sea-b2-900.webp','hero-sky-c2-1600.webp'];
+  return `<div class="gallery">${files.map(f=>`<figure><img src="${IMG}${f}" alt="${label}场景（来源：四季游官网）" loading="lazy" decoding="async"><figcaption>${label}图集 · 官网现有图</figcaption></figure>`).join('')}</div>`;
 }
 function sessionsFor(k){
   const label=k==='museum'?'场次':(k==='tongye'?'团期':'出发团期');
@@ -485,8 +524,8 @@ function openDetail(k,i){
   $('view-detail').innerHTML=`<div class="${k==='leling'?'leling-big':''}">
    <button class="back" onclick="openChannel('${k}')">‹ 返回${v.name}</button>
    <div class="detail">
-   <div class="dcover" style="background:${v.color}"><span class="tag">${v.name} · ${it.tag}</span><h2>${it.t}</h2></div>
-   ${galleryHtml(v.name)}
+   <div class="dcover" style="background:${v.color}">${ph((BRAND_IMG[k]||{}).items?.[i]||(BRAND_IMG[k]||{}).head,(BRAND_IMG[k]||{}).alt||v.name)}<span class="tag">${v.name} · ${it.tag}</span><h2>${it.t}</h2></div>
+   ${galleryHtml(v.name,k)}
    <div class="dgrid"><div>
    <div class="dcard"><h4>${ss.label}与余位（示例）</h4><div class="sessions">
      ${ss.rows.map(r=>`<div class="sess"><div><b>${r[0]}</b><span>${it.meta.join(' · ')}${isB?' · 同行锁团期后履约':''}</span></div><span class="left ${r[2]===0?'full':(r[2]<=5?'low':'')}">${r[1]}</span></div>`).join('')}
@@ -513,9 +552,9 @@ function aiExample(t){document.getElementById('aiq').value=t;aiAsk()}
 function aiVoice(){const q=document.getElementById('aiq');q.value='下周末带爸妈和5岁孩子，不要太累';aiAsk()}
 function recoCards(list,why){
   return '<div class="recos">'+list.map(x=>{const v=LINES[x[0]],it=v.items[x[1]],c=CMP[x[0]]||[];
-    return `<div class="reco-card" onclick="openDetail('${x[0]}',${x[1]})"><div class="rt">${v.name} · ${it.tag} · 入选${POOL[x[0]]||'本季首推'}（人工校验池）</div><h4>${it.t}</h4><p>推荐理由：${x[2]}</p>
+    return `<div class="reco-card" style="animation-delay:${list.indexOf(x)*90}ms" onclick="openDetail('${x[0]}',${x[1]})"><img class="thumb" src="${IMG}${(BRAND_IMG[x[0]]||{}).items?.[x[1]]||''}" alt="${v.name}场景（来源：四季游官网）" loading="lazy" decoding="async"><div class="rbody"><div class="rt">${v.name} · ${it.tag} · 入选${POOL[x[0]]||'本季首推'}（人工校验池）</div><h4>${it.t}</h4><p>推荐理由：${x[2]}</p>
     <div class="cmp"><span>🚶 ${c[0]||''}</span><span>🚌 ${c[1]||''}</span><span>🍚 ${c[2]||''}</span><span>↩️ ${c[3]||''}</span><span>🎁 ${it.pts||'积分见详情'}</span></div>
-    <div class="rp"><b>${it.price||''}</b><span>${it.meta.join(' · ')} ›</span></div></div>`}).join('')+'</div>'
+    <div class="rp"><b>${it.price||''}</b><span>${it.meta.join(' · ')} ›</span></div></div></div>`}).join('')+'</div>'
   +`<div class="ai-switch"><button onclick="document.getElementById('browseSec').scrollIntoView({behavior:'smooth'})">不合心意？去货架自己筛选 ›</button><button onclick="document.getElementById('aiq').focus()">换个说法再挑</button></div>`
   +'<p style="margin-top:10px;font-size:12.5px;color:var(--mut)">'+why+'（示例数据；正式版 AI 只从人工校验榜单池里选，价格余位工具查询、不编造）</p>';
 }
