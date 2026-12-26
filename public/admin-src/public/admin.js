@@ -214,38 +214,56 @@
         onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); state.cur = cur; renderSide(); renderEditor(); } } },
       h('span', { class: 'no', text: icon }), h('span', { class: 'nm', text: label }),
       h('span', { class: 'c', text: count || '' }));
-    /* 员工导航四项（Eric 20261225）：看板/投喂/查知识/我的海报；管理员加审核与管理，eric 完整 */
+    /* 员工导航四项 + 分组折叠（Eric 20261225）：海报/管理默认折叠，记住状态，当前组自动展开 */
     side.append(navItem('__kb_dashboard', '▦', '看板'));
     side.append(navItem('__kb_feed', '＋', '投喂'));
     side.append(navItem('__kb_search', '⌕', '知识索引'));
-    side.append(h('div', { class: 'side-group', text: '我的海报' }));
-    myBrands().forEach((bid) => {
-      const biz = ((state.content && state.content.business) || []).find(x => x.id === bid);
-      const n = (posterState.brand === bid && posterState.list) ? posterState.list.length
-        : (biz && Array.isArray(biz.posters) ? biz.posters.length : 0);
-      const cur = '__posters:' + bid;
-      const go = () => {
-        if (posterState.brand !== bid) {
-          if (state.dirty && !confirm('当前品牌有未发布的海报修改，切换品牌将放弃这些修改，确定？')) return;
-          posterState.brand = bid; posterState.list = null; posterState.editing = -1; posterState.form = null; markDirty(false);
-        }
-        state.cur = cur; renderSide(); renderEditor();
-      };
-      side.append(h('div', { class: 'side-item side-poster' + (state.cur === cur ? ' active' : ''), role: 'button', tabindex: '0',
-          onclick: go, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } } },
-        h('span', { class: 'no', text: '★' }),
-        h('span', { class: 'nm', text: bid === 'tongye' ? `当季重点产品（${brandAccount('tongye')} 同业总管）` : (BRAND_LABEL[bid] || bid) + '海报' }),
-        h('span', { class: 'c', text: bid === 'tongye' ? n + '张' : n + '/' + POSTER_LIMIT })));
-    });
-    if (state.me && state.me.admin) {
-      side.append(h('div', { class: 'side-group', text: '管理' }));
-      side.append(navItem('__kb_review', '✓', '审核队列'));
-      side.append(navItem('__users', '⚿', '账号与管理范围'));
-      listKeys().forEach((k, i) => {
-        const v = state.content[k];
-        const c = Array.isArray(v) ? v.length : (v && typeof v === 'object' ? Object.keys(v).length : '');
-        side.append(navItem(k, String(i + 1).padStart(2, '0'), TOP_LABEL[k] || k, c));
+    let fold={}; try{fold=JSON.parse(localStorage.getItem('kbSideFold')||'{}')}catch(e){}
+    const saveFold=()=>{try{localStorage.setItem('kbSideFold',JSON.stringify(fold))}catch(e){}};
+    const groupHead=(key,icon,label,count,active)=>{
+      const open=active||!!fold[key];
+      const el=h('div',{class:'side-item side-fold'+(active?' active':''),role:'button',tabindex:'0','aria-expanded':open?'true':'false',
+        onclick:()=>{fold[key]=!open;saveFold();renderSide()},
+        onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fold[key]=!open;saveFold();renderSide()}}},
+        h('span',{class:'no',text:icon}),h('span',{class:'nm',text:label}),
+        h('span',{class:'c',text:count}),h('span',{class:'fold-arrow',text:open?'▾':'▸'}));
+      side.append(el); return open;
+    };
+    const brands=myBrands();
+    const posterCount=(bid)=>{const biz=((state.content&&state.content.business)||[]).find(x=>x.id===bid);
+      return (posterState.brand===bid&&posterState.list)?posterState.list.length:(biz&&Array.isArray(biz.posters)?biz.posters.length:0)};
+    const totalPosters=brands.reduce((a,b)=>a+posterCount(b),0);
+    const inPosters=String(state.cur||'').startsWith('__posters:');
+    if(groupHead('posters','★','我的海报',totalPosters+'张',inPosters)){
+      brands.forEach((bid)=>{
+        const n=posterCount(bid); const cur='__posters:'+bid;
+        const go=()=>{
+          if(posterState.brand!==bid){
+            if(state.dirty&&!confirm('当前品牌有未发布的海报修改，切换品牌将放弃这些修改，确定？'))return;
+            posterState.brand=bid;posterState.list=null;posterState.editing=-1;posterState.form=null;markDirty(false);
+          }
+          state.cur=cur;renderSide();renderEditor();
+        };
+        side.append(h('div',{class:'side-item side-poster side-sub'+(state.cur===cur?' active':''),role:'button',tabindex:'0',
+            onclick:go,onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},
+          h('span',{class:'no',text:'·'}),
+          h('span',{class:'nm',text:bid==='tongye'?`当季重点产品（${brandAccount('tongye')} 同业总管）`:(BRAND_LABEL[bid]||bid)+'海报'}),
+          h('span',{class:'c',text:bid==='tongye'?n+'张':n+'/'+POSTER_LIMIT})));
       });
+    }
+    if(state.me&&state.me.admin){
+      const keys=listKeys();
+      const inMgmt=state.cur==='__kb_review'||state.cur==='__users'||keys.includes(state.cur);
+      if(groupHead('mgmt','⚙','管理','',inMgmt)){
+        const sub=(cur,icon,label,count)=>{const el=navItem(cur,icon,label,count);el.classList.add('side-sub');side.append(el)};
+        sub('__kb_review','✓','审核队列');
+        sub('__users','⚿','账号与管理范围');
+        keys.forEach((k,i)=>{
+          const v=state.content[k];
+          const c=Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:'');
+          sub(k,String(i+1).padStart(2,'0'),TOP_LABEL[k]||k,c);
+        });
+      }
     }
   }
   function renderOverview() {
