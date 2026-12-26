@@ -211,3 +211,15 @@ body.in-posters .overview{display:none}
 .side-item.side-poster .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
 .poster-publish{position:sticky;bottom:14px;box-shadow:var(--shadow);z-index:5}
 .poster-preview.drag-over{border-color:var(--gold);background:#FBF3DF}
+
+/* 本季首推勾选墙 */
+.side-group-link{cursor:pointer}
+.side-group-link:hover{opacity:.85;text-decoration:underline}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.feat-card{display:flex;flex-direction:column;gap:6px;border:2px solid #d8e0ea;border-radius:10px;padding:8px;cursor:pointer;background:#fff}
+.feat-card.on{border-color:#c9a227;background:#fffaf0}
+.feat-card img{width:100%;height:110px;object-fit:cover;border-radius:6px}
+.feat-card-title{font-size:13px;font-weight:600;line-height:1.35}
+.feat-card-meta{font-size:12px;color:#68788A}
+.feat-check{display:flex;align-items:center;gap:6px;font-size:13px}
+.feat-check input{width:18px;height:18px}

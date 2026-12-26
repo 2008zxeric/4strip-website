@@ -209,7 +209,10 @@
       h('div', { class: 'sb-sub', text: '官网内容后台' }),
       h('div', { class: 'sb-slogan', text: (state.content.brand && state.content.brand.slogan) || '' })));
     // 品牌海报入口（Eric 20261225：最重要的，按品牌分开、放侧栏最前；员工只见授权品牌）
-    side.append(h('div', { class: 'side-group', text: '★ 品牌海报 · 当季重点产品' }));
+    side.append(h('div', { class: 'side-group side-group-link', role: 'button', tabindex: '0', title: '直达本季首推勾选',
+      onclick: () => { posterState.brand = 'tongye'; posterState.gotoFeatured = true; state.cur = '__posters:tongye'; renderSide(); renderEditor(); },
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); posterState.brand = 'tongye'; posterState.gotoFeatured = true; state.cur = '__posters:tongye'; renderSide(); renderEditor(); } },
+      text: '★ 品牌海报 · 当季重点产品 ›' }));
     myBrands().forEach((bid) => {
       const biz = ((state.content && state.content.business) || []).find(x => x.id === bid);
       const n = (posterState.brand === bid && posterState.list) ? posterState.list.length
@@ -550,6 +553,55 @@
       return;
     }
     const list = posterState.list;
+
+    /* --- 本季首推勾选墙（Eric 20261225：01 从各分区已提供海报里勾选进首推，最快） --- */
+    const canFeatured = posterState.brand === 'tongye' && state.me && (state.me.admin || (state.me.scopes || []).includes('tongye'));
+    if (canFeatured) {
+      const feat = list.filter(p => p.featured);
+      const fsortKey = (a, b) => {
+        const ha = a.fsort != null && a.fsort !== '', hb = b.fsort != null && b.fsort !== '';
+        if (ha && hb) return Number(a.fsort) - Number(b.fsort);
+        if (ha) return -1; if (hb) return 1;
+        return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+      };
+      const moveFeatured = (item, dir) => {
+        const items = list.filter(p => p.featured).sort(fsortKey);
+        const i = items.indexOf(item), j = i + dir;
+        if (j < 0 || j >= items.length) return;
+        items.forEach((p, k) => { p.fsort = k + 1; });
+        [items[i].fsort, items[j].fsort] = [items[j].fsort, items[i].fsort];
+        markDirty(); renderEditor();
+      };
+      const wall = h('div', { class: 'group feat-wall', id: 'featWall' },
+        h('div', { class: 'gtitle', text: `★ 本季首推勾选（${brandAccount('tongye')} 同业总管）：从各分区海报里勾选，勾上即进首推` }),
+        h('p', { class: 'hint', style: 'margin:0 0 10px;color:#68788A;font-size:13px',
+          text: `已选 ${feat.length}/${POSTER_LIMIT} 张（目标至少 10 张${feat.length < 10 ? '，还差 ' + (10 - feat.length) + ' 张' : '，已达标'}）。分区没有合适海报时，用下方「新增海报」自己加，首推选「是」直接进首推。勾选/排序后点底部「保存并发布海报」生效。` }));
+      if (!list.length) wall.append(h('p', { class: 'list-empty', text: '同业还没有任何海报，先让各分区录入，或用下方新增表单自己加。' }));
+      const grid = h('div', { class: 'feat-grid' });
+      list.slice().sort((a, b) => String(a.section).localeCompare(String(b.section))).forEach((p) => {
+        const cb = h('input', { type: 'checkbox', onchange: (e) => {
+          if (e.target.checked && list.filter(x => x.featured).length >= POSTER_LIMIT) {
+            e.target.checked = false; toast(`本季首推已满 ${POSTER_LIMIT} 张，先取消一张再勾`, true); return;
+          }
+          p.featured = e.target.checked;
+          if (p.featured && (p.fsort == null || p.fsort === '')) p.fsort = list.filter(x => x.featured).length;
+          markDirty(); renderEditor();
+        } });
+        cb.checked = !!p.featured;
+        grid.append(h('label', { class: 'feat-card' + (p.featured ? ' on' : '') },
+          h('img', { src: '/site/' + p.img, alt: '', loading: 'lazy' }),
+          h('div', { class: 'feat-card-main' },
+            h('div', { class: 'feat-card-title', text: p.title }),
+            h('div', { class: 'feat-card-meta', text: secLabel(p.section) + (p.featured ? ' · 首推排序 ' + (p.fsort == null ? '空' : p.fsort) : '') })),
+          h('span', { class: 'feat-check' }, cb, h('span', { text: p.featured ? '已进首推' : '进首推' })),
+          p.featured ? h('span', { class: 'acts' },
+            h('button', { class: 'btn sm', type: 'button', title: '首推上移', onclick: (e) => { e.preventDefault(); moveFeatured(p, -1); } }, '↑'),
+            h('button', { class: 'btn sm', type: 'button', title: '首推下移', onclick: (e) => { e.preventDefault(); moveFeatured(p, 1); } }, '↓')) : null));
+      });
+      wall.append(grid);
+      box.append(wall);
+      if (posterState.gotoFeatured) { posterState.gotoFeatured = false; setTimeout(() => { const el = document.getElementById('featWall'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
+    }
     /* --- 录入/编辑表单 --- */
     const f = posterState.form || blankPoster();
     posterState.form = f;
