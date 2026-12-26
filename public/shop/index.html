@@ -174,6 +174,44 @@
     .dgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}
     .consult{max-width:420px}
   }
+
+  /* ===== lyj 对齐：图集/场次余位/积分商城字段/乐龄大字号 ===== */
+  .gallery{display:flex;gap:10px;margin-top:14px}
+  .gallery figure{flex:1;margin:0}
+  .gallery img{width:100%;height:96px;object-fit:cover;border-radius:18px;border:3px solid #fff;box-shadow:var(--shadow);display:block}
+  .gallery figcaption{font-size:11px;color:var(--mut);text-align:center;margin-top:6px;line-height:1.5}
+  .sessions{display:grid;gap:10px}
+  .sess{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#FFF7EC;border:1.5px solid var(--line);border-radius:16px;padding:13px 16px}
+  .sess b{font-size:14.5px;color:#5C3A22;display:block}
+  .sess span{font-size:12px;color:var(--mut)}
+  .sess .left{flex:none;font-size:12.5px;font-weight:700;color:var(--teal);background:#E3F2EE;border-radius:999px;padding:6px 13px}
+  .sess .left.low{color:#B23A5E;background:#FBE7EE}
+  .sess .left.full{color:#9A7F6E;background:#F3E7D8}
+  .mallmeta{font-size:12px;color:#7A5A42;line-height:1.9;margin-top:7px}
+  .mallmeta b{color:#8A4B2A}
+  .stocklow{color:#B23A5E;font-weight:700}
+  .redeem{display:block;width:100%;margin-top:12px;background:#F3E7D8;color:#9A7F6E;border:none;border-radius:999px;padding:13px;font-size:14.5px;font-weight:700;cursor:not-allowed}
+  .statusTag{font-size:11px;background:#E3F2EE;color:var(--teal);border-radius:999px;padding:3px 10px;font-weight:700}
+  .statusTag.soonTag{background:#FCEFCB;color:#9A6A1F}
+  /* 乐龄专属：大字号大触控，只在乐龄频道/详情生效 */
+  .leling-big .chanhead p{font-size:17px;line-height:1.9}
+  .leling-big .chip{font-size:16.5px;padding:14px 22px}
+  .leling-big .flabel{font-size:15px;width:64px}
+  .leling-big .note{font-size:16.5px;line-height:1.9;padding:17px 20px}
+  .leling-big .pbody h5{font-size:18.5px;min-height:52px;line-height:1.55}
+  .leling-big .meta{font-size:14px}
+  .leling-big .price b{font-size:22px}
+  .leling-big .dcard p,.leling-big .dcard li{font-size:17px;line-height:2}
+  .leling-big .dcard h4{font-size:20px}
+  .leling-big .sess b{font-size:17px}
+  .leling-big .sess span{font-size:14px}
+  .leling-big .sess .left{font-size:15px;padding:9px 17px}
+  .leling-big .consult{padding:21px;font-size:19px}
+  .leling-big .back{font-size:16.5px;padding:13px 22px}
+  @media (min-width:900px){
+    .gallery img{height:170px}
+    .leling-big .pbody h5{font-size:20px}
+  }
 </style>
 </head>
 <body>
@@ -206,7 +244,7 @@
 <div class="people" id="people"></div>
 <div class="sec" id="linesSec"><div><h3>六个品牌，六家店</h3></div><span>每个品牌服务一类人，点进去慢慢看</span></div>
 <div class="lines" id="lines"></div>
-<div class="sec"><div><h3>四季游的招牌陪伴</h3></div><span>参考老友记结构 · 示例，待对齐真实功能</span></div>
+<div class="sec"><div><h3>四季游的招牌陪伴</h3></div><span>栏目结构位 · 示例数据，待对齐真实供给</span></div>
 <div class="feat">
   <div class="featcard"><div class="fen">MASTER TALKS</div><h4>随行名师</h4><p>一路上有人讲：历史、地理、风物，孩子听得进、爸妈听得懂。亲子研学、乐龄文化团、博物馆精讲都能配名师随行。（示例栏目）</p><span class="ftag">亲子 · 乐龄 · 博物馆</span></div>
   <div class="featcard alt" onclick="openChannel('tgo')" style="cursor:pointer"><div class="fen">TGO COMPANION</div><h4>TGO旅伴</h4><p>不想跟大团、又不想一个人操心？旅伴陪你走：翻译、讲解、照应行程，像多了一个靠谱的朋友。（示例栏目）</p><span class="ftag">自由行 · 陪爸妈 · 机构接待</span></div>
@@ -314,7 +352,7 @@ function cards(k){const v=LINES[k];return v.items.map((it,i)=>`
   <div class="price">${priceHtml(it)}</div></div></div>`).join('')}
 function openChannel(k){
   curBrand=k;const v=LINES[k];const isB=k==='tongye';
-  $('view-channel').innerHTML=`
+  $('view-channel').innerHTML=`<div class="${k==='leling'?'leling-big':''}">
    <button class="back" onclick="go('home')">‹ 返回首页</button>
    <div class="chanhead" style="background:${v.color}"><div class="en">${v.en}${isB?' · 同行专区':''}</div><h2>${isB?'同业服务 · 同行分销':v.name}</h2>
    <p>${isB?'旅行社同行专区：分销四季游产品，结算价只在这里显示，C 端首页不露。正式版需同行账号登录后查看与分销（示例数据）。':v.sub+' · 服务：'+v.who}</p></div>
@@ -322,42 +360,83 @@ function openChannel(k){
    <div class="frow"><span class="flabel">排个序</span>${['出发时间','价格从低到高','大家都爱去'].map(c=>`<button class="chip" onclick="chip(this)">${c}</button>`).join('')}</div></div>
    <div class="note">💡 ${v.note}</div>
    <div class="grid">${cards(k)}</div>
-   <p class="foot">${isB?'同行专区 · 结算价为示例，正式分销规则确认后再开通':'未公开预览 · 价格为示例'}<br><a onclick="go('home')" style="cursor:pointer;color:#8A4B2A;font-weight:700">‹ 回首页看其它品牌</a></p>`;
+   <p class="foot">${isB?'同行专区 · 结算价为示例，正式分销规则确认后再开通':'未公开预览 · 价格为示例'}<br><a onclick="go('home')" style="cursor:pointer;color:#8A4B2A;font-weight:700">‹ 回首页看其它品牌</a></p></div>`;
   go('channel');
 }
+/* 积分商城：字段与 lyj manageMall 的 mall_products 同构（示例数据，未接后端） */
+const MALL_PRODUCTS=[
+  {name:'老友记沙龙体验券',category:'体验',type:'体验券',points:3000,image:'',images:[],stock:42,soldCount:18,limitPerUser:2,status:'on',redeemNote:'兑换后凭券参加任意一场沙龙，提前 3 天预约；未使用可退回积分。',publishedAt:'2026-12-20'},
+  {name:'亲子研学抵扣券 ¥100',category:'优惠券',type:'抵扣券',points:9000,image:'',images:[],stock:8,soldCount:32,limitPerUser:1,status:'on',redeemNote:'报名亲子产品时抵扣 ¥100，每单限用 1 张；有效期 6 个月，过期不退分。',publishedAt:'2026-12-18'},
+  {name:'博物馆精讲名额',category:'体验',type:'体验名额',points:15000,image:'',images:[],stock:20,soldCount:5,limitPerUser:2,status:'on',redeemNote:'兑换任意一场博物馆精讲小团名额，提前 5 天约场次；改期 1 次免费。',publishedAt:'2026-12-15'},
+  {name:'四季游定制礼品',category:'礼品',type:'实物礼品',points:6000,image:'',images:[],stock:0,soldCount:60,limitPerUser:3,status:'soon',redeemNote:'到店自取或邮寄（邮费自理）；下一批补货后开放兑换。',publishedAt:'2026-12-10'}
+];
+function mallStatus(m){return m.status==='on'?'<span class="statusTag">上架中</span>':'<span class="statusTag soonTag">即将上架</span>'}
 function openPoints(){
   $('view-channel').innerHTML=`
    <button class="back" onclick="go('home')">‹ 返回首页</button>
    <div class="chanhead" style="background:linear-gradient(150deg,#E8734A,#C65D7B)"><div class="en">POINTS MALL</div><h2>积分商城</h2>
-   <p>你有 8,620 分（示例）。攒够了换礼品、优惠券或免费体验——兑换功能即将开通，先看看能换什么。</p></div>
+   <p>你有 8,620 分（示例），其中 620 分快到期。攒够了换礼品、优惠券或免费体验——兑换功能即将开通，先看看能换什么。</p></div>
+   <div class="filters" style="margin-top:18px"><div class="frow"><span class="flabel">换什么</span>${['都看看','礼品','优惠券','体验'].map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="chip(this)">${c}</button>`).join('')}</div></div>
    <div class="grid">
-     ${[['老友记沙龙体验券','体验','3,000 分'],['亲子研学抵扣券 ¥100','优惠券','9,000 分'],['博物馆精讲名额','体验','15,000 分'],['四季游定制礼品','礼品','6,000 分']].map(x=>`
-     <div class="pcard"><div class="cover" style="background:linear-gradient(150deg,#E8734A,#C65D7B)"><span class="tag">${x[1]}</span><div class="big">积分换</div></div>
-     <div class="pbody"><h5>${x[0]}</h5><div class="price"><b>${x[2]}</b></div><p class="soon" style="text-align:left;margin-top:6px">兑换即将开通</p></div></div>`).join('')}
+     ${MALL_PRODUCTS.map((m,i)=>`
+     <div class="pcard" onclick="openMallDetail(${i})"><div class="cover" style="background:linear-gradient(150deg,#E8734A,#C65D7B)"><span class="tag">${m.category} · ${m.type}</span><div class="big">积分换</div></div>
+     <div class="pbody"><h5>${m.name}</h5>
+     <div class="price"><b>${m.points.toLocaleString()} 分</b>${mallStatus(m)}</div>
+     <div class="mallmeta">剩余库存 <b class="${m.stock>0&&m.stock<=10?'stocklow':''}">${m.stock} 件${m.stock>0&&m.stock<=10?' · 快兑完了':''}</b> · 已兑 ${m.soldCount}<br>每人限兑 <b>${m.limitPerUser} 件</b></div>
+     <button class="redeem" disabled>兑换即将开通</button></div></div>`).join('')}
    </div>
-   <p class="foot">积分商城 · 示例数据，兑换动作暂缓开通</p>`;
+   <p class="foot">积分商城 · 示例数据（字段对齐 lyj 积分商城），兑换动作暂缓开通</p>`;
   go('channel');
 }
-function openDetail(k,i){
-  const v=LINES[k],it=v.items[i],isB=k==='tongye';
+function openMallDetail(i){
+  const m=MALL_PRODUCTS[i];
   $('view-detail').innerHTML=`
+   <button class="back" onclick="openPoints()">‹ 返回积分商城</button>
+   <div class="detail">
+   <div class="dcover" style="background:linear-gradient(150deg,#E8734A,#C65D7B)"><span class="tag">积分商城 · ${m.category} · ${m.type}</span><h2>${m.name}</h2></div>
+   ${galleryHtml('积分商品')}
+   <div class="dgrid"><div>
+   <div class="dcard"><h4>兑换说明</h4><p>${m.redeemNote}</p>
+   <ul style="margin-top:8px"><li>每人限兑 ${m.limitPerUser} 件，兑完为止。</li><li>积分不可提现、不可转让；退回规则以兑换说明为准。</li></ul></div>
+   </div><div>
+   <div class="dcard"><div class="dprice"><b>${m.points.toLocaleString()} 分</b>${mallStatus(m)}</div>
+   <div class="mallmeta">你的余额 8,620 分（示例）<br>剩余库存 <b>${m.stock} 件</b> · 已兑 ${m.soldCount} · 每人限兑 ${m.limitPerUser} 件</div>
+   <button class="redeem" disabled>兑换即将开通</button>
+   <p class="soon">兑换开通后在这里直接扣分兑换<br>现在先攒分，别让快到期的分浪费</p></div>
+   </div></div></div>
+   <p class="foot">未公开预览 · 积分商品详情示例</p>`;
+  go('detail');
+}
+function galleryHtml(label){
+  const imgs=[['https://www.4strip.com/img/hero-mountain-b2-1600.webp','山间风景'],['https://www.4strip.com/img/hero-sea-b2-1600.webp','海边风景'],['https://www.4strip.com/img/hero-sky-c2-1600.webp','天空与远山']];
+  return `<div class="gallery">${imgs.map(x=>`<figure><img src="${x[0]}" alt="${x[1]}（官网现有图，示例）"><figcaption>${label}图集 · 示例</figcaption></figure>`).join('')}</div>`;
+}
+function sessionsFor(k){
+  const label=k==='museum'?'场次':(k==='tongye'?'团期':'出发团期');
+  return {label,rows:[
+    ['2027年1月9日 周六','余位 12',12],['2027年1月16日 周六','余位 4 · 即将满团',4],['2027年1月23日 周六','已满团',0]]};
+}
+function openDetail(k,i){
+  const v=LINES[k],it=v.items[i],isB=k==='tongye',ss=sessionsFor(k);
+  $('view-detail').innerHTML=`<div class="${k==='leling'?'leling-big':''}">
    <button class="back" onclick="openChannel('${k}')">‹ 返回${v.name}</button>
    <div class="detail">
    <div class="dcover" style="background:${v.color}"><span class="tag">${v.name} · ${it.tag}</span><h2>${it.t}</h2></div>
+   ${galleryHtml(v.name)}
    <div class="dgrid"><div>
-   <div class="dcard"><h4>${isB?'团期与余位':'行程 / 场次安排'}（示例）</h4><ul>
-     <li>${it.meta.join(' · ')}</li>
-     <li>${isB?'团期多选，余位实时更新（正式版）；分销后由同行对客收款，四季游负责履约。':'集合出发，专人带队；具体日期与集合点咨询时确认。'}</li>
-     <li>随行名师 / 旅伴可按需加配，咨询时一起聊。</li></ul></div>
+   <div class="dcard"><h4>${ss.label}与余位（示例）</h4><div class="sessions">
+     ${ss.rows.map(r=>`<div class="sess"><div><b>${r[0]}</b><span>${it.meta.join(' · ')}${isB?' · 同行锁团期后履约':''}</span></div><span class="left ${r[2]===0?'full':(r[2]<=5?'low':'')}">${r[1]}</span></div>`).join('')}
+   </div><p style="margin-top:12px">${isB?'团期多选，余位正式版实时更新；分销后由同行对客收款，四季游负责履约。':'选好日期先咨询留名额，集合点与具体安排确认时讲清。'}随行名师 / TGO旅伴可按需加配，咨询时一起聊。</p></div>
    <div class="dcard"><h4>费用包含</h4><ul><li>行程内交通、住宿与门票（以正式行程单为准）</li><li>带队 / 讲解服务与旅行保险</li></ul>
-   <h4 style="margin-top:16px">报名须知</h4><ul><li>${isB?'结算价为同行分销价，不对 C 端公开；退改规则按同行协议。':'名额有限，先咨询确认名额再报名；退改规则报名时讲清。'}</li><li>页面价格为示例，正式价格以咨询确认为准。</li></ul></div>
+   <h4 style="margin-top:16px">费用不包含</h4><ul><li>个人消费与行程外自费项目</li><li>单房差等可选加项（咨询时明示）</li></ul>
+   <h4 style="margin-top:16px">报名须知</h4><ul><li>${isB?'结算价为同行分销价，不对 C 端公开；退改规则按同行协议。':'名额有限，先咨询确认名额再报名；退改规则报名时讲清。'}</li><li>页面价格、团期与余位均为示例，正式信息以咨询确认为准。</li></ul></div>
    </div><div>
    <div class="dcard"><div class="dprice">${priceHtml(it)}</div>
    <p style="margin-top:8px">${isB?'同行结算价 · 需同行账号分销':'参考价 · 咨询确认名额与日期'}</p>
    <button class="consult" onclick="alert('示意：正式版这里接咨询/报名意向（企微/电话），在线下单后续开通。')">${isB?'咨询分销 / 锁团期':'咨询 / 报名意向'}</button>
    <p class="soon">在线选购与支付即将开通<br>先咨询，我们帮你把名额留住</p></div>
    </div></div></div>
-   <p class="foot">未公开预览 · 产品详情示例</p>`;
+   <p class="foot">未公开预览 · 产品详情示例</p></div>`;
   go('detail');
 }
 function chip(el){[...el.parentElement.querySelectorAll('.chip')].forEach(c=>c.classList.remove('on'));el.classList.add('on')}
@@ -366,6 +445,7 @@ $('reco').innerHTML=`不知道选哪条线？带娃看 <b>亲子</b>、陪爸妈
 const h=location.hash.slice(1);
 if(h==='points')openPoints();
 else if(h==='tongye')openChannel('tongye');
+else if(h.startsWith('mall-'))openMallDetail(+h.slice(5)||0);
 else if(h.startsWith('detail-')){const p=h.split('-');openDetail(p[1],+p[2]||0)}
 else if(LINES[h])openChannel(h);
 
