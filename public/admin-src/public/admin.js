@@ -406,10 +406,52 @@
     ['beifang', '北方主推（北方·西北冰雪）'], ['huanan', '华南主推（广东·港澳·潮汕）'],
     ['qinglv', '四季轻旅（汽车·高铁·海岛）'], ['qita', '其它主推（汇总·公告）']
   ];
-  const posterState = { list: null, owners: null, base: null, editing: -1, form: null, loading: false, brand: 'tongye' };
+  const posterState = { list: null, owners: null, base: null, editing: -1, form: null, loading: false, brand: 'tongye', featQuery: '', listQuery: '' };
   /* 海报上限（Eric 20261225）：每板块（分区 / 本季首推）最多 20 张，满额新增须先删旧或编辑现有更换；服务端同样强制校验。 */
   const POSTER_LIMIT = 20;
   const secLabel = (k) => k === 'featured' ? '本季首推' : k === 'all' ? '全部海报' : ((POSTER_SECS.find(([x]) => x === k) || [k, k])[1]);
+  /* 海报模糊搜索（Eric 20261225：海报近百张时快速找）：标题/分区子串 + 空格多关键词 + 拼音首字母（常用字表，如 cs=潮汕、xn=西南） */
+  const PY_INITIAL = (() => {
+    const groups = {
+      a:'阿安澳鞍', b:'巴白百班包宝保北贝本边宾滨冰波博', c:'长昌常潮车陈成城程池赤崇重春纯慈村错',
+      d:'大带丹岛道德登迪地第滇店东洞都独度端敦', e:'峨恩尔二', f:'发法凡防房飞肥分丰风佛福府富',
+      g:'干甘港高格个根工公宫古谷故关观光广归桂国果', h:'哈海汉杭好合和河荷黑衡红湖沪花华怀淮欢黄惠火',
+      j:'机吉极集济家嘉江姜疆交角教阶街金津京景九酒局', k:'开凯康科克客空孔昆',
+      l:'拉来兰蓝览老乐雷丽里理立丽连莲凉辽林临灵陵龙隆庐鲁陆旅绿罗洛',
+      m:'马买麦满曼梅美门蒙梦米密绵民明名鸣摩漠木慕', n:'纳南南京宁波宁农',
+      o:'欧', p:'攀盘平坡普', q:'七期齐奇骑千前钱桥青清庆秋泉全',
+      r:'然热人仁日荣融如瑞', s:'三沙山汕陕商上绍深神沈生盛圣诗十石时市世双水顺四松苏宿',
+      t:'台太泰唐天田铁通同铜土团屯', w:'万湾玩晚王望威微温文乌无五武雾',
+      x:'西希溪喜戏夏仙先香湘祥翔小校新星行兴杏秀雪寻', y:'雅亚烟延盐阳杨洋瑶药野叶夜一宜遗义艺易银英营永优游有友右于鱼渔余玉元园原远月云运',
+      z:'张章长招赵哲浙真镇正之知直中州周洲珠竹筑庄子自宗走祖最'
+    };
+    const m = {};
+    Object.entries(groups).forEach(([k, chars]) => { for (const ch of chars) if (!(ch in m)) m[ch] = k; });
+    return m;
+  })();
+  const pyInitials = (s) => [...String(s || '')].map(ch => PY_INITIAL[ch] || (/[a-z0-9]/i.test(ch) ? ch.toLowerCase() : '')).join('');
+  const posterHaystack = (p) => {
+    const text = [p.title, secLabel(p.section), ACCOUNT_MAP.sectionShort[p.section] || '', p.section, p.days, p.from,
+      p.featured ? '首推 本季首推 featured' : ''].filter(Boolean).join(' ');
+    return (text + ' ' + pyInitials(p.title) + ' ' + pyInitials(secLabel(p.section))).toLowerCase();
+  };
+  const posterMatch = (p, query) => {
+    const tokens = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!tokens.length) return true;
+    const hay = posterHaystack(p);
+    return tokens.every(t => hay.includes(t));
+  };
+  /* 搜索框：输入即过滤 DOM（不整页重渲染、不丢焦点）；计数显示匹配/总数，已勾选标识保留在卡片上 */
+  function posterSearchBox(placeholder, initial, onQuery) {
+    const input = h('input', { type: 'search', class: 'poster-search-input', placeholder, value: initial || '',
+      oninput: (e) => onQuery(e.target.value) });
+    const clear = h('button', { class: 'btn sm', type: 'button', text: '清空',
+      onclick: () => { input.value = ''; onQuery(''); input.focus(); } });
+    const count = h('span', { class: 'poster-search-count' });
+    const box = h('div', { class: 'poster-search' }, input, clear, count);
+    box._count = count; box._input = input;
+    return box;
+  }
   function posterOverLimit(list) {
     const counts = {};
     (list || []).forEach(p => { if (!p) return; const s = p.section || 'qita'; counts[s] = (counts[s] || 0) + 1; if (p.featured) counts.featured = (counts.featured || 0) + 1; });
@@ -541,7 +583,7 @@
   function renderPosterPanel(box) {
     const brands = myBrands();
     if (!brands.includes(posterState.brand)) posterState.brand = brands[0] || 'tongye';
-    const brandSel = h('select', { onchange: (e) => { posterState.brand = e.target.value; state.cur = '__posters:' + posterState.brand; posterState.list = null; posterState.editing = -1; posterState.form = null; renderSide(); renderEditor(); } },
+    const brandSel = h('select', { onchange: (e) => { posterState.brand = e.target.value; state.cur = '__posters:' + posterState.brand; posterState.list = null; posterState.editing = -1; posterState.form = null; posterState.featQuery = ''; posterState.listQuery = ''; renderSide(); renderEditor(); } },
       brands.map(b => { const o = h('option', { value: b, text: BRAND_LABEL[b] || b }); if (b === posterState.brand) o.selected = true; return o; }));
     box.append(h('div', { class: 'ed-top' },
       h('h2', { text: posterState.brand === 'tongye' ? `当季重点产品（${brandAccount('tongye')} 同业总管 · 含当季首推）` : '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) + '（' + brandOwnerTag(posterState.brand) + '）' }), brandSel,
@@ -578,6 +620,23 @@
           text: `已选 ${feat.length}/${POSTER_LIMIT} 张（目标至少 10 张${feat.length < 10 ? '，还差 ' + (10 - feat.length) + ' 张' : '，已达标'}）。分区没有合适海报时，用下方「新增海报」自己加，首推选「是」直接进首推。勾选/排序后点底部「保存并发布海报」生效。` }));
       if (!list.length) wall.append(h('p', { class: 'list-empty', text: '同业还没有任何海报，先让各分区录入，或用下方新增表单自己加。' }));
       const grid = h('div', { class: 'feat-grid' });
+      const featEmpty = h('p', { class: 'list-empty', text: '没有匹配的海报，换个关键词或清空搜索。' });
+      featEmpty.hidden = true;
+      const applyFeatFilter = () => {
+        let shown = 0;
+        grid.querySelectorAll('.feat-card').forEach(card => {
+          const hit = posterMatch(card._poster, posterState.featQuery);
+          card.style.display = hit ? '' : 'none';
+          if (hit) shown++;
+        });
+        featEmpty.hidden = shown > 0 || !list.length;
+        featSearch._count.textContent = posterState.featQuery.trim()
+          ? `匹配 ${shown}/${list.length} 张 · 已选首推 ${list.filter(x => x.featured).length}/${POSTER_LIMIT}`
+          : `共 ${list.length} 张`;
+      };
+      const featSearch = posterSearchBox('搜索海报：标题 / 分区 / 拼音首字母，如 潮汕、西南、cs、xn，可空格加多词',
+        posterState.featQuery, (q) => { posterState.featQuery = q; applyFeatFilter(); });
+      wall.append(featSearch);
       list.slice().sort((a, b) => String(a.section).localeCompare(String(b.section))).forEach((p) => {
         const cb = h('input', { type: 'checkbox', onchange: (e) => {
           if (e.target.checked && list.filter(x => x.featured).length >= POSTER_LIMIT) {
@@ -588,7 +647,7 @@
           markDirty(); renderEditor();
         } });
         cb.checked = !!p.featured;
-        grid.append(h('label', { class: 'feat-card' + (p.featured ? ' on' : '') },
+        const card = h('label', { class: 'feat-card' + (p.featured ? ' on' : '') },
           h('img', { src: '/site/' + p.img, alt: '', loading: 'lazy' }),
           h('div', { class: 'feat-card-main' },
             h('div', { class: 'feat-card-title', text: p.title }),
@@ -596,9 +655,12 @@
           h('span', { class: 'feat-check' }, cb, h('span', { text: p.featured ? '已进首推' : '进首推' })),
           p.featured ? h('span', { class: 'acts' },
             h('button', { class: 'btn sm', type: 'button', title: '首推上移', onclick: (e) => { e.preventDefault(); moveFeatured(p, -1); } }, '↑'),
-            h('button', { class: 'btn sm', type: 'button', title: '首推下移', onclick: (e) => { e.preventDefault(); moveFeatured(p, 1); } }, '↓')) : null));
+            h('button', { class: 'btn sm', type: 'button', title: '首推下移', onclick: (e) => { e.preventDefault(); moveFeatured(p, 1); } }, '↓')) : null);
+        card._poster = p;
+        grid.append(card);
       });
-      wall.append(grid);
+      wall.append(grid, featEmpty);
+      applyFeatFilter();
       box.append(wall);
       if (posterState.gotoFeatured) { posterState.gotoFeatured = false; setTimeout(() => { const el = document.getElementById('featWall'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
     }
@@ -781,6 +843,25 @@
           qrFile)));
     });
     box.append(ownerBox);
+    /* 海报列表搜索（各品牌一致：海报多时快速找；过滤只隐藏行，分区无匹配时整组隐藏） */
+    const listGroups = [];
+    const applyListFilter = () => {
+      let shown = 0;
+      listGroups.forEach(group => {
+        let gShown = 0;
+        group.querySelectorAll('.poster-row').forEach(row => {
+          const hit = posterMatch(row._poster, posterState.listQuery);
+          row.style.display = hit ? '' : 'none';
+          if (hit) { shown++; gShown++; }
+        });
+        group.style.display = (!posterState.listQuery.trim() || gShown > 0) ? '' : 'none';
+      });
+      listSearch._count.textContent = posterState.listQuery.trim() ? `匹配 ${shown}/${list.length} 张` : `共 ${list.length} 张`;
+    };
+    const listSearch = posterSearchBox('搜索本品牌海报：标题 / 分区 / 拼音首字母，可空格加多词',
+      posterState.listQuery, (q) => { posterState.listQuery = q; applyListFilter(); });
+    box.append(h('div', { class: 'group poster-list-search' },
+      h('div', { class: 'gtitle', text: '海报列表' }), listSearch));
     brandSections(posterState.brand).forEach(([key, label]) => {
       const items = (key === 'all' ? list.slice() : list.filter(p => p.section === key)).sort(sortKey);
       const group = h('div', { class: 'group' },
@@ -789,7 +870,7 @@
       if (!items.length) group.append(h('p', { class: 'list-empty', text: '暂无海报，前台该区自动隐藏。' }));
       items.forEach((p) => {
         const idx = list.indexOf(p);
-        group.append(h('div', { class: 'poster-row' },
+        const row = h('div', { class: 'poster-row' },
           h('img', { src: '/site/' + p.img, alt: '', loading: 'lazy' }),
           h('div', { class: 'poster-row-main' },
             h('div', { class: 'poster-row-title', text: p.title }),
@@ -813,10 +894,14 @@
                 list.splice(idx, 1); posterState.editing = -1; posterState.form = blankPoster();
                 markDirty(); renderEditor(); renderSide();
               }
-            } }, '删除'))));
+            } }, '删除')));
+        row._poster = p;
+        group.append(row);
       });
+      listGroups.push(group);
       box.append(group);
     });
+    applyListFilter();
     box.append(h('div', { class: 'group poster-publish' },
       h('p', { class: 'hint', style: 'margin:0 0 12px;color:#68788A;font-size:13px',
         text: `每板块上限 ${POSTER_LIMIT} 张，本季首推现 ${list.filter(p => p.featured).length}/${POSTER_LIMIT} 张；超限服务端会拒绝保存。发布沿用现有链路：自动备份上一版 → 写入 content.json → 前台立即生效。员工专用入口：admin.4strip.com/#posters（登录后只见本页）。` }),
