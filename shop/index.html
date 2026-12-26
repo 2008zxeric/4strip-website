@@ -98,6 +98,18 @@
   .mcard span{font-size:12px;color:var(--mut)} .mcard.dark span{color:rgba(255,255,255,.88)}
   .mcard b{display:block;font-size:23px;margin:8px 0 6px;color:#5C3A22} .mcard.dark b{color:#fff}
   .mcard p{font-size:12.5px;line-height:1.75;color:var(--mut)} .mcard.dark p{color:rgba(255,255,255,.94)}
+
+  .logic{margin:0 4px 16px;font-size:13.5px;line-height:1.85;color:#7A5A42;background:#FFF3DF;border:1.5px dashed var(--coral2);border-radius:18px;padding:13px 17px}
+  .logic b{color:var(--coral)}
+  .people{grid-template-columns:1fr 1fr}
+  .feat{display:grid;grid-template-columns:1fr;gap:13px}
+  .featcard{border-radius:26px;padding:22px;color:#fff;background:linear-gradient(150deg,#C65D7B,#E08CA4);box-shadow:var(--shadow)}
+  .featcard.alt{background:linear-gradient(150deg,#3E8E7E,#6FB3A1)}
+  .featcard .fen{font-size:10px;letter-spacing:.3em;opacity:.85}
+  .featcard h4{font-size:24px;margin:8px 0 7px}
+  .featcard p{font-size:13.5px;line-height:1.8;opacity:.96}
+  .ftag{display:inline-block;margin-top:13px;font-size:11.5px;background:rgba(255,255,255,.25);border-radius:999px;padding:4px 12px}
+  .line .who{margin-top:10px;font-size:11.5px;background:rgba(255,255,255,.25);border-radius:999px;padding:4px 11px;display:inline-block}
   /* ===== 桌面端 ===== */
   @media (min-width:900px){
     body{padding-bottom:0}
@@ -114,7 +126,10 @@
     .hero .cap{grid-column:1/-1;margin-top:-8px}
     .search{margin:26px 0 0;padding:18px 30px;font-size:15px}
     .sec{padding:52px 4px 18px}.sec h3{font-size:28px}
-    .people{grid-template-columns:repeat(3,1fr);gap:16px}
+    .people{grid-template-columns:repeat(4,1fr);gap:16px}
+    .logic{font-size:15px;padding:16px 22px}
+    .feat{grid-template-columns:1fr 1fr;gap:17px}
+    .featcard{padding:30px}.featcard h4{font-size:30px}.featcard p{font-size:15px}
     .person{padding:22px}.person b{font-size:18px}.person span{font-size:13px}
     .lines{grid-template-columns:repeat(4,1fr);gap:17px}
     .line{min-height:158px;padding:24px}.line h4{font-size:23px}.line p{font-size:13.5px}
@@ -156,14 +171,20 @@
 </section>
 <div class="search"><span>想去哪儿？搜搜看，比如「潮汕」「博物馆」</span><b>搜索</b></div>
 
-<div class="sec"><div><h3>你和谁一起出门？</h3></div><span>点一下，我们帮你挑</span></div>
+<div class="sec"><div><h3>先说你想怎么玩，我们带你进对的店</h3></div><span>按需求进店，不用大海捞针</span></div>
+<p class="logic">分类就一句话：<b>你是谁、和谁出门，就进哪个品牌的店</b>——带娃进亲子、陪爸妈进乐龄、同行进同业、看馆进博物馆精讲、去远方进目的地、要人陪进 TGO。七个品牌各管一摊，积分全店通用。</p>
 <div class="people" id="people"></div>
 
-<div class="sec"><div><h3>我们家的八条线路</h3></div><span>点一条，进去慢慢看</span></div>
+<div class="sec"><div><h3>七个品牌，七家店</h3></div><span>每个品牌服务一类人，点进去慢慢看</span></div>
 <div class="lines" id="lines"></div>
 
 <div id="shelf"></div>
 
+<div class="sec"><div><h3>四季游的招牌陪伴</h3></div><span>参考老友记结构 · 示例，待对齐真实功能</span></div>
+<div class="feat">
+  <div class="featcard"><div class="fen">MASTER TALKS</div><h4>随行名师</h4><p>一路上有人讲：历史、地理、风物，孩子听得进、爸妈听得懂。亲子研学、乐龄文化团、博物馆精讲都能配名师随行。（示例栏目）</p><span class="ftag">亲子 · 乐龄 · 博物馆</span></div>
+  <div class="featcard alt"><div class="fen">TGO COMPANION</div><h4>TGO旅伴</h4><p>不想跟大团、又不想一个人操心？旅伴陪你走：翻译、讲解、照应行程，像多了一个靠谱的朋友。（示例栏目）</p><span class="ftag">自由行 · 陪爸妈 · 机构接待</span></div>
+</div>
 <div class="pointsbar" onclick="showPoints()">
   <div class="en">POINTS · 每一趟都算数</div>
   <h4>攒积分，换好礼</h4>
@@ -188,7 +209,7 @@
 
 <script>
 const LINES = {
-  qinzi:{name:'亲子 · 四季豆',en:'FAMILY',sub:'孩子放假这样玩，边玩边长见识',who:'带娃的家庭',color:'linear-gradient(150deg,#F2A65A,#E8734A)',big:'行走课堂',
+  qinzi:{name:'亲子品牌',en:'FAMILY',sub:'孩子放假这样玩，边玩边长见识',who:'带娃的家庭',color:'linear-gradient(150deg,#F2A65A,#E8734A)',big:'行走课堂',
     filters:[['孩子几岁',['都看看','3-6岁','7-12岁','13岁+']],['什么时候',['都看看','寒假','暑假','周末']],['去多远',['都看看','国内','周边']]],
     note:'带娃这样挑最省心：先看孩子年龄和假期，再看去哪儿。每张卡都写清了年龄、天数和学什么。',
     items:[
@@ -196,7 +217,7 @@ const LINES = {
       {t:'崇左秘境 · 北海追鲸',tag:'自然',meta:['7-12岁','4天3晚'],price:'¥3,680起',pts:'攒 3,680 分'},
       {t:'惹味岭南 · 年味天花板',tag:'寒假',meta:['全家','5天4晚'],price:'¥3,280起',pts:'攒 3,280 分'},
       {t:'魔法北京 · 环球版本',tag:'城市',meta:['7岁+','4天3晚'],price:'¥4,480起',pts:'攒 4,480 分'}]},
-  leling:{name:'乐龄 · 老友记',en:'GOLDEN YEARS',sub:'退休不是退场，是换一种玩法',who:'陪爸妈出门',color:'linear-gradient(150deg,#C65D7B,#E08CA4)',big:'老友记',
+  leling:{name:'乐龄品牌',en:'GOLDEN YEARS',sub:'退休不是退场，是换一种玩法',who:'陪爸妈出门',color:'linear-gradient(150deg,#C65D7B,#E08CA4)',big:'老友记',
     filters:[['节奏',['都看看','慢节奏','适中']],['放心',['都看看','随团医生','无购物']],['想玩啥',['都看看','文化旅游','沙龙讲座','旅居养生']]],
     note:'陪爸妈出门，先看节奏慢不慢、有没有人照应，再看去哪儿。不放心的话，先打个电话聊聊也行。',
     items:[
@@ -204,7 +225,7 @@ const LINES = {
       {t:'文化沙龙与主题讲座',tag:'沙龙',meta:['宁波本地','半日'],price:'¥99起',pts:'攒 99 分'},
       {t:'旅居养生服务',tag:'旅居',meta:['7天+','慢节奏'],price:'¥5,980起',pts:'攒 5,980 分'},
       {t:'老友记 · 当季精选团',tag:'精选',meta:['无购物','专车接送'],price:'¥3,480起',pts:'攒 3,480 分'}]},
-  tongye:{name:'同业伙伴',en:'WHOLESALE',sub:'旅行社同行看这里，团期余位一目了然',who:'同业伙伴',color:'linear-gradient(150deg,#7A5A42,#A87F57)',big:'同业批发',
+  tongye:{name:'同业服务',en:'WHOLESALE',sub:'旅行社同行看这里，团期余位一目了然',who:'同业伙伴',color:'linear-gradient(150deg,#7A5A42,#A87F57)',big:'同业批发',
     filters:[['哪个区',['本季首推','西南','川渝','北方','华南','四季轻旅','其它']],['余位',['都看看','有余位','即将满团']]],
     note:'同行这样挑：按区域看，再看余位和团期。批发价登录后可见，不对外公开。',
     items:[
@@ -220,7 +241,7 @@ const LINES = {
       {t:'书藏古今 · 海天佛国',tag:'浙江',meta:['2日','散客拼团'],price:'¥1,480起',pts:'攒 1,480 分'},
       {t:'民国故里 · 海天佛国',tag:'浙江',meta:['3日','散客拼团'],price:'¥1,680起',pts:'攒 1,680 分'},
       {t:'浙江目的地接待 · 包团定制',tag:'定制',meta:['包团','一团一议'],price:'聊聊定价',pts:''}]},
-  qinnian:{name:'青年 · 青遇',en:'YOUTH',sub:'和朋友组个队，说走就走',who:'和朋友一起',color:'linear-gradient(150deg,#8A7AE0,#B3A6F2)',big:'青遇',
+  qinnian:{name:'青年品牌',en:'YOUTH',sub:'和朋友组个队，说走就走',who:'和朋友一起',color:'linear-gradient(150deg,#8A7AE0,#B3A6F2)',big:'青遇',
     filters:[['怎么玩',['都看看','短途','户外','活动定制']],['什么时候',['都看看','周末','假期']]],
     note:'组队这样挑：先看玩法，再看队里都是什么年纪的伙伴，合得来再上车。',
     items:[
@@ -235,14 +256,7 @@ const LINES = {
       {t:'天一阁博物院 · 藏书与书香',tag:'精讲',meta:['2小时','小团'],price:'¥198起',pts:'攒 198 分'},
       {t:'河姆渡遗址 · 七千年前的江南',tag:'精讲',meta:['2小时','小团'],price:'¥168起',pts:'攒 168 分'},
       {t:'宁波一日史 · 三馆联线',tag:'联线',meta:['1日','三馆'],price:'¥498起',pts:'攒 498 分'}]},
-  touyun:{name:'我们运营的目的地',en:'INVESTMENT',sub:'自己家的地方，玩得更放心',who:'目的地体验',color:'linear-gradient(150deg,#4C9A6C,#7CBE97)',big:'目的地项目',
-    filters:[['哪个项目',['都看看','双狮洞','酷玩秘境','基诺山56号']]],
-    note:'这几处是我们自己投资运营的，门票体验直接订，到了报名字就行。',
-    items:[
-      {t:'双狮洞 · 洞穴观光与桨板',tag:'贵州兴义',meta:['门票','体验'],price:'¥128起',pts:'攒 128 分'},
-      {t:'酷玩秘境 · 三条线路',tag:'新开业',meta:['门票','亲子友好'],price:'¥158起',pts:'攒 158 分'},
-      {t:'基诺山56号 · 雨林徒步',tag:'西双版纳',meta:['4-5小时','向导陪同'],price:'¥398起',pts:'攒 398 分'}]},
-  tgo:{name:'TGO · 导行家',en:'TGO',sub:'翻译、会务、接待，交给专业的人',who:'机构与会务',color:'linear-gradient(150deg,#8C7B6B,#B09A86)',big:'导行家',
+  tgo:{name:'TGO部门',en:'TGO',sub:'翻译、会务、接待，交给专业的人',who:'机构与会务',color:'linear-gradient(150deg,#8C7B6B,#B09A86)',big:'导行家',
     filters:[['需要啥',['都看看','翻译讲解','会务接待','专业派遣']]],
     note:'这类服务先聊需求再报价，点一张卡告诉我们你需要什么，我们尽快回你。',
     items:[
@@ -251,18 +265,20 @@ const LINES = {
       {t:'专业类派遣',tag:'服务',meta:['派遣','预约制'],price:'聊聊报价',pts:''}]}
 };
 const PEOPLE=[
-  ['🧒','带娃的','孩子放假这样玩','qinzi'],
-  ['🌸','陪爸妈的','这周带爸妈去哪儿','leling'],
-  ['🎒','和朋友的','组个队，说走就走','qinnian'],
-  ['🤝','同业伙伴','团期余位看这里','tongye'],
-  ['🏛️','爱看展的','两小时听懂一座馆','museum'],
-  ['✈️','想去远方的','到了当地有人接','mudidi']];
+  ['🧒','带娃','孩子放假这样玩 → 亲子品牌','qinzi'],
+  ['🌸','陪爸妈','慢节奏、有照应 → 乐龄品牌','leling'],
+  ['🎒','和朋友','组个队说走就走 → 青年品牌','qinnian'],
+  ['🤝','同业伙伴','团期余位看这里 → 同业服务','tongye'],
+  ['🏛️','看馆研学','两小时听懂一座馆 → 博物馆精讲','museum'],
+  ['✈️','目的地拼团','到了当地有人接 → 目的地接待','mudidi'],
+  ['🧭','TGO旅伴','有人陪、有人讲 → TGO部门','tgo']];
 let cur='qinzi';
 const $=id=>document.getElementById(id);
 function renderPeople(){$('people').innerHTML=PEOPLE.map(p=>`<button class="person ${p[3]===cur?'on':''}" onclick="pick('${p[3]}')"><div class="face">${p[0]}</div><b>${p[1]}</b><span>${p[2]}</span></button>`).join('')}
-function renderLines(){$('lines').innerHTML=Object.entries(LINES).map(([k,v])=>`
+const ORDER=['tongye','mudidi','qinzi','qinnian','leling','museum','tgo'];
+function renderLines(){$('lines').innerHTML=ORDER.map(k=>[k,LINES[k]]).map(([k,v])=>`
   <div class="line ${k===cur?'on':''}" style="background:${v.color}" onclick="pick('${k}')">
-    <span class="cnt">${v.items.length} 个示例</span><div class="en">${v.en}</div><h4>${v.name}</h4><p>${v.sub}</p>
+    <span class="cnt">${v.items.length} 个示例</span><div class="en">${v.en}</div><h4>${v.name}</h4><p>${v.sub}</p><span class="who">服务：${v.who}</span>
   </div>`).join('')}
 function renderShelf(){
   const v=LINES[cur];
