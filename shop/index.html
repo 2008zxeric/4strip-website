@@ -212,6 +212,28 @@
     .gallery img{height:170px}
     .leling-big .pbody h5{font-size:20px}
   }
+
+  /* ===== AI 入口样板（示例交互） ===== */
+  .aiask{margin:18px 2px 0;background:#fff;border:2px solid var(--coral2);border-radius:28px;padding:18px;box-shadow:var(--shadow)}
+  .aiask .ait{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9A5527;font-weight:700}
+  .aiask .ait span{font-size:11px;color:var(--mut);font-weight:400}
+  .airow{display:flex;gap:9px;margin-top:12px}
+  .airow input{flex:1;border:1.5px solid var(--line);border-radius:999px;padding:14px 18px;font-size:15px;font-family:inherit;color:var(--ink);background:#FFF9F1;min-width:0}
+  .airow button{flex:none;background:linear-gradient(150deg,#E8734A,#C65D7B);color:#fff;border:none;border-radius:999px;padding:0 24px;font-size:15px;font-weight:700;cursor:pointer}
+  .aichips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .aichips button{font-size:12.5px;padding:8px 14px;border-radius:999px;background:#FFF1DF;border:1.5px solid var(--line);color:#8A5A30;cursor:pointer;font-family:inherit}
+  .aians{display:none;margin-top:14px;background:#FFF7EC;border:1.5px dashed var(--coral2);border-radius:18px;padding:15px 17px;font-size:14px;line-height:1.9;color:#6B4E38}
+  .aians b{color:var(--coral)}
+  .aians a{color:#8A4B2A;font-weight:700;cursor:pointer;text-decoration:underline}
+  .advisor{margin-top:16px;background:linear-gradient(150deg,#FFF1DF,#FDE3EC);border:2px solid var(--coral2);border-radius:26px;padding:22px;box-shadow:var(--shadow)}
+  .advisor h4{font-size:19px;color:#5C3A22;margin-bottom:8px}
+  .advisor p{font-size:14px;line-height:1.9;color:#6B4E38}
+  .advisor b{color:var(--coral)}
+  .askq{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .askq button{font-size:13px;padding:10px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);color:#7A5A42;cursor:pointer;font-family:inherit}
+  .aska{display:none;margin-top:13px;background:#FFF7EC;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.9;color:#6B4E38}
+  .copybox{display:none;margin-top:13px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:15px 17px;font-size:14px;line-height:1.9;color:#6B4E38;white-space:pre-line}
+  @media (min-width:900px){.aiask{padding:26px 30px}.airow input{font-size:16.5px;padding:17px 24px}.advisor{padding:30px 34px}.advisor p{font-size:15.5px}}
 </style>
 </head>
 <body>
@@ -238,7 +260,17 @@
   </div>
   <p class="cap">照片取自四季游官网现有图片，正式版换各产品线真实出行照。</p>
 </section>
-<div class="search"><span>想去哪儿？搜搜看，比如「潮汕」「博物馆」</span><b>搜索</b></div>
+<div class="aiask">
+  <div class="ait">🤖 跟旅伴说说你想怎么玩<span>AI 找货 · 示例交互</span></div>
+  <div class="airow"><input id="aiq" placeholder="比如：下周末带爸妈和5岁孩子，不要太累" onkeydown="if(event.key==='Enter')aiAsk()"><button onclick="aiAsk()">帮我挑</button></div>
+  <div class="aichips">
+    <button onclick="aiExample('下周末带爸妈和5岁孩子，不要太累')">带爸妈和孩子</button>
+    <button onclick="aiExample('孩子暑假想研学，7到12岁')">孩子暑假研学</button>
+    <button onclick="aiExample('想看博物馆，周末一场')">周末看博物馆</button>
+    <button onclick="aiExample('和朋友周末短途组队')">朋友周末组队</button>
+  </div>
+  <div class="aians" id="aians"></div>
+</div>
 <div class="sec"><div><h3>先说你想怎么玩，我们带你进对的店</h3></div><span>按需求进店，不用大海捞针</span></div>
 <p class="logic">分类就一句话：<b>你是谁、和谁出门，就进哪个品牌的店</b>——带娃进亲子、陪爸妈进乐龄、和朋友进青年、看馆进博物馆精讲、去远方进目的地接待、要人陪进 TGO。六个品牌各管一摊，积分全店通用。旅行社同行请走右上角「同行入口」。</p>
 <div class="people" id="people"></div>
@@ -359,6 +391,10 @@ function openChannel(k){
    <div class="filters" style="margin-top:18px">${v.filters.map(f=>`<div class="frow"><span class="flabel">${f[0]}</span>${f[1].map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="chip(this)">${c}</button>`).join('')}</div>`).join('')}
    <div class="frow"><span class="flabel">排个序</span>${['出发时间','价格从低到高','大家都爱去'].map(c=>`<button class="chip" onclick="chip(this)">${c}</button>`).join('')}</div></div>
    <div class="note">💡 ${v.note}</div>
+   ${isB?`<div class="advisor"><h4>🤖 同行分销助手（示例）</h4>
+   <p>选一条产品，一键生成给客人的推广文案；结算价和余位只在同行专区显示，不进文案。</p>
+   <div class="askq"><button onclick="genCopy()">生成「万人游潮汕」推广文案</button></div>
+   <div class="copybox" id="copybox"></div></div>`:''}
    <div class="grid">${cards(k)}</div>
    <p class="foot">${isB?'同行专区 · 结算价为示例，正式分销规则确认后再开通':'未公开预览 · 价格为示例'}<br><a onclick="go('home')" style="cursor:pointer;color:#8A4B2A;font-weight:700">‹ 回首页看其它品牌</a></p></div>`;
   go('channel');
@@ -376,6 +412,8 @@ function openPoints(){
    <button class="back" onclick="go('home')">‹ 返回首页</button>
    <div class="chanhead" style="background:linear-gradient(150deg,#E8734A,#C65D7B)"><div class="en">POINTS MALL</div><h2>积分商城</h2>
    <p>你有 8,620 分（示例），其中 620 分快到期。攒够了换礼品、优惠券或免费体验——兑换功能即将开通，先看看能换什么。</p></div>
+   <div class="advisor"><h4>🤖 积分顾问（示例）</h4>
+   <p>你有 <b>8,620 分</b>，其中 <b>620 分</b>快到期。我的建议：先用 <b>3,000 分</b>换老友记沙龙体验券陪爸妈去听一场，剩下的攒到 <b>9,000 分</b>换亲子研学抵扣券 ¥100 最划算——再跟一条亲子线就够了。</p></div>
    <div class="filters" style="margin-top:18px"><div class="frow"><span class="flabel">换什么</span>${['都看看','礼品','优惠券','体验'].map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="chip(this)">${c}</button>`).join('')}</div></div>
    <div class="grid">
      ${MALL_PRODUCTS.map((m,i)=>`
@@ -431,6 +469,11 @@ function openDetail(k,i){
    <h4 style="margin-top:16px">费用不包含</h4><ul><li>个人消费与行程外自费项目</li><li>单房差等可选加项（咨询时明示）</li></ul>
    <h4 style="margin-top:16px">报名须知</h4><ul><li>${isB?'结算价为同行分销价，不对 C 端公开；退改规则按同行协议。':'名额有限，先咨询确认名额再报名；退改规则报名时讲清。'}</li><li>页面价格、团期与余位均为示例，正式信息以咨询确认为准。</li></ul></div>
    </div><div>
+   <div class="dcard"><h4>🤖 问问旅伴（示例问答）</h4>
+   <div class="askq">
+     <button onclick="askA(0)">大巴坐多久？</button><button onclick="askA(1)">适合老人孩子吗？</button><button onclick="askA(2)">能改期吗？</button>
+   </div><div class="aska" id="aska"></div>
+   <p class="soon" style="text-align:left">正式版事实只读产品数据库，答不出转人工；价格余位以咨询确认为准。</p></div>
    <div class="dcard"><div class="dprice">${priceHtml(it)}</div>
    <p style="margin-top:8px">${isB?'同行结算价 · 需同行账号分销':'参考价 · 咨询确认名额与日期'}</p>
    <button class="consult" onclick="alert('示意：正式版这里接咨询/报名意向（企微/电话），在线下单后续开通。')">${isB?'咨询分销 / 锁团期':'咨询 / 报名意向'}</button>
@@ -438,6 +481,28 @@ function openDetail(k,i){
    </div></div></div>
    <p class="foot">未公开预览 · 产品详情示例</p></div>`;
   go('detail');
+}
+
+function aiExample(t){document.getElementById('aiq').value=t;aiAsk()}
+function aiAsk(){
+  const q=document.getElementById('aiq').value||'';const a=document.getElementById('aians');a.style.display='block';
+  let r;
+  if(/爸妈|老人|退休/.test(q)&&/孩子|娃/.test(q))r=`听懂了：一家三代、不要太累。我先推 <b>乐龄品牌</b>的慢节奏团（无购物、有照应），孩子能同行；再看 <b>亲子品牌</b>周边短线。步行少、有午休的优先。<br><a onclick="openChannel('leling')">去乐龄店看看 ›</a>　<a onclick="openChannel('qinzi')">去亲子店看看 ›</a>`;
+  else if(/研学|暑假|寒假|孩子/.test(q))r=`给孩子挑研学，先看年龄和假期。<b>亲子品牌</b>的雨林、追鲸、岭南年味都适合 7-12 岁，边玩边长见识。<br><a onclick="openChannel('qinzi')">去亲子店看看 ›</a>`;
+  else if(/博物馆|看馆|天一阁/.test(q))r=`周末看馆，<b>博物馆精讲</b>小团两小时一场，宁波博物馆、天一阁、河姆渡都有，慢慢听不赶场。<br><a onclick="openChannel('museum')">去博物馆精讲看看 ›</a>`;
+  else if(/朋友|组队|青年/.test(q))r=`和朋友组队，<b>青年品牌</b>周末短途正在组队，年纪相仿合得来再上车。<br><a onclick="openChannel('qinnian')">去青年店看看 ›</a>`;
+  else r=`我先按「和谁出门」帮你分：带娃进<b>亲子</b>、陪爸妈进<b>乐龄</b>、看馆进<b>博物馆精讲</b>。把人数、时间和体力情况说细一点，我挑得更准。（示例交互，正式版接产品标签库）`;
+  a.innerHTML=r;
+}
+function askA(i){
+  const a=document.getElementById('aska');a.style.display='block';
+  a.innerHTML=['车程以正式行程单为准，集合点和中途休息安排咨询时讲清；长途段会安排服务区停靠。（示例回答）',
+  '适不适合要看年龄和体力：页面标注了适合人群与节奏，拿不准点下方咨询，把家里情况告诉我们再定。（示例回答）',
+  '退改规则在报名须知里，正式版按产品规则答复；示例阶段以咨询确认为准。（示例回答）'][i];
+}
+function genCopy(){
+  const c=document.getElementById('copybox');c.style.display='block';
+  c.textContent='【万人游潮汕】\n潮汕的年味和美食，值得专程去一趟。团期多选、余位充足，四季游带队履约，报名咨询我。\n（示例文案 · 正式版可换海报图一键转发，结算价不进文案）';
 }
 function chip(el){[...el.parentElement.querySelectorAll('.chip')].forEach(c=>c.classList.remove('on'));el.classList.add('on')}
 renderPeople();renderLines();
