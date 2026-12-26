@@ -389,6 +389,16 @@
   .footlogo{display:flex;align-items:center;justify-content:center;gap:10px;margin:34px 0 6px;color:#8A4B2A;font-weight:700;letter-spacing:.14em}
   .footlogo img{height:38px;width:36px;object-fit:contain;display:block}
   @media(max-width:640px){.logo img{height:32px;width:30px}.logo{font-size:15px;gap:8px}.hero .herologo{top:12px;right:12px;padding:5px 7px}.hero .herologo img{height:26px;width:24px}}
+
+  .cover .pcov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#FFF8EE;overflow:hidden}
+  .cover .pcov:before{content:'';position:absolute;width:220px;height:220px;border:1.5px solid rgba(255,248,238,.35);border-radius:50%;right:-70px;top:-90px}
+  .cover .pcov:after{content:'';position:absolute;width:150px;height:150px;border:1.5px solid rgba(255,248,238,.22);border-radius:50%;right:-20px;top:-40px}
+  .cover .pcov .kw{position:absolute;right:14px;top:44px;font-family:serif;font-size:44px;font-weight:700;color:rgba(255,248,238,.28);writing-mode:vertical-rl;letter-spacing:.18em}
+  .cover .pcov .en2{font-size:10px;letter-spacing:.34em;opacity:.85}
+  .cover .pcov .nm{font-family:serif;font-size:34px;font-weight:700;line-height:1.15;margin-top:4px}
+  .cover .pcov .tt{font-size:12px;opacity:.92;margin-top:4px}
+  .okbadge{display:inline-flex;align-items:center;gap:5px;background:#E3F2EE;color:#1E7A5A;font-size:13px;font-weight:800;border-radius:999px;padding:4px 12px}
+  .okbadge:before{content:'';width:7px;height:7px;border-radius:50%;background:#2FA97C}
 </style>
 </head>
 <body>
@@ -759,17 +769,18 @@ function openDetail(k,i){
 const MASTERS=[{"name": "杜秋霞 老师", "title": "国家一级演员 / 中国戏剧梅花奖得主", "fields": ["戏曲艺术", "昆曲教学", "评弹雅集"], "badge": "昆曲闺门旦名家", "quote": "水磨腔里，有江南最好的时光。", "intro": "私享耦园闭馆夜游评弹雅集，亲授水磨调工尺谱与台步意韵。", "status": "active", "avatar": ""}, {"name": "钱仲祥 教授", "title": "苏州大学建筑学院特聘教授 / 园林文脉学者", "fields": ["园林文脉", "建筑美学", "文博讲解"], "badge": "江南园林泰斗", "quote": "把每座园林，读成一首诗。", "intro": "主讲《拙政园的造园美学与古人精神山水》，带您晨光包场独享古意。", "status": "active", "avatar": ""}, {"name": "严明达 裁判长", "title": "国家级棋牌裁判长 / 全国掼蛋大师赛总策划", "fields": ["掼蛋智慧", "棋牌战术", "赛事裁判"], "badge": "金牌裁判长", "quote": "牌品见人品，配合见智慧。", "intro": "现场主裁与十六强战术复盘，剖析掼蛋配合兵法与逆风破局。", "status": "active", "avatar": ""}, {"name": "李晟昱", "title": "天文天象摄影师", "fields": null, "badge": null, "quote": null, "intro": null, "status": "active", "avatar": ""}];
 const TIER={gold:'🥇 金旅伴 · 学者名师',silver:'🥈 银旅伴 · 资深金牌',bronze:'🥉 铜旅伴 · 认证管家'};
 const TGOS=[{"name": "顾长乐", "title": "金牌领队 · 文化讲解专家", "tier": "bronze", "specialty": ["园林文化", "民国史", "慢节奏带队"], "rating": 4.9, "trips": 260, "certified": ["高级导游证", "红十字急救员", "金牌领队认证"], "status": "active", "intro": "12 年乐龄团带队经验，讲解风格生动风趣，擅长把书本上的历史讲成老友爱听的故事。", "fee": "800 元/天（含讲解）", "avatar": ""}, {"name": "唐慧敏", "title": "康养管家 · 医护背景", "tier": "bronze", "specialty": ["健康监测", "药膳搭配", "方言通"], "rating": 4.8, "trips": 150, "certified": ["主管护师", "高级健康管理师"], "status": "active", "intro": "前三甲医院护士长，转行乐龄文旅 8 年，随身医疗包是她的「百宝箱」，血压血氧天天测。", "fee": "600 元/天（含健康服务）", "avatar": ""}, {"name": "徐立群", "title": "摄影领队 · 航拍手", "tier": "gold", "specialty": ["风光摄影", "无人机航拍", "茶艺"], "rating": 4.9, "trips": 320, "certified": ["中国摄影家协会会员", "无人机执照 AOPA"], "status": "active", "intro": "15 年摄影带队经验，擅长中老年旅拍，知道哪个角度显精神、哪件衣服上镜。", "fee": "900 元/天（含航拍）", "avatar": ""}, {"name": "陈建华", "title": "掼蛋赛事运营 · 国家级裁判", "tier": "silver", "specialty": ["掼蛋裁判", "赛事组织", "牌理教学"], "rating": 4.7, "trips": 80, "certified": ["国家级棋牌裁判证"], "status": "active", "intro": "国家级棋牌裁判，老友记掼蛋赛事体系的设计者之一，负责每月积分赛与年度大师赛执裁。", "fee": "500 元/场（执裁）", "avatar": ""}, {"name": "王秀芳", "title": "门球教练 · 社区体育指导员", "tier": "silver", "specialty": ["门球教学", "赛事组织", "趣味运动"], "rating": 4.8, "trips": 60, "certified": ["国家二级社会体育指导员"], "status": "active", "intro": "国家二级社会体育指导员，宁波老年门球协会理事，门球邀请赛的常驻教练。", "fee": "400 元/天", "avatar": ""}, {"name": "林振华", "title": "戏曲指导 · 越剧名家弟子", "tier": "bronze", "specialty": ["越剧教学", "身段指导", "唱腔训练"], "rating": 4.7, "trips": 40, "certified": ["越剧传承人弟子证书"], "status": "active", "intro": "杜秋霞老师入室弟子，宁波越剧票友协会理事，梁祝文化公园越剧体验课常驻老师。", "fee": "500 元/场", "avatar": ""}, {"name": "何建锋", "title": "司兼导 · 西北线路熟手", "tier": "bronze", "specialty": ["西北大环线", "安全驾驶", "摄影辅助"], "rating": 4.7, "trips": 120, "certified": ["A1 驾驶证", "客运从业资格证"], "status": "active", "intro": "20 年驾龄，10 年西北环线经验，2+1 大巴老司机，青甘线「不赶夜路」原则执行者。", "fee": "—（随团）", "avatar": ""}, {"name": "圈圈", "title": "新文旅产品研究专员", "tier": "bronze", "specialty": ["产品调研", "线路设计", "社区运营"], "rating": 4.6, "trips": 15, "certified": ["文旅产品设计师"], "status": "active", "intro": "新文旅产品研究专员，深耕乐龄体验设计，把「老友记老好玩儿」的每一站都踩成故事。", "fee": "—", "avatar": ""}, {"name": "阿鱼", "title": "新文旅产品研究专员", "tier": "bronze", "specialty": ["非遗研学", "手作体验", "在地文化"], "rating": 4.6, "trips": 12, "certified": ["非遗手作讲师"], "status": "active", "intro": "新文旅产品研究专员，专注非遗与手作体验研发，让老友在动手中重拾文化温度。", "fee": "—", "avatar": ""}, {"name": "阿乐", "title": "新文旅产品研究专员", "tier": "bronze", "specialty": ["活动执行", "现场组织", "趣味互动"], "rating": 4.5, "trips": 10, "certified": ["活动执行师"], "status": "active", "intro": "新文旅产品研究专员，擅长活动现场组织与氛围营造，是老友记社区活动的活跃担当。", "fee": "—", "avatar": ""}];
-function profileCards(list,kind){return list.map((m,i)=>`
-  <div class="pcard" style="animation-delay:${i*60}ms" onclick="openProfile('${kind}',${i})"><div class="cover" style="background:linear-gradient(150deg,#8C7B6B,#C9A86A)"><span class="tag">${kind==='master'?'随行名师':TIER[m.tier]}</span>${m.avatar?`<img class="ph" src="${m.avatar}" alt="${m.name}肖像" loading="lazy">`:`<div class="mono"><b>${m.name.trim()[0]}</b><i>${kind==='master'?'MASTER':'TGO'}</i></div>`}</div>
-  <div class="pbody"><h5>${m.name}</h5><div class="meta"><i>${m.title}</i>${(m.fields||m.specialty||[]).map(f=>`<i>${f}</i>`).join('')}${m.avatar?'':'<i>肖像待同步</i>'}</div>
-  <div class="price"><b>${m.status}</b><span class="pts">${kind==='tgo'?'评分 '+m.rating+' · 带队 '+m.trips:'可约状态待同步'}</span></div></div></div>`).join('')}
+const PALETTES=[['#7A4A2B','#C98A4B'],['#5F6F52','#9CAF88'],['#33566B','#6E97A8'],['#7A3B4F','#B76E79'],['#8A6D2F','#C9A86A'],['#4F5D75','#8FA3B8'],['#6B4E71','#A07BA8'],['#38635A','#6FA08F'],['#94502E','#D08C60'],['#546A7B','#93A8B8']];
+function profileCards(list,kind){return list.map((m,i)=>{const pal=PALETTES[i%PALETTES.length];const tags=(m.fields||m.specialty||[]).slice(0,3);const kw=(tags[0]||m.title||'').slice(0,4);return `
+  <div class="pcard" style="animation-delay:${i*60}ms" onclick="openProfile('${kind}',${(kind==='master'?MASTERS:TGOS).indexOf(m)})"><div class="cover" style="background:linear-gradient(150deg,${pal[0]},${pal[1]})"><span class="tag">${kind==='master'?'随行名师':TIER[m.tier]}</span><div class="pcov"><span class="kw">${kw}</span><span class="en2">${kind==='master'?'MASTER TALKS':'TGO COMPANION'}</span><span class="nm">${m.name}</span><span class="tt">${m.title||''}</span></div></div>
+  <div class="pbody"><div class="meta">${tags.map(f=>`<i>${f}</i>`).join('')}</div>
+  <div class="price"><span class="okbadge">可约</span><span class="pts">${kind==='tgo'?'评分 '+m.rating+' · 带队 '+m.trips+' 场':(m.badge||'随行讲解')}</span></div></div></div>`}).join('')}
 function openMasters(){
   $('view-channel').innerHTML=`<button class="back" onclick="go('home')">‹ 返回首页</button>
    <div class="chanhead" style="background:linear-gradient(150deg,#7A5A42,#C9A86A)"><div class="en">MASTER TALKS</div><h2>随行名师档案</h2>
    <p>一路上有人讲：历史、地理、风物。老友记现有 4 位名师档案，结构已迁入 shop，真实档案来自老友记后台。</p></div>
    <div class="note">💡 名师可配亲子研学、乐龄文化团与博物馆精讲，咨询产品时一起约。</div>
    <div class="grid">${profileCards(MASTERS,'master')}</div>
-   <p class="foot">档案来自老友记 m_masters 真实数据 · 无肖像者标注待同步</p>`;
+   <p class="foot">档案来自老友记真实数据</p>`;
   go('channel');
 }
 function openTgoProfiles(tier){
@@ -790,7 +801,7 @@ function openProfile(kind,i){
    <div class="dgrid"><div><div class="dcard"><h4>档案介绍</h4><p>${m.intro}</p>
    <h4 style="margin-top:16px">${kind==='master'?'领域':'专长'}</h4><div class="meta">${(m.fields||m.specialty||[]).map(f=>`<i>${f}</i>`).join('')}</div>
    ${kind==='master'?`<h4 style="margin-top:16px">名师寄语</h4><p>${m.quote}</p>`:`<h4 style="margin-top:16px">服务记录</h4><p>评分 ${m.rating} · 带队 ${m.trips} · 档期日历待同步</p>`}</div></div>
-   <div><div class="dcard"><div class="dprice"><b>${m.status}</b></div>
+   <div><div class="dcard"><div class="dprice"><span class="okbadge">可约</span></div>
    <p style="margin-top:8px">可约状态以咨询确认为准</p>
    <button class="consult" onclick="alert('示意：正式版这里提交陪伴/随行需求（对应老友记 companion_requests），转人工确认档期。')">咨询预约${kind==='master'?'随行名师':'TGO旅伴'}</button>
    <p class="soon">先咨询，我们帮你把档期留住</p></div></div></div></div>
