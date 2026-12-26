@@ -4,163 +4,175 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>四季游商城 · shop.4strip.com（未公开预览）</title>
+<title>四季游 · 一家人出去玩（未公开预览）</title>
 <style>
   :root{
-    --navy:#071826; --navy2:#0E3355; --gold:#C8A45C; --gold2:#E4C88A;
-    --rose:#B23A5E; --blue:#0A8AC0; --cream:#F6F3EC; --ink:#17233b; --mut:#7a8194;
-    --card:#fff; --line:#e7e0cf;
+    --cream:#FFF7EC; --cream2:#FDEBD7; --ink:#3D2C22; --mut:#9A7F6E;
+    --coral:#E8734A; --coral2:#F2A65A; --gold:#C99B4A; --rose:#C65D7B;
+    --teal:#3E8E7E; --card:#FFFCF6; --line:#F0DEC9;
+    --shadow:0 10px 30px rgba(180,110,60,.14);
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--cream);color:var(--ink);padding-bottom:92px}
-  .wrap{max-width:480px;margin:0 auto}
+  body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#FFF3E2,#FFF9F1 420px);color:var(--ink);padding-bottom:96px}
+  .wrap{max-width:480px;margin:0 auto;padding:0 16px}
   .topnav{display:none}
-  .serif{font-family:"Songti SC","STSong","SimSun",serif}
-  header{position:sticky;top:0;z-index:20;background:rgba(7,24,38,.95);backdrop-filter:blur(8px);color:#fff;padding:13px 18px;display:flex;align-items:center;justify-content:space-between}
-  .logo{font-size:18px;letter-spacing:.32em;font-weight:600}
-  .logo small{display:block;font-size:9px;letter-spacing:.5em;color:var(--gold2);margin-top:2px}
-  .member{font-size:12px;color:var(--gold2);border:1px solid rgba(200,164,92,.55);border-radius:999px;padding:6px 12px;cursor:pointer}
-  .member b{color:#fff;font-size:13px}
-  .hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 62%,#14507e 100%);color:#fff;padding:26px 22px 22px;position:relative;overflow:hidden}
-  .hero::after{content:"四季";position:absolute;right:-16px;bottom:-44px;font-family:"Songti SC",serif;font-size:140px;color:rgba(255,255,255,.05);line-height:1}
-  .hero .kicker{font-size:11px;letter-spacing:.5em;color:var(--gold2)}
-  .hero h1{font-family:"Songti SC",serif;font-size:31px;font-weight:600;letter-spacing:.1em;margin:10px 0 8px;line-height:1.3}
-  .hero p{font-size:12.5px;color:#c9d6e2;line-height:1.75;max-width:310px}
-  .search{margin:16px 16px 0;background:#fff;border-radius:999px;padding:12px 18px;font-size:13px;color:var(--mut);display:flex;justify-content:space-between;box-shadow:0 8px 20px rgba(7,24,38,.14);position:relative;z-index:2}
-  .search b{color:var(--navy2);font-weight:600}
-  .sec{display:flex;align-items:baseline;justify-content:space-between;padding:24px 18px 12px}
-  .sec h3{font-family:"Songti SC",serif;font-size:19px;letter-spacing:.14em}
-  .sec span{font-size:11px;color:var(--mut);letter-spacing:.18em}
-  .sec .bar{width:26px;height:2px;background:var(--gold);margin-top:7px}
-  /* 人群快选 */
-  .people{display:flex;gap:9px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
-  .people::-webkit-scrollbar{display:none}
-  .person{flex:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer;text-align:left}
-  .person b{display:block;font-size:13.5px;letter-spacing:.06em}
-  .person span{font-size:11px;color:var(--mut)}
-  .person.on{border-color:var(--gold);background:#fff8ea}
-  /* 产品线入口 */
-  .lines{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 16px}
-  .line{border-radius:16px;padding:15px 15px 13px;color:#fff;cursor:pointer;border:2px solid transparent;position:relative;overflow:hidden;min-height:96px}
-  .line .en{font-size:9px;letter-spacing:.3em;opacity:.75;padding-right:54px;white-space:nowrap;overflow:hidden}
-  .line h4{font-family:"Songti SC",serif;font-size:18px;letter-spacing:.12em;margin:6px 0 4px}
-  .line p{font-size:11px;line-height:1.55;opacity:.9}
-  .line .cnt{position:absolute;right:12px;top:12px;font-size:10px;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 8px}
-  .line.on{border-color:var(--gold);box-shadow:0 10px 22px rgba(7,24,38,.25)}
-  .line.wide{grid-column:1/-1;min-height:0}
-  /* 筛选 */
-  .filters{padding:2px 16px 0}
-  .frow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px;align-items:center}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,247,236,.92);backdrop-filter:blur(10px);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+  .logo{font-size:19px;font-weight:700;letter-spacing:.14em;color:#8A4B2A}
+  .logo small{display:block;font-size:10px;letter-spacing:.34em;color:var(--mut);margin-top:2px;font-weight:400}
+  .member{font-size:12.5px;color:#8A4B2A;background:#FFE8CF;border-radius:999px;padding:8px 15px;cursor:pointer;box-shadow:var(--shadow)}
+  .member b{color:var(--coral);font-size:14px}
+  /* Hero：像朋友招呼你 */
+  .hero{margin-top:18px;background:linear-gradient(150deg,#FFDFC2,#FFC9A3 55%,#F7A97B);border-radius:30px;padding:28px 24px 24px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .hero .kicker{display:inline-block;font-size:12px;letter-spacing:.22em;color:#9A5527;background:rgba(255,255,255,.55);border-radius:999px;padding:5px 13px}
+  .hero h1{font-size:32px;font-weight:700;line-height:1.35;margin:14px 0 10px;color:#5C3317}
+  .hero p{font-size:14px;color:#7A4A28;line-height:1.8;max-width:330px}
+  .hero .photos{display:flex;gap:10px;margin-top:20px}
+  .hero .photos img{width:31.5%;height:104px;object-fit:cover;border-radius:18px;border:4px solid rgba(255,255,255,.75);box-shadow:0 8px 20px rgba(150,80,30,.25)}
+  .hero .photos img:nth-child(1){transform:rotate(-2.5deg)}
+  .hero .photos img:nth-child(2){transform:rotate(1.5deg) translateY(6px)}
+  .hero .photos img:nth-child(3){transform:rotate(-1deg)}
+  .hero .cap{font-size:11px;color:#9A6A44;margin-top:12px}
+  .search{margin:18px 2px 0;background:#fff;border-radius:999px;padding:14px 20px;font-size:13.5px;color:var(--mut);display:flex;justify-content:space-between;box-shadow:var(--shadow)}
+  .search b{color:var(--coral);font-weight:700}
+  .sec{display:flex;align-items:baseline;justify-content:space-between;padding:30px 4px 14px}
+  .sec h3{font-size:21px;font-weight:700;color:#5C3A22}
+  .sec span{font-size:12px;color:var(--mut)}
+  /* 人群：像家人分工 */
+  .people{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .person{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;cursor:pointer;text-align:left;box-shadow:0 4px 14px rgba(180,110,60,.08);transition:transform .15s}
+  .person:active{transform:scale(.98)}
+  .person .face{font-size:24px;line-height:1}
+  .person b{display:block;font-size:16px;margin:8px 0 3px;color:#5C3A22}
+  .person span{font-size:12px;color:var(--mut);line-height:1.55}
+  .person.on{border-color:var(--coral2);background:#FFF1DF}
+  /* 产品线 */
+  .lines{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .line{border-radius:24px;padding:18px;color:#fff;cursor:pointer;border:3px solid transparent;position:relative;overflow:hidden;min-height:118px;box-shadow:var(--shadow)}
+  .line .en{font-size:9px;letter-spacing:.28em;opacity:.8;padding-right:56px;white-space:nowrap;overflow:hidden}
+  .line h4{font-size:19px;font-weight:700;margin:7px 0 5px}
+  .line p{font-size:12px;line-height:1.6;opacity:.94}
+  .line .cnt{position:absolute;right:12px;top:12px;font-size:10.5px;background:rgba(255,255,255,.25);border-radius:999px;padding:3px 9px}
+  .line.on{border-color:#fff;box-shadow:0 14px 30px rgba(180,110,60,.3)}
+  /* 筛选与货架 */
+  .shelfhead{padding:26px 4px 6px}
+  .shelfhead h3{font-size:22px;font-weight:700;color:#5C3A22}
+  .shelfhead span{font-size:12.5px;color:var(--mut)}
+  .filters{padding-top:8px}
+  .frow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:9px;align-items:center}
   .frow::-webkit-scrollbar{display:none}
-  .flabel{flex:none;font-size:11px;color:var(--mut);letter-spacing:.15em;width:44px}
-  .chip{flex:none;font-size:12.5px;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);cursor:pointer}
-  .chip.on{background:var(--navy);color:var(--gold2);border-color:var(--navy)}
-  /* 货架 */
-  .shelfhead{padding:8px 18px 4px;display:flex;align-items:baseline;gap:10px}
-  .shelfhead h3{font-family:"Songti SC",serif;font-size:20px;letter-spacing:.12em}
-  .shelfhead span{font-size:11.5px;color:var(--mut)}
-  .note{margin:8px 16px 0;background:#fff8ea;border:1px dashed var(--gold);border-radius:12px;padding:10px 13px;font-size:12px;line-height:1.65;color:#6b5518}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px 4px}
-  .pcard{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line);cursor:pointer}
-  .cover{height:104px;color:#fff;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between}
-  .cover .tag{align-self:flex-start;font-size:10px;letter-spacing:.18em;background:rgba(255,255,255,.2);border-radius:999px;padding:3px 9px}
-  .cover .big{font-family:"Songti SC",serif;font-size:21px;letter-spacing:.14em;line-height:1.3}
-  .pbody{padding:11px 13px 13px}
-  .pbody h5{font-size:14px;line-height:1.45;letter-spacing:.03em;min-height:40px}
-  .meta{font-size:11px;color:var(--mut);line-height:1.7;margin-top:4px}
-  .meta i{font-style:normal;color:var(--navy2);background:#eef3f8;border-radius:5px;padding:1px 6px;margin-right:4px}
-  .price{margin-top:8px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-  .price b{font-size:17px;color:var(--rose)}
-  .price span{font-size:11px;color:var(--mut)}
-  .price .pts{font-size:10.5px;color:#8a6a2f;background:#fdf1d7;border-radius:999px;padding:2px 8px}
-  .price .lock{font-size:12px;color:var(--navy2);background:#eef3f8;border-radius:999px;padding:4px 10px}
-  /* 积分横切层 */
-  .pointsbar{margin:22px 16px 0;border-radius:18px;padding:18px;color:#fff;background:linear-gradient(150deg,#7c2440,var(--rose));cursor:pointer;position:relative;overflow:hidden}
-  .pointsbar .en{font-size:9px;letter-spacing:.4em;opacity:.8}
-  .pointsbar h4{font-family:"Songti SC",serif;font-size:20px;letter-spacing:.14em;margin:7px 0 5px}
-  .pointsbar p{font-size:12px;line-height:1.7;opacity:.92;max-width:290px}
-  .pointsbar .bal{position:absolute;right:16px;top:16px;text-align:right}
-  .pointsbar .bal b{font-size:22px;display:block}
-  .pointsbar .bal span{font-size:10px;opacity:.85}
-  .reco{margin:0 16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:12.5px;line-height:1.75;color:var(--ink)}
-  .reco b{color:var(--navy2)}
-  .foot{padding:26px 22px 6px;text-align:center;font-size:11px;color:var(--mut);line-height:1.9;letter-spacing:.12em}
-  nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:9px 6px calc(9px + env(safe-area-inset-bottom));z-index:20}
-  nav a{text-align:center;font-size:11.5px;color:var(--mut);letter-spacing:.2em;cursor:pointer;text-decoration:none}
-  nav a b{display:block;font-size:16px;margin-bottom:2px;color:var(--ink);font-family:"Songti SC",serif}
-  nav a.on{color:var(--rose)} nav a.on b{color:var(--rose)}
-
-  .membergrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
-  .mcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
-  .mcard.dark{background:linear-gradient(150deg,var(--navy),var(--navy2));color:#fff}
-  .mcard span{font-size:11px;letter-spacing:.2em;color:var(--mut)} .mcard.dark span{color:var(--gold2)}
-  .mcard b{display:block;font-family:"Songti SC",serif;font-size:22px;margin:7px 0 6px}
-  .mcard p{font-size:12px;line-height:1.7;color:var(--mut)} .mcard.dark p{color:#c9d6e2}
-  /* ===== 桌面端：完整杂志式布局 ===== */
+  .flabel{flex:none;font-size:12px;color:var(--mut);width:52px}
+  .chip{flex:none;font-size:13px;padding:8px 15px;border-radius:999px;background:#fff;border:1.5px solid var(--line);cursor:pointer;color:#7A5A42}
+  .chip.on{background:var(--coral);color:#fff;border-color:var(--coral)}
+  .note{margin-top:6px;background:#FFF3DF;border:1.5px dashed var(--coral2);border-radius:18px;padding:13px 16px;font-size:13px;line-height:1.75;color:#8A5A30}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:16px 0 4px}
+  .pcard{background:var(--card);border-radius:24px;overflow:hidden;border:1.5px solid var(--line);cursor:pointer;box-shadow:0 6px 18px rgba(180,110,60,.1)}
+  .cover{height:104px;color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+  .cover .tag{align-self:flex-start;font-size:11px;background:rgba(255,255,255,.28);border-radius:999px;padding:3px 10px}
+  .cover .big{font-size:21px;font-weight:700;letter-spacing:.06em;line-height:1.35}
+  .pbody{padding:13px 15px 15px}
+  .pbody h5{font-size:14.5px;line-height:1.5;min-height:43px;color:#4A3222}
+  .meta{font-size:11.5px;color:var(--mut);line-height:1.8;margin-top:4px}
+  .meta i{font-style:normal;color:#8A5A30;background:#FDEBD7;border-radius:7px;padding:2px 7px;margin-right:4px}
+  .price{margin-top:9px;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .price b{font-size:18px;color:var(--coral)}
+  .price .pts{font-size:11px;color:#9A6A1F;background:#FCEFCB;border-radius:999px;padding:3px 9px}
+  .price .lock{font-size:12.5px;color:#7A5A42;background:#F3E7D8;border-radius:999px;padding:5px 11px}
+  /* 积分：讲人话 */
+  .pointsbar{margin-top:32px;border-radius:28px;padding:24px;color:#fff;background:linear-gradient(150deg,#E8734A,#C65D7B);cursor:pointer;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .pointsbar .en{font-size:10px;letter-spacing:.34em;opacity:.85}
+  .pointsbar h4{font-size:24px;font-weight:700;margin:8px 0 6px}
+  .pointsbar p{font-size:13.5px;line-height:1.8;opacity:.96;max-width:300px}
+  .pointsbar .bal{margin-top:16px;background:rgba(255,255,255,.2);border-radius:18px;padding:12px 16px;display:inline-block}
+  .pointsbar .bal b{font-size:24px}
+  .pointsbar .bal span{font-size:12px;opacity:.92;margin-left:8px}
+  .reco{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:17px 19px;font-size:13.5px;line-height:1.85;box-shadow:0 4px 14px rgba(180,110,60,.08)}
+  .reco b{color:var(--coral)}
+  .foot{padding:34px 16px 8px;text-align:center;font-size:11.5px;color:var(--mut);line-height:2}
+  nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(255,250,242,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:10px 6px calc(10px + env(safe-area-inset-bottom));z-index:20}
+  nav a{text-align:center;font-size:12px;color:var(--mut);cursor:pointer;text-decoration:none}
+  nav a b{display:block;font-size:17px;margin-bottom:2px}
+  nav a.on{color:var(--coral);font-weight:700}
+  .membergrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .mcard{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 4px 14px rgba(180,110,60,.08)}
+  .mcard.dark{background:linear-gradient(150deg,#F2A65A,#E8734A);color:#fff;border:none}
+  .mcard span{font-size:12px;color:var(--mut)} .mcard.dark span{color:rgba(255,255,255,.88)}
+  .mcard b{display:block;font-size:23px;margin:8px 0 6px;color:#5C3A22} .mcard.dark b{color:#fff}
+  .mcard p{font-size:12.5px;line-height:1.75;color:var(--mut)} .mcard.dark p{color:rgba(255,255,255,.94)}
+  /* ===== 桌面端 ===== */
   @media (min-width:900px){
     body{padding-bottom:0}
-    .wrap{max-width:1240px;padding:0 40px 30px}
+    .wrap{max-width:1240px;padding:0 40px 36px}
     header{padding:18px 48px}
-    .logo{font-size:22px}
-    .topnav{display:flex;gap:38px;font-size:14px;letter-spacing:.24em}
-    .topnav a{cursor:pointer;color:#dbe6f0} .topnav a:hover{color:var(--gold2)}
-    .hero{margin:34px 0 0;border-radius:26px;padding:64px 64px 56px}
-    .hero::after{font-size:300px;right:10px;bottom:-90px}
-    .hero h1{font-size:56px;margin:16px 0 14px}
-    .hero p{font-size:16px;max-width:560px}
-    .search{margin:22px 0 0;padding:17px 28px;font-size:15px}
-    .sec{padding:44px 2px 16px}.sec h3{font-size:26px}
-    .people{display:grid;grid-template-columns:repeat(6,1fr);padding:0;overflow:visible}
-    .person{padding:18px}.person b{font-size:16px}.person span{font-size:12px}
-    .lines{grid-template-columns:repeat(4,1fr);gap:16px;padding:0}
-    .line{min-height:150px;padding:22px}.line h4{font-size:23px}.line p{font-size:13px}
-    .shelfhead{padding:16px 2px 6px}.shelfhead h3{font-size:28px}
-    .filters{padding:6px 0 0}.note{margin:10px 0 0}
-    .grid{grid-template-columns:repeat(4,1fr);gap:18px;padding:18px 0 6px}
+    .logo{font-size:23px}
+    .topnav{display:flex;gap:36px;font-size:15px}
+    .topnav a{cursor:pointer;color:#7A5A42} .topnav a:hover{color:var(--coral)}
+    .hero{margin-top:36px;border-radius:36px;padding:60px 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+    .hero h1{font-size:52px}
+    .hero p{font-size:16.5px;max-width:520px}
+    .hero .photos{margin-top:0}
+    .hero .photos img{height:300px;border-width:6px;border-radius:24px}
+    .hero .cap{grid-column:1/-1;margin-top:-8px}
+    .search{margin:26px 0 0;padding:18px 30px;font-size:15px}
+    .sec{padding:52px 4px 18px}.sec h3{font-size:28px}
+    .people{grid-template-columns:repeat(3,1fr);gap:16px}
+    .person{padding:22px}.person b{font-size:18px}.person span{font-size:13px}
+    .lines{grid-template-columns:repeat(4,1fr);gap:17px}
+    .line{min-height:158px;padding:24px}.line h4{font-size:23px}.line p{font-size:13.5px}
+    .shelfhead{padding:34px 4px 8px}.shelfhead h3{font-size:30px}
+    .grid{grid-template-columns:repeat(4,1fr);gap:19px;padding:20px 0 6px}
     .cover{height:150px;padding:18px}.cover .big{font-size:27px}
-    .pbody{padding:15px 17px 17px}.pbody h5{font-size:16px}
-    .pointsbar{margin:40px 0 0;padding:34px 40px;border-radius:24px}
-    .pointsbar h4{font-size:30px}.pointsbar p{font-size:14px;max-width:560px}
-    .pointsbar .bal{right:40px;top:30px}.pointsbar .bal b{font-size:36px}
-    .reco{margin:0;padding:22px 26px;font-size:14px}
-    .membergrid{grid-template-columns:repeat(4,1fr);gap:16px;padding:0}
-    .foot{padding:44px 22px 20px}
+    .pbody{padding:16px 18px 18px}.pbody h5{font-size:16px}
+    .pointsbar{margin-top:48px;padding:40px 46px;border-radius:32px}
+    .pointsbar h4{font-size:34px}.pointsbar p{font-size:15px;max-width:600px}
+    .pointsbar .bal{position:absolute;right:46px;top:44px;margin-top:0;padding:18px 24px}
+    .pointsbar .bal b{font-size:36px}
+    .reco{padding:24px 28px;font-size:15px}
+    .membergrid{grid-template-columns:repeat(4,1fr);gap:17px}
+    .foot{padding:52px 22px 24px}
     nav{display:none}
   }
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">四季游商城<small>SHOP · 4STRIP</small></div>
-  <div class="topnav"><a onclick="window.scrollTo({top:0,behavior:'smooth'})">商城首页</a><a onclick="document.getElementById('lines').scrollIntoView({behavior:'smooth'})">品牌产品线</a><a onclick="showPoints()">积分商城</a><a onclick="showMember()">会员中心</a></div>
-  <div class="member" onclick="showPoints()">积分 <b>8,620</b> ›</div>
+  <div class="logo">四季游 · 一家人出去玩<small>SHOP · 4STRIP</small></div>
+  <div class="topnav"><a onclick="window.scrollTo({top:0,behavior:'smooth'})">首页</a><a onclick="document.getElementById('lines').scrollIntoView({behavior:'smooth'})">去哪儿玩</a><a onclick="showPoints()">攒积分换好礼</a><a onclick="showMember()">我的</a></div>
+  <div class="member" onclick="showPoints()">我的积分 <b>8,620</b> ›</div>
 </header>
 <div class="wrap">
 
 <section class="hero">
-  <div class="kicker">一个平台 · 八条产品线</div>
-  <h1>先选你是谁，<br>再找你的旅程</h1>
-  <p>亲子、乐龄、青年、同业、目的地、博物馆……每条线有自己的货架与选法，进来先对号入座，不再大海捞针。</p>
+  <div>
+    <span class="kicker">四季游的朋友们，欢迎回来</span>
+    <h1>这周，带家人<br>去哪儿走走？</h1>
+    <p>带娃的、陪爸妈的、和朋友约的——先告诉我们你和谁一起出门，剩下的交给我们慢慢挑，不用大海捞针。</p>
+  </div>
+  <div class="photos">
+    <img src="https://www.4strip.com/img/hero-mountain-b2-1600.webp" alt="山间风景（官网现有图，示例）">
+    <img src="https://www.4strip.com/img/hero-sea-b2-1600.webp" alt="海边风景（官网现有图，示例）">
+    <img src="https://www.4strip.com/img/hero-sky-c2-1600.webp" alt="天空与远山（官网现有图，示例）">
+  </div>
+  <p class="cap">照片取自四季游官网现有图片，正式版换各产品线真实出行照。</p>
 </section>
-<div class="search"><span>搜目的地 / 产品 / 关键词</span><b>搜索</b></div>
+<div class="search"><span>想去哪儿？搜搜看，比如「潮汕」「博物馆」</span><b>搜索</b></div>
 
-<div class="sec"><div><h3>你是哪一类客人</h3><div class="bar"></div></div><span>按人群找</span></div>
+<div class="sec"><div><h3>你和谁一起出门？</h3></div><span>点一下，我们帮你挑</span></div>
 <div class="people" id="people"></div>
 
-<div class="sec"><div><h3>品牌产品线</h3><div class="bar"></div></div><span>点一条线进货架</span></div>
+<div class="sec"><div><h3>我们家的八条线路</h3></div><span>点一条，进去慢慢看</span></div>
 <div class="lines" id="lines"></div>
 
 <div id="shelf"></div>
 
 <div class="pointsbar" onclick="showPoints()">
-  <div class="bal"><b>8,620</b><span>积分 · 620 分 30 天内到期</span></div>
-  <div class="en">POINTS · 横切所有产品线</div>
-  <h4>积分商城</h4>
-  <p>积分不是第九条产品线：买任何一条线的产品都返积分，积分在这里换礼品、优惠券与体验名额。</p>
+  <div class="en">POINTS · 每一趟都算数</div>
+  <h4>攒积分，换好礼</h4>
+  <p>不管跟哪条线出去玩，花出去的钱都会变成积分攒起来。攒够了，在这里换礼品、优惠券，或者一次免费体验——就像老朋友的回礼。</p>
+  <div class="bal"><b>8,620 分</b><span>有 620 分快到期了，别浪费哦</span></div>
 </div>
 <div id="pointsShelf"></div>
 
-<div class="sec"><div><h3>为你推荐</h3><div class="bar"></div></div><span>个性化位 · 示意</span></div>
+<div class="sec"><div><h3>猜你会喜欢</h3></div><span>按你刚看的推荐 · 示意</span></div>
 <div class="reco" id="reco"></div>
 
 <div id="memberShelf"></div>
@@ -168,97 +180,103 @@
 
 </div>
 <nav>
-  <a class="on"><b>店</b>商城</a>
-  <a onclick="document.getElementById('lines').scrollIntoView({behavior:'smooth'})"><b>线</b>产品线</a>
-  <a onclick="showPoints()"><b>分</b>积分</a>
-  <a onclick="showMember()"><b>我</b>会员</a>
+  <a class="on"><b>🏠</b>首页</a>
+  <a onclick="document.getElementById('lines').scrollIntoView({behavior:'smooth'})"><b>🧭</b>去哪儿玩</a>
+  <a onclick="showPoints()"><b>🎁</b>换好礼</a>
+  <a onclick="showMember()"><b>😊</b>我的</a>
 </nav>
 
 <script>
 const LINES = {
-  qinzi:{name:'亲子品牌',en:'FAMILY',sub:'四季豆亲子 · 星期五行走课堂',who:'带娃家庭',color:'linear-gradient(150deg,#0A8AC0,#35b6d9)',big:'行走课堂',
-    filters:[['年龄段',['全部','3-6岁','7-12岁','13岁+']],['假期',['全部','寒假','暑假','周末']],['目的地',['全部','国内','周边']]],
-    note:'亲子线选法：先看孩子年龄段与假期，再看目的地。卡片字段＝年龄段 / 天数 / 研学主题。',
+  qinzi:{name:'亲子 · 四季豆',en:'FAMILY',sub:'孩子放假这样玩，边玩边长见识',who:'带娃的家庭',color:'linear-gradient(150deg,#F2A65A,#E8734A)',big:'行走课堂',
+    filters:[['孩子几岁',['都看看','3-6岁','7-12岁','13岁+']],['什么时候',['都看看','寒假','暑假','周末']],['去多远',['都看看','国内','周边']]],
+    note:'带娃这样挑最省心：先看孩子年龄和假期，再看去哪儿。每张卡都写清了年龄、天数和学什么。',
     items:[
-      {t:'西双版纳 · 雨林秘境',tag:'研学',meta:['7-12岁','5天4晚'],price:'¥4,980起',pts:'返 4,980 分'},
-      {t:'崇左秘境 · 北海追鲸',tag:'自然',meta:['7-12岁','4天3晚'],price:'¥3,680起',pts:'返 3,680 分'},
-      {t:'惹味岭南 · 年味天花板',tag:'寒假',meta:['全家','5天4晚'],price:'¥3,280起',pts:'返 3,280 分'},
-      {t:'魔法北京 · 环球版本',tag:'城市',meta:['7岁+','4天3晚'],price:'¥4,480起',pts:'返 4,480 分'}]},
-  leling:{name:'乐龄品牌',en:'GOLDEN YEARS',sub:'老友记 · 老好玩儿',who:'退休乐活',color:'linear-gradient(150deg,#B23A5E,#d96a8a)',big:'老友记',
-    filters:[['节奏',['全部','慢节奏','适中']],['保障',['全部','随团医生','无购物']],['类型',['全部','文化旅游','沙龙讲座','旅居养生']]],
-    note:'乐龄线选法：先看节奏与保障，再看去哪。卡片字段＝节奏 / 保障 / 集合方式，大字与电话咨询入口优先。',
+      {t:'西双版纳 · 雨林秘境',tag:'研学',meta:['7-12岁','5天4晚'],price:'¥4,980起',pts:'攒 4,980 分'},
+      {t:'崇左秘境 · 北海追鲸',tag:'自然',meta:['7-12岁','4天3晚'],price:'¥3,680起',pts:'攒 3,680 分'},
+      {t:'惹味岭南 · 年味天花板',tag:'寒假',meta:['全家','5天4晚'],price:'¥3,280起',pts:'攒 3,280 分'},
+      {t:'魔法北京 · 环球版本',tag:'城市',meta:['7岁+','4天3晚'],price:'¥4,480起',pts:'攒 4,480 分'}]},
+  leling:{name:'乐龄 · 老友记',en:'GOLDEN YEARS',sub:'退休不是退场，是换一种玩法',who:'陪爸妈出门',color:'linear-gradient(150deg,#C65D7B,#E08CA4)',big:'老友记',
+    filters:[['节奏',['都看看','慢节奏','适中']],['放心',['都看看','随团医生','无购物']],['想玩啥',['都看看','文化旅游','沙龙讲座','旅居养生']]],
+    note:'陪爸妈出门，先看节奏慢不慢、有没有人照应，再看去哪儿。不放心的话，先打个电话聊聊也行。',
     items:[
-      {t:'国内外文化旅游',tag:'慢节奏',meta:['无购物','随团保障'],price:'¥2,980起',pts:'返 2,980 分'},
-      {t:'文化沙龙与主题讲座',tag:'沙龙',meta:['宁波本地','半日'],price:'¥99起',pts:'返 99 分'},
-      {t:'旅居养生服务',tag:'旅居',meta:['7天+','慢节奏'],price:'¥5,980起',pts:'返 5,980 分'},
-      {t:'老友记 · 当季精选团',tag:'精选',meta:['无购物','专车接送'],price:'¥3,480起',pts:'返 3,480 分'}]},
-  tongye:{name:'同业服务',en:'WHOLESALE',sub:'国内批发 · 四季轻旅',who:'同业批发',color:'linear-gradient(150deg,#071826,#0E3355)',big:'同业批发',
-    filters:[['区域',['本季首推','西南','川渝','北方','华南','四季轻旅','其它']],['余位',['全部','有余位','即将满团']]],
-    note:'同业线选法：按区域分区 + 余位 + 团期。批发价对 C 端是否可见——待 Eric 拍板（样板按「登录后可见」呈现）。',
+      {t:'国内外文化旅游',tag:'慢节奏',meta:['无购物','随团保障'],price:'¥2,980起',pts:'攒 2,980 分'},
+      {t:'文化沙龙与主题讲座',tag:'沙龙',meta:['宁波本地','半日'],price:'¥99起',pts:'攒 99 分'},
+      {t:'旅居养生服务',tag:'旅居',meta:['7天+','慢节奏'],price:'¥5,980起',pts:'攒 5,980 分'},
+      {t:'老友记 · 当季精选团',tag:'精选',meta:['无购物','专车接送'],price:'¥3,480起',pts:'攒 3,480 分'}]},
+  tongye:{name:'同业伙伴',en:'WHOLESALE',sub:'旅行社同行看这里，团期余位一目了然',who:'同业伙伴',color:'linear-gradient(150deg,#7A5A42,#A87F57)',big:'同业批发',
+    filters:[['哪个区',['本季首推','西南','川渝','北方','华南','四季轻旅','其它']],['余位',['都看看','有余位','即将满团']]],
+    note:'同行这样挑：按区域看，再看余位和团期。批发价登录后可见，不对外公开。',
     items:[
       {t:'祥羊迎春 · 福满乾坤',tag:'本季首推',meta:['团期多选','余位充足'],lock:'同业价 · 登录可见'},
       {t:'万人游潮汕',tag:'华南',meta:['团期多选','余位充足'],lock:'同业价 · 登录可见'},
       {t:'遇见腾冲',tag:'西南',meta:['团期多选','即将满团'],lock:'同业价 · 登录可见'},
       {t:'四季轻旅 · 当季产品',tag:'四季轻旅',meta:['轻旅专线','余位充足'],lock:'同业价 · 登录可见'}]},
-  mudidi:{name:'目的地接待',en:'DESTINATION',sub:'贵州 · 四川 · 浙江 · 入境',who:'目的地直订',color:'linear-gradient(150deg,#14507e,#0A8AC0)',big:'目的地',
-    filters:[['目的地',['全部','浙江','贵州','四川','入境']],['天数',['全部','1日','2-3日','4日+']]],
-    note:'目的地线选法：按目的地 + 天数，散客拼团与包团分开标。',
+  mudidi:{name:'目的地接待',en:'DESTINATION',sub:'到了当地有人接，玩得踏实',who:'想去远方的',color:'linear-gradient(150deg,#3E8E7E,#6FB3A1)',big:'目的地',
+    filters:[['去哪儿',['都看看','浙江','贵州','四川','入境']],['玩几天',['都看看','1日','2-3日','4日+']]],
+    note:'想去哪儿就点哪儿，拼团和包团都标清楚了，到了当地我们的人接你。',
     items:[
-      {t:'书藏古今 · 民国故里',tag:'浙江',meta:['2日','散客拼团'],price:'¥1,480起',pts:'返 1,480 分'},
-      {t:'书藏古今 · 海天佛国',tag:'浙江',meta:['2日','散客拼团'],price:'¥1,480起',pts:'返 1,480 分'},
-      {t:'民国故里 · 海天佛国',tag:'浙江',meta:['3日','散客拼团'],price:'¥1,680起',pts:'返 1,680 分'},
-      {t:'浙江目的地接待 · 包团定制',tag:'定制',meta:['包团','一团一议'],price:'咨询定价',pts:''}]},
-  qinnian:{name:'青年品牌',en:'YOUTH',sub:'青遇 · 社交旅行',who:'年轻人组队',color:'linear-gradient(150deg,#5b4bc4,#8a7ae0)',big:'青遇',
-    filters:[['玩法',['全部','短途','户外','活动定制']],['出发',['全部','周末','假期']]],
-    note:'青年线选法：按玩法与组队状态，同行人年龄段明示。',
+      {t:'书藏古今 · 民国故里',tag:'浙江',meta:['2日','散客拼团'],price:'¥1,480起',pts:'攒 1,480 分'},
+      {t:'书藏古今 · 海天佛国',tag:'浙江',meta:['2日','散客拼团'],price:'¥1,480起',pts:'攒 1,480 分'},
+      {t:'民国故里 · 海天佛国',tag:'浙江',meta:['3日','散客拼团'],price:'¥1,680起',pts:'攒 1,680 分'},
+      {t:'浙江目的地接待 · 包团定制',tag:'定制',meta:['包团','一团一议'],price:'聊聊定价',pts:''}]},
+  qinnian:{name:'青年 · 青遇',en:'YOUTH',sub:'和朋友组个队，说走就走',who:'和朋友一起',color:'linear-gradient(150deg,#8A7AE0,#B3A6F2)',big:'青遇',
+    filters:[['怎么玩',['都看看','短途','户外','活动定制']],['什么时候',['都看看','周末','假期']]],
+    note:'组队这样挑：先看玩法，再看队里都是什么年纪的伙伴，合得来再上车。',
     items:[
-      {t:'青年短途旅行',tag:'短途',meta:['周末','组队中'],price:'¥680起',pts:'返 680 分'},
-      {t:'青年户外定制',tag:'户外',meta:['定制','小团'],price:'咨询定价',pts:''},
-      {t:'青年活动定制',tag:'活动',meta:['团建','定制'],price:'咨询定价',pts:''}]},
-  museum:{name:'博物馆精讲',en:'MUSEUM TALKS',sub:'两小时讲一座博物馆',who:'看馆听讲',color:'linear-gradient(150deg,#8a6a2f,#C8A45C)',big:'精讲',
-    filters:[['场馆',['全部','宁波博物馆','天一阁','河姆渡','宁波帮']],['场次',['全部','周末','平日']]],
-    note:'博物馆线选法：按场馆 + 场次，票券型产品，选时段不选团期。',
+      {t:'青年短途旅行',tag:'短途',meta:['周末','组队中'],price:'¥680起',pts:'攒 680 分'},
+      {t:'青年户外定制',tag:'户外',meta:['定制','小团'],price:'聊聊定价',pts:''},
+      {t:'青年活动定制',tag:'活动',meta:['团建','定制'],price:'聊聊定价',pts:''}]},
+  museum:{name:'博物馆精讲',en:'MUSEUM TALKS',sub:'两小时，听懂一座博物馆',who:'爱看展的',color:'linear-gradient(150deg,#C99B4A,#E0BC77)',big:'精讲',
+    filters:[['哪座馆',['都看看','宁波博物馆','天一阁','河姆渡','宁波帮']],['哪一场',['都看看','周末','平日']]],
+    note:'看馆这样挑：选一座馆，再选一场的时间，小团慢慢听，不赶场。',
     items:[
-      {t:'宁波博物馆 · 城市与海丝',tag:'精讲',meta:['2小时','小团'],price:'¥198起',pts:'返 198 分'},
-      {t:'天一阁博物院 · 藏书与书香',tag:'精讲',meta:['2小时','小团'],price:'¥198起',pts:'返 198 分'},
-      {t:'河姆渡遗址 · 七千年前的江南',tag:'精讲',meta:['2小时','小团'],price:'¥168起',pts:'返 168 分'},
-      {t:'宁波一日史 · 三馆联线',tag:'联线',meta:['1日','三馆'],price:'¥498起',pts:'返 498 分'}]},
-  touyun:{name:'投资与运作部',en:'INVESTMENT',sub:'集团投资运营的目的地',who:'目的地体验',color:'linear-gradient(150deg,#1d6b52,#35a37c)',big:'目的地项目',
-    filters:[['项目',['全部','双狮洞','酷玩秘境','基诺山56号']]],
-    note:'投运线选法：按项目进店，门票/体验票券型，与目的地线交叉推荐。',
+      {t:'宁波博物馆 · 城市与海丝',tag:'精讲',meta:['2小时','小团'],price:'¥198起',pts:'攒 198 分'},
+      {t:'天一阁博物院 · 藏书与书香',tag:'精讲',meta:['2小时','小团'],price:'¥198起',pts:'攒 198 分'},
+      {t:'河姆渡遗址 · 七千年前的江南',tag:'精讲',meta:['2小时','小团'],price:'¥168起',pts:'攒 168 分'},
+      {t:'宁波一日史 · 三馆联线',tag:'联线',meta:['1日','三馆'],price:'¥498起',pts:'攒 498 分'}]},
+  touyun:{name:'我们运营的目的地',en:'INVESTMENT',sub:'自己家的地方，玩得更放心',who:'目的地体验',color:'linear-gradient(150deg,#4C9A6C,#7CBE97)',big:'目的地项目',
+    filters:[['哪个项目',['都看看','双狮洞','酷玩秘境','基诺山56号']]],
+    note:'这几处是我们自己投资运营的，门票体验直接订，到了报名字就行。',
     items:[
-      {t:'双狮洞 · 洞穴观光与桨板',tag:'贵州兴义',meta:['门票','体验'],price:'¥128起',pts:'返 128 分'},
-      {t:'酷玩秘境 · 三条线路',tag:'新开业',meta:['门票','亲子友好'],price:'¥158起',pts:'返 158 分'},
-      {t:'基诺山56号 · 雨林徒步',tag:'西双版纳',meta:['4-5小时','向导陪同'],price:'¥398起',pts:'返 398 分'}]},
-  tgo:{name:'TGO部门',en:'TGO',sub:'四季导行家 · 服务派遣',who:'机构与会务',color:'linear-gradient(150deg,#3a4356,#5c6a82)',big:'导行家',
-    filters:[['服务',['全部','翻译讲解','会务接待','专业派遣']]],
-    note:'TGO 线是服务型产品：按服务类型询价预约，不走标准下单，卡片字段＝服务范围 / 响应方式。',
+      {t:'双狮洞 · 洞穴观光与桨板',tag:'贵州兴义',meta:['门票','体验'],price:'¥128起',pts:'攒 128 分'},
+      {t:'酷玩秘境 · 三条线路',tag:'新开业',meta:['门票','亲子友好'],price:'¥158起',pts:'攒 158 分'},
+      {t:'基诺山56号 · 雨林徒步',tag:'西双版纳',meta:['4-5小时','向导陪同'],price:'¥398起',pts:'攒 398 分'}]},
+  tgo:{name:'TGO · 导行家',en:'TGO',sub:'翻译、会务、接待，交给专业的人',who:'机构与会务',color:'linear-gradient(150deg,#8C7B6B,#B09A86)',big:'导行家',
+    filters:[['需要啥',['都看看','翻译讲解','会务接待','专业派遣']]],
+    note:'这类服务先聊需求再报价，点一张卡告诉我们你需要什么，我们尽快回你。',
     items:[
-      {t:'翻译讲解',tag:'服务',meta:['多语种','预约制'],price:'询价',pts:''},
-      {t:'政府与会务接待',tag:'服务',meta:['会务','预约制'],price:'询价',pts:''},
-      {t:'专业类派遣',tag:'服务',meta:['派遣','预约制'],price:'询价',pts:''}]}
+      {t:'翻译讲解',tag:'服务',meta:['多语种','预约制'],price:'聊聊报价',pts:''},
+      {t:'政府与会务接待',tag:'服务',meta:['会务','预约制'],price:'聊聊报价',pts:''},
+      {t:'专业类派遣',tag:'服务',meta:['派遣','预约制'],price:'聊聊报价',pts:''}]}
 };
-const PEOPLE=[['带娃出门','亲子线','qinzi'],['退休乐活','乐龄线','leling'],['年轻人组队','青年线','qinnian'],['同业批发','同业线','tongye'],['看馆听讲','博物馆线','museum'],['去个目的地','目的地线','mudidi']];
+const PEOPLE=[
+  ['🧒','带娃的','孩子放假这样玩','qinzi'],
+  ['🌸','陪爸妈的','这周带爸妈去哪儿','leling'],
+  ['🎒','和朋友的','组个队，说走就走','qinnian'],
+  ['🤝','同业伙伴','团期余位看这里','tongye'],
+  ['🏛️','爱看展的','两小时听懂一座馆','museum'],
+  ['✈️','想去远方的','到了当地有人接','mudidi']];
 let cur='qinzi';
 const $=id=>document.getElementById(id);
-function renderPeople(){$('people').innerHTML=PEOPLE.map(p=>`<button class="person ${p[2]===cur?'on':''}" onclick="pick('${p[2]}')"><b>${p[0]}</b><span>${p[1]}</span></button>`).join('')}
+function renderPeople(){$('people').innerHTML=PEOPLE.map(p=>`<button class="person ${p[3]===cur?'on':''}" onclick="pick('${p[3]}')"><div class="face">${p[0]}</div><b>${p[1]}</b><span>${p[2]}</span></button>`).join('')}
 function renderLines(){$('lines').innerHTML=Object.entries(LINES).map(([k,v])=>`
   <div class="line ${k===cur?'on':''}" style="background:${v.color}" onclick="pick('${k}')">
-    <span class="cnt">${v.items.length} 件示例</span><div class="en">${v.en}</div><h4>${v.name}</h4><p>${v.sub}</p>
+    <span class="cnt">${v.items.length} 个示例</span><div class="en">${v.en}</div><h4>${v.name}</h4><p>${v.sub}</p>
   </div>`).join('')}
 function renderShelf(){
   const v=LINES[cur];
   $('shelf').innerHTML=`
-   <div class="shelfhead"><h3>${v.name}货架</h3><span>${v.who} · ${v.sub}</span></div>
+   <div class="shelfhead"><h3>${v.name}，慢慢挑</h3><span>${v.who} · ${v.sub}</span></div>
    <div class="filters">${v.filters.map(f=>`<div class="frow"><span class="flabel">${f[0]}</span>${f[1].map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="chip(this)">${c}</button>`).join('')}</div>`).join('')}
-   <div class="frow"><span class="flabel">通用</span>${['出发时间','价格从低到高','销量优先'].map(c=>`<button class="chip" onclick="chip(this)">${c}</button>`).join('')}</div></div>
-   <div class="note">${v.note}</div>
+   <div class="frow"><span class="flabel">排个序</span>${['出发时间','价格从低到高','大家都爱去'].map(c=>`<button class="chip" onclick="chip(this)">${c}</button>`).join('')}</div></div>
+   <div class="note">💡 ${v.note}</div>
    <div class="grid">${v.items.map(it=>`
      <div class="pcard"><div class="cover" style="background:${v.color}"><span class="tag">${it.tag}</span><div class="big">${v.big}</div></div>
      <div class="pbody"><h5>${it.t}</h5><div class="meta">${it.meta.map(m=>`<i>${m}</i>`).join('')}</div>
      <div class="price">${it.lock?`<span class="lock">${it.lock}</span>`:`<b>${it.price}</b>${it.pts?`<span class="pts">${it.pts}</span>`:''}`}</div></div></div>`).join('')}
    </div>`;
-  $('reco').innerHTML=`因为你刚看了 <b>${v.name}</b>，为你留了同线当季主推与积分可抵扣产品；换一条线，推荐随之换——推荐按线与人群走，不全站一锅烩。（示意）`;
+  $('reco').innerHTML=`你刚看了 <b>${v.name}</b>，我们给你留了这条线当季最受欢迎的，还有能用积分抵的。换一条线看看，推荐也会跟着换——就像朋友给你支招，只推你用得上的。（示意）`;
 }
 function pick(k){cur=k;renderPeople();renderLines();renderShelf();$('shelf').scrollIntoView({behavior:'smooth',block:'start'})}
 function chip(el){[...el.parentElement.querySelectorAll('.chip')].forEach(c=>c.classList.remove('on'));el.classList.add('on')}
@@ -266,25 +284,24 @@ let pointsOpen=false;
 function showPoints(){
   pointsOpen=!pointsOpen;
   $('pointsShelf').innerHTML=pointsOpen?`
-   <div class="shelfhead"><h3>积分兑换</h3><span>余额 8,620 分 · 示例</span></div>
+   <div class="shelfhead"><h3>积分能换这些</h3><span>你有 8,620 分 · 示例</span></div>
    <div class="grid">
      ${[['老友记沙龙体验券','体验','3,000 分'],['亲子研学抵扣券 ¥100','优惠券','9,000 分'],['博物馆精讲名额','体验','15,000 分'],['四季游定制礼品','礼品','6,000 分']].map(x=>`
-     <div class="pcard"><div class="cover" style="background:linear-gradient(150deg,#7c2440,#B23A5E)"><span class="tag">${x[1]}</span><div class="big">积分换</div></div>
+     <div class="pcard"><div class="cover" style="background:linear-gradient(150deg,#E8734A,#C65D7B)"><span class="tag">${x[1]}</span><div class="big">积分换</div></div>
      <div class="pbody"><h5>${x[0]}</h5><div class="price"><b>${x[2]}</b></div></div></div>`).join('')}
    </div>`:'';
   if(pointsOpen)$('pointsShelf').scrollIntoView({behavior:'smooth'});
 }
-
 let memberOpen=false;
 function showMember(){
   memberOpen=!memberOpen;
   $('memberShelf').innerHTML=memberOpen?`
-   <div class="sec"><div><h3>会员中心</h3><div class="bar"></div></div><span>页面示意</span></div>
+   <div class="sec"><div><h3>我的四季游</h3></div><span>页面示意</span></div>
    <div class="membergrid">
-     <div class="mcard dark"><span>积分余额</span><b>8,620 分</b><p>620 分将于 30 天内到期 · 消费返分、活动签到均计入同一账本</p></div>
-     <div class="mcard"><span>我的报名</span><b>2 个</b><p>老友记沙龙（待参加）· 博物馆精讲（已核销）</p></div>
-     <div class="mcard"><span>我的订单</span><b>1 个</b><p>亲子研学团 · 待出行（示例）</p></div>
-     <div class="mcard"><span>积分明细</span><b>近 3 笔</b><p>+4,980 亲子产品返分<br>-3,000 兑换沙龙体验券<br>+200 活动签到</p></div>
+     <div class="mcard dark"><span>我的积分</span><b>8,620 分</b><p>620 分快到期了，记得用掉；每一趟出行都会往这里攒。</p></div>
+     <div class="mcard"><span>我报名的活动</span><b>2 个</b><p>老友记沙龙（还没去）· 博物馆精讲（去过了）</p></div>
+     <div class="mcard"><span>我的订单</span><b>1 个</b><p>亲子研学团 · 还没出发（示例）</p></div>
+     <div class="mcard"><span>积分进出</span><b>最近 3 笔</b><p>+4,980 亲子出行攒的<br>-3,000 换了沙龙体验券<br>+200 活动签到</p></div>
    </div>`:'';
   if(memberOpen)$('memberShelf').scrollIntoView({behavior:'smooth'});
 }
