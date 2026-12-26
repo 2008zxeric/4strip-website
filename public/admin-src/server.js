@@ -48,6 +48,83 @@ const MAX_BODY = 30 * 1024 * 1024;
 
 fs.mkdirSync(BACKUPS, { recursive: true });
 
+
+/* ---------- 知识共享库一期（Eric 20261225）----------
+ * 事实源 data/kb.json；附件原件存 data/kb-files/ 且永不通过静态路由外发（只进不出、无导出无下载）。
+ * 权限：自己的条目可查改删；他人原文不可交叉看，查知识只回摘要出处；审核仅管理员；机密级仅管理员可见。 */
+const KB_FILE = path.join(DATA, 'kb.json');
+const KB_FILES = path.join(DATA, 'kb-files');
+const KB_CATS = ['产品知识','线路行程','价格政策','退改规则','集合交通','适老适童','销售话术','同业政策','内部流程','目的地见闻'];
+const KB_BRANDS = [...BRANDS, 'all'];
+function loadKb(){ try{ const j=JSON.parse(fs.readFileSync(KB_FILE,'utf8')); return Array.isArray(j.entries)?j:{entries:[]}; }catch(_){ return {entries:[]}; } }
+function saveKb(kb){ writeJsonAtomic(KB_FILE, kb); }
+const kbExcerpt = (t,n=140)=>String(t||'').replace(/\s+/g,' ').slice(0,n);
+function kbPublic(e, me){
+  const mine = e.author===me.username;
+  const full = mine || me.admin;
+  return { id:e.id, title:e.title, brand:e.brand, category:e.category, tags:e.tags||[], sensitivity:e.sensitivity,
+    status:e.status, author:e.author, createdAt:e.createdAt, updatedAt:e.updatedAt, reviewNote:e.reviewNote||'',
+    fileName:e.fileName||'', fileSize:e.fileSize||0, mine, summary:e.summary||kbExcerpt(e.body), auto:!!e.auto,
+    body: full ? e.body : undefined, excerpt: kbExcerpt(e.body) };
+}
+function kbCanSee(e, me){
+  if(e.deleted) return false;
+  if(e.author===me.username || me.admin) return true;
+  if(e.status!=='approved') return false;
+  if(e.sensitivity==='secret') return false;
+  if(e.sensitivity==='internal' && !me.admin && !(me.scopes||[]).length) return false;
+  return true;
+}
+
+
+/* AI 自动整理（Eric 20261225 极简投喂）：员工只拖文件/粘贴，标题/摘要/品牌/类型/标签/密级全自动，
+ * 员工在确认卡看一眼概况、点确认即可（可改分类）。规则引擎先行，FastGPT 接入后同接口换模型。 */
+const KB_DEST=[['贵州','mudidi'],['黄果树','mudidi'],['西江','mudidi'],['云南','tongye'],['四川','tongye'],['成都','tongye'],['重庆','tongye'],['潮汕','tongye'],['汕头','tongye'],['港澳','tongye'],['香港','tongye'],['澳门','tongye'],['海南','tongye'],['三亚','tongye'],['新疆','tongye'],['西藏','tongye'],['东北','tongye'],['哈尔滨','tongye'],['博物馆','museum'],['研学','qinzi'],['冬令营','qinzi'],['夏令营','qinzi'],['亲子','qinzi'],['老人','leling'],['爸妈','leling'],['长辈','leling'],['乐龄','leling'],['青年','qinnian'],['徒步','qinnian'],['露营','qinnian'],['旅伴','tgo'],['名师','museum'],['目的地','mudidi'],['同业','tongye']];
+const KB_CAT_RULES=[['退改规则',['退改','退款','取消政策','违约金']],['集合交通',['集合','集合点','交通','接送','大巴','航班','高铁']],['同业政策',['结算','同业','批发','返佣','分销']],['价格政策',['价格','报价','门市价','优惠','团费','费用包含']],['销售话术',['话术','怎么跟客户','异议','成交']],['适老适童',['适老','适童','推车','轮椅','步行强度','慢节奏']],['内部流程',['流程','审批','报销','排团','操作规范']],['线路行程',['行程','线路','第1天','第一天','D1','住宿','景点']],['目的地见闻',['见闻','攻略','好吃','避坑','当地']]];
+function kbAuto(text, fileName, me){
+  const t=String(text||''), fn=String(fileName||'');
+  const hay=fn+' '+t;
+  let brand='', category=''; const tags=[];
+  for(const [k,v] of KB_DEST){ if(hay.includes(k)){ if(!brand) brand=v; if(tags.length<6&&!tags.includes(k)) tags.push(k); } }
+  let best=0;
+  for(const [cat,words] of KB_CAT_RULES){ let n=0; for(const w of words) if(hay.includes(w)){ n++; if(tags.length<8&&!tags.includes(w)) tags.push(w); } if(n>best){ best=n; category=cat; } }
+  if(!category) category=/\.(xlsx|xls|csv)$/i.test(fn)?'价格政策':'产品知识';
+  if(!brand){ const mine=(me&&me.scopes||[]).map(x=>String(x).split(':')[0]).filter(x=>BRANDS.includes(x)); brand=mine.length===1?mine[0]:'all'; }
+  const days=hay.match(/(\d+)\s*[天日]/); if(days&&tags.length<8) tags.push(days[1]+'天');
+  const sensitivity=/(成本|底价|利润|毛利)/.test(hay)?'secret':'internal';
+  const firstLine=t.split(/\n/).map(x=>x.trim()).find(x=>x.length>=4&&x.length<=60);
+  const title=(firstLine||fn.replace(/\.[^.]+$/,'')||'未命名知识').slice(0,80);
+  return { brand, category, tags:tags.slice(0,8), sensitivity, title, summary:kbExcerpt(t||fn,160) };
+}
+function kbCreateEntry(kb, b, me){
+  const auto=kbAuto((b.title||'')+'\n'+(b.body||''), b.fileName, me);
+  const title=String(b.title||'').trim()||auto.title;
+  let body=String(b.body||'').trim();
+  if(!body) body='（附件：'+(b.fileName||'粘贴内容')+'，要点见附件原件归档；AI 引用摘要与出处）';
+  const brand=KB_BRANDS.includes(b.brand)?b.brand:auto.brand;
+  const category=KB_CATS.includes(b.category)?b.category:auto.category;
+  const sensitivity=['public','internal','secret'].includes(b.sensitivity)?b.sensitivity:auto.sensitivity;
+  let fileName='', fileSize=0;
+  if(b.fileData && b.fileName){
+    const m=/^data:[^;]+;base64,([A-Za-z0-9+/=]+)$/.exec(b.fileData);
+    if(!m) return {error:'bad_file'};
+    const buf=Buffer.from(m[1],'base64');
+    if(buf.length>5*1024*1024) return {error:'file_too_big',message:'单个文件上限 5MB，图片请压缩后再传。'};
+    fs.mkdirSync(KB_FILES,{recursive:true});
+    const hash=crypto.createHash('sha1').update(buf).digest('hex');
+    fs.writeFileSync(path.join(KB_FILES,hash),buf,{mode:0o600});
+    fileName=String(b.fileName).slice(0,120); fileSize=buf.length;
+  }
+  const now=Date.now();
+  const e={ id:crypto.randomBytes(8).toString('hex'), title:title.slice(0,200), body:body.slice(0,200000),
+    brand, category, tags:(Array.isArray(b.tags)&&b.tags.length?b.tags:auto.tags).slice(0,10).map(String),
+    summary:String(b.summary||auto.summary||'').slice(0,300), auto:true,
+    sensitivity, status:'pending', author:me.username, createdAt:now, updatedAt:now,
+    fileName, fileSize, reviewNote:'', deleted:false };
+  kb.entries.push(e);
+  return {entry:e};
+}
+
 /* ---------- 工具 ---------- */
 const json = (res, code, obj, extra = {}) => {
   const body = JSON.stringify(obj);
@@ -506,6 +583,106 @@ const server = http.createServer(async (req, res) => {
         rec.ver = (rec.ver || 1) + 1; saveUsers(users);
         audit(`users update ${body.username} scopes=${JSON.stringify(rec.scopes)} by ${me.username} ${ip}`);
         return json(res, 200, { ok: true });
+      }
+
+
+      /* --- 知识共享库 --- */
+      if (p.startsWith('/api/kb/')) {
+        const kb = loadKb();
+        const bodyJson = async () => { try { return JSON.parse(await readBody(req)); } catch (_) { return null; } };
+        if (p === '/api/kb/dashboard' && req.method === 'GET') {
+          const mine = kb.entries.filter(e=>!e.deleted && e.author===me.username);
+          const rank = {};
+          kb.entries.filter(e=>!e.deleted && e.status==='approved').forEach(e=>{ rank[e.author]=(rank[e.author]||0)+1; });
+          return json(res,200,{ ok:true,
+            todo:{ rejected: mine.filter(e=>e.status==='rejected').length,
+                   pendingMine: mine.filter(e=>e.status==='pending').length,
+                   reviewQueue: me.admin ? kb.entries.filter(e=>!e.deleted&&e.status==='pending').length : 0 },
+            mine:{ total:mine.length, approved:mine.filter(e=>e.status==='approved').length,
+                   pending:mine.filter(e=>e.status==='pending').length, rejected:mine.filter(e=>e.status==='rejected').length },
+            recent: mine.slice().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,5).map(e=>kbPublic(e,me)),
+            ranking: Object.entries(rank).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([author,n])=>({author,n})) });
+        }
+        if (p === '/api/kb/entries' && req.method === 'GET') {
+          const mineOnly = u.searchParams.get('mine')==='1';
+          const list = kb.entries.filter(e=>!e.deleted && (mineOnly ? e.author===me.username : kbCanSee(e,me)))
+            .sort((a,b)=>b.updatedAt-a.updatedAt).map(e=>kbPublic(e,me));
+          return json(res,200,{ ok:true, entries:list });
+        }
+        if (p === '/api/kb/search' && req.method === 'GET') {
+          const q = String(u.searchParams.get('q')||'').trim().toLowerCase();
+          const tokens = q.split(/\s+/).filter(Boolean);
+          const hits = kb.entries.filter(e=>kbCanSee(e,me) && e.status==='approved')
+            .filter(e=>{ const hay=(e.title+' '+e.category+' '+(e.tags||[]).join(' ')+' '+e.body).toLowerCase();
+              return !tokens.length || tokens.every(t=>hay.includes(t)); })
+            .sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,50).map(e=>kbPublic(e,me));
+          audit(`kb search "${q.slice(0,40)}" hits=${hits.length} by ${me.username}`);
+          return json(res,200,{ ok:true, entries:hits });
+        }
+        if (p === '/api/kb/analyze' && req.method === 'POST') {
+          const b = await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
+          const items=Array.isArray(b.items)?b.items.slice(0,10):[b];
+          return json(res,200,{ ok:true, suggestions:items.map(it=>kbAuto(it.text||it.body||'', it.fileName||'', me)) });
+        }
+        if (p === '/api/kb/entries' && req.method === 'POST') {
+          const b = await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
+          const items=Array.isArray(b.items)?b.items:[b];
+          if(items.length>10) return json(res,400,{error:'too_many',message:'单次最多提交 10 个文件，请分批投喂。'});
+          let totalBytes=0;
+          for(const it of items){
+            if(/\.(mp4|mov|avi|mkv|webm|wmv|flv|m4v)$/i.test(it.fileName||''))
+              return json(res,400,{error:'video_not_allowed',message:'视频不收（空间有限），请截取关键画面成图片，或把要点写成文字投喂。'});
+            if(it.fileData) totalBytes+=Math.floor(String(it.fileData).length*3/4);
+          }
+          if(totalBytes>20*1024*1024) return json(res,413,{error:'batch_too_big',message:'单次总容量上限 20MB，请分批或压缩图片后再传。'});
+          const created=[], failed=[];
+          for(const it of items){
+            if(!String(it.body||'').trim() && !it.fileData){ failed.push({fileName:it.fileName||'',error:'empty'}); continue; }
+            const r=kbCreateEntry(kb,it,me);
+            if(r.error) failed.push({fileName:it.fileName||'',error:r.error,message:r.message||''});
+            else { created.push(kbPublic(r.entry,me)); audit(`kb create ${r.entry.id} ${r.entry.brand}/${r.entry.category} by ${me.username}`); }
+          }
+          if(created.length) saveKb(kb);
+          if(!created.length) return json(res,400,{error:'create_failed',message:'没有可提交的内容，请拖入文件或粘贴文字。',failed});
+          return json(res,200,{ ok:true, entries:created, entry:created[0], failed });
+        }
+        const mId = p.match(/^\/api\/kb\/entries\/([a-f0-9]+)$/);
+        if (mId && (req.method==='POST' || req.method==='DELETE')) {
+          const e = kb.entries.find(x=>x.id===mId[1] && !x.deleted);
+          if(!e) return json(res,404,{error:'not_found'});
+          if(e.author!==me.username && !me.admin) return json(res,403,{error:'forbidden',message:'只能修改或删除自己上传的条目。'});
+          if(req.method==='DELETE'){ e.deleted=true; e.updatedAt=Date.now(); saveKb(kb);
+            audit(`kb delete ${e.id} by ${me.username}`); return json(res,200,{ok:true}); }
+          const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
+          if(b.title!==undefined) e.title=String(b.title).trim().slice(0,200);
+          if(b.body!==undefined) e.body=String(b.body).trim().slice(0,200000);
+          if(b.brand!==undefined && KB_BRANDS.includes(b.brand)) e.brand=b.brand;
+          if(b.category!==undefined && KB_CATS.includes(b.category)) e.category=b.category;
+          if(b.sensitivity!==undefined && ['public','internal','secret'].includes(b.sensitivity)) e.sensitivity=b.sensitivity;
+          if(!e.title||!e.body) return json(res,400,{error:'missing_fields'});
+          e.status='pending'; e.reviewNote=''; e.updatedAt=Date.now(); saveKb(kb);
+          audit(`kb update ${e.id} by ${me.username}`);
+          return json(res,200,{ ok:true, entry:kbPublic(e,me) });
+        }
+        if (p === '/api/kb/review' && req.method === 'POST') {
+          if(!me.admin) return json(res,403,{error:'forbidden',message:'审核仅管理员。'});
+          const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
+          const e=kb.entries.find(x=>x.id===b.id && !x.deleted);
+          if(!e) return json(res,404,{error:'not_found'});
+          if(e.author===me.username && me.username!=='eric') return json(res,403,{error:'self_review',message:'不能审核自己提交的条目。'});
+          if(b.action==='approve'){ e.status='approved'; e.reviewNote=''; }
+          else if(b.action==='reject'){ e.status='rejected'; e.reviewNote=String(b.note||'请修改后重提').slice(0,300); }
+          else return json(res,400,{error:'bad_action'});
+          e.updatedAt=Date.now(); saveKb(kb);
+          audit(`kb review ${e.id} ${b.action} by ${me.username}`);
+          return json(res,200,{ ok:true, entry:kbPublic(e,me) });
+        }
+        if (p === '/api/kb/queue' && req.method === 'GET') {
+          if(!me.admin) return json(res,403,{error:'forbidden'});
+          return json(res,200,{ ok:true, entries: kb.entries.filter(e=>!e.deleted&&e.status==='pending')
+            .sort((a,b)=>a.createdAt-b.createdAt).map(e=>kbPublic(e,me)) });
+        }
+        return json(res,404,{error:'no_route'});
       }
 
       if (p === '/api/state') {
