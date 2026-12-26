@@ -44,9 +44,9 @@
     return e;
   };
 
-  async function api(p, body) {
-    const r = await fetch(p, body
-      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+  async function api(p, body, method) {
+    const r = await fetch(p, (body || method)
+      ? { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }
       : { cache: 'no-store' });
     let j = {};
     try { j = await r.json(); } catch (_) {}
@@ -208,11 +208,17 @@
       h('img', { src: '/site/img/logo-white.webp', alt: '四季游' }),
       h('div', { class: 'sb-sub', text: '官网内容后台' }),
       h('div', { class: 'sb-slogan', text: (state.content.brand && state.content.brand.slogan) || '' })));
-    // 品牌海报入口（Eric 20261225：最重要的，按品牌分开、放侧栏最前；员工只见授权品牌）
-    side.append(h('div', { class: 'side-group side-group-link', role: 'button', tabindex: '0', title: '直达本季首推勾选',
-      onclick: () => { posterState.brand = 'tongye'; posterState.gotoFeatured = true; state.cur = '__posters:tongye'; renderSide(); renderEditor(); },
-      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); posterState.brand = 'tongye'; posterState.gotoFeatured = true; state.cur = '__posters:tongye'; renderSide(); renderEditor(); } },
-      text: '★ 品牌海报 · 当季重点产品 ›' }));
+    const navItem = (cur, icon, label, count) => h('div',
+      { class: 'side-item' + (state.cur === cur ? ' active' : ''), role: 'button', tabindex: '0',
+        onclick: () => { state.cur = cur; renderSide(); renderEditor(); },
+        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); state.cur = cur; renderSide(); renderEditor(); } } },
+      h('span', { class: 'no', text: icon }), h('span', { class: 'nm', text: label }),
+      h('span', { class: 'c', text: count || '' }));
+    /* 员工导航四项（Eric 20261225）：看板/投喂/查知识/我的海报；管理员加审核与管理，eric 完整 */
+    side.append(navItem('__kb_dashboard', '▦', '看板'));
+    side.append(navItem('__kb_feed', '＋', '投喂'));
+    side.append(navItem('__kb_search', '⌕', '查知识'));
+    side.append(h('div', { class: 'side-group', text: '我的海报' }));
     myBrands().forEach((bid) => {
       const biz = ((state.content && state.content.business) || []).find(x => x.id === bid);
       const n = (posterState.brand === bid && posterState.list) ? posterState.list.length
@@ -231,20 +237,16 @@
         h('span', { class: 'nm', text: bid === 'tongye' ? `当季重点产品（${brandAccount('tongye')} 同业总管）` : (BRAND_LABEL[bid] || bid) + '海报' }),
         h('span', { class: 'c', text: bid === 'tongye' ? n + '张' : n + '/' + POSTER_LIMIT })));
     });
-    if (state.me && state.me.admin) side.append(h('div', { class: 'side-item' + (state.cur === '__users' ? ' active' : ''), role: 'button', tabindex: '0',
-        onclick: () => { state.cur = '__users'; renderSide(); renderEditor(); } },
-      h('span', { class: 'no', text: '⚿' }), h('span', { class: 'nm', text: '账号与管理范围' }), h('span', { class: 'c', text: '' })));
-    if (state.me && !state.me.admin) return;
-    listKeys().forEach((k, i) => {
-      const v = state.content[k];
-      const c = Array.isArray(v) ? v.length : (v && typeof v === 'object' ? Object.keys(v).length : '');
-      side.append(h('div', { class: 'side-item' + (k === state.cur ? ' active' : ''), role: 'button', tabindex: '0',
-          onclick: () => { state.cur = k; renderSide(); renderEditor(); },
-          onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); state.cur = k; renderSide(); renderEditor(); } } },
-        h('span', { class: 'no', text: String(i + 1).padStart(2, '0') }),
-        h('span', { class: 'nm', text: TOP_LABEL[k] || k }),
-        h('span', { class: 'c', text: c })));
-    });
+    if (state.me && state.me.admin) {
+      side.append(h('div', { class: 'side-group', text: '管理' }));
+      side.append(navItem('__kb_review', '✓', '审核队列'));
+      side.append(navItem('__users', '⚿', '账号与管理范围'));
+      listKeys().forEach((k, i) => {
+        const v = state.content[k];
+        const c = Array.isArray(v) ? v.length : (v && typeof v === 'object' ? Object.keys(v).length : '');
+        side.append(navItem(k, String(i + 1).padStart(2, '0'), TOP_LABEL[k] || k, c));
+      });
+    }
   }
   function renderOverview() {
     const box = $('#overview'); if (!box || !state.content) return;
@@ -263,10 +265,15 @@
     const box = $('#editor'); box.innerHTML = '';
     document.body.classList.toggle('posters-only', postersOnly());
     document.body.classList.toggle('in-posters', String(state.cur || '').startsWith('__posters:'));
+    const _ov=$('#overview'); if(_ov) _ov.style.display=(state.me&&state.me.admin&&!String(state.cur||'').startsWith('__kb'))?'':'none';
     const _bs = $('#btnSave'); if (_bs) _bs.textContent = String(state.cur || '').startsWith('__posters:') ? '保存并发布海报' : '保存并发布';
-    if (postersOnly() || (state.me && !state.me.admin)) {
+    if (postersOnly()) {
       if (!String(state.cur || '').startsWith('__posters:')) state.cur = '__posters:' + (myBrands()[0] || 'tongye');
     }
+    if (state.cur === '__kb_dashboard') { renderKbDashboard(box); return; }
+    if (state.cur === '__kb_feed') { renderKbFeed(box); return; }
+    if (state.cur === '__kb_search') { renderKbSearch(box); return; }
+    if (state.cur === '__kb_review') { renderKbReview(box); return; }
     if (state.cur === '__users') { renderUsersPanel(box); return; }
     if (String(state.cur || '').startsWith('__posters:')) {
       const bid = state.cur.slice('__posters:'.length);
@@ -409,6 +416,257 @@
       fields.old.input.focus();
     });
   }
+
+  /* ---------- 知识共享库一期（Eric 20261225）----------
+   * 员工导航四项：我的看板/投喂知识/查知识/我的海报；管理员加审核队列与账号；只进不出、无导出。 */
+  const KB_CATS = ['产品知识','线路行程','价格政策','退改规则','集合交通','适老适童','销售话术','同业政策','内部流程','目的地见闻'];
+  const KB_STATUS = { pending:'待审核', approved:'已入库', rejected:'已退回' };
+  const kbState = { draft:null, fileData:'', fileName:'', editing:null };
+  const kbBrandLabel = (b) => b==='all' ? '全公司通用' : (BRAND_LABEL[b]||b);
+  function kbSuggest(text){
+    const t = String(text||'');
+    const dest = [['贵州','mudidi'],['云南','tongye'],['四川','tongye'],['重庆','tongye'],['潮汕','tongye'],['港澳','tongye'],['博物馆','museum'],['研学','qinzi'],['冬令营','qinzi'],['夏令营','qinzi'],['老人','leling'],['爸妈','leling'],['青年','qinnian'],['徒步','qinnian'],['旅伴','tgo'],['名师','museum']];
+    const cats = [['退改','退改规则'],['退款','退改规则'],['集合','集合交通'],['交通','集合交通'],['价格','价格政策'],['结算','同业政策'],['话术','销售话术'],['行程','线路行程'],['适老','适老适童'],['适童','适老适童'],['流程','内部流程']];
+    let brand='', category='';
+    for(const [k,v] of dest) if(t.includes(k)){ brand=v; break; }
+    for(const [k,v] of cats) if(t.includes(k)){ category=v; break; }
+    return { brand, category };
+  }
+  function kbCard(e, opts={}){
+    const meta = `${kbBrandLabel(e.brand)} · ${e.category} · ${KB_STATUS[e.status]||e.status} · 作者 ${e.author} · ${new Date(e.updatedAt).toLocaleDateString()}`;
+    const card = h('div',{class:'group kb-card'},
+      h('div',{class:'gtitle',text:e.title}),
+      h('p',{class:'hint',text:meta + (e.fileName?` · 附件 ${e.fileName}`:'')}),
+      h('p',{class:'kb-excerpt',text:(opts.full&&e.body)?e.body:(e.summary||e.excerpt)}),
+      (e.tags&&e.tags.length)?h('p',{class:'kb-tags'},e.tags.map(t=>h('span',{class:'kb-chip',text:t}))):null,
+      e.reviewNote?h('p',{class:'kb-note',text:'退回意见：'+e.reviewNote}):null);
+    const row = h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'});
+    if(opts.mine){
+      row.append(h('button',{class:'btn sm',type:'button',onclick:()=>{ kbState.editing=e; state.cur='__kb_feed'; renderSide(); renderEditor(); }},'修改'));
+      row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
+        if(!confirm('删除这条知识？')) return;
+        try{ await api('/api/kb/entries/'+e.id,null,'DELETE'); toast('已删除'); renderEditor(); }catch(err){ toast('删除失败：'+err.message,true); }
+      }},'删除'));
+    }
+    if(opts.review){
+      row.append(h('button',{class:'btn primary sm',type:'button',onclick:async()=>{
+        try{ await api('/api/kb/review',{id:e.id,action:'approve'}); toast('已入库，AI 可调用'); renderEditor(); }catch(err){ toast('审核失败：'+err.message,true); }
+      }},'通过入库'));
+      row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
+        const note=prompt('退回意见（作者会看到）','请补充细节后重提'); if(note===null) return;
+        try{ await api('/api/kb/review',{id:e.id,action:'reject',note}); toast('已退回'); renderEditor(); }catch(err){ toast('退回失败：'+err.message,true); }
+      }},'退回'));
+    }
+    if(row.children.length) card.append(row);
+    return card;
+  }
+  async function renderKbDashboard(box){
+    box.append(h('div',{class:'ed-top'},h('h2',{text:'看板'}),
+      h('span',{class:'hint',text:'有经验就拖进来投喂，其余交给 AI 整理。'})));
+    let d; try{ d=await api('/api/kb/dashboard'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
+    const go=(cur)=>()=>{ state.cur=cur; renderSide(); renderEditor(); };
+    const todo=[];
+    if(d.todo.rejected) todo.push(`退回待改 ${d.todo.rejected} 条`);
+    if(state.me.admin&&d.todo.reviewQueue) todo.push(`待审核 ${d.todo.reviewQueue} 条`);
+    box.append(h('div',{class:'group kb-dash-cta'},
+      h('div',{class:'kb-dash-big',text:todo.length?('需要你处理：'+todo.join(' · ')):'今天没什么待办'}),
+      h('p',{class:'hint',text:`我的知识：已入库 ${d.mine.approved} · 待审核 ${d.mine.pending}`+(d.ranking.length?`　｜　贡献榜：${d.ranking.slice(0,3).map((r,i)=>`${i+1}.${r.author} ${r.n}条`).join(' ')}`:'')}),
+      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},
+        h('button',{class:'btn primary kb-cta',type:'button',onclick:go('__kb_feed')},'＋ 投喂知识（拖文件就行）'),
+        state.me.admin?h('button',{class:'btn',type:'button',onclick:go('__kb_review')},'审核队列'):null,
+        h('button',{class:'btn',type:'button',onclick:go('__kb_search')},'查知识'))));
+    if(d.recent.length) box.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'我最近投喂的'}),
+      d.recent.slice(0,3).map(e=>kbCard(e,{mine:true}))));
+  }
+  /* 文件文字提取（浏览器端零依赖）：txt/md/csv 直接读；docx/xlsx/pptx 解 zip 抽 XML 文字；pdf 抽文本流；图片靠文件名+可选补充 */
+  async function kbExtractText(f){
+    const name=f.name||'';
+    try{
+      if(/\.(txt|md|csv|json|log)$/i.test(name)||(f.type||'').startsWith('text/')) return (await f.text()).slice(0,120000);
+      if(/\.(docx|xlsx|pptx)$/i.test(name)){
+        const buf=new Uint8Array(await f.arrayBuffer());
+        const dv=new DataView(buf.buffer); let eocd=-1;
+        for(let i=buf.length-22;i>=0;i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
+        if(eocd<0) return '';
+        let off=dv.getUint32(eocd+16,true); const count=dv.getUint16(eocd+10,true); const parts=[];
+        for(let n=0;n<count;n++){
+          if(dv.getUint32(off,true)!==0x02014b50) break;
+          const method=dv.getUint16(off+10,true), csize=dv.getUint32(off+20,true);
+          const nlen=dv.getUint16(off+28,true), elen=dv.getUint16(off+30,true), clen=dv.getUint16(off+32,true);
+          const lho=dv.getUint32(off+42,true);
+          const fname=new TextDecoder().decode(buf.slice(off+46,off+46+nlen));
+          if(/(document|sharedStrings|sheet\d+|slide\d+)\.xml$/.test(fname)&&csize<8*1024*1024){
+            const lnlen=dv.getUint16(lho+26,true), lelen=dv.getUint16(lho+28,true);
+            const data=buf.slice(lho+30+lnlen+lelen,lho+30+lnlen+lelen+csize);
+            let xml='';
+            if(method===0) xml=new TextDecoder().decode(data);
+            else if(method===8&&window.DecompressionStream){
+              const ds=new DecompressionStream('deflate-raw');
+              xml=await new Response(new Blob([data]).stream().pipeThrough(ds)).text();
+            }
+            if(xml) parts.push(xml.replace(/<[^>]+>/g,' ').replace(/\s+/g,' '));
+          }
+          off+=46+nlen+elen+clen;
+        }
+        return parts.join('\n').slice(0,120000);
+      }
+      if(/\.pdf$/i.test(name)){
+        const raw=await f.text();
+        const strs=[...raw.matchAll(/\(([^()\\]{2,120})\)\s*Tj/g)].map(m=>m[1]);
+        return strs.join(' ').slice(0,60000);
+      }
+    }catch(_){}
+    return '';
+  }
+  function renderKbFeed(box){
+    const ed=kbState.editing;
+    box.append(h('div',{class:'ed-top'},h('h2',{text:ed?'修改这条知识':'投喂知识'}),
+      h('span',{class:'hint',text:'拖进来就行——标题、分类、标签 AI 自动整理，你看一眼右侧概况，点确认。'})));
+    const items=[]; // {fileName,fileData,text,sug}
+    const confirmBox=h('div',{class:'group kb-confirm'});
+    const submitBtn=h('button',{class:'btn primary kb-cta',type:'button',disabled:true,text:'确认提交'});
+    const renderConfirm=()=>{
+      confirmBox.innerHTML='';
+      confirmBox.append(h('div',{class:'gtitle',text:'AI 已整理 · 请确认概况'}));
+      if(!items.length){
+        confirmBox.append(h('p',{class:'hint',text:'把文件拖到左边，或粘贴一段文字，这里会自动出现整理好的概况：标题、归到哪个品牌、什么类型、标签和摘要。没问题点下面确认，就进审核队列。'}));
+        submitBtn.disabled=true; submitBtn.textContent='确认提交'; return;
+      }
+      items.forEach((it,idx)=>{
+        const sg=it.sug||{};
+        const brandSel=h('select',{class:'kb-mini-sel','aria-label':'品牌'},
+          [...BRAND_ORDER,'all'].map(b=>h('option',{value:b,text:kbBrandLabel(b)})));
+        brandSel.value=sg.brand||'all';
+        const catSel=h('select',{class:'kb-mini-sel','aria-label':'类型'},
+          KB_CATS.map(c=>h('option',{value:c,text:c})));
+        catSel.value=sg.category||'产品知识';
+        brandSel.addEventListener('change',()=>{ it.sug.brand=brandSel.value; });
+        catSel.addEventListener('change',()=>{ it.sug.category=catSel.value; });
+        confirmBox.append(h('div',{class:'kb-confirm-card'},
+          h('div',{class:'kb-confirm-title',text:sg.title||it.fileName||'粘贴内容'}),
+          it.fileName?h('p',{class:'hint',text:'文件：'+it.fileName}):null,
+          h('p',{class:'kb-confirm-sum',text:sg.summary||'（附件内容，摘要待审核时补看）'}),
+          (sg.tags&&sg.tags.length)?h('p',{class:'kb-tags'},sg.tags.map(t=>h('span',{class:'kb-chip',text:t}))):null,
+          h('div',{class:'kb-confirm-row'},h('span',{class:'hint',text:'归类（不对可改）：'}),brandSel,catSel,
+            h('button',{class:'btn sm danger',type:'button',onclick:()=>{items.splice(idx,1);renderConfirm();}},'移除'))));
+      });
+      submitBtn.disabled=false;
+      submitBtn.textContent=ed?'确认保存，重新提交审核':`确认提交 ${items.length} 条，进审核队列`;
+    };
+    const analyze=async()=>{
+      if(!items.length){ renderConfirm(); return; }
+      confirmBox.innerHTML=''; confirmBox.append(h('p',{class:'hint',text:'AI 正在整理分类和摘要…'}));
+      try{
+        const r=await api('/api/kb/analyze',{items:items.map(it=>({fileName:it.fileName||'',text:(it.text||'').slice(0,20000)}))});
+        items.forEach((it,i)=>{ it.sug=r.suggestions[i]||{}; });
+      }catch(_){ items.forEach(it=>{ it.sug=it.sug||{brand:'all',category:'产品知识',tags:[],title:it.fileName||'粘贴内容',summary:(it.text||'').slice(0,140)}; }); }
+      renderConfirm();
+    };
+    const kbCompressImage=async(f)=>{
+      try{
+        const bmp=await createImageBitmap(f);
+        const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+        if(scale>=1&&f.size<=800*1024) return f;
+        const cv=document.createElement('canvas');
+        cv.width=Math.round(bmp.width*scale); cv.height=Math.round(bmp.height*scale);
+        cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+        const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.82));
+        if(!blob) return f;
+        return new File([blob],f.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
+      }catch(_){ return f; }
+    };
+    const addFiles=async(files)=>{
+      let list=[...files];
+      const videos=list.filter(f=>/^video\//.test(f.type)||/\.(mp4|mov|avi|mkv|webm|wmv|flv|m4v)$/i.test(f.name));
+      if(videos.length){ toast('视频不收（空间有限）：请截关键画面成图片，或把要点写成文字。已跳过 '+videos.length+' 个视频',true); list=list.filter(f=>!videos.includes(f)); }
+      const room=10-items.length;
+      if(room<=0){ toast('单次最多 10 个，先确认提交这一批，再投下一批',true); return; }
+      if(list.length>room){ toast(`单次最多 10 个，只收前 ${room} 个，其余分下一批`,true); list=list.slice(0,room); }
+      let total=items.reduce((a,it)=>a+(it.size||0),0);
+      for(let f of list){
+        if(/^image\//.test(f.type)) f=await kbCompressImage(f);
+        if(f.size>5*1024*1024){ toast(f.name+' 超过单个 5MB 上限，已跳过',true); continue; }
+        if(total+f.size>20*1024*1024){ toast('单次总容量上限 20MB，'+f.name+' 已跳过，请分批',true); continue; }
+        total+=f.size;
+        const text=await kbExtractText(f);
+        const fileData=await new Promise(res=>{ const rd=new FileReader(); rd.onload=()=>res(rd.result); rd.onerror=()=>res(''); rd.readAsDataURL(f); });
+        items.push({fileName:f.name,fileData,text,size:f.size});
+      }
+      if(list.length) analyze();
+    };
+    const drop=h('div',{class:'kb-drop kb-drop-big',tabindex:'0'},
+      h('div',{class:'kb-drop-icon',text:'⬇'}),
+      h('div',{class:'kb-drop-main',text:'把文件拖到这里，或点这里选择'}),
+      h('div',{class:'kb-drop-sub',text:'Excel / Word / PDF / PPT / 图片 / 文本 · 一次最多 10 个、总计 ≤20MB · 视频不收，图片自动压缩'}));
+    const fileInput=h('input',{type:'file',hidden:true,multiple:true,
+      accept:'.xlsx,.xls,.csv,.docx,.doc,.pdf,.pptx,.ppt,.txt,.md,.png,.jpg,.jpeg,.webp,.gif'});
+    drop.addEventListener('click',()=>fileInput.click());
+    drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+    drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+    drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');addFiles(e.dataTransfer.files);});
+    fileInput.addEventListener('change',()=>{ addFiles(fileInput.files); fileInput.value=''; });
+    const paste=h('textarea',{class:'kb-paste',rows:4,placeholder:'或者直接粘贴一段文字 / 图片到这里（Ctrl+V），粘贴完自动整理'});
+    paste.addEventListener('paste',e=>{
+      const files=[...(e.clipboardData?e.clipboardData.files:[])];
+      if(files.length){ e.preventDefault(); addFiles(files); return; }
+      setTimeout(()=>{ const t=paste.value.trim(); if(t){ items.push({fileName:'',fileData:'',text:t}); paste.value=''; analyze(); } },30);
+    });
+    submitBtn.addEventListener('click',async()=>{
+      if(!items.length) return;
+      submitBtn.disabled=true; submitBtn.textContent='提交中…';
+      try{
+        if(ed){
+          const it=items[0];
+          await api('/api/kb/entries/'+ed.id,{title:it.sug.title,body:it.text||ed.body,brand:it.sug.brand,category:it.sug.category,tags:it.sug.tags});
+          kbState.editing=null; toast('已保存，等待重新审核');
+        }else{
+          const r=await api('/api/kb/entries',{items:items.map(it=>({fileName:it.fileName,fileData:it.fileData,
+            body:it.text,title:it.sug.title,brand:it.sug.brand,category:it.sug.category,tags:it.sug.tags,summary:it.sug.summary}))});
+          toast(`已提交 ${r.entries.length} 条，等待审核入库`);
+        }
+        state.cur='__kb_dashboard'; renderSide(); renderEditor();
+      }catch(e){ submitBtn.disabled=false; renderConfirm(); toast('提交失败：'+(e.data&&e.data.message||e.message),true); }
+    });
+    if(ed){ items.push({fileName:ed.fileName||'',fileData:'',text:ed.body||ed.excerpt||'',
+      sug:{title:ed.title,brand:ed.brand,category:ed.category,tags:ed.tags||[],summary:ed.summary||ed.excerpt||''}}); }
+    box.append(h('div',{class:'kb-feed-grid'},
+      h('div',{class:'kb-feed-left'},drop,fileInput,paste,
+        h('p',{class:'hint',text:'不用填任何表格。原件只归档不外发（只进不出），审核通过后 AI 才能调用。'})),
+      h('div',{class:'kb-feed-right'},confirmBox,
+        h('div',{style:'display:flex;gap:8px'},submitBtn,
+          ed?h('button',{class:'btn',type:'button',onclick:()=>{kbState.editing=null;state.cur='__kb_dashboard';renderSide();renderEditor();}},'取消'):null))));
+    renderConfirm();
+    const mineBox=h('div',{}); box.append(h('div',{class:'ed-top',style:'margin-top:26px'},h('h2',{text:'我的条目'})),mineBox);
+    api('/api/kb/entries?mine=1').then(r=>{
+      mineBox.innerHTML='';
+      if(!r.entries.length) mineBox.append(h('p',{class:'hint',text:'暂无条目。'}));
+      r.entries.forEach(e=>mineBox.append(kbCard(e,{mine:true,full:true})));
+    }).catch(e=>{ mineBox.append(h('p',{text:'载入失败：'+e.message})); });
+  }
+  function renderKbSearch(box){
+    box.append(h('div',{class:'ed-top'},h('h2',{text:'查知识'}),
+      h('span',{class:'hint',text:'只查已入库条目；他人条目只看摘要与出处，原文不交叉开放。'})));
+    const input=h('input',{type:'search',placeholder:'输入关键词，如：贵州 退改 / 集合点',class:'poster-search-input'});
+    const results=h('div',{});
+    const run=async()=>{ results.innerHTML='查找中…';
+      try{ const r=await api('/api/kb/search?q='+encodeURIComponent(input.value));
+        results.innerHTML='';
+        if(!r.entries.length) results.append(h('p',{class:'hint',text:'没查到已入库知识，换个关键词，或去投喂一条。'}));
+        r.entries.forEach(e=>results.append(kbCard(e,{full:!!e.body})));
+      }catch(e){ results.innerHTML=''; results.append(h('p',{text:'查找失败：'+e.message})); } };
+    input.addEventListener('keydown',e=>{ if(e.key==='Enter') run(); });
+    box.append(h('div',{class:'group'},h('div',{class:'poster-search'},input,
+      h('button',{class:'btn primary',type:'button',onclick:run},'查找'))),results);
+    run();
+  }
+  async function renderKbReview(box){
+    box.append(h('div',{class:'ed-top'},h('h2',{text:'审核队列'}),
+      h('span',{class:'hint',text:'通过即入库，AI 可调用；退回请写具体意见。'})));
+    let r; try{ r=await api('/api/kb/queue'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
+    if(!r.entries.length) box.append(h('p',{class:'hint',text:'队列为空，没有待审核条目。'}));
+    r.entries.forEach(e=>box.append(kbCard(e,{review:true,full:true})));
+  }
+
   /* ---------- 当季重点产品海报面板（20261225o） ----------
    * 入口：侧栏「品牌海报」分组下逐品牌入口（管理员全部、员工只见授权品牌）；员工专用链接 admin.4strip.com/#posters
    * （登录后只显示海报页——界面级限权：现有后台为单口令、无角色系统，
@@ -931,13 +1189,13 @@
   async function boot() {
     const st = await api('/api/state');
     state.content = st.content; state.backups = st.backups || []; state.preview = st.preview || ''; state.me = st.me || null;
-    if (state.me && !state.me.admin) { state.cur = '__posters:' + (myBrands()[0] || 'tongye'); posterState.brand = myBrands()[0] || 'tongye'; const bk = document.querySelector('.backups'); if (bk) bk.hidden = true; }
+    if (state.me && !state.me.admin) { state.cur = '__kb_dashboard'; posterState.brand = myBrands()[0] || 'tongye'; const bk = document.querySelector('.backups'); if (bk) bk.hidden = true; }
     markDirty(false);
     document.body.classList.remove('login-mode');
     $('#app').hidden = false;
     const pl = $('#previewLink'); pl.href = state.preview;
     if (postersOnly()) { state.cur = '__posters:' + (myBrands()[0] || 'tongye'); posterState.brand = myBrands()[0] || 'tongye'; }
-    else if (!state.cur || !(state.cur in state.content)) state.cur = '__posters:tongye'; // 管理员落地先到海报（最重要），内容编辑在侧栏下方
+    else if (!state.cur || !(state.cur in state.content)) state.cur = '__kb_dashboard'; // 登录直达我的看板（Eric 20261225）
     renderSide(); renderOverview(); renderEditor(); renderBackups();
     loadPosters().then(() => renderSide());
   }
