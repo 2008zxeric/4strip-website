@@ -234,6 +234,27 @@
   .aska{display:none;margin-top:13px;background:#FFF7EC;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.9;color:#6B4E38}
   .copybox{display:none;margin-top:13px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:15px 17px;font-size:14px;line-height:1.9;color:#6B4E38;white-space:pre-line}
   @media (min-width:900px){.aiask{padding:26px 30px}.airow input{font-size:16.5px;padding:17px 24px}.advisor{padding:30px 34px}.advisor p{font-size:15.5px}}
+
+  /* AI优先 · 货架第二层 */
+  .aiask.first{margin-top:18px;border-width:2.5px;padding:22px}
+  .aiask.first .ait{font-size:17px}
+  .voicebtn{flex:none;border-radius:999px;border:1.5px solid var(--coral2);background:#FFF3E4;color:#9A5527;font-family:inherit;font-weight:700;padding:0 16px;cursor:pointer;font-size:14px}
+  .recos{display:grid;gap:12px;margin-top:14px}
+  .reco-card{background:#FFF9F1;border:1.5px solid var(--line);border-radius:20px;padding:16px;cursor:pointer}
+  .reco-card:hover{border-color:var(--coral2)}
+  .reco-card .rt{font-size:12px;color:#9A5527;font-weight:700}
+  .reco-card h4{font-size:18px;margin:5px 0 6px;color:var(--ink)}
+  .reco-card p{font-size:13.5px;line-height:1.75;color:#6B4E38}
+  .reco-card .rp{display:flex;justify-content:space-between;margin-top:9px;font-weight:700;color:var(--coral);font-size:15px}
+  .reco-card .rp span{color:var(--mut);font-weight:400;font-size:12.5px}
+  .ai-switch{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+  .ai-switch button{border-radius:999px;border:1.5px solid var(--line);background:#fff;padding:11px 18px;font-family:inherit;font-size:13.5px;color:#7A5A42;cursor:pointer;font-weight:700}
+  .senior-bar{margin-top:14px;background:#FFF0F3;border:1.5px solid #EFC3CF;border-radius:20px;padding:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .senior-bar b{font-size:17px;color:#8A3A52}
+  .senior-bar button{border-radius:999px;border:none;background:#C65D7B;color:#fff;padding:13px 22px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+  .senior-bar button.ghost{background:#fff;color:#8A3A52;border:1.5px solid #EFC3CF}
+  @media(max-width:640px){.airow{flex-wrap:wrap}.airow input{flex:1 1 100%}.voicebtn{padding:13px 20px}.airow>button:last-child{padding:13px 26px}}
+  @media(min-width:900px){.recos{grid-template-columns:repeat(3,1fr)}.aiask.first{padding:30px 34px}.aiask.first .ait{font-size:20px}}
 </style>
 </head>
 <body>
@@ -251,7 +272,7 @@
   <div>
     <span class="kicker">四季游的朋友们，欢迎回来</span>
     <h1>从四季到一生的旅伴</h1>
-    <p>带娃的、陪爸妈的、和朋友约的——先告诉我们你和谁一起出门，剩下的交给我们慢慢挑，不用大海捞针。</p>
+    <p>不用翻货架。一句话告诉旅伴你和谁出门、想怎么玩，我们直接挑好 3 个最合适的给你；想自己逛，下面也有六家品牌店。</p>
   </div>
   <div class="photos">
     <img src="https://www.4strip.com/img/hero-mountain-b2-1600.webp" alt="山间风景（官网现有图，示例）">
@@ -260,9 +281,9 @@
   </div>
   <p class="cap">照片取自四季游官网现有图片，正式版换各产品线真实出行照。</p>
 </section>
-<div class="aiask">
-  <div class="ait">🤖 跟旅伴说说你想怎么玩<span>AI 找货 · 示例交互</span></div>
-  <div class="airow"><input id="aiq" placeholder="比如：下周末带爸妈和5岁孩子，不要太累" onkeydown="if(event.key==='Enter')aiAsk()"><button onclick="aiAsk()">帮我挑</button></div>
+<div class="aiask first" id="aiFirst">
+  <div class="ait">🤖 跟旅伴说一句话，马上帮你挑<span>AI 优先 · 示例交互</span></div>
+  <div class="airow"><input id="aiq" placeholder="比如：下周末带爸妈和5岁孩子，不要太累" onkeydown="if(event.key==='Enter')aiAsk()"><button class="voicebtn" onclick="aiVoice()">🎤 语音说</button><button onclick="aiAsk()">帮我挑</button></div>
   <div class="aichips">
     <button onclick="aiExample('下周末带爸妈和5岁孩子，不要太累')">带爸妈和孩子</button>
     <button onclick="aiExample('孩子暑假想研学，7到12岁')">孩子暑假研学</button>
@@ -270,11 +291,12 @@
     <button onclick="aiExample('和朋友周末短途组队')">朋友周末组队</button>
   </div>
   <div class="aians" id="aians"></div>
+  <div class="senior-bar"><b>陪爸妈出门？</b><button onclick="aiExample('带爸妈慢节奏出门，不要太累')">🎤 按住说话挑</button><button class="ghost" onclick="alert('示意：正式版接客服电话/企微，乐龄专人接听。')">📞 打电话问</button><span style="font-size:13px;color:#8A5A6A">大字号 · 慢节奏 · 有人照应</span></div>
 </div>
-<div class="sec"><div><h3>先说你想怎么玩，我们带你进对的店</h3></div><span>按需求进店，不用大海捞针</span></div>
-<p class="logic">分类就一句话：<b>你是谁、和谁出门，就进哪个品牌的店</b>——带娃进亲子、陪爸妈进乐龄、和朋友进青年、看馆进博物馆精讲、去远方进目的地接待、要人陪进 TGO。六个品牌各管一摊，积分全店通用。旅行社同行请走右上角「同行入口」。</p>
+<div class="sec" id="browseSec"><div><h3>自己逛逛</h3></div><span>习惯自己挑的，从这里进店</span></div>
+<p class="logic">不想用 AI 也没关系，货架都在：<b>你是谁、和谁出门，就进哪个品牌的店</b>——带娃进亲子、陪爸妈进乐龄、和朋友进青年、看馆进博物馆精讲、去远方进目的地接待、要人陪进 TGO。六个品牌各管一摊，积分全店通用。旅行社同行请走右上角「同行入口」。</p>
 <div class="people" id="people"></div>
-<div class="sec" id="linesSec"><div><h3>六个品牌，六家店</h3></div><span>每个品牌服务一类人，点进去慢慢看</span></div>
+<div class="sec" id="linesSec"><div><h3>六个品牌，六家店</h3></div><span>货架第二层 · 点进去慢慢看</span></div>
 <div class="lines" id="lines"></div>
 <div class="sec"><div><h3>四季游的招牌陪伴</h3></div><span>栏目结构位 · 示例数据，待对齐真实供给</span></div>
 <div class="feat">
@@ -484,15 +506,30 @@ function openDetail(k,i){
 }
 
 function aiExample(t){document.getElementById('aiq').value=t;aiAsk()}
+function aiVoice(){const q=document.getElementById('aiq');q.value='下周末带爸妈和5岁孩子，不要太累';aiAsk()}
+function recoCards(list,why){
+  return '<div class="recos">'+list.map(x=>{const v=LINES[x[0]],it=v.items[x[1]];
+    return `<div class="reco-card" onclick="openDetail('${x[0]}',${x[1]})"><div class="rt">${v.name} · ${it.tag}</div><h4>${it.t}</h4><p>推荐理由：${x[2]}</p><div class="rp"><b>${it.price||''}</b><span>${it.meta.join(' · ')} ›</span></div></div>`}).join('')+'</div>'
+  +`<div class="ai-switch"><button onclick="document.getElementById('browseSec').scrollIntoView({behavior:'smooth'})">不合心意？去货架自己筛选 ›</button><button onclick="document.getElementById('aiq').focus()">换个说法再挑</button></div>`
+  +'<p style="margin-top:10px;font-size:12.5px;color:var(--mut)">'+why+'（示例推荐，正式版按产品标签与家庭偏好挑，价格余位以咨询确认为准）</p>';
+}
 function aiAsk(){
   const q=document.getElementById('aiq').value||'';const a=document.getElementById('aians');a.style.display='block';
-  let r;
-  if(/爸妈|老人|退休/.test(q)&&/孩子|娃/.test(q))r=`听懂了：一家三代、不要太累。我先推 <b>乐龄品牌</b>的慢节奏团（无购物、有照应），孩子能同行；再看 <b>亲子品牌</b>周边短线。步行少、有午休的优先。<br><a onclick="openChannel('leling')">去乐龄店看看 ›</a>　<a onclick="openChannel('qinzi')">去亲子店看看 ›</a>`;
-  else if(/研学|暑假|寒假|孩子/.test(q))r=`给孩子挑研学，先看年龄和假期。<b>亲子品牌</b>的雨林、追鲸、岭南年味都适合 7-12 岁，边玩边长见识。<br><a onclick="openChannel('qinzi')">去亲子店看看 ›</a>`;
-  else if(/博物馆|看馆|天一阁/.test(q))r=`周末看馆，<b>博物馆精讲</b>小团两小时一场，宁波博物馆、天一阁、河姆渡都有，慢慢听不赶场。<br><a onclick="openChannel('museum')">去博物馆精讲看看 ›</a>`;
-  else if(/朋友|组队|青年/.test(q))r=`和朋友组队，<b>青年品牌</b>周末短途正在组队，年纪相仿合得来再上车。<br><a onclick="openChannel('qinnian')">去青年店看看 ›</a>`;
-  else r=`我先按「和谁出门」帮你分：带娃进<b>亲子</b>、陪爸妈进<b>乐龄</b>、看馆进<b>博物馆精讲</b>。把人数、时间和体力情况说细一点，我挑得更准。（示例交互，正式版接产品标签库）`;
-  a.innerHTML=r;
+  let head,list;
+  if(/爸妈|老人|退休/.test(q)&&/孩子|娃/.test(q)){head='听懂了：一家三代、不要太累。给你挑好这 3 个：';
+    list=[['leling',3,'慢节奏无购物，孩子能同行，步行少有午休'],['qinzi',2,'全家能一起玩，年味足、节奏不赶'],['leling',0,'随团保障齐全，爸妈省心你也省心']];}
+  else if(/研学|暑假|寒假|孩子/.test(q)){head='给孩子挑研学，先看年龄和假期。这 3 个最对路：';
+    list=[['qinzi',0,'7-12岁雨林研学，边玩边长见识'],['qinzi',1,'追鲸自然课，孩子记得住'],['qinzi',3,'城市研学，假期天数刚好']];}
+  else if(/博物馆|看馆|天一阁/.test(q)){head='周末看馆，小团慢慢听。这 3 场推荐你：';
+    list=[['museum',0,'宁波博物馆精讲，两小时一场'],['museum',1,'天一阁藏书故事，适合带爸妈'],['museum',3,'三馆联线，一天读懂宁波']];}
+  else if(/朋友|组队|青年/.test(q)){head='和朋友组队，年纪相仿合得来再上车：';
+    list=[['qinnian',0,'周末短途正在组队'],['qinnian',1,'小团户外定制，自己定节奏'],['mudidi',0,'周边2日拼团，说走就走']];}
+  else if(/爸妈|老人|退休|慢/.test(q)){head='陪爸妈出门，慢和放心最重要。这 3 个：';
+    list=[['leling',3,'当季精选，专车接送无购物'],['leling',2,'旅居养生，住下来慢慢玩'],['leling',1,'宁波本地沙龙，先试试合不合']];}
+  else {head='先按「和谁出门」给你 3 个方向，点开看看，合心意再细聊：';
+    list=[['qinzi',0,'带娃家庭最受欢迎的研学'],['leling',3,'陪爸妈的慢节奏精选'],['museum',0,'周末两小时的精讲小团']];}
+  a.innerHTML='<b>'+head+'</b>'+recoCards(list,'两条路互通：AI 挑的点开就是详情，不合心意一键回货架筛选。');
+  a.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function askA(i){
   const a=document.getElementById('aska');a.style.display='block';
