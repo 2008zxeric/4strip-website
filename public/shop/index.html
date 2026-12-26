@@ -281,6 +281,58 @@
   @media(hover:hover){.hero .photos img:hover{transform:translateY(-4px) rotate(-1deg)}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
   @media(max-width:640px){.reco-card img.thumb{width:82px;height:82px}}
+
+  /* ===== 首页重构 20261225：惊艳但好用 · AI引导 · 阅读仪式感 ===== */
+  body{background:linear-gradient(180deg,#FFF1DE,#FFFBF4 560px,#FFF7EC)}
+  .hero{margin-top:22px;padding:0;border-radius:34px;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end;background:#3D2C22;isolation:isolate}
+  .hero .photos{position:absolute;inset:0;margin:0;z-index:-2}
+  .hero .photos img{position:absolute;inset:0;width:100%;height:100%;border:none;border-radius:0;box-shadow:none;transform:none!important;opacity:0;animation:heroFade 18s ease-in-out infinite}
+  .hero .photos img:nth-child(1){opacity:1;animation:none}.hero .photos img:nth-child(2){animation-delay:3s}.hero .photos img:nth-child(3){animation-delay:12s}
+  @keyframes heroFade{0%{opacity:0;transform:scale(1.06)}6%{opacity:1}33%{opacity:1}42%{opacity:0}100%{opacity:0;transform:scale(1)}}
+  .hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(45,26,14,.18),rgba(45,26,14,0) 38%,rgba(45,26,14,.72) 82%)}
+  .hero .htext{padding:34px 26px 8px;color:#FFF7EC}
+  .hero .kicker{background:rgba(255,247,236,.18);color:#FFE3C2;backdrop-filter:blur(6px)}
+  .hero h1{color:#FFF9F1;font-family:"Songti SC","STSong","SimSun",serif;font-size:44px;line-height:1.22;letter-spacing:.04em;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+  .hero h1 em{font-style:normal;color:#FFC98F}
+  .hero p{color:rgba(255,243,226,.94);font-size:15px;max-width:560px}
+  .hero .cap{color:rgba(255,243,226,.75);padding:0 26px 22px;margin:0}
+  .chapter{display:flex;align-items:center;gap:14px;padding:54px 4px 6px}
+  .chapter i{font-style:normal;font-family:"Songti SC",serif;font-size:13px;letter-spacing:.3em;color:var(--coral)}
+  .chapter::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--coral2),transparent)}
+  .aiask.first{margin-top:-46px;position:relative;z-index:5;border:none;border-radius:30px;padding:26px 22px;background:rgba(255,252,246,.97);box-shadow:0 24px 60px rgba(150,80,30,.28)}
+  .aiask.first .ait{font-size:19px;color:#5C3317}
+  .airow input{border:2px solid #F3D9BE;background:#FFFBF4}
+  .airow input:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 4px rgba(232,115,74,.16)}
+  .lines{grid-template-columns:1fr 1fr;gap:14px}
+  .line{padding:0;min-height:0;display:flex;flex-direction:column;background:#FFFCF6;color:var(--ink)}
+  .line .limg{height:118px;position:relative;overflow:hidden}
+  .line .limg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.22,.8,.32,1)}
+  .line:hover .limg img{transform:scale(1.06)}
+  .line .limg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(45,26,14,.45))}
+  .line .cnt{z-index:2;background:rgba(45,26,14,.5);backdrop-filter:blur(4px)}
+  .line .lwho{position:absolute;left:14px;bottom:10px;z-index:2;color:#FFF7EC;font-size:19px;font-weight:700;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+  .line .lbody{padding:14px 16px 16px;border-top:4px solid transparent}
+  .line .en{color:var(--mut);opacity:1}
+  .line h4{font-size:18px;color:#5C3A22;margin:4px 0}
+  .line p{color:#7A5A42;opacity:1}
+  .line .who{background:#FFF1DF;color:#9A5527}
+  .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.8,.32,1)}
+  .rv.in{opacity:1;transform:none}
+  @media (min-width:900px){
+    .hero{min-height:640px;border-radius:40px;margin-top:34px}
+    .hero .htext{padding:64px 68px 14px}
+    .hero h1{font-size:76px}
+    .hero p{font-size:18px}
+    .hero .cap{padding:0 68px 34px}
+    .aiask.first{margin:-64px 56px 0;padding:34px 40px}
+    .aiask.first .ait{font-size:23px}
+    .lines{grid-template-columns:repeat(3,1fr);gap:20px}
+    .line .limg{height:190px}
+    .line .lwho{font-size:24px;left:20px;bottom:14px}
+    .line .lbody{padding:18px 22px 22px}
+    .chapter{padding-top:72px}
+  }
+  @media (prefers-reduced-motion:reduce){.hero .photos img{animation:none;opacity:1}.hero .photos img:nth-child(n+2){display:none}.rv{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
@@ -295,9 +347,9 @@
 <div class="wrap">
 <div id="view-home">
 <section class="hero">
-  <div>
-    <span class="kicker">四季游的朋友们，欢迎回来</span>
-    <h1>从四季到一生的旅伴</h1>
+  <div class="htext">
+    <span class="kicker">序章 · 四季游的朋友们，欢迎回来</span>
+    <h1>从四季<br>到<em>一生</em>的旅伴</h1>
     <p>不用翻货架。一句话告诉旅伴你和谁出门、想怎么玩，我们直接挑好 3 个最合适的给你；想自己逛，下面也有六家品牌店。</p>
   </div>
   <div class="photos">
@@ -308,7 +360,7 @@
   <p class="cap">照片取自四季游官网现有图片，正式版换各产品线真实出行照。</p>
 </section>
 <div class="aiask first" id="aiFirst">
-  <div class="ait">🤖 跟旅伴说一句话，马上帮你挑<span>AI 优先 · 示例交互</span></div>
+  <div class="ait">第一章 · 跟旅伴说一句话，马上帮你挑<span>AI 引导 · 示例交互</span></div>
   <div class="airow"><input id="aiq" placeholder="比如：下周末带爸妈和5岁孩子，不要太累" onkeydown="if(event.key==='Enter')aiAsk()"><button class="voicebtn" onclick="aiVoice()">🎤 语音说</button><button onclick="aiAsk()">帮我挑</button></div>
   <div class="aichips">
     <button onclick="aiExample('下周末带爸妈和5岁孩子，不要太累')">带爸妈和孩子</button>
@@ -319,10 +371,9 @@
   <div class="aians" id="aians"></div>
   <div class="senior-bar"><b>陪爸妈出门？</b><button onclick="aiExample('带爸妈慢节奏出门，不要太累')">🎤 按住说话挑</button><button class="ghost" onclick="alert('示意：正式版接客服电话/企微，乐龄专人接听。')">📞 打电话问</button><span style="font-size:13px;color:#8A5A6A">大字号 · 慢节奏 · 有人照应</span></div>
 </div>
-<div class="sec" id="browseSec"><div><h3>自己逛逛</h3></div><span>习惯自己挑的，从这里进店</span></div>
-<p class="logic">不想用 AI 也没关系，货架都在：<b>你是谁、和谁出门，就进哪个品牌的店</b>——带娃进亲子、陪爸妈进乐龄、和朋友进青年、看馆进博物馆精讲、去远方进目的地接待、要人陪进 TGO。六个品牌各管一摊，积分全店通用。旅行社同行请走右上角「同行入口」。</p>
-<div class="people" id="people"></div>
-<div class="sec" id="linesSec"><div><h3>六个品牌，六家店</h3></div><span>货架第二层 · 点进去慢慢看</span></div>
+<div class="chapter"><i>第二章 · 自己逛逛</i></div>
+<div class="sec" id="browseSec" style="padding-top:6px"><div><h3>你是谁、和谁出门，就进哪个品牌的店</h3></div><span>六个品牌 · 积分全店通用</span></div>
+<p class="logic">不想用 AI 也没关系，货架都在：带娃进亲子、陪爸妈进乐龄、和朋友进青年、看馆进博物馆精讲、去远方进目的地接待、要人陪进 TGO。旅行社同行请走右上角「同行入口」。</p>
 <div class="lines" id="lines"></div>
 <div class="sec"><div><h3>四季游的招牌陪伴</h3></div><span>栏目结构位 · 示例数据，待对齐真实供给</span></div>
 <div class="feat">
@@ -518,15 +569,12 @@ const ORDER=['mudidi','qinzi','qinnian','leling','museum','tgo'];
 const $=id=>document.getElementById(id);
 let curBrand='qinzi';
 function go(v){['home','channel','detail'].forEach(x=>$('view-'+x).style.display=x===v?'':'none');window.scrollTo({top:0})}
-function renderPeople(){$('people').innerHTML=PEOPLE.map(p=>`<button class="person" onclick="openChannel('${p[3]}')"><div class="face">${p[0]}</div><b>${p[1]}</b><span>${p[2]}</span></button>`).join('')}
-function renderLines(){$('lines').innerHTML=ORDER.map(k=>{const v=LINES[k];return `
-  <div class="line" style="background:${v.color};animation-delay:${ORDER.indexOf(k)*60}ms" onclick="openChannel('${k}')">
-    <span class="cnt">${v.items.length} 个产品</span><div class="en">${v.en}</div><h4>${v.name}</h4><p>${v.sub}</p><span class="who">服务：${v.who}</span>
+function renderPeople(){} /* 人群卡已与品牌卡合并，一卡两用 */
+function renderLines(){$('lines').innerHTML=ORDER.map((k,i)=>{const v=LINES[k];const p=PEOPLE.find(x=>x[3]===k)||[];const head=(BRAND_IMG[k]||{}).head;
+  return `<div class="line rv" style="transition-delay:${i*70}ms" onclick="openChannel('${k}')">
+    <div class="limg"><img src="${IMG}${head}" alt="${v.name}场景（来源：四季游官网）" loading="lazy" decoding="async"><span class="cnt">${v.items.length} 个产品</span><span class="lwho">${p[0]||''} ${p[1]||v.who}</span></div>
+    <div class="lbody" style="border-top-color:${(v.color.match(/#[0-9A-Fa-f]{6}/)||['#E8734A'])[0]}"><div class="en">${v.en}</div><h4>${v.name}</h4><p>${v.sub}</p><span class="who">服务：${v.who} · 进店 ›</span></div>
   </div>`}).join('')}
-function priceHtml(it){
-  if(it.settle)return `<b>${it.price}</b><span class="settle">结算价${it.settle}</span>`;
-  return `<b>${it.price}</b>${it.pts?`<span class="pts">${it.pts}</span>`:''}`;
-}
 function cards(k){const v=LINES[k];return v.items.map((it,i)=>`
   <div class="pcard" style="animation-delay:${i*70}ms" onclick="openDetail('${k}',${i})"><div class="cover" style="background:${v.color}">${ph(it.img||(BRAND_IMG[k]||{}).items?.[i],it.t)}<span class="tag">${it.featured?'本季首推 · ':''}${it.tag}</span><div class="big">${v.big}</div></div>
   <div class="pbody"><h5>${it.t}</h5><div class="meta">${it.meta.map(m=>`<i>${m}</i>`).join('')}${(TAGS[k]||[]).map(m=>`<i>${m}</i>`).join('')}</div>
@@ -682,6 +730,19 @@ function recoCards(list,why){
   +`<div class="ai-switch"><button onclick="document.getElementById('browseSec').scrollIntoView({behavior:'smooth'})">不合心意？去货架自己筛选 ›</button><button onclick="document.getElementById('aiq').focus()">换个说法再挑</button></div>`
   +'<p style="margin-top:10px;font-size:12.5px;color:var(--mut)">'+why+'（示例数据；正式版 AI 只从人工校验榜单池里选，价格余位工具查询、不编造）</p>';
 }
+/* ===== AI 接入层（可配置）=====
+   后期接 DeepSeek：服务端持有 key，前端只调自有接口，密钥绝不进前端/仓库。
+   enabled=true 且 endpoint 填自有代理地址后启用；未启用时走本地规则示例。 */
+const AI_CONFIG={provider:'deepseek',model:'deepseek-chat',endpoint:'',enabled:false};
+async function aiRecommend(q){
+  if(AI_CONFIG.enabled&&AI_CONFIG.endpoint){
+    const r=await fetch(AI_CONFIG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({provider:AI_CONFIG.provider,model:AI_CONFIG.model,query:q})});
+    if(!r.ok)throw new Error('ai http '+r.status);
+    return r.json(); /* 约定返回 {head,list:[[brand,idx,reason]...]}，价格余位由服务端工具查询 */
+  }
+  return null; /* 本地规则兜底 */
+}
 function aiAsk(){
   const q=document.getElementById('aiq').value||'';const a=document.getElementById('aians');a.style.display='block';
   let head,list;
@@ -753,6 +814,8 @@ function postersFromContent(C){
   document.head.appendChild(s);
 })();
 renderPeople();renderLines();
+(function(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv,.featcard,.pointsbar,.sec,.chapter').forEach(el=>{el.classList.add('rv');io.observe(el)})})();
 $('reco').innerHTML=`不知道选哪条线？带娃看 <b>亲子</b>、陪爸妈看 <b>乐龄</b>、想听故事看 <b>博物馆精讲</b>——点进品牌店慢慢挑，看到喜欢的先咨询留名额。（示意）`;
 const h=location.hash.slice(1);
 if(h==='points')openPoints();
