@@ -138,6 +138,26 @@ window.SITE_CONTENT = {
         huanan: { name: "", role: "", qr: "" },
         qinglv: { name: "", role: "", qr: "" }
       },
+      // 同业中心对接联系人（20261228b）：sections 决定出现在哪个海报分区标题下（可多区重复出现）；
+      // group: jidiao 计调 / lead 统筹 / sales 销售（销售区在海报区后单独成段）。
+      // 只公开姓名/岗位/部门/邮箱/企业微信二维码，手机号码不公开、不写入本文件。
+      contacts: [
+        { name: "王成琳", role: "团队计调", dept: "同业中心计调", group: "jidiao", email: "wangchenglin@4strip.com", qr: "img/qr-ty-wangchenglin.jpg", sections: ["chuanyu"], note: "四川 · 台州出港（含义乌市场）" },
+        { name: "欧阳莉平", role: "团队计调", dept: "同业中心计调", group: "jidiao", email: "ouyangliping@4strip.com", qr: "img/qr-ty-ouyangliping.jpg", sections: ["chuanyu"], note: "四川 · 宁波团队+散客 / 西昌项目" },
+        { name: "张运树", role: "散客计调", dept: "同业中心计调", group: "jidiao", email: "zhangyunshu@4strip.com", qr: "img/qr-ty-zhangyunshu.jpg", sections: ["chuanyu"], note: "四川 · 宁波散客 / 西昌项目" },
+        { name: "胡丽清", role: "团队计调", dept: "同业中心计调", group: "jidiao", email: "huliqing@4strip.com", qr: "img/qr-ty-huliqing.jpg", sections: ["chuanyu", "beifang"], note: "重庆团队 / 东北 · 北京团队" },
+        { name: "陈琦", role: "散客计调", dept: "同业中心计调", group: "jidiao", email: "chenqi@4strip.com", qr: "img/qr-ty-chenqi.jpg", sections: ["chuanyu", "beifang"], note: "重庆散客 / 东北 · 北京散客" },
+        { name: "朱丽萍", role: "团队计调", dept: "同业中心计调", group: "jidiao", email: "zhuliping@4strip.com", qr: "img/qr-ty-zhuliping.jpg", sections: ["xinan", "beifang"], note: "贵州台州出港 · 宁波团队 / 新疆团队" },
+        { name: "蔡永波", role: "散客计调", dept: "同业中心计调", group: "jidiao", email: "caiyongbo@4strip.com", qr: "img/qr-ty-caiyongbo.jpg", sections: ["xinan", "beifang"], note: "贵州台州 · 宁波散客 / 新疆散客" },
+        { name: "胡蓓芬", role: "团队计调", dept: "同业中心计调", group: "jidiao", email: "hubeifen@4strip.com", qr: "img/qr-ty-hubeifen.jpg", sections: ["xinan"], note: "云南 / 贵州团队" },
+        { name: "方佩峰", role: "散客计调", dept: "同业中心计调", group: "jidiao", email: "fangpeifeng@4strip.com", qr: "img/qr-ty-fangpeifeng.jpg", sections: ["xinan"], note: "贵州 · 宁波散客" },
+        { name: "方凯玲", role: "团散计调", dept: "同业中心计调", group: "jidiao", email: "fangkailing1@4strip.com", qr: "img/qr-ty-fangkailing1.jpg", sections: ["huanan", "beifang"], note: "广东 / 西北" },
+        { name: "王滨", role: "浙江公司副总经理 / 同业中心统筹", dept: "浙江公司 · 同业中心", group: "lead", email: "wangbin@4strip.com", qr: "img/qr-ty-wangbin.jpg", sections: ["featured", "qita", "qinglv"], note: "同业中心统筹" },
+        { name: "肖利松", role: "部门主管", dept: "同业中心销售", group: "sales", email: "xiaolisong@4strip.com", qr: "img/qr-ty-xiaolisong.jpg", sections: [], note: "台州区域销售" },
+        { name: "孙华兴", role: "业务主管", dept: "同业中心销售", group: "sales", email: "sunhuaxing@4strip.com", qr: "img/qr-ty-sunhuaxing.jpg", sections: [], note: "鄞州 · 奉化 · 象山 · 宁海 · 舟山" },
+        { name: "张运藤", role: "业务员", dept: "同业中心销售", group: "sales", email: "zhangyunteng@4strip.com", qr: "img/qr-ty-zhangyunteng.jpg", sections: [], note: "江北 · 慈溪 · 余姚 · 绍兴" },
+        { name: "郑勇", role: "业务主管", dept: "同业中心销售", group: "sales", email: "zhengyong@4strip.com", qr: "img/qr-ty-zhengyong.jpg", sections: [], note: "海曙 · 北仑 · 镇海" }
+      ],
       posters: [
         { title: "祥羊迎春 · 福满乾坤", img: "img/tongye-poster-cover-v1.svg", section: "qita", featured: true, sort: 1, fsort: 1, createdAt: "2026-12-25", price: 0, days: "2027 春节产品汇总", from: "", qrBox: { x: 0.4038, y: 0.4789, w: 0.2088, h: 0.1233 } },
         { title: "万人游潮汕", img: "img/tongye-poster-chaoshan-v1.svg", section: "huanan", featured: true, sort: 1, fsort: 2, createdAt: "2026-12-25", price: 1690, days: "5日", from: "宁波动车往返厦门", qrBox: { x: 0.7612, y: 0.6224, w: 0.1425, h: 0.0728 } },
