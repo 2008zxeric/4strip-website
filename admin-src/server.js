@@ -65,8 +65,54 @@ function kbPublic(e, me){
   return { id:e.id, title:e.title, brand:e.brand, category:e.category, tags:e.tags||[], sensitivity:e.sensitivity,
     status:e.status, author:e.author, createdAt:e.createdAt, updatedAt:e.updatedAt, reviewNote:e.reviewNote||'',
     fileName:e.fileName||'', fileSize:e.fileSize||0, mine, summary:e.summary||kbExcerpt(e.body), auto:!!e.auto,
-    body: full ? e.body : undefined, excerpt: kbExcerpt(e.body) };
+    body: full ? e.body : undefined, excerpt: kbExcerpt(e.body),
+    risk: me.admin ? kbRiskAssess(e) : undefined };
 }
+
+/* 审核 AI 预判断（Eric 20261228）：按旅游行业常规风险规则给待审核条目打标签提醒，
+ * 三档：无风险 / 风险较小 / 重要需关注。只提醒、永不自动通过，eric/管理员最终审核。
+ * 规则引擎先行（与 kbAuto 同口径），FastGPT 接入后同接口可换模型复核。 */
+const KB_RISK_RULES = [
+  /* [档位, 标签, 正则, 提醒] */
+  ['high','机密价格',/(结算价|成本价|底价|返佣|返点|毛利|利润率|供应商报价|内部报价|回扣)/,'含结算/成本/返佣类机密，确认密级与可见范围，勿对外引用'],
+  ['high','个人信息',/(身份证号?\s*[:：]?\s*\d{15,18}|1[3-9]\d{9}|护照号\s*[:：]?\s*[A-Za-z0-9]{6,}|银行卡号)/,'疑似含手机号/身份证/护照等个人信息，入库前应脱敏'],
+  ['high','承诺保证',/(保证出签|包签|包过|百分之百|100%|无条件退款|保证成团|承诺赔偿|包退包换)/,'含绝对承诺表述，核对能否兑现，防客诉与广告合规风险'],
+  ['high','医疗功效',/(治愈|疗效|降血压|降血糖|抗癌|排毒|治疗失眠|药到病除|包治)/,'含医疗功效宣称，旅游产品不得承诺疗效，建议删改'],
+  ['high','安全事故',/(事故|伤亡|溺水|坠落|失联|食物中毒|紧急疏散|安全责任)/,'涉及安全事故/责任，确认口径与应急流程是否准确'],
+  ['high','证件签证',/(签证被拒|拒签|黑名单|遣返|非法滞留|代办签证.*保证)/,'涉及签证拒签/遣返等敏感结论，核对依据'],
+  ['high','赔偿纠纷',/(赔偿|索赔|投诉.*曝光|律师|起诉|仲裁)/,'涉及赔偿/纠纷处理，确认口径经管理层认可'],
+  ['low','价格信息',/(\d+\s*元|¥\s*\d+|报价|门市价|优惠价|团费|定金|尾款)/,'含具体价格，核对时效与适用团期，过期价易引客诉'],
+  ['low','退改规则',/(退改|退款|取消政策|违约金|改期|退团)/,'退改口径影响客诉，核对与合同/产品页一致'],
+  ['low','证件签证',/(护照|签证|港澳通行证|身份证|户口本|出生证明)/,'涉及证件要求，核对最新政策与有效期要求'],
+  ['low','保险保障',/(保险|意外险|医疗险|救援|含.*险)/,'涉及保险保障，核对保额/范围表述准确'],
+  ['low','未成年老人',/(未成年|儿童单独|老人.*健康|高血压|心脏病|孕妇|行动不便)/,'涉及未成年/老人/特殊人群，确认适老适童与监护要求'],
+  ['low','版权图片',/(水印|转载|网图|侵权|版权|盗图|素材来源)/,'涉及图片版权，确认商用授权'],
+  ['low','夸大宣传',/(最好|第一|唯一|最便宜|顶级|极致|全网最低|绝无仅有)/,'疑似夸大/极限词，广告法风险，建议改客观表述'],
+  ['low','购物安排',/(购物店|自费项目|加点|佣金店|特产店.*停留)/,'涉及购物/自费安排，确认明示与自愿原则'],
+];
+function kbRiskAssess(e){
+  const hay=[e.title,e.category,(e.tags||[]).join(' '),e.summary,e.body,e.fileName].join('\n');
+  const reasons=[]; let level='none';
+  for(const [lv,tag,re,tip] of KB_RISK_RULES){
+    if(re.test(hay)){ reasons.push({level:lv,tag,tip});
+      if(lv==='high') level='high'; else if(level==='none') level='low'; }
+  }
+  if(e.sensitivity==='secret' && !reasons.some(r=>r.tag==='机密价格')){
+    reasons.unshift({level:'high',tag:'机密级',tip:'条目标记为机密级，仅管理员可见，确认确需入库'});
+    level='high';
+  }
+  /* 时效：正文出现已过年份的团期/截止 */
+  const years=[...hay.matchAll(/(20\d{2})\s*年/g)].map(m=>Number(m[1]));
+  const thisYear=new Date().getFullYear();
+  if(years.length && Math.max(...years)<thisYear && /(团期|出发|截止|有效|价格|优惠)/.test(hay)){
+    reasons.push({level:'low',tag:'时效过期',tip:'内容年份已过，可能过期，核对是否仍有效'});
+    if(level==='none') level='low';
+  }
+  const label=level==='high'?'🔴 重要需关注':level==='low'?'🟡 风险较小':'🟢 无风险';
+  return { level, label, reasons:reasons.slice(0,6), assessedAt:Date.now(),
+    note:'AI 预判断仅作提醒，不自动通过；最终以管理员审核为准。' };
+}
+
 function kbCanSee(e, me){
   if(e.deleted) return false;
   if(e.author===me.username || me.admin) return true;
@@ -901,8 +947,11 @@ const server = http.createServer(async (req, res) => {
         }
         if (p === '/api/kb/queue' && req.method === 'GET') {
           if(!me.admin) return json(res,403,{error:'forbidden'});
-          return json(res,200,{ ok:true, entries: kb.entries.filter(e=>!e.deleted&&e.status==='pending')
-            .sort((a,b)=>a.createdAt-b.createdAt).map(e=>kbPublic(e,me)) });
+          const pend=kb.entries.filter(e=>!e.deleted&&e.status==='pending').map(e=>kbPublic(e,me));
+          const rank={high:0,low:1,none:2};
+          pend.sort((a,b)=>(rank[a.risk.level]-rank[b.risk.level])||(a.createdAt-b.createdAt));
+          const riskCounts={high:0,low:0,none:0}; pend.forEach(e=>riskCounts[e.risk.level]++);
+          return json(res,200,{ ok:true, entries:pend, riskCounts });
         }
 
         if (p === '/api/kb/job-profiles' && req.method === 'GET') {
