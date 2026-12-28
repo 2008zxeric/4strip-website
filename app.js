@@ -103,7 +103,7 @@
   const BRAND_ENTRANCES = {
     tongye:   { name: '同业产品目录', nameEn: 'Travel Wholesale Catalogue',
                 slogan: '完整产品目录 · 实时更新', sloganEn: 'Full product catalogue · Always current',
-                qr: 'img/qr-tongye-catalog-v1.png', link: 'https://C202009011123138340425666.szwego.com/static/index.html?link_type=scan_follow&follow_code=C202009011123138340425666&wsxc_app=wx877eef35efdc2df0', catalog: true, status: 'live', accent: '#BFA05F',
+                qr: 'img/qr-tongye-catalog-v1.png', link: 'https://C202009011123138340425666.szwego.com/static/index.html?link_type=scan_follow&follow_code=C202009011123138340425666&wsxc_app=wx877eef35efdc2df0', catalog: true, miniLink: '#小程序://微商相册/qOwoRNd56Kkk4gk', status: 'live', accent: '#BFA05F',
                 eyebrow: '业务入口', eyebrowTag: '产品目录', eyebrowTagEn: 'Catalogue',
                 note: '全部线路与产品都在目录里：微信扫码打开，价格、班期与余位以目录实时信息为准；收客对接找下方专线顾问。',
                 noteEn: 'Every route and product is in the catalogue — scan with WeChat to open; prices, schedules and availability there are always current.',
@@ -2134,8 +2134,8 @@
         <div class="bc-kicker"><span>PRODUCT CATALOGUE</span><em>${T('产品目录','Catalogue')}</em></div>
         <h3 id="bcTitle">${T('同业产品目录','Travel Wholesale Catalogue')}</h3>
         <div class="bc-stage"><img class="bc-modal-qr" src="${esc(e.qr)}" alt="${T('同业产品目录二维码','Catalogue QR code')}"></div>
-        <p class="bc-tip">${T('长按保存或微信扫码打开完整产品目录','Press and hold to save, or scan with WeChat')}</p>
-        <div class="bc-modal-actions"><a class="bc-btn" href="${esc(e.link)}" target="_blank" rel="noopener">${T('打开产品目录','Open Catalogue')}</a><button type="button" class="bc-ghost" data-copy-link="${esc(e.link)}">${T('复制链接','Copy link')}</button><button type="button" class="bc-ghost" data-bc-close>${T('关闭','Close')}</button></div>
+        <p class="bc-tip">${T('长按保存或微信扫码打开；复制小程序链接粘贴到微信也可打开','Press and hold to save, or scan with WeChat')}</p>
+        <div class="bc-modal-actions"><a class="bc-btn" href="${esc(e.link)}" target="_blank" rel="noopener">${T('打开产品目录','Open Catalogue')}</a><button type="button" class="bc-ghost" data-copy-link="${esc(e.miniLink || e.link)}">${T('复制小程序链接','Copy mini-program link')}</button><button type="button" class="bc-ghost" data-bc-close>${T('关闭','Close')}</button></div>
       </div>`;
     document.body.appendChild(mask);
     requestAnimationFrame(function(){ mask.classList.add('show'); });
