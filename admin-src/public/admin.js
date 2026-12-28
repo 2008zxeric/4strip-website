@@ -1091,34 +1091,43 @@
       }catch(e){toast('生成失败：'+(e.data&&e.data.message||e.message),true);}
       genBtn.disabled=false; genBtn.textContent='② 一键批量生成33枚令牌';
     }},'② 一键批量生成33枚令牌');
-    /* 单人生成令牌（Eric 20261228）：每人行内按钮，先生成王滨试点；明文只显示一次 */
+    /* 单人生成/重新生成令牌（Eric 20261228）：每人行内两按钮；重新生成先吊销旧的再发新，
+     * 旧令牌立即失效，员工需用新令牌重跑安装。明文只显示一次。 */
     const oneOut=h('div',{});
     const oneList=h('div',{});
     KB_ROSTER_33.forEach(r=>{
-      const btn=h('button',{class:'btn',type:'button',onclick:async()=>{
-        if(!confirm('为 '+r[0]+'（'+r[1]+'）生成一枚令牌？明文只显示一次，请当场复制私发本人。已有有效令牌会提示跳过。'))return;
-        btn.disabled=true; btn.textContent='生成中…';
-        try{ const res=await api('/api/kb/tokens/batch',{people:[{username:r[1],name:r[0]}],days:90});
-          const p=res.people[0]; oneOut.innerHTML='';
-          if(p.ok){
-            const ta2=h('textarea',{style:'width:100%;padding:10px;border:2px solid #d9a441;border-radius:10px;font-family:monospace;font-size:13px;word-break:break-all'}); ta2.value=p.token; ta2.readOnly=true;
-            oneOut.append(h('div',{class:'group'},
-              h('div',{class:'gtitle',text:'⚠ '+p.name+'（'+p.username+'）令牌已生成，只显示这一次 ['+p.scopes.join('+')+'] 到期 '+new Date(p.expiresAt).toLocaleDateString('zh-CN')}),
-              ta2,
-              h('button',{class:'btn',type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(p.token);toast('已复制，私发 '+p.name+' 本人，勿群发');}catch(_){ta2.select();document.execCommand('copy');toast('已复制');}}},'📋 复制令牌（私发本人）')));
-            toast(r[0]+' 令牌已生成，请立即复制');
-          } else {
-            oneOut.append(h('div',{class:'group'},h('p',{class:'hint',text:r[0]+'：'+(p.message||p.error||'生成失败')})));
-          }
-        }catch(e){toast('生成失败：'+(e.data&&e.data.message||e.message),true);}
-        btn.disabled=false; btn.textContent='生成令牌';
-      }},'生成令牌');
-      oneList.append(h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #efe6d2'},
-        h('span',{text:r[0]+'（'+r[1]+'）· '+r[2]+' · '+r[3]}), btn));
+      const makeBtn=(regen,label)=>{
+        const btn=h('button',{class:'btn',type:'button',onclick:async()=>{
+          const msg=regen
+            ? '为 '+r[0]+'（'+r[1]+'）重新生成令牌？\n\n⚠ 他/她现在的旧令牌将立即失效，WorkBuddy 里旧配置马上不能用，必须用新令牌重跑安装。\n新令牌明文只显示一次，请当场复制私发本人。'
+            : '为 '+r[0]+'（'+r[1]+'）生成一枚令牌？明文只显示一次，请当场复制私发本人。已有有效令牌会提示跳过（换新请点「重新生成」）。';
+          if(!confirm(msg))return;
+          btn.disabled=true; btn.textContent=regen?'重新生成中…':'生成中…';
+          try{ const res=await api('/api/kb/tokens/batch',{people:[{username:r[1],name:r[0]}],days:90,regenerate:regen});
+            const p=res.people[0]; oneOut.innerHTML='';
+            if(p.ok){
+              const ta2=h('textarea',{style:'width:100%;padding:10px;border:2px solid #d9a441;border-radius:10px;font-family:monospace;font-size:13px;word-break:break-all'}); ta2.value=p.token; ta2.readOnly=true;
+              oneOut.append(h('div',{class:'group'},
+                h('div',{class:'gtitle',text:'⚠ '+p.name+'（'+p.username+'）'+(regen?'新令牌已生成，旧令牌已吊销失效':'令牌已生成')+'，只显示这一次 ['+p.scopes.join('+')+'] 到期 '+new Date(p.expiresAt).toLocaleDateString('zh-CN')}),
+                ta2,
+                h('p',{class:'hint',text:regen?'请私发本人用新令牌重跑安装；旧配置已不能用。':'复制后私发本人，勿群发。'}),
+                h('button',{class:'btn',type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(p.token);toast('已复制，私发 '+p.name+' 本人，勿群发');}catch(_){ta2.select();document.execCommand('copy');toast('已复制');}}},'📋 复制令牌（私发本人）')));
+              toast(r[0]+(regen?' 新令牌已生成，旧的已失效':' 令牌已生成')+'，请立即复制');
+            } else {
+              oneOut.append(h('div',{class:'group'},h('p',{class:'hint',text:r[0]+'：'+(p.message||p.error||'生成失败')})));
+            }
+          }catch(e){toast('生成失败：'+(e.data&&e.data.message||e.message),true);}
+          btn.disabled=false; btn.textContent=label;
+        }},label);
+        return btn;
+      };
+      oneList.append(h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #efe6d2;flex-wrap:wrap'},
+        h('span',{text:r[0]+'（'+r[1]+'）· '+r[2]+' · '+r[3]}),
+        h('span',{style:'display:flex;gap:8px'},makeBtn(false,'生成令牌'),makeBtn(true,'重新生成'))));
     });
     box.append(h('div',{class:'group'},
-      h('div',{class:'gtitle',text:'单人生成令牌（试点先点王滨那行）'}),
-      h('p',{class:'hint',text:'点谁生成谁的，明文只显示一次，复制后私发本人。先导入①再生成，账号不存在会提示。'}),
+      h('div',{class:'gtitle',text:'单人生成 / 重新生成令牌'}),
+      h('p',{class:'hint',text:'「生成令牌」：没有令牌时发第一枚，已有会跳过。「重新生成」：吊销旧令牌立即失效并换新，员工需用新令牌重跑安装。明文只显示一次，复制后私发本人。先导入①再生成，账号不存在会提示。'}),
       oneList));
     box.append(oneOut);
     box.append(h('div',{class:'group'},

@@ -1412,16 +1412,26 @@ const server = http.createServer(async (req, res) => {
             const scopes=['read',...(perms.includes('submit')?['submit']:[]),...(perms.includes('poster')?['poster']:[])];
             const tokenName='WorkBuddy-'+name;
             const dup=store.tokens.some(t=>!t.disabled&&t.name===tokenName&&(!t.expiresAt||t.expiresAt>Date.now()));
-            if(dup&&!b.force){ out.push({username,name,ok:false,error:'already_issued',message:'已有有效令牌，未重复生成（需重签先吊销旧的）'}); continue; }
+            /* 单人重新生成（Eric 20261228）：regenerate=true 时先吊销该人旧令牌再发新，旧的立即失效；
+             * 只吊销单人绑定令牌，不误伤多人共用令牌。不带此标记时行为不变（已有则跳过）。 */
+            let revoked=0;
+            if(b.regenerate){
+              for(const t of store.tokens){
+                if(!t.disabled&&(!t.expiresAt||t.expiresAt>Date.now())&&
+                   (t.name===tokenName||((t.users||[]).length===1&&t.users[0]===username))){
+                  t.disabled=true; revoked++;
+                }
+              }
+            } else if(dup&&!b.force){ out.push({username,name,ok:false,error:'already_issued',message:'已有有效令牌，未重复生成（如需换新，点该行「重新生成」，旧令牌将立即失效）'}); continue; }
             const plain='kbk_'+crypto.randomBytes(24).toString('base64url');
             const trec={id:crypto.randomBytes(6).toString('hex'),name:tokenName,users:[username],scopes,
               hash:kbTokenHash(plain),disabled:false,createdAt:Date.now(),expiresAt:Date.now()+days*864e5,createdBy:me.username};
             store.tokens.push(trec);
-            out.push({username,name,ok:true,token:plain,scopes,expiresAt:trec.expiresAt});
+            out.push({username,name,ok:true,token:plain,scopes,expiresAt:trec.expiresAt,revoked,regenerated:!!b.regenerate});
           }
           saveKbTokens(store);
           const okN=out.filter(x=>x.ok).length;
-          audit(`kb tokens batch ok=${okN}/${b.people.length} days=${days} by ${me.username}`);
+          audit(`kb tokens batch ok=${okN}/${b.people.length} days=${days} regenerate=${!!b.regenerate} revoked=${out.reduce((a,x)=>a+(x.revoked||0),0)} by ${me.username}`);
           return json(res,200,{ok:true,done:okN,failed:out.length-okN,people:out,
             note:'明文仅此一次显示，请导出分发清单逐人私发，不要发聊天/群。'});
         }
