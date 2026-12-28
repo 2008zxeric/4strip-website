@@ -1091,6 +1091,36 @@
       }catch(e){toast('生成失败：'+(e.data&&e.data.message||e.message),true);}
       genBtn.disabled=false; genBtn.textContent='② 一键批量生成33枚令牌';
     }},'② 一键批量生成33枚令牌');
+    /* 单人生成令牌（Eric 20261228）：每人行内按钮，先生成王滨试点；明文只显示一次 */
+    const oneOut=h('div',{});
+    const oneList=h('div',{});
+    KB_ROSTER_33.forEach(r=>{
+      const btn=h('button',{class:'btn',type:'button',onclick:async()=>{
+        if(!confirm('为 '+r[0]+'（'+r[1]+'）生成一枚令牌？明文只显示一次，请当场复制私发本人。已有有效令牌会提示跳过。'))return;
+        btn.disabled=true; btn.textContent='生成中…';
+        try{ const res=await api('/api/kb/tokens/batch',{people:[{username:r[1],name:r[0]}],days:90});
+          const p=res.people[0]; oneOut.innerHTML='';
+          if(p.ok){
+            const ta2=h('textarea',{style:'width:100%;padding:10px;border:2px solid #d9a441;border-radius:10px;font-family:monospace;font-size:13px;word-break:break-all'}); ta2.value=p.token; ta2.readOnly=true;
+            oneOut.append(h('div',{class:'group'},
+              h('div',{class:'gtitle',text:'⚠ '+p.name+'（'+p.username+'）令牌已生成，只显示这一次 ['+p.scopes.join('+')+'] 到期 '+new Date(p.expiresAt).toLocaleDateString('zh-CN')}),
+              ta2,
+              h('button',{class:'btn',type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(p.token);toast('已复制，私发 '+p.name+' 本人，勿群发');}catch(_){ta2.select();document.execCommand('copy');toast('已复制');}}},'📋 复制令牌（私发本人）')));
+            toast(r[0]+' 令牌已生成，请立即复制');
+          } else {
+            oneOut.append(h('div',{class:'group'},h('p',{class:'hint',text:r[0]+'：'+(p.message||p.error||'生成失败')})));
+          }
+        }catch(e){toast('生成失败：'+(e.data&&e.data.message||e.message),true);}
+        btn.disabled=false; btn.textContent='生成令牌';
+      }},'生成令牌');
+      oneList.append(h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #efe6d2'},
+        h('span',{text:r[0]+'（'+r[1]+'）· '+r[2]+' · '+r[3]}), btn));
+    });
+    box.append(h('div',{class:'group'},
+      h('div',{class:'gtitle',text:'单人生成令牌（试点先点王滨那行）'}),
+      h('p',{class:'hint',text:'点谁生成谁的，明文只显示一次，复制后私发本人。先导入①再生成，账号不存在会提示。'}),
+      oneList));
+    box.append(oneOut);
     box.append(h('div',{class:'group'},
       h('div',{class:'gtitle',text:'预填名单（姓名|账号|部门|岗位|范围|品牌|标签|权限，可改）'}),
       ta,
