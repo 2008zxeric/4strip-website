@@ -256,9 +256,10 @@
       }
     }
     if(state.me&&state.me.admin){
-      const inMgmt=['__kb_review','__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(state.cur);
+      const inMgmt=['__kb_review','__kb_qa','__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(state.cur);
       if(groupHead('mgmt','⚙','管理员管理','',inMgmt,false)){
         subItem('__kb_review','✓','审核队列');
+        subItem('__kb_qa','✦','问答沉淀');
         subItem('__users','⚿','账号与管理范围');
         subItem('__kb_tokens','🔑','令牌签发（WorkBuddy）');
         subItem('__kb_jobs','🧭','岗位映射（自动归类）');
@@ -302,6 +303,7 @@
     if (state.cur === '__kb_feed') { renderKbFeed(box); return; }
     if (state.cur === '__kb_search') { renderKbIndex(box); return; }
     if (state.cur === '__kb_review') { renderKbReview(box); return; }
+    if (state.cur === '__kb_qa') { renderKbQa(box); return; }
     if (state.cur === '__users') { renderUsersPanel(box); return; }
     if (state.cur === '__kb_tokens') { renderKbTokens(box); return; }
     if (state.cur === '__kb_jobs') { renderKbJobProfiles(box); return; }
@@ -636,6 +638,87 @@
   }
   const kbRelTime=(ts)=>{ const d=Date.now()-ts; if(d<3600e3) return Math.max(1,Math.round(d/60e3))+'分钟前'; if(d<86400e3) return Math.round(d/3600e3)+'小时前'; if(d<30*86400e3) return Math.round(d/86400e3)+'天前'; return Math.round(d/(30*86400e3))+'个月前'; };
   const kbFmtTime=(ts)=>{ const d=new Date(ts); const p2=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+
+  /* 原件预览（审核保留格式/图片/表格）：作者本人或审核人员，服务端鉴权+审计，无下载入口 */
+  async function kbPreviewFile(e){
+    const overlay=h('div',{class:'cpw-overlay',role:'dialog','aria-modal':'true','aria-label':'原件预览'});
+    const body=h('div',{style:'overflow:auto;max-height:72vh;padding:4px;line-height:1.8'});
+    body.append(h('p',{class:'hint',text:'正在载入原件…'}));
+    const close=h('button',{class:'btn primary',type:'button',onclick:()=>overlay.remove()},'关闭预览');
+    overlay.append(h('div',{class:'cpw-card',style:'max-width:920px;width:94vw'},
+      h('h1',{text:'原件预览 · '+(e.fileName||e.title)}),
+      h('p',{class:'lc-sub',text:'保留原格式、图片与表格供审核核对；仅作者本人和审核人员可见，不提供下载。'}),
+      body,h('div',{class:'cpw-actions'},close)));
+    document.body.append(overlay);
+    try{
+      const res=await fetch('/api/kb/entries/'+e.id+'/preview-file',{credentials:'same-origin'});
+      if(!res.ok){ const j=await res.json().catch(()=>({})); throw new Error(j.message||('载入失败 '+res.status)); }
+      const blob=await res.blob(); const ext=(e.fileName.split('.').pop()||'').toLowerCase(); body.innerHTML='';
+      if(/^(png|jpe?g|webp|gif)$/.test(ext)){ body.append(h('img',{src:URL.createObjectURL(blob),alt:e.fileName,style:'max-width:100%;height:auto;border-radius:10px'})); return; }
+      if(ext==='pdf'){ body.append(h('iframe',{src:URL.createObjectURL(blob),title:e.fileName,style:'width:100%;height:68vh;border:1px solid #d8c9a8;border-radius:10px'})); return; }
+      if(/^(txt|md|json|log)$/.test(ext)){ body.append(h('pre',{style:'white-space:pre-wrap;word-break:break-word',text:await blob.text()})); return; }
+      if(ext==='csv'){ const rows=(await blob.text()).split(/\r?\n/).filter(Boolean).slice(0,300).map(r=>r.split(','));
+        body.append(kbTable(rows)); return; }
+      if(/^(docx|xlsx|pptx)$/.test(ext)){ await kbOfficePreview(blob,ext,body); return; }
+      body.append(h('p',{class:'hint',text:'该格式暂不支持在线预览，请退回作者补充文字说明。'}));
+    }catch(err){ body.innerHTML=''; body.append(h('p',{class:'cpw-err',text:err.message})); }
+  }
+  function kbTable(rows){
+    const t=h('table',{style:'border-collapse:collapse;width:100%;font-size:13px'});
+    rows.forEach((r,i)=>{ const tr=h('tr',{}); r.forEach(c=>tr.append(h(i?'td':'th',{style:'border:1px solid #d8c9a8;padding:6px 8px;text-align:left;vertical-align:top',text:c}))); t.append(tr); });
+    return h('div',{style:'overflow:auto'},t);
+  }
+  async function kbUnzip(blob){
+    const buf=new Uint8Array(await blob.arrayBuffer()); const dv=new DataView(buf.buffer); let eocd=-1;
+    for(let i=buf.length-22;i>=0;i--){ if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;} }
+    if(eocd<0) throw new Error('文件不是有效的 Office 文档。');
+    let off=dv.getUint32(eocd+16,true); const count=dv.getUint16(eocd+10,true); const files={};
+    for(let n=0;n<count;n++){
+      if(dv.getUint32(off,true)!==0x02014b50) break;
+      const method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true);
+      const fname=new TextDecoder().decode(buf.slice(off+46,off+46+nlen));
+      const lnlen=dv.getUint16(lho+26,true),lelen=dv.getUint16(lho+28,true);
+      const data=buf.slice(lho+30+lnlen+lelen,lho+30+lnlen+lelen+csize);
+      let out=data;
+      if(method===8){ out=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); }
+      files[fname]=out; off+=46+nlen+elen+clen;
+    }
+    return files;
+  }
+  async function kbOfficePreview(blob,ext,body){
+    const files=await kbUnzip(blob); const dec=b=>new TextDecoder().decode(b);
+    const xmlDoc=name=>files[name]?new DOMParser().parseFromString(dec(files[name]),'text/xml'):null;
+    const texts=node=>[...node.getElementsByTagName('*')].filter(x=>/(^|:)t$/.test(x.tagName)).map(x=>x.textContent).join('');
+    const imgMime=n=>/\.png$/i.test(n)?'image/png':/\.jpe?g$/i.test(n)?'image/jpeg':/\.gif$/i.test(n)?'image/gif':'image/webp';
+    const addImages=prefix=>{ Object.keys(files).filter(n=>n.startsWith(prefix)&&/\.(png|jpe?g|gif|webp)$/i.test(n)).slice(0,30).forEach(n=>{
+      body.append(h('img',{src:URL.createObjectURL(new Blob([files[n]],{type:imgMime(n)})),alt:n,style:'max-width:100%;height:auto;display:block;margin:12px auto;border-radius:10px'})); }); };
+    if(ext==='docx'){
+      const doc=xmlDoc('word/document.xml'); if(!doc) throw new Error('Word 内容解析失败。');
+      [...doc.getElementsByTagName('*')].forEach(node=>{
+        if(/(^|:)tbl$/.test(node.tagName)){ const rows=[...node.getElementsByTagName('*')].filter(x=>/(^|:)tr$/.test(x.tagName)).map(tr=>[...tr.getElementsByTagName('*')].filter(x=>/(^|:)tc$/.test(x.tagName)).map(tc=>texts(tc)));
+          if(rows.length) body.append(kbTable(rows)); }
+      });
+      [...doc.getElementsByTagName('*')].filter(x=>/(^|:)p$/.test(x.tagName)&&!x.closest('tbl')).forEach(p=>{ const t=texts(p).trim(); if(t) body.append(h('p',{text:t})); });
+      addImages('word/media/'); return;
+    }
+    if(ext==='xlsx'){
+      let shared=[]; const ss=xmlDoc('xl/sharedStrings.xml');
+      if(ss) shared=[...ss.getElementsByTagName('*')].filter(x=>/(^|:)si$/.test(x.tagName)).map(si=>texts(si));
+      Object.keys(files).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort().forEach(name=>{
+        body.append(h('h3',{text:'工作表 '+name.split('/').pop().replace('.xml','')}));
+        const doc=xmlDoc(name); const rows=[...doc.getElementsByTagName('*')].filter(x=>/(^|:)row$/.test(x.tagName)).slice(0,300).map(row=>
+          [...row.getElementsByTagName('*')].filter(x=>/(^|:)c$/.test(x.tagName)).map(c=>{ const v=[...c.getElementsByTagName('*')].find(x=>/(^|:)v$/.test(x.tagName)); const t=c.getAttribute('t');
+            return t==='s'&&v?shared[Number(v.textContent)]||'':t==='inlineStr'?texts(c):v?v.textContent:''; }));
+        body.append(kbTable(rows));
+      });
+      addImages('xl/media/'); return;
+    }
+    Object.keys(files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((x,y)=>x.localeCompare(y,undefined,{numeric:true})).forEach((name,i)=>{
+      body.append(h('h3',{text:'第 '+(i+1)+' 页'}));
+      const doc=xmlDoc(name); [...doc.getElementsByTagName('*')].filter(x=>/(^|:)p$/.test(x.tagName)).forEach(p=>{const t=texts(p).trim(); if(t) body.append(h('p',{text:t}));});
+    });
+    addImages('ppt/media/');
+  }
   function kbCard(e, opts={}){
     const meta = `${kbBrandLabel(e.brand)} · ${e.category} · ${KB_STATUS[e.status]||e.status} · 提交人 ${e.author} · 提交 ${kbFmtTime(e.createdAt)}（${kbRelTime(e.createdAt)}）`+(e.updatedAt&&e.updatedAt-e.createdAt>60e3?` · 更新 ${kbFmtTime(e.updatedAt)}`:'');
     const card = h('div',{class:'group kb-card'},
@@ -659,6 +742,7 @@
         try{ await api('/api/kb/entries/'+e.id,null,'DELETE'); toast('已删除'); renderEditor(); }catch(err){ toast('删除失败：'+err.message,true); }
       }},'删除'));
     }
+    if(e.fileName&&(opts.review||opts.mine)) row.append(h('button',{class:'btn sm',type:'button',onclick:()=>kbPreviewFile(e)},'👁 预览原件'));
     if(opts.review){
       row.append(h('button',{class:'btn primary sm',type:'button',onclick:async()=>{
         if(e.risk&&e.risk.level==='high'&&!confirm('AI 预判断为「重要需关注」：'+(e.risk.reasons||[]).map(r=>r.tag).join('、')+'。确认已核对并通过入库？')) return;
@@ -996,7 +1080,7 @@
     let r; try{ r=await api('/api/kb/queue'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
     if(!r.entries.length){ box.append(h('p',{class:'hint',text:'队列为空，没有待审核条目。'})); return; }
     const counts=r.riskCounts||{high:0,low:0,none:0};
-    const selected=new Set(); let riskF='all', authorF='all', sortBy='risk';
+    const selected=new Set(); let riskF='all', authorF='all', sortBy='risk', sourceF='all';
     const listBox=h('div',{}); const batchBar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;padding:10px;border:1px solid #d8c9a8;border-radius:12px;background:#fffaf0'});
     const selInfo=h('span',{class:'hint',text:'未勾选'});
     const refreshSel=()=>{ selInfo.textContent=selected.size?`已勾选 ${selected.size} 条`:'未勾选（勾选卡片左上角可批量审核）'; };
@@ -1030,7 +1114,7 @@
       h('option',{value:'risk'},'排序：风险优先'),h('option',{value:'new'},'排序：最新提交'),h('option',{value:'old'},'排序：最早提交（先审积压）'));
     const filters=[['all','全部 '+r.entries.length],['high','🔴 重要需关注 '+counts.high],['low','🟡 风险较小 '+counts.low],['none','🟢 无风险 '+counts.none]];
     const bar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0'});
-    const visible=()=>{ let list=r.entries.filter(e=>(riskF==='all'||(e.risk&&e.risk.level===riskF))&&(authorF==='all'||e.author===authorF));
+    const visible=()=>{ let list=r.entries.filter(e=>(riskF==='all'||(e.risk&&e.risk.level===riskF))&&(authorF==='all'||e.author===authorF)&&(sourceF==='all'||(sourceF==='qa'?String(e.source||'').startsWith('qa-'):!String(e.source||'').startsWith('qa-'))));
       const rank={high:0,low:1,none:2};
       if(sortBy==='new') list=[...list].sort((a,b)=>b.createdAt-a.createdAt);
       else if(sortBy==='old') list=[...list].sort((a,b)=>a.createdAt-b.createdAt);
@@ -1049,8 +1133,41 @@
       [...bar.querySelectorAll('button')].forEach((b,i)=>{ b.className='btn sm'+(filters[i][0]===riskF?' primary':''); });
       refreshSel(); };
     filters.forEach(([f,label])=>bar.append(h('button',{class:'btn sm',type:'button',onclick:()=>{ riskF=f; draw(); }},label)));
-    bar.append(authorSel,sortSel);
+    const sourceSel=h('select',{style:'padding:8px;border:1px solid #d8c9a8;border-radius:10px',onchange:()=>{ sourceF=sourceSel.value; draw(); }},h('option',{value:'all'},'全部来源'),h('option',{value:'qa'},'问答沉淀'),h('option',{value:'file'},'文件/后台投喂')); bar.append(authorSel,sourceSel,sortSel);
     box.append(bar,batchBar,listBox); draw();
+  }
+
+
+  async function renderKbQa(box){
+    box.append(h('div',{class:'ed-top'},h('h2',{text:'问答沉淀'}),
+      h('span',{class:'hint',text:'员工在 WorkBuddy 正常提问：查不到记缺口，纠正/记住生成候选卡，审核通过才入库。只记脱敏主题，不存完整聊天。'})));
+    let r; try{ r=await api('/api/kb/qa'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
+    const st=r.stats||{};
+    box.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'沉淀概览'}),
+      h('p',{class:'hint',text:`开放缺口 ${st.openGaps||0} 个（累计提问 ${st.gapAsks||0} 次） · 待审核候选卡 ${st.pendingCandidates||0} 张 · 已入库问答知识 ${st.approvedQa||0} 条`})));
+    const gapBox=h('div',{class:'group'},h('div',{class:'gtitle',text:'知识缺口（查不到的问题）'}));
+    if(!r.gaps.length) gapBox.append(h('p',{class:'hint',text:'暂无缺口。员工问到库里没有的问题，会自动出现在这里。'}));
+    r.gaps.forEach(g=>{
+      gapBox.append(h('div',{class:'item-card'},
+        h('div',{style:'font-weight:700'},g.topic),
+        h('p',{class:'hint',text:`${g.brandLabel||g.brand} / ${g.category} · 被问 ${g.count} 次 · ${g.userCount} 人 · 最近 ${new Date(g.lastAt).toLocaleString()}${g.jobTitle?' · 建议岗位：'+g.jobTitle:''}`}),
+        h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
+          h('button',{class:'btn sm primary',type:'button',onclick:()=>{state.cur='__kb_feed';renderSide();renderEditor();}},'去投喂补齐'),
+          h('button',{class:'btn sm',type:'button',onclick:async()=>{await api('/api/kb/qa/gap',{id:g.id,status:'resolved'});toast('缺口已标记补齐');renderEditor();}},'标记已补齐'),
+          h('button',{class:'btn sm danger',type:'button',onclick:async()=>{await api('/api/kb/qa/gap',{id:g.id,status:'dismissed'});toast('缺口已忽略');renderEditor();}},'忽略'))));
+    });
+    box.append(gapBox);
+    const candBox=h('div',{class:'group'},h('div',{class:'gtitle',text:'候选知识卡（纠正 / 记住）'}));
+    if(!r.candidates.length) candBox.append(h('p',{class:'hint',text:'暂无候选卡。员工纠正答案或说「记住这个」后，会生成在这里并进入审核队列。'}));
+    r.candidates.forEach(e=>{
+      candBox.append(h('div',{class:'item-card'},
+        h('div',{style:'font-weight:700'},e.title),
+        h('p',{class:'hint',text:`来源：${e.source==='qa-remember'?'记住这个':'问答纠正'} · 提交人 ${e.author} · ${e.sensitivity==='secret'?'🔴 机密候选':'内部'} · ${e.risk?e.risk.label:''}`}),
+        e.qaQuery?h('p',{class:'hint',text:'原问题（脱敏）：'+e.qaQuery}):null,
+        h('p',{},e.summary||e.excerpt||''),
+        h('button',{class:'btn sm primary',type:'button',onclick:()=>{state.cur='__kb_review';renderSide();renderEditor();}},'去审核队列处理')));
+    });
+    box.append(candBox);
   }
 
 
@@ -1101,7 +1218,8 @@
       '2. 回答只依据 kb_search 返回的已审核摘要，并注明出处（条目标题/来源）。工具返回未检索到，就如实说「知识库中未检索到已审核的相关条目」，不要编造、不要拿其他来源冒充公司口径。',
       '3. 价格、余位、集合点等事实只引用工具返回内容；摘要里没有的细节说「摘要未注明，需查原文/问负责人」，不要推测补全。',
       '4. 我说「刷新知识库」时，运行本机命令 node ~/4strip-kb/kb-folder-sync.js sync --yes，把桌面「知识库」文件夹的新增/变更材料上传官网后台待审核，并汇报新建待审核/重复跳过/失败数量。只扫桌面「知识库」文件夹，不扫其他位置，不读取或显示令牌。',
-      '5. 我说「知识库状态」时，运行 node ~/4strip-kb/kb-folder-sync.js status 并汇报。'].join('\n');
+      '5. 我说「知识库状态」时，调用 kb_status 并汇报。',
+      '6. 答案不对时，引导我直接纠正；我纠正或补充事实后，调用 kb_feedback 提交候选知识卡（不要直接当正式知识）。我说「记住这个」时调用 kb_remember。查不到时如实说明，系统已记缺口，不要编造。'].join('\n');
     box.append(h('div',{class:'group'},
       h('div',{class:'gtitle',text:'员工 3 步上手（管理员照此交付）'}),
       h('p',{class:'hint',text:'① 管理员签发双向令牌（poster 仅名单26人）一对一交付；存量令牌已自动补 submit，不用换令牌。② 员工先用姓名拼音账号登录 admin.4strip.com，初始口令首登改密激活。③ 运行安装包粘贴令牌一次，重启 WorkBuddy 信任 4strip-kb，建「四季游」项目粘贴项目指令。之后文件放桌面「四季游AI知识库」说「刷新知识库」投喂，项目里直接问调取。未改密时刷新会提示先激活，令牌保留不用重签。'}),
