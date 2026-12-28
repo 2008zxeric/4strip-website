@@ -111,7 +111,7 @@
                 qrCap: '微信扫码 · 产品目录', qrCapEn: 'Scan · Product Catalogue' },
     mudidi:   { name: '目的地接待独立入口', nameEn: 'Destination Services Portal',
                 slogan: '贵州 · 四川 · 浙江 · 入境业务部', sloganEn: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
-                qr: '', link: '', status: 'soon', accent: '#0A8AC0',
+                qr: '', link: '', status: 'soon', accent: '#0A8AC0', hideEntrance: true, // Eric 2026-12-28 先隐藏占位入口卡
                 connectTitle: '与目的地接待团队直接联系', connectTitleEn: 'Talk to our destination team directly',
                 connectSub: '扫码添加企业微信客服，咨询地接线路、报价与落地接待；小程序、公众号、视频号将陆续开放。',
                 connectSubEn: 'Scan to reach our WeCom support for routes, quotes and ground handling. Mini Program, Official Account and Video Channel are coming soon.',
@@ -1102,8 +1102,8 @@
             ? `<a href="#brand?id=${b.id}" data-scroll-to="brand-connect"><b>02</b>${T('企业微信联系','WeCom Contact')}</a>
                <a href="#brand?id=${b.id}" data-scroll-to="channel-projects"><b>03</b>${T('代表项目','Projects')}</a>
                <a href="/invest/" data-inv-guide target="_blank" rel="noopener"><b>04</b>${T('完整指南','Full Guide')}</a>`
-            : `<a href="#brand?id=${b.id}" data-scroll-to="channel-entrance"><b>02</b>${T('业务入口','Business Entrance')}</a>
-               <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>03</b>${Array.isArray(b.posters) && b.posters.length ? T('当季重点产品','Season Highlights') : T('产品展示','Products')}</a>`}
+            : `${(BRAND_ENTRANCES[b.id]||{}).hideEntrance ? '' : `<a href="#brand?id=${b.id}" data-scroll-to="channel-entrance"><b>02</b>${T('业务入口','Business Entrance')}</a>`}
+               <a href="#brand?id=${b.id}" data-scroll-to="channel-products"><b>${(BRAND_ENTRANCES[b.id]||{}).hideEntrance ? '02' : '03'}</b>${Array.isArray(b.posters) && b.posters.length ? T('当季重点产品','Season Highlights') : T('产品展示','Products')}</a>`}
         </nav>
         ${brandEntrance(b)}
         ${brandConnect(b)}
