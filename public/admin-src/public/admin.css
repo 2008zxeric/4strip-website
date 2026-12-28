@@ -340,3 +340,14 @@ body.in-posters .overview{display:none}
 .side-fold .fold-arrow{color:rgba(228,200,138,.85);font-size:13px;min-width:14px;text-align:center}
 .side-sub{margin-left:18px;padding-top:9px;padding-bottom:9px;min-height:42px;font-size:13.5px}
 @media(max-width:760px){.side-sub{margin-left:0}}
+
+/* 导航分组对齐与窄屏（20261228） */
+.side-group-head{margin-top:10px;background:rgba(255,255,255,.06);font-weight:700}
+.side-group-head:first-of-type{margin-top:0}
+.side-item .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-item .no{flex:0 0 22px;text-align:center}
+.side-item span.c{flex:0 0 auto}
+.side-sub{margin-left:14px}
+.side-sub2{margin-left:28px}
+.side-item.active{box-shadow:inset 3px 0 0 var(--gold),inset 0 0 0 1px rgba(228,200,138,.4)}
+@media(max-width:860px){.side-sub,.side-sub2{margin-left:0}.side-group-head{margin-top:0}}

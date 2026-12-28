@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>四季游 · 官网内容后台</title>
   <link rel="icon" type="image/png" href="/site/img/favicon.png">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="admin.css?v=20261228nav">
 </head>
 <body class="login-mode">
   <section id="login" class="login">
@@ -23,13 +23,9 @@
       <form id="loginForm" class="login-card" autocomplete="off">
         <div class="lc-kicker">ADMIN CONSOLE</div>
         <h1>官网内容后台</h1>
-        <p class="lc-sub">用中文姓名或邮箱前缀登录（也可填完整企业邮箱），再输入自己的口令。旧编号账号迁移期仍可登录。连续输错 5 次锁定 15 分钟。</p>
-        <label for="unSelect">旧编号账号（迁移期，可选）</label>
-        <select id="unSelect">
-          <option value="">旧编号账号（可选，选中自动填入）</option>
-        </select>
-        <label for="un">姓名或邮箱前缀</label>
-        <input id="un" type="text" placeholder="姓名或邮箱前缀，如 王成琳 或 wangchenglin" autocomplete="username" required>
+        <p class="lc-sub">用姓名拼音登录（也可输中文姓名，如 wangbin 或 王滨），再输入自己的口令。连续输错 5 次锁定 15 分钟。</p>
+        <label for="un">姓名拼音（或中文姓名）</label>
+        <input id="un" type="text" placeholder="姓名拼音，如 wangbin（也可输 王滨）" autocomplete="username" required>
         <label for="pw">口令</label>
         <div class="pw-wrap"><input id="pw" type="password" placeholder="请输入口令" autocomplete="current-password" required><button class="pw-eye" id="pwEye" type="button" aria-label="显示或隐藏口令" title="显示/隐藏口令">👁</button></div>
         <button type="submit" class="btn primary">登录</button>
@@ -59,6 +55,6 @@
     </main>
   </div>
   <div id="toast" class="toast" hidden></div>
-  <script src="admin.js"></script>
+  <script src="admin.js?v=20261228nav"></script>
 </body>
 </html>
