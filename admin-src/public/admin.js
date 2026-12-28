@@ -454,8 +454,10 @@
     for(const [k,v] of cats) if(t.includes(k)){ category=v; break; }
     return { brand, category };
   }
+  const kbRelTime=(ts)=>{ const d=Date.now()-ts; if(d<3600e3) return Math.max(1,Math.round(d/60e3))+'分钟前'; if(d<86400e3) return Math.round(d/3600e3)+'小时前'; if(d<30*86400e3) return Math.round(d/86400e3)+'天前'; return Math.round(d/(30*86400e3))+'个月前'; };
+  const kbFmtTime=(ts)=>{ const d=new Date(ts); const p2=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
   function kbCard(e, opts={}){
-    const meta = `${kbBrandLabel(e.brand)} · ${e.category} · ${KB_STATUS[e.status]||e.status} · 作者 ${e.author} · ${new Date(e.updatedAt).toLocaleDateString()}`;
+    const meta = `${kbBrandLabel(e.brand)} · ${e.category} · ${KB_STATUS[e.status]||e.status} · 提交人 ${e.author} · 提交 ${kbFmtTime(e.createdAt)}（${kbRelTime(e.createdAt)}）`+(e.updatedAt&&e.updatedAt-e.createdAt>60e3?` · 更新 ${kbFmtTime(e.updatedAt)}`:'');
     const card = h('div',{class:'group kb-card'},
       h('div',{class:'gtitle',text:e.title}),
       h('p',{class:'hint',text:meta + (e.fileName?` · 附件 ${e.fileName}`:'')}),
@@ -463,6 +465,9 @@
         h('b',{text:'AI 预判断：'+e.risk.label}),
         e.risk.reasons&&e.risk.reasons.length?h('span',{text:'　'+e.risk.reasons.map(r=>'【'+r.tag+'】'+r.tip).join('；')}):h('span',{text:'　未命中常规风险规则，可快速审核。'}),
         h('span',{class:'hint',text:'（只提醒，不自动通过）'})):null,
+      (opts.review&&e.dupHints&&e.dupHints.length)?h('p',{style:'margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.6;background:#eef2fb;border:1px solid #b9c6e8'},
+        h('b',{text:'♻ 重复/更新提示：'}),
+        h('span',{text:e.dupHints.map(d=>`《${d.title}》（${KB_STATUS[d.status]||d.status}，${d.author}，${kbFmtTime(d.createdAt)}）— ${d.relation}`).join('；')})):null,
       h('p',{class:'kb-excerpt',text:(opts.full&&e.body)?e.body:(e.summary||e.excerpt)}),
       (e.tags&&e.tags.length)?h('p',{class:'kb-tags'},e.tags.map(t=>h('span',{class:'kb-chip',text:t}))):null,
       e.reviewNote?h('p',{class:'kb-note',text:'退回意见：'+e.reviewNote}):null);
@@ -481,8 +486,12 @@
       }},'通过入库'));
       row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
         const note=prompt('退回意见（作者会看到）','请补充细节后重提'); if(note===null) return;
-        try{ await api('/api/kb/review',{id:e.id,action:'reject',note}); toast('已退回'); renderEditor(); }catch(err){ toast('退回失败：'+err.message,true); }
-      }},'退回'));
+        try{ await api('/api/kb/review',{id:e.id,action:'reject',note}); toast('已退回修改'); renderEditor(); }catch(err){ toast('退回失败：'+err.message,true); }
+      }},'退回修改'));
+      row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
+        if(!confirm('不通过并删除这条？明显不合格/重复/无关内容用这个，作者不能改重提（可重新投喂）。')) return;
+        try{ await api('/api/kb/review',{id:e.id,action:'delete'}); toast('已不通过删除'); renderEditor(); }catch(err){ toast('删除失败：'+err.message,true); }
+      }},'不通过删除'));
     }
     if(row.children.length) card.append(row);
     return card;
@@ -802,20 +811,65 @@
   }
   async function renderKbReview(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'审核队列'}),
-      h('span',{class:'hint',text:'通过即入库，AI 可调用；退回请写具体意见。'})));
+      h('span',{class:'hint',text:'勾选可批量审核；退回修改=作者改后重提，不通过删除=明显不合格直接移除。'})));
     let r; try{ r=await api('/api/kb/queue'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
     if(!r.entries.length){ box.append(h('p',{class:'hint',text:'队列为空，没有待审核条目。'})); return; }
     const counts=r.riskCounts||{high:0,low:0,none:0};
-    const listBox=h('div',{});
+    const selected=new Set(); let riskF='all', authorF='all', sortBy='risk';
+    const listBox=h('div',{}); const batchBar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;padding:10px;border:1px solid #d8c9a8;border-radius:12px;background:#fffaf0'});
+    const selInfo=h('span',{class:'hint',text:'未勾选'});
+    const refreshSel=()=>{ selInfo.textContent=selected.size?`已勾选 ${selected.size} 条`:'未勾选（勾选卡片左上角可批量审核）'; };
+    const batch=async(action)=>{
+      const ids=[...selected]; if(!ids.length){ toast('先勾选条目',true); return; }
+      let note='';
+      if(action==='reject'){ note=prompt('退回意见（作者会看到，批量共用）','请补充细节后重提'); if(note===null) return; }
+      if(action==='delete'&&!confirm(`不通过并删除勾选的 ${ids.length} 条？`)) return;
+      const doCall=async(confirmHigh)=>api('/api/kb/review',{ids,action,note,confirmHigh});
+      try{ const res=await doCall(false); toast(`完成 ${res.done} 条`+(res.failed?`，失败 ${res.failed} 条（多为自审限制）`:'')); renderEditor(); }
+      catch(err){
+        if(err.data&&err.data.error==='high_risk_confirm'){
+          const list=(err.data.high||[]).map(x=>'《'+x.title+'》').join('、');
+          if(confirm('勾选中含重要需关注：'+list+'。确认已逐条核对，批量通过？')){
+            try{ const res=await doCall(true); toast(`完成 ${res.done} 条`); renderEditor(); }catch(e2){ toast('批量失败：'+e2.message,true); }
+          }
+        } else toast('批量失败：'+err.message,true);
+      }
+    };
+    batchBar.append(selInfo,
+      h('button',{class:'btn primary sm',type:'button',onclick:()=>batch('approve')},'批量通过入库'),
+      h('button',{class:'btn sm',type:'button',onclick:()=>batch('reject')},'批量退回修改'),
+      h('button',{class:'btn sm danger',type:'button',onclick:()=>batch('delete')},'批量不通过删除'),
+      h('button',{class:'btn sm',type:'button',onclick:()=>{ visible().forEach(e=>selected.add(e.id)); draw(); }},'勾选当前列表'),
+      h('button',{class:'btn sm',type:'button',onclick:()=>{ visible().filter(e=>e.risk&&e.risk.level==='none').forEach(e=>selected.add(e.id)); draw(); }},'只勾无风险'),
+      h('button',{class:'btn sm',type:'button',onclick:()=>{ selected.clear(); draw(); }},'清空勾选'));
+    const authors=[...new Set(r.entries.map(e=>e.author))];
+    const authorSel=h('select',{style:'padding:8px;border:1px solid #d8c9a8;border-radius:10px',onchange:()=>{ authorF=authorSel.value; draw(); }},
+      h('option',{value:'all'},'全部提交人'),...authors.map(a=>h('option',{value:a},'提交人 '+a)));
+    const sortSel=h('select',{style:'padding:8px;border:1px solid #d8c9a8;border-radius:10px',onchange:()=>{ sortBy=sortSel.value; draw(); }},
+      h('option',{value:'risk'},'排序：风险优先'),h('option',{value:'new'},'排序：最新提交'),h('option',{value:'old'},'排序：最早提交（先审积压）'));
     const filters=[['all','全部 '+r.entries.length],['high','🔴 重要需关注 '+counts.high],['low','🟡 风险较小 '+counts.low],['none','🟢 无风险 '+counts.none]];
-    const bar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0'});
-    const draw=(f)=>{ listBox.innerHTML='';
-      const list=r.entries.filter(e=>f==='all'||(e.risk&&e.risk.level===f));
-      if(!list.length) listBox.append(h('p',{class:'hint',text:'这一档没有待审核条目。'}));
-      list.forEach(e=>listBox.append(kbCard(e,{review:true,full:true})));
-      [...bar.children].forEach((b,i)=>{ b.className='btn sm'+(filters[i][0]===f?' primary':''); }); };
-    filters.forEach(([f,label])=>bar.append(h('button',{class:'btn sm',type:'button',onclick:()=>draw(f)},label)));
-    box.append(bar,listBox); draw('all');
+    const bar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0'});
+    const visible=()=>{ let list=r.entries.filter(e=>(riskF==='all'||(e.risk&&e.risk.level===riskF))&&(authorF==='all'||e.author===authorF));
+      const rank={high:0,low:1,none:2};
+      if(sortBy==='new') list=[...list].sort((a,b)=>b.createdAt-a.createdAt);
+      else if(sortBy==='old') list=[...list].sort((a,b)=>a.createdAt-b.createdAt);
+      else list=[...list].sort((a,b)=>(rank[a.risk.level]-rank[b.risk.level])||(a.createdAt-b.createdAt));
+      return list; };
+    const draw=()=>{ listBox.innerHTML=''; const list=visible();
+      if(!list.length) listBox.append(h('p',{class:'hint',text:'当前筛选下没有待审核条目。'}));
+      list.forEach(e=>{
+        const wrap=h('div',{style:'display:flex;gap:10px;align-items:flex-start'});
+        const cb=h('input',{type:'checkbox',style:'width:22px;height:22px;margin-top:14px;flex:none;cursor:pointer'});
+        cb.checked=selected.has(e.id);
+        cb.addEventListener('change',()=>{ cb.checked?selected.add(e.id):selected.delete(e.id); refreshSel(); });
+        const card=kbCard(e,{review:true,full:true}); card.style.flex='1';
+        wrap.append(cb,card); listBox.append(wrap);
+      });
+      [...bar.querySelectorAll('button')].forEach((b,i)=>{ b.className='btn sm'+(filters[i][0]===riskF?' primary':''); });
+      refreshSel(); };
+    filters.forEach(([f,label])=>bar.append(h('button',{class:'btn sm',type:'button',onclick:()=>{ riskF=f; draw(); }},label)));
+    bar.append(authorSel,sortSel);
+    box.append(bar,batchBar,listBox); draw();
   }
 
 
