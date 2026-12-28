@@ -254,7 +254,7 @@
     /* 网站管理(site)可见全站内容编辑；账号/审核/令牌/岗位仅管理员(*) */
     if(state.me&&(state.me.admin||state.me.site)){
       const keys=listKeys();
-      const inMgmt=state.cur==='__kb_review'||state.cur==='__users'||state.cur==='__kb_tokens'||state.cur==='__kb_jobs'||keys.includes(state.cur);
+      const inMgmt=state.cur==='__kb_review'||state.cur==='__users'||state.cur==='__kb_tokens'||state.cur==='__kb_jobs'||state.cur==='__kb_roster'||keys.includes(state.cur);
       if(groupHead('mgmt','⚙','管理','',inMgmt)){
         const sub=(cur,icon,label,count)=>{const el=navItem(cur,icon,label,count);el.classList.add('side-sub');side.append(el)};
         if(state.me.admin){
@@ -262,6 +262,7 @@
           sub('__users','⚿','账号与管理范围');
           sub('__kb_tokens','🔑','令牌签发（WorkBuddy）');
           sub('__kb_jobs','🧭','岗位映射（自动归类）');
+          sub('__kb_roster','👥','员工名单导入·批量令牌');
         }
         keys.forEach((k,i)=>{
           const v=state.content[k];
@@ -300,6 +301,7 @@
     if (state.cur === '__users') { renderUsersPanel(box); return; }
     if (state.cur === '__kb_tokens') { renderKbTokens(box); return; }
     if (state.cur === '__kb_jobs') { renderKbJobProfiles(box); return; }
+    if (state.cur === '__kb_roster') { renderKbRoster(box); return; }
     if (String(state.cur || '').startsWith('__posters:')) {
       const bid = state.cur.slice('__posters:'.length);
       if (myBrands().includes(bid) && posterState.brand !== bid) { posterState.brand = bid; posterState.list = null; posterState.editing = -1; posterState.form = null; }
@@ -1033,6 +1035,68 @@
     loadList();
   }
 
+
+
+  /* 名单导入·批量令牌（Eric 20261228 确认33人）：预填名单可改，导入权限/岗位后一键生成令牌，
+   * 明文只显示一次，导出分发清单逐人私发，不经聊天。 */
+  const KB_ROSTER_33=[["王成琳", "wangchenglin", "同业中心", "计调-四川", "tongye:chuanyu,kb", "tongye", "四川,川渝", "read,submit,poster"], ["欧阳莉平", "ouyangliping", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["胡丽清", "huliqing", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["陈琦", "chenqi", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["胡蓓芬", "hubeifen", "同业中心", "计调-云南/贵州", "tongye:xinan,kb", "tongye", "云南,贵州,西南", "read,submit,poster"], ["朱丽萍", "zhuliping", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["蔡永波", "caiyongbo", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["方佩峰", "fangpeifeng", "同业中心", "计调-贵州散客", "tongye:xinan,kb", "tongye", "贵州,西南", "read,submit,poster"], ["张运婷", "zhangyunshu", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["方凯玲", "fangkailing1", "同业中心", "计调-广东/西北", "tongye:huanan,tongye:beifang,kb", "tongye", "广东,西北,华南", "read,submit,poster"], ["王滨", "wangbin", "同业中心", "同业总管", "tongye,kb", "tongye", "同业", "read,submit,poster,review"], ["孙华兴", "sunhuaxing", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["张运藤", "zhangyunteng", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["肖利松", "xiaolisong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["郑勇", "zhengyong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["吴迪", "wudi", "新质文旅", "博物馆", "museum,kb", "museum", "博物馆", "read,submit,poster"], ["施磊杰", "shileijie", "新质文旅", "目的地地接", "mudidi,kb", "mudidi", "目的地", "read,submit,poster"], ["王燕萍", "wangyanping", "新质文旅", "新质文旅主管", "mudidi,museum,leling,qinzi,kb", "all", "新质文旅", "read,submit,poster,review"], ["戴思乐", "daisile", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["胡佳雯", "hujiawen", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["赵洁遥", "zhaojieyao", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["俞意君", "yuyijun", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["周涛", "zhoutao", "人事行政部", "人事行政", "kb", "all", "人事行政", "read,submit"], ["张倩倩", "zhangqianqian", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["苏玟嘉", "suwenjia", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["周祥", "17", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["孙华强", "18", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["汪露晨", "wangluchen", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["张玲玲", "zhanglingling", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["赵周燕", "zhaozhouyan", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["高鹰飞", "gaoyingfei", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["朱伶臻", "zhulingzhen", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["陈律翼", "chenlyuyi", "投资与运作", "投运", "touyun,kb", "touyun", "投运", "read,submit,poster"]];
+  function renderKbRoster(box){
+    box.append(h('div',{class:'ed-top'},h('h2',{text:'员工名单导入 · 批量令牌（33人）'}),
+      h('span',{class:'hint',text:'名单已按你确认的权限预填，可直接改表格。顺序：①导入权限与岗位 ②一键批量生成33枚令牌 ③导出分发清单逐人私发。令牌明文只显示一次，不要发聊天/群。'})));
+    const csv=KB_ROSTER_33.map(r=>r.join('|')).join('\n');
+    const ta=h('textarea',{style:'width:100%;min-height:340px;padding:12px;border:1px solid #d8c9a8;border-radius:10px;font-family:monospace;font-size:12px;line-height:1.7'});
+    ta.value=csv;
+    const out=h('div',{});
+    const parse=()=>ta.value.split(/\n/).map(x=>x.trim()).filter(Boolean).map(line=>{
+      const c=line.split('|').map(x=>x.trim());
+      return {name:c[0],username:c[1],dept:c[2],role:c[3],jobTitle:c[3],
+        scopes:(c[4]||'').split(',').filter(Boolean),brand:c[5]||'all',
+        tags:(c[6]||'').split(',').filter(Boolean),permissions:(c[7]||'').split(',').filter(Boolean)};
+    });
+    const importBtn=h('button',{class:'btn',type:'button',onclick:async()=>{
+      const rows=parse();
+      if(!confirm('导入 '+rows.length+' 人权限与岗位映射？缺失账号自动建（首登强制改密），已有账号不动口令。'))return;
+      importBtn.disabled=true;
+      try{ const r=await api('/api/kb/roster/import',{rows});
+        out.innerHTML=''; out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'① 导入完成：成功 '+r.done+'/'+r.total+'（新建账号 '+r.created+'，更新 '+r.updated+'）'}),
+          h('p',{class:'hint',text:'下一步点「② 一键批量生成令牌」。'})));
+        toast('名单导入完成');
+      }catch(e){toast('导入失败：'+(e.data&&e.data.message||e.message),true);}
+      importBtn.disabled=false;
+    }},'① 导入权限与岗位（33人）');
+    const genBtn=h('button',{class:'btn',type:'button',onclick:async()=>{
+      const people=parse().map(r=>({username:r.username,name:r.name}));
+      if(!confirm('一键生成 '+people.length+' 枚令牌？明文只显示一次，请当场导出分发清单。已有有效令牌的人会自动跳过。'))return;
+      genBtn.disabled=true; genBtn.textContent='生成中…';
+      try{ const r=await api('/api/kb/tokens/batch',{people,days:90});
+        out.innerHTML='';
+        const lines=['姓名,账号,令牌,权限,到期'];
+        const tbl=h('div',{});
+        r.people.forEach(p=>{
+          if(p.ok){ lines.push([p.name,p.username,p.token,p.scopes.join('+'),new Date(p.expiresAt).toLocaleDateString('zh-CN')].join(','));
+            tbl.append(h('p',{style:'font-family:monospace;font-size:12px;word-break:break-all',text:p.name+'（'+p.username+'） '+p.token+'  ['+p.scopes.join('+')+']'}));
+          } else tbl.append(h('p',{class:'hint',text:'跳过 '+p.name+'（'+p.username+'）：'+(p.message||p.error)}));
+        });
+        const dl=h('button',{class:'btn',type:'button',onclick:()=>{
+          const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+          const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+          a.download='四季游AI知识库-令牌分发清单.csv'; a.click(); URL.revokeObjectURL(a.href);
+        }},'③ 导出分发清单 CSV（逐人私发，勿群发）');
+        out.append(h('div',{class:'group'},
+          h('div',{class:'gtitle',text:'⚠ 已生成 '+r.done+' 枚，跳过/失败 '+r.failed+'。明文只显示这一次，关页面就看不到了'}),
+          dl, tbl,
+          h('p',{class:'hint',text:'分发：每人只发本人那一行令牌+员工教程；员工双击安装粘贴一次。丢了吊销重签。'})));
+        toast('批量令牌已生成，请立即导出清单');
+      }catch(e){toast('生成失败：'+(e.data&&e.data.message||e.message),true);}
+      genBtn.disabled=false; genBtn.textContent='② 一键批量生成33枚令牌';
+    }},'② 一键批量生成33枚令牌');
+    box.append(h('div',{class:'group'},
+      h('div',{class:'gtitle',text:'预填名单（姓名|账号|部门|岗位|范围|品牌|标签|权限，可改）'}),
+      ta,
+      h('p',{class:'hint',text:'账号=企业邮箱前缀拼音；周祥17/孙华强18为管理员；春夏秋冬暂通用范围，品牌定后在账号页改。张运婷账号沿用 zhangyunshu。'}),
+      h('div',{style:'display:flex;gap:10px;flex-wrap:wrap;margin-top:12px'},importBtn,genBtn)));
+    box.append(out);
+  }
 
   /* 岗位映射（Eric 20261228）：员工→岗位默认归类，文件夹自动投喂优先按岗位归类 */
   async function renderKbJobProfiles(box){
