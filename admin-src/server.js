@@ -1326,6 +1326,80 @@ const server = http.createServer(async (req, res) => {
           audit(`kb job-profile set ${username} ${store.profiles[username].jobTitle} ${b.brand||''}/${b.category||''} by ${me.username}`);
           return json(res,200,{ok:true,username,profile:store.profiles[username]});
         }
+        /* 名单导入+批量令牌（Eric 20261228 确认33人）：管理员一键导入权限/岗位映射，
+         * 缺失账号自动建（初始哈希复用种子、首登强制改密）；已有账号只更新范围/权限/元数据，不动口令。
+         * 批量令牌一人一枚、明文仅响应一次，管理员导出分发清单逐人私发，不经聊天。 */
+        if (p === '/api/kb/roster/import' && req.method === 'POST') {
+          if(!me.admin) return json(res,403,{error:'forbidden',message:'名单导入仅管理员。'});
+          const b=await bodyJson(); if(!b||!Array.isArray(b.rows)||!b.rows.length) return json(res,400,{error:'no_rows'});
+          if(b.rows.length>80) return json(res,400,{error:'too_many'});
+          const users=loadUsers(); const jobs=loadKbJobProfiles();
+          const results=[]; let created=0, updated=0;
+          for(const row of b.rows){
+            const username=String(row.username||'').trim().toLowerCase();
+            const name=String(row.name||'').trim().slice(0,40);
+            const scopes=Array.isArray(row.scopes)?row.scopes:[];
+            const perms=Array.isArray(row.permissions)?row.permissions:[];
+            if(!username||!name||!validScopes(scopes)||!validPermissions(perms)){ results.push({username,name,ok:false,error:'bad_row'}); continue; }
+            if(username==='eric'){ results.push({username,name,ok:false,error:'protected'}); continue; }
+            let rec=users[username];
+            if(!rec){
+              if(scopes.includes('*')){ results.push({username,name,ok:false,error:'super_reserved'}); continue; }
+              rec=users[username]={ salt:SEED_USERS['01'].salt, hash:SEED_USERS['01'].hash,
+                scopes:[...new Set(scopes)], mustChange:true, disabled:false, ver:1,
+                name, dept:String(row.dept||'').slice(0,40), role:String(row.role||'').slice(0,40),
+                email:username.includes('@')?username:username+'@4strip.com',
+                permissions:[...new Set(perms)] };
+              created++;
+            } else {
+              if(!(rec.scopes||[]).includes('*')) rec.scopes=[...new Set(scopes)];
+              rec.permissions=[...new Set(perms)];
+              if(name) rec.name=name;
+              if(row.dept) rec.dept=String(row.dept).slice(0,40);
+              if(row.role) rec.role=String(row.role).slice(0,40);
+              if(!rec.email && !/^\d+$/.test(username)) rec.email=username+'@4strip.com';
+              rec.ver=(rec.ver||1)+1; updated++;
+            }
+            jobs.profiles[username]={ jobTitle:String(row.jobTitle||row.role||'').slice(0,60),
+              brand:KB_BRANDS.includes(row.brand)?row.brand:'', category:KB_CATS.includes(row.category)?row.category:'',
+              tags:(Array.isArray(row.tags)?row.tags:[]).slice(0,10).map(x=>String(x).slice(0,30)),
+              name, enabled:true, updatedBy:me.username, updatedAt:Date.now() };
+            results.push({username,name,ok:true});
+          }
+          saveUsers(users); saveKbJobProfiles(jobs);
+          const okN=results.filter(r=>r.ok).length;
+          audit(`kb roster import ok=${okN} created=${created} updated=${updated} by ${me.username}`);
+          return json(res,200,{ok:true,total:b.rows.length,done:okN,created,updated,results});
+        }
+        if (p === '/api/kb/tokens/batch' && req.method === 'POST') {
+          if(!me.admin) return json(res,403,{error:'forbidden',message:'批量令牌仅管理员。'});
+          const b=await bodyJson(); if(!b||!Array.isArray(b.people)||!b.people.length) return json(res,400,{error:'no_people'});
+          if(b.people.length>80) return json(res,400,{error:'too_many'});
+          const users=loadUsers(); const store=loadKbTokens();
+          const days=Math.min(365,Number(b.days)||90);
+          const out=[];
+          for(const person of b.people){
+            const username=String(person.username||'').trim().toLowerCase();
+            const name=String(person.name||username).trim().slice(0,40);
+            const rec=users[username];
+            if(!rec){ out.push({username,name,ok:false,error:'unknown_user'}); continue; }
+            const perms=permissionsOf(rec);
+            const scopes=['read',...(perms.includes('submit')?['submit']:[]),...(perms.includes('poster')?['poster']:[])];
+            const tokenName='WorkBuddy-'+name;
+            const dup=store.tokens.some(t=>!t.disabled&&t.name===tokenName&&(!t.expiresAt||t.expiresAt>Date.now()));
+            if(dup&&!b.force){ out.push({username,name,ok:false,error:'already_issued',message:'已有有效令牌，未重复生成（需重签先吊销旧的）'}); continue; }
+            const plain='kbk_'+crypto.randomBytes(24).toString('base64url');
+            const trec={id:crypto.randomBytes(6).toString('hex'),name:tokenName,users:[username],scopes,
+              hash:kbTokenHash(plain),disabled:false,createdAt:Date.now(),expiresAt:Date.now()+days*864e5,createdBy:me.username};
+            store.tokens.push(trec);
+            out.push({username,name,ok:true,token:plain,scopes,expiresAt:trec.expiresAt});
+          }
+          saveKbTokens(store);
+          const okN=out.filter(x=>x.ok).length;
+          audit(`kb tokens batch ok=${okN}/${b.people.length} days=${days} by ${me.username}`);
+          return json(res,200,{ok:true,done:okN,failed:out.length-okN,people:out,
+            note:'明文仅此一次显示，请导出分发清单逐人私发，不要发聊天/群。'});
+        }
         if (p === '/api/kb/tokens' && req.method === 'GET') {
           if(!me.admin) return json(res,403,{error:'forbidden'});
           return json(res,200,{ok:true,tokens:loadKbTokens().tokens.map(t=>({id:t.id,name:t.name,users:t.users,scopes:t.scopes||['read'],disabled:!!t.disabled,createdAt:t.createdAt,expiresAt:t.expiresAt||null}))});
