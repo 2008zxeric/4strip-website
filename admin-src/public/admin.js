@@ -232,11 +232,12 @@
       return (posterState.brand===bid&&posterState.list)?posterState.list.length:(biz&&Array.isArray(biz.posters)?biz.posters.length:0)};
     const totalPosters=brands.reduce((a,b)=>a+posterCount(b),0);
     const inPosters=String(state.cur||'').startsWith('__posters:');
-    const inDaily=['__kb_dashboard','__kb_feed','__kb_search'].includes(state.cur)||inPosters;
+    const inDaily=['__kb_dashboard','__kb_feed','__kb_search','__kb_contributors'].includes(state.cur)||inPosters;
     if(groupHead('daily','☰','员工日常','',inDaily,true)){
       subItem('__kb_dashboard','▦','看板');
       subItem('__kb_feed','＋','投喂');
       subItem('__kb_search','⌕','知识索引');
+      subItem('__kb_contributors','🏆','投喂统计');
       if(groupHead('posters','★','我的海报',totalPosters+'张',inPosters,false)){
         brands.forEach((bid)=>{
           const n=posterCount(bid); const cur='__posters:'+bid;
@@ -302,6 +303,7 @@
     if (state.cur === '__kb_dashboard') { renderKbDashboard(box); return; }
     if (state.cur === '__kb_feed') { renderKbFeed(box); return; }
     if (state.cur === '__kb_search') { renderKbIndex(box); return; }
+    if (state.cur === '__kb_contributors') { renderKbContributors(box); return; }
     if (state.cur === '__kb_review') { renderKbReview(box); return; }
     if (state.cur === '__kb_qa') { renderKbQa(box); return; }
     if (state.cur === '__users') { renderUsersPanel(box); return; }
@@ -776,10 +778,69 @@
       h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},
         h('button',{class:'btn primary kb-cta',type:'button',onclick:go('__kb_feed')},'＋ 投喂知识（拖文件就行）'),
         state.me.admin?h('button',{class:'btn',type:'button',onclick:go('__kb_review')},'审核队列'):null,
-        h('button',{class:'btn',type:'button',onclick:go('__kb_search')},'知识索引'))));
+        h('button',{class:'btn',type:'button',onclick:go('__kb_search')},'知识索引'),
+        h('button',{class:'btn',type:'button',onclick:go('__kb_contributors')},'🏆 投喂统计'))));
     if(d.recent.length) box.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'我最近投喂的'}),
       d.recent.slice(0,3).map(e=>kbCard(e,{mine:true}))));
   }
+
+  /* 投喂人汇总（Eric 20261228）：员工看自己，管理员看全员/部门/品牌，鼓励投喂。 */
+  async function renderKbContributors(box){
+    const isAdmin=!!(state.me&&state.me.admin);
+    box.append(h('div',{class:'ed-top'},h('h2',{text:'投喂统计'}),
+      h('span',{class:'hint',text:isAdmin?'全员投喂汇总：提交、入库、待审、退回、引用、问答沉淀；零投喂也列出，方便提醒鼓励。':'你的投喂成绩：提交、入库、待审、退回、引用、问答沉淀。'})));
+    const rangeSel=h('select',{style:'padding:8px;border:1px solid #d8c9a8;border-radius:10px'},
+      [['7d','近7天'],['30d','近30天'],['90d','近90天'],['year','今年'],['all','全部']].map(([v,t])=>h('option',{value:v,text:t})));
+    rangeSel.value='30d';
+    const deptSel=h('select',{style:'padding:8px;border:1px solid #d8c9a8;border-radius:10px'},h('option',{value:'',text:'全部部门'}));
+    const brandSel=h('select',{style:'padding:8px;border:1px solid #d8c9a8;border-radius:10px'},
+      h('option',{value:'',text:'全部品牌'}),[...BRAND_ORDER,'all'].map(b=>h('option',{value:b,text:kbBrandLabel(b)})));
+    const out=h('div',{});
+    const bar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px'},rangeSel,isAdmin?deptSel:null,brandSel,
+      h('button',{class:'btn sm primary',type:'button',onclick:()=>load()},'查询'));
+    box.append(bar,out);
+    const table=(heads,rows)=>h('div',{style:'overflow-x:auto'},h('table',{style:'width:100%;border-collapse:collapse;min-width:760px;font-size:14px'},
+      h('thead',{},h('tr',{},heads.map(x=>h('th',{style:'text-align:left;padding:8px;border-bottom:2px solid #d8c9a8;white-space:nowrap',text:x})))),
+      h('tbody',{},rows.length?rows:[h('tr',{},h('td',{colspan:String(heads.length),style:'padding:12px',text:'暂无数据'}))])));
+    const td=(v,strong)=>h('td',{style:'padding:8px;border-bottom:1px solid #eee3cb;white-space:nowrap'+(strong?';font-weight:700':'')},String(v==null?'':v));
+    async function load(){
+      out.innerHTML=''; out.append(h('p',{class:'hint',text:'统计中…'}));
+      const q=new URLSearchParams({range:rangeSel.value,brand:brandSel.value});
+      if(isAdmin&&deptSel.value)q.set('dept',deptSel.value);
+      let r; try{ r=await api('/api/kb/contributors?'+q.toString()); }
+      catch(e){ out.innerHTML=''; out.append(h('p',{text:'载入失败：'+e.message})); return; }
+      if(isAdmin&&deptSel.options.length<=1){ (r.departmentsAvailable||[]).forEach(d=>deptSel.append(h('option',{value:d,text:d}))); }
+      const t=r.totals||{}; out.innerHTML='';
+      out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:isAdmin?'汇总':'我的成绩'}),
+        h('p',{style:'font-size:16px;line-height:1.9',text:`${isAdmin?`参与 ${t.active||0}/${t.people||0} 人 · `:''}提交 ${t.submitted||0} · 入库 ${t.approved||0} · 待审 ${t.pending||0} · 退回 ${t.rejected||0} · 被引用 ${t.cites||0} 次 · 问答沉淀入库 ${t.qaApproved||0}/${t.qaSubmitted||0}`}),
+        h('p',{class:'hint',text:(r.note||'')+' 贡献分=入库×10+引用×2+问答入库×5+待审×2，仅用于鼓励排行。'})));
+      const rows=(r.rows||[]).map(x=>h('tr',{},
+        td(x.rank<=3?['🥇','🥈','🥉'][x.rank-1]+' '+x.rank:x.rank,true),
+        td(`${x.name}（${x.username}）`,true),td(x.dept||''),td(x.role||''),
+        td(x.submitted),td(x.approved,true),td(x.pending),td(x.rejected),td(x.cites,true),
+        td(`${x.qaApproved}/${x.qaSubmitted}`),td(x.score,true),
+        td((x.brandList||[]).map(b=>b.label+' '+b.n).join('、')||'—'),
+        td(x.lastAt?new Date(x.lastAt).toLocaleDateString():'尚未投喂')));
+      out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:isAdmin?'投喂人排行':'我的明细'}),
+        table(['名次','投喂人','部门','岗位','提交','入库','待审','退回','引用','问答入库/提交','贡献分','品牌分布','最近投喂'],rows)));
+      if(isAdmin&&(r.departments||[]).length){
+        out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'部门汇总'}),
+          table(['部门','参与/人数','提交','入库','待审','退回','引用','问答入库'],
+            r.departments.map(g=>h('tr',{},td(g.label,true),td(`${g.active}/${g.people}`),td(g.submitted),td(g.approved,true),td(g.pending),td(g.rejected),td(g.cites),td(g.qaApproved))))));
+      }
+      if((r.brands||[]).length){
+        out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'品牌汇总'}),
+          table(['品牌','投喂人数','提交','入库','待审','退回','引用','问答入库'],
+            r.brands.map(g=>h('tr',{},td(g.label,true),td(g.active),td(g.submitted),td(g.approved,true),td(g.pending),td(g.rejected),td(g.cites),td(g.qaApproved))))));
+      }
+      if(isAdmin&&(r.inactive||[]).length){
+        out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'本期尚未投喂（提醒鼓励）'}),
+          h('p',{class:'hint',text:r.inactive.map(x=>`${x.name}（${x.dept}）`).join('、')})));
+      }
+    }
+    load();
+  }
+
   /* 文件文字提取（浏览器端零依赖）：txt/md/csv 直接读；docx/xlsx/pptx 解 zip 抽 XML 文字；pdf 抽文本流；图片靠文件名+可选补充 */
   async function kbExtractText(f){
     const name=f.name||'';
@@ -1146,14 +1207,29 @@
     const st=r.stats||{};
     box.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'沉淀概览'}),
       h('p',{class:'hint',text:`开放缺口 ${st.openGaps||0} 个（累计提问 ${st.gapAsks||0} 次） · 待审核候选卡 ${st.pendingCandidates||0} 张 · 已入库问答知识 ${st.approvedQa||0} 条`})));
+    const wk=r.weekly||{};
+    const wkBox=h('div',{class:'group'},h('div',{class:'gtitle',text:'近7天周报 · 高频聚类'}),
+      h('p',{class:'hint',text:`开放缺口 ${wk.openGaps||0} 个（提问 ${wk.gapAsks||0} 次，未派单 ${wk.unassigned||0}） · 问答候选 ${wk.qaSubmitted||0} 张（待审 ${wk.qaPending||0} / 入库 ${wk.qaApproved||0}）`}));
+    (wk.clusters||[]).forEach(c=>wkBox.append(h('div',{class:'item-card'},
+      h('div',{style:'font-weight:700',text:`${c.brandLabel} / ${c.category} · 提问 ${c.asks} 次 · ${c.gaps} 个缺口 · ${c.userCount} 人 · 未派单 ${c.unassigned}`}),
+      h('p',{class:'hint',text:'高频主题：'+(c.topics||[]).join('；')}))));
+    if((wk.topContributors||[]).length) wkBox.append(h('p',{class:'hint',
+      text:'本周贡献前列：'+wk.topContributors.map((x,i)=>`${i+1}.${x.name} 入库${x.approved}/引用${x.cites}`).join('　')}));
+    box.append(wkBox);
     const gapBox=h('div',{class:'group'},h('div',{class:'gtitle',text:'知识缺口（查不到的问题）'}));
     if(!r.gaps.length) gapBox.append(h('p',{class:'hint',text:'暂无缺口。员工问到库里没有的问题，会自动出现在这里。'}));
     r.gaps.forEach(g=>{
       gapBox.append(h('div',{class:'item-card'},
         h('div',{style:'font-weight:700'},g.topic),
-        h('p',{class:'hint',text:`${g.brandLabel||g.brand} / ${g.category} · 被问 ${g.count} 次 · ${g.userCount} 人 · 最近 ${new Date(g.lastAt).toLocaleString()}${g.jobTitle?' · 建议岗位：'+g.jobTitle:''}`}),
+        h('p',{class:'hint',text:`${g.brandLabel||g.brand} / ${g.category} · 被问 ${g.count} 次 · ${g.userCount} 人 · 最近 ${new Date(g.lastAt).toLocaleString()}${g.jobTitle?' · 建议岗位：'+g.jobTitle:''}${g.assignee?' · 已派单：'+(g.assigneeName||g.assignee):' · 未派单'}`}),
         h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
           h('button',{class:'btn sm primary',type:'button',onclick:()=>{state.cur='__kb_feed';renderSide();renderEditor();}},'去投喂补齐'),
+          h('button',{class:'btn sm',type:'button',onclick:async()=>{
+            const who=prompt('派给谁补齐？填员工姓名拼音（如 wangbin），留空取消派单',g.assignee||'');
+            if(who===null)return;
+            try{ await api('/api/kb/qa/gap',{id:g.id,assignee:who.trim()}); toast(who.trim()?'已派单':'已取消派单'); renderEditor(); }
+            catch(e){ toast('派单失败：'+((e.data&&e.data.message)||e.message),true); }
+          }},g.assignee?'改派':'派单'),
           h('button',{class:'btn sm',type:'button',onclick:async()=>{await api('/api/kb/qa/gap',{id:g.id,status:'resolved'});toast('缺口已标记补齐');renderEditor();}},'标记已补齐'),
           h('button',{class:'btn sm danger',type:'button',onclick:async()=>{await api('/api/kb/qa/gap',{id:g.id,status:'dismissed'});toast('缺口已忽略');renderEditor();}},'忽略'))));
     });

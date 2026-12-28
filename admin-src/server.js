@@ -277,6 +277,89 @@ function kbQaSimilarApproved(kb,text){
   return bestScore>=0.55?{entry:best,score:Math.round(bestScore*100)}:null;
 }
 
+
+/* 投喂人汇总（Eric 20261228）：鼓励投喂的统计口径。
+ * 提交/入库/待审/退回按条目提交时间筛选；引用为条目累计 citeCount（无逐次时间，界面明示）；
+ * 问答沉淀单列候选提交与入库。员工只看自己，管理员看全员（含零投喂，便于提醒）。 */
+function kbRangeSince(range){
+  const now=Date.now();
+  return range==='7d'?now-7*864e5:range==='30d'?now-30*864e5:range==='90d'?now-90*864e5
+    :range==='year'?new Date(new Date().getFullYear(),0,1).getTime():0;
+}
+function kbContributorStats(kb, me, opts={}){
+  const range=['7d','30d','90d','year','all'].includes(opts.range)?opts.range:'30d';
+  const since=kbRangeSince(range); const brand=String(opts.brand||''); const dept=String(opts.dept||'');
+  const users=loadUsers(); const jobs=loadKbJobProfiles().profiles||{};
+  const blank=(username)=>{ const rec=users[username]||{}; const job=jobs[username]||{};
+    return {username,name:rec.name||username,dept:rec.dept||job.dept||'未填部门',role:rec.role||job.jobTitle||'',
+      submitted:0,approved:0,pending:0,rejected:0,cites:0,qaSubmitted:0,qaApproved:0,lastAt:0,brands:{},score:0}; };
+  const rows={};
+  const ensure=(u)=>rows[u]||(rows[u]=blank(u));
+  if(me.admin){ for(const [u,rec] of Object.entries(users)){ if(!isLegacyUser(u)&&!rec.disabled) ensure(u); } }
+  else ensure(me.username);
+  const entries=(kb.entries||[]).filter(e=>!e.deleted&&(e.createdAt||0)>=since&&(!brand||e.brand===brand));
+  for(const e of entries){
+    if(!me.admin&&e.author!==me.username) continue;
+    const r=ensure(e.author); r.submitted++;
+    if(e.status==='approved'){r.approved++;r.cites+=(e.citeCount||0);}
+    else if(e.status==='pending')r.pending++;
+    else if(e.status==='rejected')r.rejected++;
+    if(String(e.source||'').startsWith('qa-')){r.qaSubmitted++; if(e.status==='approved')r.qaApproved++;}
+    r.lastAt=Math.max(r.lastAt,e.createdAt||0);
+    const b=e.brand||'all'; r.brands[b]=(r.brands[b]||0)+1;
+  }
+  let list=Object.values(rows);
+  if(dept) list=list.filter(r=>r.dept===dept);
+  list.forEach(r=>{ r.score=r.approved*10+r.cites*2+r.qaApproved*5+r.pending*2;
+    r.brandList=Object.entries(r.brands).sort((a,b)=>b[1]-a[1]).map(([id,n])=>({id,label:KB_BRAND_CN[id]||id,n})); delete r.brands; });
+  list.sort((a,b)=>b.score-a.score||b.approved-a.approved||b.cites-a.cites||b.submitted-a.submitted||a.username.localeCompare(b.username));
+  list.forEach((r,i)=>r.rank=i+1);
+  const sum=(arr,k)=>arr.reduce((n,r)=>n+(r[k]||0),0);
+  const totals={people:list.length,active:list.filter(r=>r.submitted>0).length,submitted:sum(list,'submitted'),
+    approved:sum(list,'approved'),pending:sum(list,'pending'),rejected:sum(list,'rejected'),cites:sum(list,'cites'),
+    qaSubmitted:sum(list,'qaSubmitted'),qaApproved:sum(list,'qaApproved')};
+  const group=(keyFn,labelFn)=>{ const m={}; for(const r of list){ const k=keyFn(r); if(!k)continue;
+      m[k]=m[k]||{id:k,label:labelFn(k),people:0,active:0,submitted:0,approved:0,pending:0,rejected:0,cites:0,qaApproved:0};
+      const g=m[k]; g.people++; if(r.submitted)g.active++;
+      for(const f of ['submitted','approved','pending','rejected','cites','qaApproved'])g[f]+=r[f]||0; }
+    return Object.values(m).sort((a,b)=>b.approved-a.approved||b.cites-a.cites||b.submitted-a.submitted); };
+  const brandGroups={};
+  for(const e of entries){ if(!me.admin&&e.author!==me.username)continue; if(dept&&((users[e.author]||{}).dept||'未填部门')!==dept)continue;
+    const b=e.brand||'all'; brandGroups[b]=brandGroups[b]||{id:b,label:KB_BRAND_CN[b]||b,submitted:0,approved:0,pending:0,rejected:0,cites:0,qaApproved:0,authors:new Set()};
+    const g=brandGroups[b]; g.submitted++; g.authors.add(e.author);
+    if(e.status==='approved'){g.approved++;g.cites+=(e.citeCount||0);} else if(e.status==='pending')g.pending++; else if(e.status==='rejected')g.rejected++;
+    if(String(e.source||'').startsWith('qa-')&&e.status==='approved')g.qaApproved++; }
+  const brands=Object.values(brandGroups).map(g=>({...g,active:g.authors.size,authors:undefined}))
+    .sort((a,b)=>b.approved-a.approved||b.cites-a.cites||b.submitted-a.submitted);
+  return {range,since,scope:me.admin?'all':'self',rows:list,totals,
+    departments:me.admin?group(r=>r.dept,k=>k):[],brands,
+    inactive:me.admin?list.filter(r=>!r.submitted).map(r=>({username:r.username,name:r.name,dept:r.dept})):[],
+    departmentsAvailable:[...new Set(Object.values(users).filter(r=>!r.disabled).map(r=>r.dept).filter(Boolean))].sort(),
+    note:'引用为入库条目累计引用次数；提交/入库/待审/退回按提交时间筛选。'};
+}
+/* 问答沉淀二期：高频缺口按品牌+类别聚类，周报汇总近7天缺口/候选/入库/贡献。 */
+function kbQaWeekly(kb,me){
+  const since=Date.now()-7*864e5; const users=loadUsers();
+  const gaps=(kb.gaps||[]).filter(g=>g.status==='open'&&(g.lastAt||0)>=since)
+    .sort((a,b)=>b.count-a.count||b.lastAt-a.lastAt);
+  const clusters={};
+  for(const g of gaps){ const k=(g.brand||'all')+'|'+(g.category||'产品知识');
+    clusters[k]=clusters[k]||{brand:g.brand||'all',brandLabel:KB_BRAND_CN[g.brand]||g.brand,category:g.category||'产品知识',
+      gaps:0,asks:0,users:new Set(),topics:[],unassigned:0};
+    const c=clusters[k]; c.gaps++; c.asks+=g.count||0; (g.users||[]).forEach(u=>c.users.add(u));
+    if(!g.assignee)c.unassigned++; if(c.topics.length<5)c.topics.push(g.topic); }
+  const qa=(kb.entries||[]).filter(e=>!e.deleted&&String(e.source||'').startsWith('qa-')&&(e.createdAt||0)>=since);
+  const stats=kbContributorStats(kb,{...me,admin:true},{range:'7d'});
+  return {since,generatedAt:Date.now(),openGaps:gaps.length,gapAsks:gaps.reduce((n,g)=>n+(g.count||0),0),
+    unassigned:gaps.filter(g=>!g.assignee).length,
+    clusters:Object.values(clusters).map(c=>({...c,userCount:c.users.size,users:undefined}))
+      .sort((a,b)=>b.asks-a.asks||b.gaps-a.gaps),
+    qaSubmitted:qa.length,qaPending:qa.filter(e=>e.status==='pending').length,
+    qaApproved:qa.filter(e=>e.status==='approved').length,
+    topContributors:stats.rows.filter(r=>r.submitted>0).slice(0,5)
+      .map(r=>({username:r.username,name:r.name,dept:r.dept,submitted:r.submitted,approved:r.approved,cites:r.cites,qaApproved:r.qaApproved,score:r.score}))};
+}
+
 function kbCanSee(e, me){
   if(e.deleted) return false;
   if(e.author===me.username || me.admin) return true;
@@ -1389,6 +1472,11 @@ const server = http.createServer(async (req, res) => {
       if (p.startsWith('/api/kb/')) {
         const kb = loadKb();
         const bodyJson = async () => { try { return JSON.parse(await readBody(req)); } catch (_) { return null; } };
+        if (p === '/api/kb/contributors' && req.method === 'GET') {
+          const stats=kbContributorStats(kb,me,{range:String(u.searchParams.get('range')||'30d'),
+            brand:String(u.searchParams.get('brand')||''),dept:me.admin?String(u.searchParams.get('dept')||''):''});
+          return json(res,200,{ok:true,...stats});
+        }
         if (p === '/api/kb/dashboard' && req.method === 'GET') {
           const mine = kb.entries.filter(e=>!e.deleted && e.author===me.username);
           const rank = {};
@@ -1553,20 +1641,30 @@ const server = http.createServer(async (req, res) => {
         if (p === '/api/kb/qa' && req.method === 'GET') {
           if(!hasPerm(me,'review') && !me.admin) return json(res,403,{error:'forbidden',message:'问答沉淀仅审核/管理员查看。'});
           const gaps=(kb.gaps||[]).filter(g=>g.status==='open').sort((a,b)=>b.count-a.count||b.lastAt-a.lastAt)
-            .map(g=>({...g,brandLabel:KB_BRAND_CN[g.brand]||g.brand,userCount:(g.users||[]).length}));
+            .map(g=>({...g,brandLabel:KB_BRAND_CN[g.brand]||g.brand,userCount:(g.users||[]).length,assigneeName:g.assignee?((loadUsers()[g.assignee]||{}).name||g.assignee):''}));
           const candidates=kb.entries.filter(e=>!e.deleted&&e.status==='pending'&&String(e.source||'').startsWith('qa-'))
             .map(e=>{const x=kbPublic(e,me);x.dupHints=kbDupHints(e,kb);return x;});
           const approvedQa=kb.entries.filter(e=>!e.deleted&&e.status==='approved'&&String(e.source||'').startsWith('qa-')).length;
-          return json(res,200,{ok:true,gaps,candidates,stats:{openGaps:gaps.length,gapAsks:gaps.reduce((n,g)=>n+g.count,0),pendingCandidates:candidates.length,approvedQa}});
+          return json(res,200,{ok:true,gaps,candidates,weekly:kbQaWeekly(kb,me),stats:{openGaps:gaps.length,gapAsks:gaps.reduce((n,g)=>n+g.count,0),pendingCandidates:candidates.length,approvedQa}});
         }
         if (p === '/api/kb/qa/gap' && req.method === 'POST') {
           if(!hasPerm(me,'review') && !me.admin) return json(res,403,{error:'forbidden'});
           const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
           const g=(kb.gaps||[]).find(x=>x.id===String(b.id||''));
           if(!g) return json(res,404,{error:'not_found'});
-          if(!['resolved','dismissed','open'].includes(b.status)) return json(res,400,{error:'bad_status'});
-          g.status=b.status; g.updatedAt=Date.now(); g.handledBy=me.username; saveKb(kb);
-          audit(`kb-qa gap ${g.id} ${b.status} by ${me.username}`);
+          if(b.assignee!==undefined){
+            const assignee=String(b.assignee||'').trim().toLowerCase(); const users=loadUsers();
+            if(assignee&&(!users[assignee]||users[assignee].disabled||isLegacyUser(assignee)))
+              return json(res,400,{error:'unknown_assignee',message:'派单账号不存在，请填员工姓名拼音。'});
+            g.assignee=assignee; g.assignedAt=assignee?Date.now():0; g.assignedBy=me.username;
+            if(assignee&&g.status!=='open')g.status='open';
+          }
+          if(b.status!==undefined){
+            if(!['resolved','dismissed','open'].includes(b.status)) return json(res,400,{error:'bad_status'});
+            g.status=b.status;
+          }
+          g.updatedAt=Date.now(); g.handledBy=me.username; saveKb(kb);
+          audit(`kb-qa gap ${g.id} ${g.status} assignee=${g.assignee||'-'} by ${me.username}`);
           return json(res,200,{ok:true,gap:g});
         }
 
