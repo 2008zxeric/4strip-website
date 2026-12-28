@@ -2583,7 +2583,9 @@
     const name = bizText(b, 'name');
     bar.style.setProperty('--accent', (ent && ent.accent) || '#C8A45C');
     bar.setAttribute('aria-label', T(name + ' 品牌入口', name + ' brand contact'));
+    bar.classList.add('collapsed');
     bar.innerHTML = `
+      <button type="button" class="conv-toggle" aria-expanded="false" aria-label="${T('展开咨询入口','Expand contact')}"><span class="conv-dot" aria-hidden="true"></span>${T('咨询','Contact')} ›</button>
       <div class="conv-txt"><b>${esc(name)}</b><span>${esc(bizText(b, 'desc'))}</span></div>
       <div class="conv-actions">
         ${live ? `<button type="button" class="conv-btn is-mini" data-conv-mini>${T('小程序报名', 'Mini Program')}</button>` : ''}
@@ -2592,6 +2594,10 @@
           : `<a class="conv-btn is-main" href="${C.contact.customerService}" target="_blank" rel="noopener" data-conv-src="${esc(b.id)}">${T('集团官网客服', 'Group Support')}</a>`}
       </div>
       <button type="button" class="conv-close" aria-label="${T('关闭咨询条', 'Dismiss')}">×</button>`;
+    bar.querySelector('.conv-toggle').addEventListener('click', () => {
+      const open = bar.classList.toggle('collapsed') === false;
+      bar.querySelector('.conv-toggle').setAttribute('aria-expanded', String(open));
+    });
     bar.querySelector('.conv-close').addEventListener('click', () => {
       convDismissed = true;
       try { sessionStorage.setItem('sijiyou-conv-off', '1'); } catch (e) {}
