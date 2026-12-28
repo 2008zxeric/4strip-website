@@ -213,61 +213,65 @@
         onclick: () => { state.cur = cur; renderSide(); renderEditor(); },
         onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); state.cur = cur; renderSide(); renderEditor(); } } },
       h('span', { class: 'no', text: icon }), h('span', { class: 'nm', text: label }),
-      h('span', { class: 'c', text: count || '' }));
-    /* 员工导航四项 + 分组折叠（Eric 20261225）：海报/管理默认折叠，记住状态，当前组自动展开 */
-    side.append(navItem('__kb_dashboard', '▦', '看板'));
-    side.append(navItem('__kb_feed', '＋', '投喂'));
-    side.append(navItem('__kb_search', '⌕', '知识索引'));
+      count ? h('span', { class: 'c', text: count }) : null);
+    /* 左侧导航按频率分组折叠：员工日常 / 管理员管理 / 网站内容，功能不丢 */
     let fold={}; try{fold=JSON.parse(localStorage.getItem('kbSideFold')||'{}')}catch(e){}
     const saveFold=()=>{try{localStorage.setItem('kbSideFold',JSON.stringify(fold))}catch(e){}};
-    const groupHead=(key,icon,label,count,active)=>{
-      const open=active||!!fold[key];
-      const el=h('div',{class:'side-item side-fold'+(active?' active':''),role:'button',tabindex:'0','aria-expanded':open?'true':'false',
+    const groupHead=(key,icon,label,count,active,defOpen)=>{
+      const open=active||(key in fold?!!fold[key]:!!defOpen);
+      const el=h('div',{class:'side-item side-fold side-group-head'+(active?' active':''),role:'button',tabindex:'0','aria-expanded':open?'true':'false',
         onclick:()=>{fold[key]=!open;saveFold();renderSide()},
         onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fold[key]=!open;saveFold();renderSide()}}},
         h('span',{class:'no',text:icon}),h('span',{class:'nm',text:label}),
-        h('span',{class:'c',text:count}),h('span',{class:'fold-arrow',text:open?'▾':'▸'}));
+        count?h('span',{class:'c',text:count}):null,h('span',{class:'fold-arrow',text:open?'▾':'▸'}));
       side.append(el); return open;
     };
+    const subItem=(cur,icon,label,count)=>{const el=navItem(cur,icon,label,count);el.classList.add('side-sub');side.append(el);return el};
     const brands=myBrands();
     const posterCount=(bid)=>{const biz=((state.content&&state.content.business)||[]).find(x=>x.id===bid);
       return (posterState.brand===bid&&posterState.list)?posterState.list.length:(biz&&Array.isArray(biz.posters)?biz.posters.length:0)};
     const totalPosters=brands.reduce((a,b)=>a+posterCount(b),0);
     const inPosters=String(state.cur||'').startsWith('__posters:');
-    if(groupHead('posters','★','我的海报',totalPosters+'张',inPosters)){
-      brands.forEach((bid)=>{
-        const n=posterCount(bid); const cur='__posters:'+bid;
-        const go=()=>{
-          if(posterState.brand!==bid){
-            if(state.dirty&&!confirm('当前品牌有未发布的海报修改，切换品牌将放弃这些修改，确定？'))return;
-            posterState.brand=bid;posterState.list=null;posterState.editing=-1;posterState.form=null;markDirty(false);
-          }
-          state.cur=cur;renderSide();renderEditor();
-        };
-        side.append(h('div',{class:'side-item side-poster side-sub'+(state.cur===cur?' active':''),role:'button',tabindex:'0',
-            onclick:go,onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},
-          h('span',{class:'no',text:'·'}),
-          h('span',{class:'nm',text:bid==='tongye'?'当季重点产品（同业总管）':(BRAND_LABEL[bid]||bid)+'海报'}),
-          h('span',{class:'c',text:bid==='tongye'?n+'张':n+'/'+POSTER_LIMIT})));
-      });
+    const inDaily=['__kb_dashboard','__kb_feed','__kb_search'].includes(state.cur)||inPosters;
+    if(groupHead('daily','☰','员工日常','',inDaily,true)){
+      subItem('__kb_dashboard','▦','看板');
+      subItem('__kb_feed','＋','投喂');
+      subItem('__kb_search','⌕','知识索引');
+      if(groupHead('posters','★','我的海报',totalPosters+'张',inPosters,false)){
+        brands.forEach((bid)=>{
+          const n=posterCount(bid); const cur='__posters:'+bid;
+          const go=()=>{
+            if(posterState.brand!==bid){
+              if(state.dirty&&!confirm('当前品牌有未发布的海报修改，切换品牌将放弃这些修改，确定？'))return;
+              posterState.brand=bid;posterState.list=null;posterState.editing=-1;posterState.form=null;markDirty(false);
+            }
+            state.cur=cur;renderSide();renderEditor();
+          };
+          side.append(h('div',{class:'side-item side-poster side-sub side-sub2'+(state.cur===cur?' active':''),role:'button',tabindex:'0',
+              onclick:go,onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},
+            h('span',{class:'no',text:'·'}),
+            h('span',{class:'nm',text:bid==='tongye'?'当季重点产品（同业总管）':(BRAND_LABEL[bid]||bid)+'海报'}),
+            h('span',{class:'c',text:bid==='tongye'?n+'张':n+'/'+POSTER_LIMIT})));
+        });
+      }
     }
-    /* 网站管理(site)可见全站内容编辑；账号/审核/令牌/岗位仅管理员(*) */
+    if(state.me&&state.me.admin){
+      const inMgmt=['__kb_review','__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(state.cur);
+      if(groupHead('mgmt','⚙','管理员管理','',inMgmt,false)){
+        subItem('__kb_review','✓','审核队列');
+        subItem('__users','⚿','账号与管理范围');
+        subItem('__kb_tokens','🔑','令牌签发（WorkBuddy）');
+        subItem('__kb_jobs','🧭','岗位映射（自动归类）');
+        subItem('__kb_roster','👥','员工名单导入·批量令牌');
+      }
+    }
     if(state.me&&(state.me.admin||state.me.site)){
-      const keys=listKeys();
-      const inMgmt=state.cur==='__kb_review'||state.cur==='__users'||state.cur==='__kb_tokens'||state.cur==='__kb_jobs'||state.cur==='__kb_roster'||keys.includes(state.cur);
-      if(groupHead('mgmt','⚙','管理','',inMgmt)){
-        const sub=(cur,icon,label,count)=>{const el=navItem(cur,icon,label,count);el.classList.add('side-sub');side.append(el)};
-        if(state.me.admin){
-          sub('__kb_review','✓','审核队列');
-          sub('__users','⚿','账号与管理范围');
-          sub('__kb_tokens','🔑','令牌签发（WorkBuddy）');
-          sub('__kb_jobs','🧭','岗位映射（自动归类）');
-          sub('__kb_roster','👥','员工名单导入·批量令牌');
-        }
+      const keys=listKeys(); const inSite=keys.includes(state.cur);
+      if(groupHead('site','▤','网站内容',keys.length+'项',inSite,false)){
         keys.forEach((k,i)=>{
           const v=state.content[k];
           const c=Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:'');
-          sub(k,String(i+1).padStart(2,'0'),TOP_LABEL[k]||k,c);
+          subItem(k,String(i+1).padStart(2,'0'),TOP_LABEL[k]||k,c);
         });
       }
     }
@@ -289,7 +293,7 @@
     const box = $('#editor'); box.innerHTML = '';
     document.body.classList.toggle('posters-only', postersOnly());
     document.body.classList.toggle('in-posters', String(state.cur || '').startsWith('__posters:'));
-    const _ov=$('#overview'); if(_ov) _ov.style.display=(state.me&&(state.me.admin||state.me.site)&&!String(state.cur||'').startsWith('__kb'))?'':'none';
+    const _ov=$('#overview'); if(_ov) _ov.style.display=(state.me&&(state.me.admin||state.me.site)&&state.cur&&!String(state.cur).startsWith('__'))?'':'none';
     const _bs = $('#btnSave'); if (_bs) _bs.textContent = String(state.cur || '').startsWith('__posters:') ? '保存并发布海报' : '保存并发布';
     if (postersOnly() && myBrands().length) {
       if (!String(state.cur || '').startsWith('__posters:')) state.cur = '__posters:' + myBrands()[0];
@@ -376,7 +380,7 @@
   }
   async function renderUsersPanel(box) {
     box.append(h('div', { class: 'ed-top' }, h('h2', { text: '账号与管理范围' }),
-      h('span', { class: 'hint', text: '员工用中文姓名或邮箱前缀登录。勾选即授权，保存后该账号需重新登录。超级权限（*）仅 eric，不可勾选授予。' })));
+      h('span', { class: 'hint', text: '员工用姓名拼音登录（也可输中文姓名）。勾选即授权，保存后该账号需重新登录。超级权限（*）仅 eric，不可勾选授予。' })));
     let data; try { data = await api('/api/users'); } catch (e) { box.append(h('p', { text: '载入失败：' + e.message })); return; }
 
     /* 新建员工表单（其余员工逐个建） */
@@ -407,8 +411,6 @@
           catch (e) { toast('新建失败：' + ((e.data && e.data.message) || e.message), true); }
         } }, '新建员工'),
         h('span', { class: 'hint', text: '初始口令与统一初始口令相同，首登强制改密；请私下告知本人，不要发群聊。' })));
-    box.append(batchBox); /* 顶部醒目入口（Eric 优先） */
-    box.append(createBox);
 
     /* 批量重置非管理员统一初始口令（Eric 后台自设）：显示/隐藏 + 二次确认清单，排除管理员 */
     const batchTargets = data.users.filter(u => u.username !== 'eric' && !u.disabled); /* 只排除 eric，其余33人全重置 */
@@ -447,6 +449,8 @@
             catch (e2) { okBtn.disabled = false; err.textContent = '重置失败：' + ((e2.data && e2.data.message) || e2.message); err.hidden = false; } });
         } }, '批量重置…')));
 
+    box.append(batchBox); /* 金色批量框置顶，定义后挂载 */
+    box.append(createBox);
     const staff = data.users.filter(u => !u.legacy);
     const legacy = []; /* 旧编号已退役，账号页不再显示 */
     const renderUser = (u) => {
