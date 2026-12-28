@@ -503,7 +503,7 @@
     /* 筛选查找（Eric 20261228）：姓名/拼音/邮箱模糊 + 权限/激活/品牌筛选 + 计数 + 清除。
      * 只过滤下方账号列表，新建/批量重置/逐人保存重置等基本功能零丢失。 */
     const listBox = h('div', {});
-    const fSearch = h('input', { type: 'search', placeholder: '搜姓名 / 拼音 / 邮箱，如 王滨、wangbin', 'aria-label': '搜索账号',
+    const fSearch = h('input', { type: 'search', placeholder: '搜姓名 / 拼音 / 邮箱，如 张三、zhangsan', 'aria-label': '搜索账号',
       style: 'padding:9px 12px;border:1px solid #d8c9a8;border-radius:8px;min-width:min(340px,90vw);flex:1' });
     const mkSelect = (label, opts) => {
       const sel = h('select', { 'aria-label': label, style: 'padding:9px 10px;border:1px solid #d8c9a8;border-radius:8px;background:#fff' },
@@ -812,17 +812,38 @@
       if(isAdmin&&deptSel.options.length<=1){ (r.departmentsAvailable||[]).forEach(d=>deptSel.append(h('option',{value:d,text:d}))); }
       const t=r.totals||{}; out.innerHTML='';
       out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:isAdmin?'汇总':'我的成绩'}),
-        h('p',{style:'font-size:16px;line-height:1.9',text:`${isAdmin?`参与 ${t.active||0}/${t.people||0} 人 · `:''}提交 ${t.submitted||0} · 入库 ${t.approved||0} · 待审 ${t.pending||0} · 退回 ${t.rejected||0} · 被引用 ${t.cites||0} 次 · 问答沉淀入库 ${t.qaApproved||0}/${t.qaSubmitted||0}`}),
-        h('p',{class:'hint',text:(r.note||'')+' 贡献分=入库×10+引用×2+问答入库×5+待审×2，仅用于鼓励排行。'})));
+        h('p',{style:'font-size:16px;line-height:1.9',text:`${isAdmin?`参与 ${t.active||0}/${t.people||0} 人 · `:''}提交 ${t.submitted||0} · 入库 ${t.approved||0}（自动 ${t.autoApproved||0}/人工 ${t.manualApproved||0}）· 待审 ${t.pending||0} · 退回 ${t.rejected||0} · 被引用 ${t.cites||0} 次 · 问答入库 ${t.qaApproved||0}/${t.qaSubmitted||0} · output入库 ${t.outputApproved||0}/${t.outputSubmitted||0}`}),
+        h('p',{class:'hint',text:(r.note||'')+' 贡献分=入库×10+引用×2+问答/output入库×5+待审×2，仅用于鼓励排行；考核看下方90天271表。'})));
       const rows=(r.rows||[]).map(x=>h('tr',{},
         td(x.rank<=3?['🥇','🥈','🥉'][x.rank-1]+' '+x.rank:x.rank,true),
         td(`${x.name}（${x.username}）`,true),td(x.dept||''),td(x.role||''),
         td(x.submitted),td(x.approved,true),td(x.pending),td(x.rejected),td(x.cites,true),
-        td(`${x.qaApproved}/${x.qaSubmitted}`),td(x.score,true),
+        td(`${x.qaApproved}/${x.qaSubmitted}`),td(`${x.outputApproved||0}/${x.outputSubmitted||0}`),
+        td(x.approvalRate==null?'—':x.approvalRate+'%'),td(x.score,true),
         td((x.brandList||[]).map(b=>b.label+' '+b.n).join('、')||'—'),
         td(x.lastAt?new Date(x.lastAt).toLocaleDateString():'尚未投喂')));
       out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:isAdmin?'投喂人排行':'我的明细'}),
-        table(['名次','投喂人','部门','岗位','提交','入库','待审','退回','引用','问答入库/提交','贡献分','品牌分布','最近投喂'],rows)));
+        table(['名次','投喂人','部门','岗位','提交','入库','待审','退回','引用','问答入库/提交','output入库/提交','通过率','贡献分','品牌分布','最近投喂'],rows)));
+      const rev=r.reviewers||{rows:[],totals:{}};
+      if((rev.rows||[]).length){
+        out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'审批人统计（有效审批=审后仍入库）'}),
+          h('p',{class:'hint',text:`本期审核 ${rev.totals.reviewed||0} · 有效审批 ${rev.totals.effectiveApproved||0} · 退回 ${rev.totals.rejected||0} · 不通过删除 ${rev.totals.deleted||0} · 其中系统自动 ${rev.totals.autoApproved||0}`}),
+          table(['审批人','部门','审核总数','有效审批','人工通过','自动通过','退回','不通过删除','有效率','平均审核时长','最近审核'],
+            rev.rows.map(x=>h('tr',{},td(`${x.name}（${x.username}）`,true),td(x.dept||''),td(x.reviewed),td(x.effectiveApproved,true),
+              td(x.manualApproved),td(x.autoApproved),td(x.rejected),td(x.deleted),
+              td(x.effectiveRate==null?'—':x.effectiveRate+'%'),td(x.avgHours==null?'—':x.avgHours+' 小时'),
+              td(x.lastAt?new Date(x.lastAt).toLocaleDateString():'—'))))));
+      }
+      const as=r.assessment||{rows:[],quota:{},actual:{}};
+      if((as.rows||[]).length){
+        out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'3个月考核 · 271分层（近90天）'}),
+          h('p',{class:'hint',text:`${as.rubric||''} 配额 优秀${as.quota.excellent||0}/一般${as.quota.general||0}/待改进${as.quota.poor||0}，实际 优秀${as.actual.excellent||0}/一般${as.actual.general||0}/待改进${as.actual.poor||0}（共${as.people||0}人，不含eric）。`}),
+          table(['名次','员工','部门','总分','分层','入库量30','质量20','引用价值25','持续15','沉淀10','入库','退回','引用','活跃周'],
+            as.rows.map(x=>h('tr',{},td(x.rank,true),td(`${x.name}（${x.username}）`,true),td(x.dept||''),td(x.total,true),
+              td(x.tier==='优秀'?'🌟 优秀':x.tier==='待改进'?'⚠️ 待改进':'一般',true),
+              td(x.parts.qty),td(x.parts.quality),td(x.parts.value),td(x.parts.steady),td(x.parts.deposit),
+              td(x.approved),td(x.rejected),td(x.cites),td(x.activeWeeks))))));
+      }
       if(isAdmin&&(r.departments||[]).length){
         out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'部门汇总'}),
           table(['部门','参与/人数','提交','入库','待审','退回','引用','问答入库'],
@@ -1138,8 +1159,15 @@
   }
   async function renderKbReview(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'审核队列'}),
-      h('span',{class:'hint',text:'勾选可批量审核；退回修改=作者改后重提，不通过删除=明显不合格直接移除。'})));
+      h('span',{class:'hint',text:'🟢无风险过安全门槛自动通过；🟡风险较小批量人工确认；🔴重要逐条审。退回=改后重提，不通过删除=明显不合格移除。'})));
     let r; try{ r=await api('/api/kb/queue'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
+    const autoBar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;padding:10px;border:1px solid #b9d8b9;border-radius:12px;background:#f4fbf4'},
+      h('span',{class:'hint',text:`存量待审可自动通过 ${r.autoEligible||0} 条 · 已自动入库 ${r.autoApproved||0} 条（可回滚）`}),
+      h('button',{class:'btn sm primary',type:'button',onclick:async()=>{ if(!confirm('一键通过全部🟢无风险且过安全门槛的存量条目？机密/重复/output/问答候选不会自动通过。'))return;
+        try{ const res=await api('/api/kb/review/auto-approve',{}); toast(res.message); renderEditor(); }catch(e){ toast('自动通过失败：'+e.message,true); } }},'一键通过无风险存量'),
+      h('button',{class:'btn sm',type:'button',onclick:async()=>{ if(!confirm('把全部已自动入库条目回滚到待审核？'))return;
+        try{ const res=await api('/api/kb/review/rollback-auto',{}); toast(res.message); renderEditor(); }catch(e){ toast('回滚失败：'+e.message,true); } }},'回滚自动通过'));
+    box.append(autoBar);
     if(!r.entries.length){ box.append(h('p',{class:'hint',text:'队列为空，没有待审核条目。'})); return; }
     const counts=r.riskCounts||{high:0,low:0,none:0};
     const selected=new Set(); let riskF='all', authorF='all', sortBy='risk', sourceF='all';
@@ -1176,7 +1204,7 @@
       h('option',{value:'risk'},'排序：风险优先'),h('option',{value:'new'},'排序：最新提交'),h('option',{value:'old'},'排序：最早提交（先审积压）'));
     const filters=[['all','全部 '+r.entries.length],['high','🔴 重要需关注 '+counts.high],['low','🟡 风险较小 '+counts.low],['none','🟢 无风险 '+counts.none]];
     const bar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0'});
-    const visible=()=>{ let list=r.entries.filter(e=>(riskF==='all'||(e.risk&&e.risk.level===riskF))&&(authorF==='all'||e.author===authorF)&&(sourceF==='all'||(sourceF==='qa'?String(e.source||'').startsWith('qa-'):!String(e.source||'').startsWith('qa-'))));
+    const visible=()=>{ let list=r.entries.filter(e=>(riskF==='all'||(e.risk&&e.risk.level===riskF))&&(authorF==='all'||e.author===authorF)&&(sourceF==='all'||(sourceF==='qa'?String(e.source||'').startsWith('qa-'):sourceF==='output'?e.source==='output':!String(e.source||'').startsWith('qa-')&&e.source!=='output')));
       const rank={high:0,low:1,none:2};
       if(sortBy==='new') list=[...list].sort((a,b)=>b.createdAt-a.createdAt);
       else if(sortBy==='old') list=[...list].sort((a,b)=>a.createdAt-b.createdAt);
@@ -1195,7 +1223,7 @@
       [...bar.querySelectorAll('button')].forEach((b,i)=>{ b.className='btn sm'+(filters[i][0]===riskF?' primary':''); });
       refreshSel(); };
     filters.forEach(([f,label])=>bar.append(h('button',{class:'btn sm',type:'button',onclick:()=>{ riskF=f; draw(); }},label)));
-    const sourceSel=h('select',{style:'padding:8px;border:1px solid #d8c9a8;border-radius:10px',onchange:()=>{ sourceF=sourceSel.value; draw(); }},h('option',{value:'all'},'全部来源'),h('option',{value:'qa'},'问答沉淀'),h('option',{value:'file'},'文件/后台投喂')); bar.append(authorSel,sourceSel,sortSel);
+    const sourceSel=h('select',{style:'padding:8px;border:1px solid #d8c9a8;border-radius:10px',onchange:()=>{ sourceF=sourceSel.value; draw(); }},h('option',{value:'all'},'全部来源'),h('option',{value:'qa'},'问答沉淀'),h('option',{value:'output'},'output成果'),h('option',{value:'file'},'文件/后台投喂')); bar.append(authorSel,sourceSel,sortSel);
     box.append(bar,batchBar,listBox); draw();
   }
 
@@ -1225,7 +1253,7 @@
         h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
           h('button',{class:'btn sm primary',type:'button',onclick:()=>{state.cur='__kb_feed';renderSide();renderEditor();}},'去投喂补齐'),
           h('button',{class:'btn sm',type:'button',onclick:async()=>{
-            const who=prompt('派给谁补齐？填员工姓名拼音（如 wangbin），留空取消派单',g.assignee||'');
+            const who=prompt('派给谁补齐？填员工姓名拼音（如 zhangsan），留空取消派单',g.assignee||'');
             if(who===null)return;
             try{ await api('/api/kb/qa/gap',{id:g.id,assignee:who.trim()}); toast(who.trim()?'已派单':'已取消派单'); renderEditor(); }
             catch(e){ toast('派单失败：'+((e.data&&e.data.message)||e.message),true); }
@@ -1337,7 +1365,7 @@
   const KB_ROSTER_33=[["王成琳", "wangchenglin", "同业中心", "计调-四川", "tongye:chuanyu,kb", "tongye", "四川,川渝", "read,submit,poster"], ["欧阳莉平", "ouyangliping", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["胡丽清", "huliqing", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["陈琦", "chenqi", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["胡蓓芬", "hubeifen", "同业中心", "计调-云南/贵州", "tongye:xinan,kb", "tongye", "云南,贵州,西南", "read,submit,poster"], ["朱丽萍", "zhuliping", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["蔡永波", "caiyongbo", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["方佩峰", "fangpeifeng", "同业中心", "计调-贵州散客", "tongye:xinan,kb", "tongye", "贵州,西南", "read,submit,poster"], ["张运婷", "zhangyunshu", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["方凯玲", "fangkailing1", "同业中心", "计调-广东/西北", "tongye:huanan,tongye:beifang,kb", "tongye", "广东,西北,华南", "read,submit,poster"], ["王滨", "wangbin", "同业中心", "同业总管", "tongye,kb", "tongye", "同业", "read,submit,poster,review"], ["孙华兴", "sunhuaxing", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["张运藤", "zhangyunteng", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["肖利松", "xiaolisong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["郑勇", "zhengyong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["吴迪", "wudi", "新质文旅", "博物馆", "museum,kb", "museum", "博物馆", "read,submit,poster"], ["施磊杰", "shileijie", "新质文旅", "目的地地接", "mudidi,kb", "mudidi", "目的地", "read,submit,poster"], ["王燕萍", "wangyanping", "新质文旅", "新质文旅主管", "mudidi,museum,leling,qinzi,kb", "all", "新质文旅", "read,submit,poster,review"], ["戴思乐", "daisile", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["胡佳雯", "hujiawen", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["赵洁遥", "zhaojieyao", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["俞意君", "yuyijun", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["周涛", "zhoutao", "人事行政部", "人事行政", "kb", "all", "人事行政", "read,submit"], ["张倩倩", "zhangqianqian", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["苏玟嘉", "suwenjia", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["周祥", "zhouxiang", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["孙华强", "sunhuaqiang", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["汪露晨", "wangluchen", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["张玲玲", "zhanglingling", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["赵周燕", "zhaozhouyan", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["高鹰飞", "gaoyingfei", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["朱伶臻", "zhulingzhen", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["陈律翼", "chenlyuyi", "投资与运作", "投运", "touyun,kb", "touyun", "投运", "read,submit,poster"]];
   function renderKbRoster(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'员工名单导入 · 批量令牌（33人）'}),
-      h('span',{class:'hint',text:'33人全体调取+投喂双向（read+submit），poster 仅名单26人；存量令牌自动补 submit 不换令牌（wangbin 保留）。顺序：①导入权限与岗位 ②一键批量生成33枚令牌 ③导出分发清单逐人私发。员工先首登改密激活再刷新。令牌明文只显示一次，不要发聊天/群。'})));
+      h('span',{class:'hint',text:'33人全体调取+投喂双向（read+submit），poster 仅名单26人；存量令牌自动补 submit 不换令牌（已有令牌保留）。顺序：①导入权限与岗位 ②一键批量生成33枚令牌 ③导出分发清单逐人私发。员工先首登改密激活再刷新。令牌明文只显示一次，不要发聊天/群。'})));
     const csv=KB_ROSTER_33.map(r=>r.join('|')).join('\n');
     const ta=h('textarea',{style:'width:100%;min-height:340px;padding:12px;border:1px solid #d8c9a8;border-radius:10px;font-family:monospace;font-size:12px;line-height:1.7'});
     ta.value=csv;
