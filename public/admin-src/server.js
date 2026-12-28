@@ -149,6 +149,14 @@ function kbApiEntry(e){
 }
 
 
+/* 岗位-分类映射（Eric 20261228）：管理员维护，自动投喂默认归类优先级高于 AI 猜测。
+ * 例：员工A=贵州岗位 → brand=mudidi、tags 含「贵州」，材料默认归贵州下；
+ * 员工可在待审核确认时改 brand/category（改后仍待审核）；机密自动标记不受岗位映射影响、不可降级。 */
+const KB_JOB_FILE = path.join(DATA, 'kb-job-profiles.json');
+function loadKbJobProfiles(){ try{ const j=JSON.parse(fs.readFileSync(KB_JOB_FILE,'utf8')); return (j&&typeof j.profiles==='object')?j:{profiles:{}}; }catch(_){ return {profiles:{}}; } }
+function saveKbJobProfiles(j){ const tmp=KB_JOB_FILE+'.tmp-'+Date.now(); fs.writeFileSync(tmp,JSON.stringify(j,null,2),{mode:0o600}); fs.renameSync(tmp,KB_JOB_FILE); }
+function kbJobProfile(username){ const pr=loadKbJobProfiles().profiles[username]; return pr&&pr.enabled!==false?pr:null; }
+
 /* AI 自动整理（Eric 20261225 极简投喂）：员工只拖文件/粘贴，标题/摘要/品牌/类型/标签/密级全自动，
  * 员工在确认卡看一眼概况、点确认即可（可改分类）。规则引擎先行，FastGPT 接入后同接口换模型。 */
 const KB_DEST=[['贵州','mudidi'],['黄果树','mudidi'],['西江','mudidi'],['云南','tongye'],['四川','tongye'],['成都','tongye'],['重庆','tongye'],['潮汕','tongye'],['汕头','tongye'],['港澳','tongye'],['香港','tongye'],['澳门','tongye'],['海南','tongye'],['三亚','tongye'],['新疆','tongye'],['西藏','tongye'],['东北','tongye'],['哈尔滨','tongye'],['博物馆','museum'],['研学','qinzi'],['冬令营','qinzi'],['夏令营','qinzi'],['亲子','qinzi'],['老人','leling'],['爸妈','leling'],['长辈','leling'],['乐龄','leling'],['青年','qinnian'],['徒步','qinnian'],['露营','qinnian'],['旅伴','tgo'],['名师','museum'],['目的地','mudidi'],['同业','tongye']];
@@ -163,7 +171,7 @@ function kbAuto(text, fileName, me){
   if(!category) category=/\.(xlsx|xls|csv)$/i.test(fn)?'价格政策':'产品知识';
   if(!brand){ const mine=(me&&me.scopes||[]).map(x=>String(x).split(':')[0]).filter(x=>BRANDS.includes(x)); brand=mine.length===1?mine[0]:'all'; }
   const days=hay.match(/(\d+)\s*[天日]/); if(days&&tags.length<8) tags.push(days[1]+'天');
-  const sensitivity=/(成本|底价|利润|毛利)/.test(hay)?'secret':'internal';
+  const sensitivity=/(成本|底价|利润|毛利|结算价|返佣|佣金|供应商报价|内部报价)/.test(hay)?'secret':'internal';
   const firstLine=t.split(/\n/).map(x=>x.trim()).find(x=>x.length>=4&&x.length<=60);
   const title=(firstLine||fn.replace(/\.[^.]+$/,'')||'未命名知识').slice(0,80);
   return { brand, category, tags:tags.slice(0,8), sensitivity, title, summary:kbExcerpt(t||fn,160) };
@@ -176,11 +184,11 @@ function kbCreateEntry(kb, b, me){
   const brand=KB_BRANDS.includes(b.brand)?b.brand:auto.brand;
   const category=KB_CATS.includes(b.category)?b.category:auto.category;
   const sensitivity=['public','internal','secret'].includes(b.sensitivity)?b.sensitivity:auto.sensitivity;
-  let fileName='', fileSize=0;
+  let fileName='', fileSize=0, fileBuf=null;
   if(b.fileData && b.fileName){
     const m=/^data:[^;]+;base64,([A-Za-z0-9+/=]+)$/.exec(b.fileData);
     if(!m) return {error:'bad_file'};
-    const buf=Buffer.from(m[1],'base64');
+    const buf=Buffer.from(m[1],'base64'); fileBuf=buf;
     if(buf.length>5*1024*1024) return {error:'file_too_big',message:'单个文件上限 5MB，图片请压缩后再传。'};
     fs.mkdirSync(KB_FILES,{recursive:true});
     const hash=crypto.createHash('sha1').update(buf).digest('hex');
@@ -192,7 +200,12 @@ function kbCreateEntry(kb, b, me){
     brand, category, tags:(Array.isArray(b.tags)&&b.tags.length?b.tags:auto.tags).slice(0,10).map(String),
     summary:String(b.summary||auto.summary||'').slice(0,300), auto:true,
     sensitivity, status:'pending', author:me.username, createdAt:now, updatedAt:now,
-    fileName, fileSize, reviewNote:'', deleted:false };
+    fileName, fileSize, reviewNote:'', deleted:false,
+    contentHash: b.contentHash || crypto.createHash('sha256').update(fileBuf || Buffer.from(title+'\n'+body)).digest('hex'),
+    source: String(b.source||'admin').slice(0,40),
+    sourceKey: String(b.sourceKey||'').slice(0,200),
+    clientMtime: Number(b.clientMtime)||0, jobTitle:String(b.jobTitle||'').slice(0,60),
+    classifiedBy:String(b.classifiedBy||'ai').slice(0,20) };
   kb.entries.push(e);
   return {entry:e};
 }
@@ -596,7 +609,12 @@ const server = http.createServer(async (req, res) => {
       if (auth.error) { audit(`kb-api auth ${auth.error} ${p} ${ip}`); return json(res,403,{ok:false,error:auth.error}); }
       const me = auth.me, kb = loadKb();
       if (p === '/api/kb/v1/health' && req.method === 'GET')
-        return json(res,200,{ok:true,api:'kb-v1',user:me.username,scopes:me.scopes});
+        return json(res,200,{ok:true,api:'kb-v1',user:me.username,scopes:me.scopes,tokenScopes:auth.token.scopes||['read']});
+      if (p === '/api/kb/v1/profile' && req.method === 'GET') {
+        const pr=kbJobProfile(me.username);
+        return json(res,200,{ok:true,user:me.username,profile:pr?{jobTitle:pr.jobTitle||'',brand:pr.brand||'',category:pr.category||'',tags:pr.tags||[]}:null,
+          note:pr?'自动投喂将默认按此岗位归类（优先于 AI 猜测），待审核时可改。':'尚未设置岗位映射，将按 AI 自动归类。'});
+      }
       if (p === '/api/kb/v1/search' && req.method === 'GET') {
         if (!kbApiRateOk(auth.token.id+'|'+me.username+'|search', 60)) return json(res,429,{ok:false,error:'rate_limited'});
         const q=String(u.searchParams.get('q')||'').trim().toLowerCase();
@@ -619,6 +637,68 @@ const server = http.createServer(async (req, res) => {
         return json(res,200,{ok:true,total:visible.length,
           brands:Object.keys(tree).map(b=>({id:b,label:KB_BRAND_CN[b]||b,total:tree[b].total,
             cats:Object.entries(tree[b].cats).sort((a,b)=>b[1]-a[1]).map(([name,n])=>({name,n}))}))});
+      }
+
+      if (p === '/api/kb/v1/submit' && req.method === 'POST') {
+        /* 文件夹自动投喂（Eric 20261228 试点）：只进待审核，作者不能自审（审核端强制）。
+         * 写入权限与只读分离：令牌必须带 submit scope，旧只读令牌一律 403。 */
+        if (!((auth.token.scopes||['read']).includes('submit'))) {
+          audit(`kb-api submit denied no-scope user=${me.username} token=${auth.token.id} ${ip}`);
+          return json(res,403,{ok:false,error:'submit_not_allowed',message:'此令牌只有只读权限。自动投喂请管理员另签带 submit 权限、绑定本人的令牌。'});
+        }
+        if (!kbApiRateOk(auth.token.id+'|'+me.username+'|submit', 30)) return json(res,429,{ok:false,error:'rate_limited'});
+        let body={}; try{ body=JSON.parse(await readBody(req)); }catch(_){ return json(res,400,{ok:false,error:'bad_json'}); }
+        const items=Array.isArray(body.items)?body.items:[];
+        if(!items.length) return json(res,400,{ok:false,error:'empty_batch',message:'没有要提交的文件。'});
+        if(items.length>10) return json(res,400,{ok:false,error:'too_many',message:'单次最多提交 10 个文件，请分批。'});
+        const KB_ALLOW_EXT=/\.(txt|md|csv|json|docx|xlsx|pptx|pdf|png|jpe?g|webp|gif)$/i;
+        let totalBytes=0;
+        for(const it of items){
+          const fn=String(it.fileName||'');
+          if(/\.(mp4|mov|avi|mkv|webm|wmv|flv|m4v)$/i.test(fn) || /^video\//i.test(String(it.mime||'')))
+            return json(res,400,{ok:false,error:'video_not_allowed',message:'视频不收，请截取关键画面成图片，或把要点写成文字。',fileName:fn});
+          if(fn && !KB_ALLOW_EXT.test(fn))
+            return json(res,400,{ok:false,error:'type_not_allowed',message:'只收文档/表格/图片/文本（txt/md/csv/json/docx/xlsx/pptx/pdf/png/jpg/webp/gif）。',fileName:fn});
+          if(it.fileData){
+            const m=/^data:[^;]+;base64,([A-Za-z0-9+/=]+)$/.exec(String(it.fileData));
+            if(!m) return json(res,400,{ok:false,error:'bad_file',fileName:fn});
+            const n=Buffer.from(m[1],'base64').length;
+            if(n>5*1024*1024) return json(res,413,{ok:false,error:'file_too_big',message:'单个文件上限 5MB。',fileName:fn});
+            totalBytes+=n;
+          } else totalBytes+=Buffer.byteLength(String(it.body||''),'utf8');
+        }
+        if(totalBytes>20*1024*1024) return json(res,413,{ok:false,error:'batch_too_big',message:'单次总容量上限 20MB，请分批。'});
+        const created=[], skipped=[], failed=[];
+        for(const it of items){
+          const fn=String(it.fileName||'').slice(0,120);
+          if(!String(it.body||'').trim() && !it.fileData){ failed.push({fileName:fn,error:'empty'}); continue; }
+          let hash='';
+          if(it.fileData){ const m=/^data:[^;]+;base64,([A-Za-z0-9+/=]+)$/.exec(String(it.fileData));
+            hash=crypto.createHash('sha256').update(Buffer.from(m[1],'base64')).digest('hex'); }
+          else hash=crypto.createHash('sha256').update(String(it.title||'').trim()+'\n'+String(it.body||'').trim()).digest('hex');
+          const dup=kb.entries.find(e=>!e.deleted && e.contentHash===hash);
+          if(dup){ skipped.push({fileName:fn,duplicate:true,entryId:dup.id,status:dup.status});
+            audit(`kb-api submit duplicate ${dup.id} user=${me.username} token=${auth.token.id} ${ip}`); continue; }
+          const auto=kbAuto((it.title||'')+'\n'+(it.body||''), fn, me);
+          const job=kbJobProfile(me.username);
+          /* 机密自动标记不可降级；文件夹材料最低内部级，不自动公开。 */
+          const sensitivity = auto.sensitivity==='secret' || it.sensitivity==='secret' ? 'secret' : 'internal';
+          const r=kbCreateEntry(kb, {...it, sensitivity, contentHash:hash, source:'folder-sync',
+            /* 岗位映射优先于 AI 与客户端建议；无映射才用 AI。员工待审核确认时可改。 */
+            brand: job&&KB_BRANDS.includes(job.brand)?job.brand:auto.brand,
+            category: job&&KB_CATS.includes(job.category)?job.category:auto.category,
+            tags: [...new Set([...(job&&Array.isArray(job.tags)?job.tags:[]), ...auto.tags])].slice(0,10),
+            jobTitle: job?String(job.jobTitle||''):'', classifiedBy: job?'job-profile':'ai',
+            sourceKey:String(it.relativePath||fn).slice(0,200), clientMtime:Number(it.clientMtime)||0}, me);
+          if(r.error){ failed.push({fileName:fn,error:r.error,message:r.message||''}); continue; }
+          created.push({id:r.entry.id,title:r.entry.title,fileName:fn,status:r.entry.status,
+            sensitivity:r.entry.sensitivity,brand:r.entry.brand,category:r.entry.category,tags:r.entry.tags,classifiedBy:r.entry.classifiedBy,jobTitle:r.entry.jobTitle});
+          audit(`kb-api submit create ${r.entry.id} ${r.entry.brand}/${r.entry.category} ${r.entry.sensitivity} user=${me.username} token=${auth.token.id} ${ip}`);
+        }
+        if(created.length) saveKb(kb);
+        audit(`kb-api submit batch created=${created.length} skipped=${skipped.length} failed=${failed.length} user=${me.username} token=${auth.token.id} ${ip}`);
+        return json(res,200,{ok:true,created,skipped,failed,
+          note:'已进待审核队列，审核通过前不会被检索/引用；作者不能审核自己的条目。'});
       }
       if (p === '/api/kb/v1/generate' && req.method === 'POST') {
         if (!kbApiRateOk(auth.token.id+'|'+me.username+'|generate', 10)) return json(res,429,{ok:false,error:'rate_limited'});
@@ -808,7 +888,7 @@ const server = http.createServer(async (req, res) => {
           const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
           const e=kb.entries.find(x=>x.id===b.id && !x.deleted);
           if(!e) return json(res,404,{error:'not_found'});
-          if(e.author===me.username && me.username!=='eric') return json(res,403,{error:'self_review',message:'不能审核自己提交的条目。'});
+          if(e.author===me.username) return json(res,403,{error:'self_review',message:'不能审核自己提交的条目，请另一位管理员审核。'});
           if(b.action==='approve'){ e.status='approved'; e.reviewNote=''; }
           else if(b.action==='reject'){ e.status='rejected'; e.reviewNote=String(b.note||'请修改后重提').slice(0,300); }
           else return json(res,400,{error:'bad_action'});
@@ -822,9 +902,31 @@ const server = http.createServer(async (req, res) => {
             .sort((a,b)=>a.createdAt-b.createdAt).map(e=>kbPublic(e,me)) });
         }
 
+        if (p === '/api/kb/job-profiles' && req.method === 'GET') {
+          if(!me.admin) return json(res,403,{error:'forbidden',message:'岗位映射仅管理员维护。'});
+          return json(res,200,{ok:true,profiles:loadKbJobProfiles().profiles});
+        }
+        if (p === '/api/kb/job-profiles' && req.method === 'POST') {
+          if(!me.admin) return json(res,403,{error:'forbidden',message:'岗位映射仅管理员维护。'});
+          const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
+          const username=String(b.username||'').trim();
+          if(!loadUsers()[username]) return json(res,400,{error:'unknown_user',message:'员工账号不存在。'});
+          const store=loadKbJobProfiles();
+          if(b.enabled===false || b.remove){ delete store.profiles[username]; saveKbJobProfiles(store);
+            audit(`kb job-profile remove ${username} by ${me.username}`); return json(res,200,{ok:true,removed:username}); }
+          if(b.brand && !KB_BRANDS.includes(b.brand)) return json(res,400,{error:'bad_brand'});
+          if(b.category && !KB_CATS.includes(b.category)) return json(res,400,{error:'bad_category'});
+          store.profiles[username]={ jobTitle:String(b.jobTitle||'').slice(0,60),
+            brand:b.brand||'', category:b.category||'',
+            tags:(Array.isArray(b.tags)?b.tags:[]).slice(0,10).map(x=>String(x).slice(0,30)),
+            enabled:true, updatedBy:me.username, updatedAt:Date.now() };
+          saveKbJobProfiles(store);
+          audit(`kb job-profile set ${username} ${store.profiles[username].jobTitle} ${b.brand||''}/${b.category||''} by ${me.username}`);
+          return json(res,200,{ok:true,username,profile:store.profiles[username]});
+        }
         if (p === '/api/kb/tokens' && req.method === 'GET') {
           if(!me.admin) return json(res,403,{error:'forbidden'});
-          return json(res,200,{ok:true,tokens:loadKbTokens().tokens.map(t=>({id:t.id,name:t.name,users:t.users,disabled:!!t.disabled,createdAt:t.createdAt,expiresAt:t.expiresAt||null}))});
+          return json(res,200,{ok:true,tokens:loadKbTokens().tokens.map(t=>({id:t.id,name:t.name,users:t.users,scopes:t.scopes||['read'],disabled:!!t.disabled,createdAt:t.createdAt,expiresAt:t.expiresAt||null}))});
         }
         if (p === '/api/kb/tokens' && req.method === 'POST') {
           if(!me.admin) return json(res,403,{error:'forbidden',message:'令牌签发仅管理员。'});
@@ -833,13 +935,15 @@ const server = http.createServer(async (req, res) => {
           if(!users.length) return json(res,400,{error:'no_users',message:'必须绑定至少一名员工账号（身份映射）。'});
           const all=loadUsers(); const bad=users.filter(x=>!all[x]);
           if(bad.length) return json(res,400,{error:'unknown_users',users:bad});
+          const scopes=(Array.isArray(b.scopes)?b.scopes:['read']).filter(x=>['read','submit'].includes(x));
+          if(!scopes.length) scopes.push('read');
           const plain='kbk_'+crypto.randomBytes(24).toString('base64url');
           const rec={id:crypto.randomBytes(6).toString('hex'),name:String(b.name||'未命名工具').slice(0,60),
-            users,hash:kbTokenHash(plain),disabled:false,createdAt:Date.now(),
+            users,scopes,hash:kbTokenHash(plain),disabled:false,createdAt:Date.now(),
             expiresAt:b.days?Date.now()+Math.min(365,Number(b.days)||90)*864e5:null,createdBy:me.username};
           const store=loadKbTokens(); store.tokens.push(rec); saveKbTokens(store);
-          audit(`kb token create ${rec.id} users=${users.join(',')} by ${me.username}`);
-          return json(res,200,{ok:true,id:rec.id,token:plain,note:'明文仅此一次显示，请经安全方式交付，不要发聊天/群。'});
+          audit(`kb token create ${rec.id} users=${users.join(',')} scopes=${scopes.join(',')} by ${me.username}`);
+          return json(res,200,{ok:true,id:rec.id,token:plain,scopes,note:'明文仅此一次显示，请经安全方式交付，不要发聊天/群。'});
         }
         const mTok=p.match(/^\/api\/kb\/tokens\/([a-f0-9]+)\/revoke$/);
         if (mTok && req.method==='POST') {

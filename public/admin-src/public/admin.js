@@ -253,12 +253,13 @@
     }
     if(state.me&&state.me.admin){
       const keys=listKeys();
-      const inMgmt=state.cur==='__kb_review'||state.cur==='__users'||state.cur==='__kb_tokens'||keys.includes(state.cur);
+      const inMgmt=state.cur==='__kb_review'||state.cur==='__users'||state.cur==='__kb_tokens'||state.cur==='__kb_jobs'||keys.includes(state.cur);
       if(groupHead('mgmt','⚙','管理','',inMgmt)){
         const sub=(cur,icon,label,count)=>{const el=navItem(cur,icon,label,count);el.classList.add('side-sub');side.append(el)};
         sub('__kb_review','✓','审核队列');
         sub('__users','⚿','账号与管理范围');
         sub('__kb_tokens','🔑','令牌签发（WorkBuddy）');
+        sub('__kb_jobs','🧭','岗位映射（自动归类）');
         keys.forEach((k,i)=>{
           const v=state.content[k];
           const c=Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:'');
@@ -295,6 +296,7 @@
     if (state.cur === '__kb_review') { renderKbReview(box); return; }
     if (state.cur === '__users') { renderUsersPanel(box); return; }
     if (state.cur === '__kb_tokens') { renderKbTokens(box); return; }
+    if (state.cur === '__kb_jobs') { renderKbJobProfiles(box); return; }
     if (String(state.cur || '').startsWith('__posters:')) {
       const bid = state.cur.slice('__posters:'.length);
       if (myBrands().includes(bid) && posterState.brand !== bid) { posterState.brand = bid; posterState.list = null; posterState.editing = -1; posterState.form = null; }
@@ -808,6 +810,7 @@
       h('span',{class:'hint',text:'令牌绑定员工账号、90天有效；明文只显示一次，复制后粘贴到本机 WorkBuddy 配置，不要发聊天/群。'})));
     const nameIn=h('input',{type:'text',value:'WorkBuddy试点-'+(state.me?state.me.username:''),style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
     const usersIn=h('input',{type:'text',value:state.me?state.me.username:'',style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
+    const submitIn=h('input',{type:'checkbox',style:'width:20px;height:20px;vertical-align:middle'});
     const daysIn=h('input',{type:'number',value:'90',min:'1',max:'365',style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
     const out=h('div',{});
     const issueBtn=h('button',{class:'btn',type:'button',onclick:async()=>{
@@ -815,7 +818,8 @@
       if(!users.length){toast('请填写绑定账号',true);return;}
       issueBtn.disabled=true; issueBtn.textContent='签发中…';
       try{
-        const r=await api('/api/kb/tokens',{name:nameIn.value.trim()||'WorkBuddy试点',users,days:Number(daysIn.value)||90});
+        const scopes=submitIn.checked?['read','submit']:['read'];
+        const r=await api('/api/kb/tokens',{name:nameIn.value.trim()||'WorkBuddy试点',users,days:Number(daysIn.value)||90,scopes});
         out.innerHTML='';
         const tokIn=h('input',{type:'text',readonly:true,value:r.token,style:'width:100%;padding:12px;border:2px solid #b8860b;border-radius:10px;font-family:monospace;font-size:15px;background:#fff8e6'});
         const copyBtn=h('button',{class:'btn',type:'button',onclick:async()=>{
@@ -825,7 +829,7 @@
         out.append(h('div',{class:'group'},
           h('div',{class:'gtitle',text:'⚠ 令牌明文只显示这一次，关掉页面就看不到了'}),
           tokIn,
-          h('p',{class:'hint',text:'绑定账号：'+users.join('、')+'；有效期 '+(Number(daysIn.value)||90)+' 天。复制后粘贴到本机 mcp.json 的 KB_SERVICE_TOKEN，KB_USER 填 '+users[0]+'。不要发聊天/群，丢了就吊销重签。'}),
+          h('p',{class:'hint',text:'权限：'+(scopes.includes('submit')?'只读调取 + 文件夹自动投喂（submit，进待审核）':'仅只读调取')+'；绑定账号：'+users.join('、')+'；有效期 '+(Number(daysIn.value)||90)+' 天。复制后粘贴到本机 mcp.json 的 KB_SERVICE_TOKEN，KB_USER 填 '+users[0]+'。不要发聊天/群，丢了就吊销重签。'}),
           copyBtn));
         toast('签发成功');
         loadList();
@@ -837,7 +841,22 @@
       h('label',{class:'hint',text:'名称'}),nameIn,
       h('label',{class:'hint',text:'绑定员工账号（多个用逗号分隔，试点填你自己的账号）'}),usersIn,
       h('label',{class:'hint',text:'有效天数'}),daysIn,
+      h('label',{style:'display:block;margin-top:12px;cursor:pointer'},submitIn,' 允许文件夹自动投喂（submit）：桌面「知识库」文件夹每周/手动上传进待审核；不勾选则仅只读调取'),
       h('div',{style:'margin-top:12px'},issueBtn)));
+
+    const KB_PROJECT_INSTRUCTION=['你是四季游员工助手。本项目所有对话遵守：',
+      '1. 凡涉及公司业务知识的问题（产品、行程、集合点、价格口径、政策、岗位资料、目的地信息等），必须先调用 4strip-kb 的 kb_search 工具检索四季游官网后台知识库，再回答。不要先查 ima、腾讯文档、本地资料库或凭记忆回答；这些只能在 kb_search 无结果且我明确同意时补充。',
+      '2. 回答只依据 kb_search 返回的已审核摘要，并注明出处（条目标题/来源）。工具返回未检索到，就如实说「知识库中未检索到已审核的相关条目」，不要编造、不要拿其他来源冒充公司口径。',
+      '3. 价格、余位、集合点等事实只引用工具返回内容；摘要里没有的细节说「摘要未注明，需查原文/问负责人」，不要推测补全。',
+      '4. 我说「刷新知识库」时，运行本机命令 node ~/4strip-kb/kb-folder-sync.js sync --yes，把桌面「知识库」文件夹的新增/变更材料上传官网后台待审核，并汇报新建待审核/重复跳过/失败数量。只扫桌面「知识库」文件夹，不扫其他位置，不读取或显示令牌。',
+      '5. 我说「知识库状态」时，运行 node ~/4strip-kb/kb-folder-sync.js status 并汇报。'].join('\n');
+    box.append(h('div',{class:'group'},
+      h('div',{class:'gtitle',text:'员工 3 步上手（管理员照此交付）'}),
+      h('p',{class:'hint',text:'① 管理员：岗位映射设好岗位 → 本页勾选「允许文件夹自动投喂」签发令牌，一对一交付。② 员工运行一键安装包 install.js，粘贴令牌一次（自动建桌面「知识库」文件夹+配置 WorkBuddy）。③ 员工重启 WorkBuddy 信任 4strip-kb，建「四季游」项目粘贴项目指令。之后放文件进桌面文件夹、项目里直接问。'}),
+      h('button',{class:'btn',type:'button',onclick:async()=>{
+        try{await navigator.clipboard.writeText(KB_PROJECT_INSTRUCTION);toast('项目指令已复制，去 WorkBuddy 项目指令粘贴');}
+        catch(_){toast('复制失败，请手动复制',true);}
+      }},'📋 一键复制项目指令（默认调取）')));
     box.append(out);
     const listBox=h('div',{});
     box.append(listBox);
@@ -849,12 +868,61 @@
       r.tokens.slice().reverse().forEach(t=>{
         const exp=t.expiresAt?new Date(t.expiresAt).toLocaleDateString('zh-CN'):'长期';
         listBox.append(h('div',{class:'group'},
-          h('div',{text:(t.disabled?'⛔ 已吊销 · ':'✅ 有效 · ')+t.name+'（绑定 '+(t.users||[]).join('、')+'，到期 '+exp+'）'}),
+          h('div',{text:(t.disabled?'⛔ 已吊销 · ':'✅ 有效 · ')+t.name+'（'+(((t.scopes||['read']).includes('submit'))?'调取+投喂':'仅调取')+'，绑定 '+(t.users||[]).join('、')+'，到期 '+exp+'）'}),
           t.disabled?null:h('button',{class:'btn sm',type:'button',onclick:async()=>{
             if(!confirm('吊销这枚令牌？用它的工具会立即断开。'))return;
             try{await api('/api/kb/tokens/'+t.id+'/revoke',{});toast('已吊销');loadList();}
             catch(e){toast('吊销失败：'+e.message,true);}
           }},'吊销')));
+      });
+    }
+    loadList();
+  }
+
+
+  /* 岗位映射（Eric 20261228）：员工→岗位默认归类，文件夹自动投喂优先按岗位归类 */
+  async function renderKbJobProfiles(box){
+    box.append(h('div',{class:'ed-top'},h('h2',{text:'岗位映射（自动投喂归类）'}),
+      h('span',{class:'hint',text:'如员工03是贵州岗位：品牌选目的地接待、标签填贵州，他桌面「知识库」文件夹自动上传的材料默认归到贵州下，优先于 AI 猜测。'})));
+    const inp=(v,ph)=>h('input',{type:'text',value:v||'',placeholder:ph||'',style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
+    const userIn=inp('','如 03'), jobIn=inp('','如 贵州岗位'), tagsIn=inp('','如 贵州,集合交通（逗号分隔）');
+    const brandSel=h('select',{style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'},
+      h('option',{value:'',text:'（不指定品牌，AI 归类）'}),
+      Object.keys(BRAND_LABEL).map(k=>h('option',{value:k,text:BRAND_LABEL[k]})));
+    const catSel=h('select',{style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'},
+      h('option',{value:'',text:'（不指定类型，AI 归类）'}),
+      KB_CATS.map(c=>h('option',{value:c,text:c})));
+    const saveBtn=h('button',{class:'btn',type:'button',onclick:async()=>{
+      const username=userIn.value.trim(); if(!username){toast('请填写员工账号',true);return;}
+      saveBtn.disabled=true;
+      try{ await api('/api/kb/job-profiles',{username,jobTitle:jobIn.value.trim(),brand:brandSel.value,category:catSel.value,
+        tags:tagsIn.value.split(/[,，\s]+/).filter(Boolean)}); toast('岗位映射已保存'); loadList(); }
+      catch(e){ toast('保存失败：'+(e.data&&e.data.message||e.message),true); }
+      saveBtn.disabled=false;
+    }},'保存岗位映射');
+    box.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'新增 / 修改岗位映射'}),
+      h('label',{class:'hint',text:'员工账号'}),userIn,
+      h('label',{class:'hint',text:'岗位名称'}),jobIn,
+      h('label',{class:'hint',text:'默认品牌'}),brandSel,
+      h('label',{class:'hint',text:'默认知识类型'}),catSel,
+      h('label',{class:'hint',text:'默认标签'}),tagsIn,
+      h('div',{style:'margin-top:12px'},saveBtn)));
+    const listBox=h('div',{}); box.append(listBox);
+    async function loadList(){
+      listBox.innerHTML='';
+      let r; try{r=await api('/api/kb/job-profiles');}catch(e){listBox.append(h('p',{text:'列表载入失败：'+e.message}));return;}
+      listBox.append(h('div',{class:'gtitle',text:'现有岗位映射'}));
+      const names=Object.keys(r.profiles||{});
+      if(!names.length) listBox.append(h('p',{class:'hint',text:'还没有岗位映射。'}));
+      names.sort().forEach(u=>{ const pr=r.profiles[u];
+        listBox.append(h('div',{class:'group'},
+          h('div',{text:u+' · '+(pr.jobTitle||'（未命名岗位）')+' → '+(pr.brand?kbBrandLabel(pr.brand):'AI归类')+(pr.category?' / '+pr.category:'')+((pr.tags&&pr.tags.length)?' · 标签 '+pr.tags.join('、'):'')}),
+          h('button',{class:'btn sm',type:'button',onclick:()=>{userIn.value=u;jobIn.value=pr.jobTitle||'';brandSel.value=pr.brand||'';catSel.value=pr.category||'';tagsIn.value=(pr.tags||[]).join(',');window.scrollTo(0,0);}},'编辑'),
+          h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
+            if(!confirm('删除 '+u+' 的岗位映射？'))return;
+            try{await api('/api/kb/job-profiles',{username:u,remove:true});toast('已删除');loadList();}
+            catch(e){toast('删除失败：'+e.message,true);}
+          }},'删除')));
       });
     }
     loadList();
