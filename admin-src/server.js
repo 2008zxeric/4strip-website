@@ -167,7 +167,7 @@ function kbPublic(e, me){
   const full = mine || me.admin;
   return { id:e.id, title:e.title, brand:e.brand, category:e.category, tags:e.tags||[], sensitivity:e.sensitivity,
     status:e.status, author:e.author, createdAt:e.createdAt, updatedAt:e.updatedAt, reviewNote:e.reviewNote||'',
-    fileName:e.fileName||'', fileSize:e.fileSize||0, hasFile:!!e.fileName, mine, summary:e.summary||kbExcerpt(e.body), auto:!!e.auto, source:e.source||'admin', qaQuery:e.qaQuery||'',
+    fileName:e.fileName||'', fileSize:e.fileSize||0, hasFile:!!e.fileName, mine, summary:e.summary||kbExcerpt(e.body), auto:!!e.auto, source:e.source||'admin', qaQuery:e.qaQuery||'', coreInfo:kbCoreInfo(e),
     body: full ? e.body : undefined, excerpt: kbExcerpt(e.body),
     risk: me.admin ? kbRiskAssess(e) : undefined };
 }
@@ -247,7 +247,7 @@ function kbQaRedact(t){
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'[邮箱]')
     .replace(/kbk_[A-Za-z0-9_-]+/g,'[令牌]')
     .replace(/(密码|口令|验证码|secret|token)\s*[:：]?\s*\S+/gi,'$1[已隐藏]')
-    .replace(/\s+/g,' ').trim();
+    .replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
 }
 function kbQaHasPii(t){
   const x=String(t||'');
@@ -388,7 +388,7 @@ function kbApiEntry(e){
   return { id:e.id, title:e.title, brand:e.brand, brandLabel:KB_BRAND_CN[e.brand]||e.brand,
     category:e.category, tags:e.tags||[], sensitivity:e.sensitivity, author:e.author,
     updatedAt:e.updatedAt, summary:e.summary||kbExcerpt(e.body),
-    source:`四季游知识库《${e.title}》（${KB_BRAND_CN[e.brand]||e.brand}/${e.category}，${e.author}）`, citeCount:e.citeCount||0 };
+    source:`四季游知识库《${e.title}》（${KB_BRAND_CN[e.brand]||e.brand}/${e.category}，${e.author}）`, citeCount:e.citeCount||0, format:'markdown', coreInfo:kbCoreInfo(e) };
 }
 
 
@@ -431,11 +431,46 @@ function kbAuto(text, fileName, me){
   const title=(firstLine||fn.replace(/\.[^.]+$/,'')||'未命名知识').slice(0,80);
   return { brand, category, tags:tags.slice(0,8), sensitivity, title, summary:kbExcerpt(t||fn,160) };
 }
+/* 知识保存规范（Eric 20261228）：AI 友好、最省空间、核心信息审核方便、不可下载转发。
+ * 正式知识统一 Markdown 正文 + 结构化元数据；表格转 MD 表；图片只存压缩引用/原件归档预览，
+ * 不把大图 base64 塞正文；原件仅作者/审核人 inline 预览，无下载/导出路由，审计留痕。 */
+function kbNormalizeMarkdown(text,title){
+  let t=String(text||'').replace(/\r\n?/g,'\n')
+    .replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'')
+    .replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n\n').replace(/<[^>]+>/g,'')
+    .replace(/data:image\/[^;]+;base64,[A-Za-z0-9+/=]+/g,'[图片引用：见原件预览]')
+    .replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+  /* TSV/CSV 连续行转 Markdown 表格（结构化、省空间、AI 易读） */
+  const lines=t.split('\n'); const out=[]; let i=0;
+  const splitRow=(line)=>line.includes('\t')?line.split('\t'):line.split(',');
+  while(i<lines.length){
+    const isRow=(line)=>{const c=splitRow(line);return c.length>=2&&c.length<=12&&line.length<500&&!/^https?:/.test(line);};
+    if(isRow(lines[i])&&i+1<lines.length&&isRow(lines[i+1])&&splitRow(lines[i]).length===splitRow(lines[i+1]).length){
+      const rows=[]; const cols=splitRow(lines[i]).length;
+      while(i<lines.length&&isRow(lines[i])&&splitRow(lines[i]).length===cols){rows.push(splitRow(lines[i]).map(x=>x.trim().replace(/\|/g,'\\|')));i++;}
+      out.push('| '+rows[0].join(' | ')+' |');
+      out.push('| '+rows[0].map(()=>'---').join(' | ')+' |');
+      rows.slice(1).forEach(r=>out.push('| '+r.join(' | ')+' |'));
+    } else { out.push(lines[i]); i++; }
+  }
+  t=out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  if(title && !t.startsWith('#')) t='# '+String(title).trim()+'\n\n'+t;
+  return t.slice(0,120000);
+}
+function kbCoreInfo(e){
+  const body=String(e.body||'');
+  const tables=(body.match(/^\|.*\|$/gm)||[]).length;
+  return {format:'markdown',storageVersion:1,chars:body.length,
+    tableRows:tables,hasTable:tables>=2,
+    imagePolicy:e.fileName?'原件归档，仅作者/审核人预览，不下载不转发':'无原件',
+    core:e.summary||kbExcerpt(body,180)};
+}
+
 function kbCreateEntry(kb, b, me){
   const auto=kbAuto((b.title||'')+'\n'+(b.body||''), b.fileName, me);
   const title=String(b.title||'').trim()||auto.title;
-  let body=String(b.body||'').trim();
-  if(!body) body='（附件：'+(b.fileName||'粘贴内容')+'，要点见附件原件归档；AI 引用摘要与出处）';
+  let body=kbNormalizeMarkdown(String(b.body||'').trim(), title);
+  if(!body || body==='# '+title) body=kbNormalizeMarkdown('要点见附件原件归档；AI 引用摘要与出处。', title);
   const brand=KB_BRANDS.includes(b.brand)?b.brand:auto.brand;
   const category=KB_CATS.includes(b.category)?b.category:auto.category;
   const sensitivity=['public','internal','secret'].includes(b.sensitivity)?b.sensitivity:auto.sensitivity;
@@ -460,7 +495,7 @@ function kbCreateEntry(kb, b, me){
     source: String(b.source||'admin').slice(0,40),
     sourceKey: String(b.sourceKey||'').slice(0,200),
     clientMtime: Number(b.clientMtime)||0, jobTitle:String(b.jobTitle||'').slice(0,60),
-    classifiedBy:String(b.classifiedBy||'ai').slice(0,20) };
+    classifiedBy:String(b.classifiedBy||'ai').slice(0,20), format:'markdown', storageVersion:1 };
   kb.entries.push(e);
   return {entry:e};
 }

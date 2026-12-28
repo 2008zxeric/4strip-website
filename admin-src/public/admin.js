@@ -731,7 +731,8 @@
       (opts.review&&e.dupHints&&e.dupHints.length)?h('p',{style:'margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.6;background:#eef2fb;border:1px solid #b9c6e8'},
         h('b',{text:'♻ 重复/更新提示：'}),
         h('span',{text:e.dupHints.map(d=>`《${d.title}》（${KB_STATUS[d.status]||d.status}，${d.author}，${kbFmtTime(d.createdAt)}）— ${d.relation}`).join('；')})):null,
-      h('p',{class:'kb-excerpt',text:(opts.full&&e.body)?e.body:(e.summary||e.excerpt)}),
+      h('p',{class:'hint',text:'核心信息（Markdown+元数据保存，省空间供 AI 调用；原件只预览不下载）：'+((e.coreInfo&&e.coreInfo.core)||e.summary||e.excerpt||'')}),
+      h('p',{class:'kb-excerpt',style:'white-space:pre-wrap',text:(opts.full&&e.body)?e.body:(e.summary||e.excerpt)}),
       (e.tags&&e.tags.length)?h('p',{class:'kb-tags'},e.tags.map(t=>h('span',{class:'kb-chip',text:t}))):null,
       e.reviewNote?h('p',{class:'kb-note',text:'退回意见：'+e.reviewNote}):null);
     const row = h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'});
