@@ -83,18 +83,34 @@ const hasSite=u=>!!u&&((u.scopes||[]).includes('*')||(u.scopes||[]).includes('si
 const isLegacyUser=username=>/^\d{2}$/.test(String(username||''));
 function validScopes(sc){ return Array.isArray(sc)&&sc.every(x=>typeof x==='string'&&(x==='*'||x==='site'||x==='kb'||BRANDS.includes(x)||(x.startsWith('tongye:')&&SECTIONS.includes(x.slice(7))))); }
 /* 每人权限复选（Eric 20261228）：调取/投喂/海报/审核/网站管理，管理员在账号页勾选保存、服务端强制、审计。
- * 未设置过 permissions 的旧账号按 scopes 推导（kb→调取+投喂，品牌范围→海报，site→网站管理，*→全部），不改变现状。 */
+ * 全体员工令牌双向：read+submit 为不可取消的基线；poster 只给名单内 26 人（账号页明确勾选者，
+ * 17/18 管理员含在 26 人内，eric 超级管理员另计），旧部门编号账号不凭品牌范围自动取得 poster 令牌。
+ * 未设置过 permissions 的旧账号仍按 scopes 推导后台海报/网站权限，但调取+投喂始终补齐。 */
 const PERMISSIONS=['read','submit','poster','review','site'];
+const KB_BASE_PERMISSIONS=['read','submit'];
 function validPermissions(p){ return Array.isArray(p)&&p.every(x=>PERMISSIONS.includes(x)); }
+function normalizePermissions(p){ return [...new Set([...KB_BASE_PERMISSIONS,...(Array.isArray(p)?p:[]).filter(x=>PERMISSIONS.includes(x))])]; }
 function permissionsOf(rec){
   if(!rec) return [];
   if((rec.scopes||[]).includes('*')) return [...PERMISSIONS];
-  if(Array.isArray(rec.permissions)) return rec.permissions.filter(x=>PERMISSIONS.includes(x));
-  const out=[]; const sc=rec.scopes||[];
-  if(sc.includes('kb')) out.push('read','submit');
+  if(Array.isArray(rec.permissions)) return normalizePermissions(rec.permissions);
+  const out=[...KB_BASE_PERMISSIONS]; const sc=rec.scopes||[];
   if(sc.some(x=>BRANDS.includes(x)||x.startsWith('tongye:'))) out.push('poster');
   if(sc.includes('site')) out.push('site');
-  return out;
+  return [...new Set(out)];
+}
+/* poster 令牌资格与后台海报推导分开：必须账号页/名单明确勾选 poster（wangbin 名单内、17/18/eric 管理员除外兜底），
+ * 防止销售/财务/人事及旧部门编号账号误得 poster。 */
+function tokenPosterEligible(username,rec){
+  if(!rec || rec.disabled) return false;
+  if(isAdmin(rec) || username==='wangbin') return true;
+  return Array.isArray(rec.permissions) && rec.permissions.includes('poster');
+}
+function tokenScopesForUsers(usernames,users,posterRequested=true){
+  const names=(Array.isArray(usernames)?usernames:[]).map(x=>String(x).trim()).filter(Boolean);
+  const scopes=[...KB_BASE_PERMISSIONS];
+  if(posterRequested && names.length && names.every(u=>tokenPosterEligible(u,users[u]))) scopes.push('poster');
+  return scopes;
 }
 const hasPerm=(me,p)=>!!me&&(me.admin||(me.permissions||[]).includes(p));
 /* 登录名解析：中文姓名（唯一才行，重名返回 null 走通用失败）/邮箱前缀/完整邮箱/旧编号/eric 均可。
@@ -261,8 +277,39 @@ function kbIndexEntry(e, me){
  * 5) 生成调用先过铁律：无已批准模板拒绝生成（422），不自创版式。
  * 令牌只存 sha256 哈希于 data/kb-tokens.json(0600)，明文仅签发时返回一次。 */
 const KB_TOKENS_FILE = path.join(DATA, 'kb-tokens.json');
-function loadKbTokens(){ try{ const j=JSON.parse(fs.readFileSync(KB_TOKENS_FILE,'utf8')); return Array.isArray(j.tokens)?j:{tokens:[]}; }catch(_){ return {tokens:[]}; } }
 function saveKbTokens(t){ const tmp=KB_TOKENS_FILE+'.tmp-'+Date.now(); fs.writeFileSync(tmp,JSON.stringify(t,null,2),{mode:0o600}); fs.renameSync(tmp,KB_TOKENS_FILE); }
+/* 存量令牌 scope 审计+原地补齐（Eric 20261228）：只改 scopes，不换令牌、不改哈希/绑定/到期，
+ * wangbin 现有令牌保留。全体有效令牌补 read+submit；poster 只留名单内 26 人（+eric），其余移除。
+ * 每次载入都核对，账号 poster 勾选变化后原令牌自动跟随；修复记录写入 scopeRepairs 并审计。 */
+function normalizeKbTokenScopes(store){
+  const users=loadUsers(); const now=Date.now(); const repairs=[];
+  for(const t of store.tokens||[]){
+    if(t.disabled || (t.expiresAt && t.expiresAt<=now)) continue;
+    const before=[...new Set(Array.isArray(t.scopes)?t.scopes:['read'])];
+    const after=tokenScopesForUsers(t.users||[],users,true);
+    if(before.join(',')!==after.join(',')){
+      t.scopes=after;
+      repairs.push({at:now,id:t.id,name:t.name||'',users:t.users||[],before,after,
+        added:after.filter(x=>!before.includes(x)),removed:before.filter(x=>!after.includes(x)),tokenPreserved:true});
+    }
+  }
+  if(repairs.length){
+    store.scopeRepairs=[...(Array.isArray(store.scopeRepairs)?store.scopeRepairs:[]),...repairs].slice(-100);
+    saveKbTokens(store);
+    for(const r of repairs) audit(`kb token scope normalize users=${r.users.join(',')} before=${r.before.join('+')} after=${r.after.join('+')} token-preserved id=${r.id}`);
+  }
+  return repairs;
+}
+function kbTokenScopeAudit(store){
+  const now=Date.now(); const active=(store.tokens||[]).filter(t=>!t.disabled&&(!t.expiresAt||t.expiresAt>now));
+  const missingSubmit=[...new Set(active.filter(t=>!(t.scopes||[]).includes('submit')).flatMap(t=>t.users||[]))];
+  const posterUsers=[...new Set(active.filter(t=>(t.scopes||[]).includes('poster')).flatMap(t=>t.users||[]))];
+  return {checkedAt:now,activeTokens:active.length,missingSubmitUsers:missingSubmit,posterUsers,
+    posterTokenCount:active.filter(t=>(t.scopes||[]).includes('poster')).length,
+    repaired:(Array.isArray(store.scopeRepairs)?store.scopeRepairs:[]).slice(-20)};
+}
+function loadKbTokens(){ let store; try{ const j=JSON.parse(fs.readFileSync(KB_TOKENS_FILE,'utf8')); store=Array.isArray(j.tokens)?j:{tokens:[]}; }catch(_){ store={tokens:[]}; }
+  try{ normalizeKbTokenScopes(store); }catch(_){ /* 审计补齐失败不阻断鉴权，下一次载入重试 */ } return store; }
 const kbTokenHash = (tok)=>crypto.createHash('sha256').update(String(tok)).digest('hex');
 const kbApiRate = new Map();
 function kbApiRateOk(key, limit){ const now=Date.now(); const arr=(kbApiRate.get(key)||[]).filter(t=>now-t<60000);
@@ -275,7 +322,9 @@ function kbApiAuth(req){
   const user=String(req.headers['x-kb-user']||req.headers['x-poster-user']||'').trim();
   if(!user || !(rec.users||[]).includes(user)) return { error:'user_not_mapped' };
   const users=loadUsers(); const u=users[user];
-  if(!u || u.disabled || u.mustChange) return { error:'user_inactive' };
+  if(!u) return { error:'user_inactive', message:'账号还没开通：令牌先保留、不用重新生成。请管理员确认账号已导入，再用姓名拼音账号登录 admin.4strip.com 首次改密，改完回 WorkBuddy 说「刷新知识库」。' };
+  if(u.disabled) return { error:'user_inactive', message:'账号已停用：令牌先保留、不用重新生成。请找管理员恢复账号，恢复后回 WorkBuddy 说「刷新知识库」即可。' };
+  if(u.mustChange) return { error:'user_inactive', message:'账号还没激活：令牌已保留、不用重新生成。请先用姓名拼音账号登录 admin.4strip.com，用管理员私发的初始口令登录并改成自己的密码；改完回 WorkBuddy 说「刷新知识库」即可投喂，也可直接提问调取。' };
   return { token:rec, me:{ username:user, scopes:u.scopes||[], permissions:permissionsOf(u), admin:isAdmin(u), mustChange:false } };
 }
 function kbApiVisible(e, me){
@@ -301,7 +350,7 @@ function kbTokenWarn(token){
 }
 const KB_ERR_HUMAN={bad_token:'令牌不对或已过期：请检查 WorkBuddy 配置里的令牌有没有粘全，或找管理员重新签发。',
   user_not_mapped:'账号对不上：配置里的员工账号与令牌绑定不一致，请管理员核对后重发。',
-  user_inactive:'账号还没激活：请先登录官网后台改掉初始口令，再回来用。',
+  user_inactive:'账号还没激活：令牌已保留、不用重新生成。请先用姓名拼音账号登录 admin.4strip.com，用管理员私发的初始口令登录并改成自己的密码；改完回 WorkBuddy 说「刷新知识库」即可投喂，也可直接提问调取。',
   rate_limited:'问得太快啦，稍等一分钟再试。'};
 
 /* 岗位-分类映射（Eric 20261228）：管理员维护，自动投喂默认归类优先级高于 AI 猜测。
@@ -844,11 +893,11 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/api/poster/v1/')) {
       const auth = kbApiAuth(req);
       if (!auth) { audit(`poster-api auth fail ${p} ${ip}`); return json(res,401,{ok:false,error:'bad_token'}); }
-      if (auth.error) { audit(`poster-api auth ${auth.error} ${p} ${ip}`); return json(res,403,{ok:false,error:auth.error}); }
+      if (auth.error) { audit(`poster-api auth ${auth.error} ${p} ${ip}`); return json(res,403,{ok:false,error:auth.error,message:auth.message||KB_ERR_HUMAN[auth.error]||'没有权限，请找管理员开通。'}); }
       const me = auth.me;
       if (!((auth.token.scopes||[]).includes('poster')) || !hasPerm(me,'poster')) {
         audit(`poster-api denied no-scope user=${me.username} token=${auth.token.id} ${ip}`);
-        return json(res,403,{ok:false,error:'poster_not_allowed',message:'此令牌没有海报发布权限。请管理员在后台「令牌签发」勾选海报发布后重新签发绑定本人的令牌。'});
+        return json(res,403,{ok:false,error:'poster_not_allowed',message:'此账号不在海报发布名单（26人）内，不能用 WorkBuddy 发海报；原令牌调取+投喂不受影响，不用重新生成。确需开通请管理员在账号页勾选「海报管理」，原令牌会自动生效。'});
       }
       if (p === '/api/poster/v1/health' && req.method === 'GET')
         return json(res,200,{ok:true,api:'poster-v1',user:me.username,canPublish:posterScopesOf(me)});
@@ -945,10 +994,10 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/api/kb/v1/')) {
       const auth = kbApiAuth(req);
       if (!auth) { audit(`kb-api auth fail ${p} ${ip}`); return json(res,401,{ok:false,error:'bad_token',message:KB_ERR_HUMAN.bad_token}); }
-      if (auth.error) { audit(`kb-api auth ${auth.error} ${p} ${ip}`); return json(res,403,{ok:false,error:auth.error,message:KB_ERR_HUMAN[auth.error]||'没有权限，请找管理员开通。'}); }
+      if (auth.error) { audit(`kb-api auth ${auth.error} ${p} ${ip}`); return json(res,403,{ok:false,error:auth.error,message:auth.message||KB_ERR_HUMAN[auth.error]||'没有权限，请找管理员开通。'}); }
       const me = auth.me, kb = loadKb();
       if (p === '/api/kb/v1/health' && req.method === 'GET')
-        return json(res,200,{ok:true,api:'kb-v1',user:me.username,scopes:me.scopes,tokenScopes:auth.token.scopes||['read'],tokenExpiresAt:auth.token.expiresAt||null,warning:kbTokenWarn(auth.token)});
+        return json(res,200,{ok:true,api:'kb-v1',user:me.username,scopes:me.scopes,tokenScopes:auth.token.scopes||['read','submit'],tokenExpiresAt:auth.token.expiresAt||null,warning:kbTokenWarn(auth.token)});
       if (p === '/api/kb/v1/profile' && req.method === 'GET') {
         const pr=kbJobProfile(me.username);
         return json(res,200,{ok:true,user:me.username,profile:pr?{jobTitle:pr.jobTitle||'',brand:pr.brand||'',category:pr.category||'',tags:pr.tags||[]}:null,
@@ -967,7 +1016,7 @@ const server = http.createServer(async (req, res) => {
           summary:`你已入库 ${mine.filter(e=>e.status==='approved').length} 条、待审核 ${mine.filter(e=>e.status==='pending').length} 条、被引用 ${mine.reduce((n,e)=>n+(e.citeCount||0),0)} 次`+(rej.length?`；有 ${rej.length} 条被退回，原因见 rejectedList，改好放回文件夹再刷新即可。`:'。')});
       }
       if (p === '/api/kb/v1/search' && req.method === 'GET') {
-        if(!hasPerm(me,'read')) return json(res,403,{ok:false,error:'read_not_allowed',message:'此账号未开通知识调取权限，请管理员在后台账号页勾选「调取」。'});
+        if(!hasPerm(me,'read')) return json(res,403,{ok:false,error:'read_not_allowed',message:'调取权限未开通：全体员工默认调取+投喂，请管理员在账号页确认后用原令牌重试，不用重新生成。'});
         if (!kbApiRateOk(auth.token.id+'|'+me.username+'|search', 60)) return json(res,429,{ok:false,error:'rate_limited'});
         const q=String(u.searchParams.get('q')||'').trim().toLowerCase();
         const tokens=q.split(/\s+/).filter(Boolean);
@@ -995,10 +1044,10 @@ const server = http.createServer(async (req, res) => {
 
       if (p === '/api/kb/v1/submit' && req.method === 'POST') {
         /* 文件夹自动投喂（Eric 20261228 试点）：只进待审核，作者不能自审（审核端强制）。
-         * 写入权限与只读分离：令牌必须带 submit scope，旧只读令牌一律 403。 */
+         * 全体令牌双向：存量令牌载入时已原地补 submit（不换令牌），此处仍服务端强制校验。 */
         if (!((auth.token.scopes||['read']).includes('submit')) || !hasPerm(me,'submit')) {
           audit(`kb-api submit denied no-scope user=${me.username} token=${auth.token.id} ${ip}`);
-          return json(res,403,{ok:false,error:'submit_not_allowed',message:'此令牌只有只读权限。自动投喂请管理员另签带 submit 权限、绑定本人的令牌。'});
+          return json(res,403,{ok:false,error:'submit_not_allowed',message:'投喂权限未开通：请管理员在账号页确认「投喂知识」已勾选，补好后原令牌自动生效，不用重新生成；若账号还没首次改密，先登录 admin.4strip.com 改密再刷新。'});
         }
         if (!kbApiRateOk(auth.token.id+'|'+me.username+'|submit', 30)) return json(res,429,{ok:false,error:'rate_limited'});
         let body={}; try{ body=JSON.parse(await readBody(req)); }catch(_){ return json(res,400,{ok:false,error:'bad_json'}); }
@@ -1143,7 +1192,7 @@ const server = http.createServer(async (req, res) => {
           users[username] = { salt: SEED_USERS['01'].salt, hash: SEED_USERS['01'].hash,
             scopes: [...new Set(scopes)], mustChange: true, disabled: false, ver: 1,
             name, dept: String(body.dept || '').trim().slice(0, 40), role: String(body.role || '').trim().slice(0, 40), email,
-            permissions: body.permissions !== undefined ? [...new Set(body.permissions)] : undefined };
+            permissions: body.permissions !== undefined ? normalizePermissions(body.permissions) : undefined };
           saveUsers(users);
           audit(`users create ${username} ${name} scopes=${JSON.stringify(users[username].scopes)} by ${me.username} ${ip}`);
           return json(res, 200, { ok: true, created: true, username, nameDuplicate,
@@ -1169,7 +1218,7 @@ const server = http.createServer(async (req, res) => {
         }
         if (body.permissions !== undefined) {
           if (!validPermissions(body.permissions)) return json(res, 400, { error: 'bad_permissions' });
-          rec.permissions = [...new Set(body.permissions)];
+          rec.permissions = normalizePermissions(body.permissions);
         }
         if (body.disabled !== undefined) rec.disabled = !!body.disabled;
         if (body.resetPassword) {
@@ -1364,8 +1413,8 @@ const server = http.createServer(async (req, res) => {
             const username=String(row.username||'').trim().toLowerCase();
             const name=String(row.name||'').trim().slice(0,40);
             const scopes=Array.isArray(row.scopes)?row.scopes:[];
-            const perms=Array.isArray(row.permissions)?row.permissions:[];
-            if(!username||!name||!validScopes(scopes)||!validPermissions(perms)){ results.push({username,name,ok:false,error:'bad_row'}); continue; }
+            const rawPerms=Array.isArray(row.permissions)?row.permissions:[]; const perms=normalizePermissions(rawPerms);
+            if(!username||!name||!validScopes(scopes)||!validPermissions(rawPerms)){ results.push({username,name,ok:false,error:'bad_row'}); continue; }
             if(username==='eric'){ results.push({username,name,ok:false,error:'protected'}); continue; }
             let rec=users[username];
             if(!rec){
@@ -1374,11 +1423,11 @@ const server = http.createServer(async (req, res) => {
                 scopes:[...new Set(scopes)], mustChange:true, disabled:false, ver:1,
                 name, dept:String(row.dept||'').slice(0,40), role:String(row.role||'').slice(0,40),
                 email:username.includes('@')?username:username+'@4strip.com',
-                permissions:[...new Set(perms)] };
+                permissions:perms };
               created++;
             } else {
               if(!(rec.scopes||[]).includes('*')) rec.scopes=[...new Set(scopes)];
-              rec.permissions=[...new Set(perms)];
+              rec.permissions=perms;
               if(name) rec.name=name;
               if(row.dept) rec.dept=String(row.dept).slice(0,40);
               if(row.role) rec.role=String(row.role).slice(0,40);
@@ -1408,8 +1457,8 @@ const server = http.createServer(async (req, res) => {
             const name=String(person.name||username).trim().slice(0,40);
             const rec=users[username];
             if(!rec){ out.push({username,name,ok:false,error:'unknown_user'}); continue; }
-            const perms=permissionsOf(rec);
-            const scopes=['read',...(perms.includes('submit')?['submit']:[]),...(perms.includes('poster')?['poster']:[])];
+            /* 全体双向 read+submit；poster 仅名单内 26 人（+eric），服务端按账号勾选判定，不靠前端。 */
+            const scopes=tokenScopesForUsers([username],users,true);
             const tokenName='WorkBuddy-'+name;
             const dup=store.tokens.some(t=>!t.disabled&&t.name===tokenName&&(!t.expiresAt||t.expiresAt>Date.now()));
             /* 单人重新生成（Eric 20261228）：regenerate=true 时先吊销该人旧令牌再发新，旧的立即失效；
@@ -1437,7 +1486,7 @@ const server = http.createServer(async (req, res) => {
         }
         if (p === '/api/kb/tokens' && req.method === 'GET') {
           if(!me.admin) return json(res,403,{error:'forbidden'});
-          return json(res,200,{ok:true,tokens:loadKbTokens().tokens.map(t=>({id:t.id,name:t.name,users:t.users,scopes:t.scopes||['read'],disabled:!!t.disabled,createdAt:t.createdAt,expiresAt:t.expiresAt||null}))});
+          const store=loadKbTokens(); return json(res,200,{ok:true,audit:kbTokenScopeAudit(store),tokens:store.tokens.map(t=>({id:t.id,name:t.name,users:t.users,scopes:t.scopes||['read','submit'],disabled:!!t.disabled,createdAt:t.createdAt,expiresAt:t.expiresAt||null}))});
         }
         if (p === '/api/kb/tokens' && req.method === 'POST') {
           if(!me.admin) return json(res,403,{error:'forbidden',message:'令牌签发仅管理员。'});
@@ -1446,15 +1495,17 @@ const server = http.createServer(async (req, res) => {
           if(!users.length) return json(res,400,{error:'no_users',message:'必须绑定至少一名员工账号（身份映射）。'});
           const all=loadUsers(); const bad=users.filter(x=>!all[x]);
           if(bad.length) return json(res,400,{error:'unknown_users',users:bad});
-          const scopes=(Array.isArray(b.scopes)?b.scopes:['read']).filter(x=>['read','submit','poster'].includes(x));
-          if(!scopes.length) scopes.push('read');
+          /* 签发默认全体双向 read+submit，不接受只读签发；poster 勾选后仍须绑定账号全在 26 人名单内。 */
+          const posterRequested=Array.isArray(b.scopes)&&b.scopes.includes('poster');
+          const scopes=tokenScopesForUsers(users,all,posterRequested);
+          const posterDenied=posterRequested&&!scopes.includes('poster')?users.filter(u=>!tokenPosterEligible(u,all[u])):[];
           const plain='kbk_'+crypto.randomBytes(24).toString('base64url');
           const rec={id:crypto.randomBytes(6).toString('hex'),name:String(b.name||'未命名工具').slice(0,60),
             users,scopes,hash:kbTokenHash(plain),disabled:false,createdAt:Date.now(),
             expiresAt:b.days?Date.now()+Math.min(365,Number(b.days)||90)*864e5:null,createdBy:me.username};
           const store=loadKbTokens(); store.tokens.push(rec); saveKbTokens(store);
           audit(`kb token create ${rec.id} users=${users.join(',')} scopes=${scopes.join(',')} by ${me.username}`);
-          return json(res,200,{ok:true,id:rec.id,token:plain,scopes,note:'明文仅此一次显示，请经安全方式交付，不要发聊天/群。'});
+          return json(res,200,{ok:true,id:rec.id,token:plain,scopes,posterDenied,note:(posterDenied.length?'已签发调取+投喂双向令牌；'+posterDenied.join('、')+' 不在海报名单（26人）内，未给 poster。':'已签发调取+投喂双向令牌'+(scopes.includes('poster')?'，含海报发布（名单内）':'')+'。')+'明文仅此一次显示，请经安全方式交付，不要发聊天/群。'});
         }
         const mTok=p.match(/^\/api\/kb\/tokens\/([a-f0-9]+)\/revoke$/);
         if (mTok && req.method==='POST') {

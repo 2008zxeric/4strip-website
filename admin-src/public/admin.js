@@ -368,8 +368,9 @@
     const wrap = h('div', { style: 'margin:6px 0' },
       h('span', { class: 'hint', style: 'display:inline-block;min-width:210px;font-weight:600', text: '可用权限（复选）' }));
     PERM_LABELS.forEach(([val, label]) => {
-      const c = h('input', { type: 'checkbox' }); c.checked = (selected || []).includes(val); checks.push([val, c]);
-      wrap.append(h('label', { style: 'display:inline-flex;gap:6px;margin:4px 14px 4px 0;align-items:center' }, c, label));
+      const base = val === 'read' || val === 'submit'; /* 全体双向基线，不可取消 */
+      const c = h('input', { type: 'checkbox' }); c.checked = base || (selected || []).includes(val); c.disabled = base; checks.push([val, c]);
+      wrap.append(h('label', { style: 'display:inline-flex;gap:6px;margin:4px 14px 4px 0;align-items:center' }, c, label + (base ? '（全员必选）' : val === 'poster' ? '（仅名单26人）' : '')));
     });
     return { wrap, values: () => checks.filter(([, c]) => c.checked).map(([v]) => v) };
   }
@@ -965,7 +966,7 @@
       h('span',{class:'hint',text:'令牌绑定员工账号、90天有效；明文只显示一次，复制后粘贴到本机 WorkBuddy 配置，不要发聊天/群。'})));
     const nameIn=h('input',{type:'text',value:'WorkBuddy试点-'+(state.me?state.me.username:''),style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
     const usersIn=h('input',{type:'text',value:state.me?state.me.username:'',style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
-    const submitIn=h('input',{type:'checkbox',style:'width:20px;height:20px;vertical-align:middle'});
+    const submitIn=h('input',{type:'checkbox',checked:true,disabled:true,style:'width:20px;height:20px;vertical-align:middle'});
     const posterIn=h('input',{type:'checkbox',style:'width:20px;height:20px;vertical-align:middle'});
     const daysIn=h('input',{type:'number',value:'90',min:'1',max:'365',style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
     const out=h('div',{});
@@ -974,7 +975,7 @@
       if(!users.length){toast('请填写绑定账号',true);return;}
       issueBtn.disabled=true; issueBtn.textContent='签发中…';
       try{
-        const scopes=['read',...(submitIn.checked?['submit']:[]),...(posterIn.checked?['poster']:[])];
+        const scopes=['read','submit',...(posterIn.checked?['poster']:[])]; /* 默认双向，服务端仍强制补齐并校验 poster 名单 */
         const r=await api('/api/kb/tokens',{name:nameIn.value.trim()||'WorkBuddy试点',users,days:Number(daysIn.value)||90,scopes});
         out.innerHTML='';
         const tokIn=h('input',{type:'text',readonly:true,value:r.token,style:'width:100%;padding:12px;border:2px solid #b8860b;border-radius:10px;font-family:monospace;font-size:15px;background:#fff8e6'});
@@ -985,7 +986,7 @@
         out.append(h('div',{class:'group'},
           h('div',{class:'gtitle',text:'⚠ 令牌明文只显示这一次，关掉页面就看不到了'}),
           tokIn,
-          h('p',{class:'hint',text:'权限：'+scopes.join(' + ')+(scopes.includes('poster')?'（海报发布进待发布队列，本人确认后上线）':'')+'；绑定账号：'+users.join('、')+'；有效期 '+(Number(daysIn.value)||90)+' 天。复制后粘贴到本机 mcp.json 的 KB_SERVICE_TOKEN，KB_USER 填 '+users[0]+'。不要发聊天/群，丢了就吊销重签。'}),
+          h('p',{class:'hint',text:'权限：'+(r.scopes||scopes).join(' + ')+'（调取+投喂双向'+((r.scopes||[]).includes('poster')?'，含海报发布进待发布队列、本人确认后上线':'，无海报发布')+'）；绑定账号：'+users.join('、')+'；有效期 '+(Number(daysIn.value)||90)+' 天。'+(r.note||'')+' 复制后粘贴到本机 mcp.json 的 KB_SERVICE_TOKEN，KB_USER 填 '+users[0]+'。员工须先登录 admin.4strip.com 首次改密激活，再刷新投喂。不要发聊天/群。'}),
           copyBtn));
         toast('签发成功');
         loadList();
@@ -997,8 +998,8 @@
       h('label',{class:'hint',text:'名称'}),nameIn,
       h('label',{class:'hint',text:'绑定员工账号（多个用逗号分隔，试点填你自己的账号）'}),usersIn,
       h('label',{class:'hint',text:'有效天数'}),daysIn,
-      h('label',{style:'display:block;margin-top:12px;cursor:pointer'},submitIn,' 允许文件夹自动投喂（submit）：桌面「知识库」文件夹每周/手动上传进待审核；不勾选则仅只读调取'),
-      h('label',{style:'display:block;margin-top:8px;cursor:pointer'},posterIn,' 允许 WorkBuddy 海报发布（poster）：员工在项目内一句话发布本品牌/分区海报，进待发布队列、本人确认后上线；删除不开放'),
+      h('label',{style:'display:block;margin-top:12px'},submitIn,' 调取+投喂双向（read+submit，全员默认必选）：直接提问调取 + 桌面「四季游AI知识库」文件夹刷新投喂进待审核，不再签只读令牌'),
+      h('label',{style:'display:block;margin-top:8px;cursor:pointer'},posterIn,' 允许 WorkBuddy 海报发布（poster，仅名单26人）：勾选后服务端按账号名单校验，不在名单自动不给 poster、但调取+投喂照常签发；海报进待发布队列、本人确认后上线，删除不开放'),
       h('div',{style:'margin-top:12px'},issueBtn)));
 
     const KB_PROJECT_INSTRUCTION=['你是四季游员工助手。本项目所有对话遵守：',
@@ -1009,7 +1010,7 @@
       '5. 我说「知识库状态」时，运行 node ~/4strip-kb/kb-folder-sync.js status 并汇报。'].join('\n');
     box.append(h('div',{class:'group'},
       h('div',{class:'gtitle',text:'员工 3 步上手（管理员照此交付）'}),
-      h('p',{class:'hint',text:'① 管理员：岗位映射设好岗位 → 本页勾选「允许文件夹自动投喂」签发令牌，一对一交付。② 员工运行一键安装包 install.js，粘贴令牌一次（自动建桌面「知识库」文件夹+配置 WorkBuddy）。③ 员工重启 WorkBuddy 信任 4strip-kb，建「四季游」项目粘贴项目指令。之后放文件进桌面文件夹、项目里直接问。'}),
+      h('p',{class:'hint',text:'① 管理员签发双向令牌（poster 仅名单26人）一对一交付；存量令牌已自动补 submit，不用换令牌。② 员工先用姓名拼音账号登录 admin.4strip.com，初始口令首登改密激活。③ 运行安装包粘贴令牌一次，重启 WorkBuddy 信任 4strip-kb，建「四季游」项目粘贴项目指令。之后文件放桌面「四季游AI知识库」说「刷新知识库」投喂，项目里直接问调取。未改密时刷新会提示先激活，令牌保留不用重签。'}),
       h('button',{class:'btn',type:'button',onclick:async()=>{
         try{await navigator.clipboard.writeText(KB_PROJECT_INSTRUCTION);toast('项目指令已复制，去 WorkBuddy 项目指令粘贴');}
         catch(_){toast('复制失败，请手动复制',true);}
@@ -1021,6 +1022,10 @@
       listBox.innerHTML='';
       let r; try{r=await api('/api/kb/tokens');}catch(e){listBox.append(h('p',{text:'列表载入失败：'+e.message}));return;}
       listBox.append(h('div',{class:'gtitle',text:'已签发令牌（不含明文）'}));
+      if(r.audit){
+        const repaired=(r.audit.repaired||[]).slice(-8).map(x=>(x.users||[]).join('、')+' '+(x.before||[]).join('+')+'→'+(x.after||[]).join('+')).join('；');
+        listBox.append(h('p',{class:'hint',text:'Scope 审计：有效令牌 '+r.audit.activeTokens+' 枚；缺 submit 账号 '+(r.audit.missingSubmitUsers.length?r.audit.missingSubmitUsers.join('、'):'无（全体双向）')+'；poster 令牌 '+r.audit.posterTokenCount+' 枚，账号 '+(r.audit.posterUsers.length?r.audit.posterUsers.join('、'):'无')+'。存量补齐不换令牌'+(repaired?'，最近修复：'+repaired:'')+'。'}));
+      }
       if(!r.tokens.length) listBox.append(h('p',{class:'hint',text:'还没有签发过令牌。'}));
       r.tokens.slice().reverse().forEach(t=>{
         const exp=t.expiresAt?new Date(t.expiresAt).toLocaleDateString('zh-CN'):'长期';
@@ -1043,7 +1048,7 @@
   const KB_ROSTER_33=[["王成琳", "wangchenglin", "同业中心", "计调-四川", "tongye:chuanyu,kb", "tongye", "四川,川渝", "read,submit,poster"], ["欧阳莉平", "ouyangliping", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["胡丽清", "huliqing", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["陈琦", "chenqi", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["胡蓓芬", "hubeifen", "同业中心", "计调-云南/贵州", "tongye:xinan,kb", "tongye", "云南,贵州,西南", "read,submit,poster"], ["朱丽萍", "zhuliping", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["蔡永波", "caiyongbo", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["方佩峰", "fangpeifeng", "同业中心", "计调-贵州散客", "tongye:xinan,kb", "tongye", "贵州,西南", "read,submit,poster"], ["张运婷", "zhangyunshu", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["方凯玲", "fangkailing1", "同业中心", "计调-广东/西北", "tongye:huanan,tongye:beifang,kb", "tongye", "广东,西北,华南", "read,submit,poster"], ["王滨", "wangbin", "同业中心", "同业总管", "tongye,kb", "tongye", "同业", "read,submit,poster,review"], ["孙华兴", "sunhuaxing", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["张运藤", "zhangyunteng", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["肖利松", "xiaolisong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["郑勇", "zhengyong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["吴迪", "wudi", "新质文旅", "博物馆", "museum,kb", "museum", "博物馆", "read,submit,poster"], ["施磊杰", "shileijie", "新质文旅", "目的地地接", "mudidi,kb", "mudidi", "目的地", "read,submit,poster"], ["王燕萍", "wangyanping", "新质文旅", "新质文旅主管", "mudidi,museum,leling,qinzi,kb", "all", "新质文旅", "read,submit,poster,review"], ["戴思乐", "daisile", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["胡佳雯", "hujiawen", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["赵洁遥", "zhaojieyao", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["俞意君", "yuyijun", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["周涛", "zhoutao", "人事行政部", "人事行政", "kb", "all", "人事行政", "read,submit"], ["张倩倩", "zhangqianqian", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["苏玟嘉", "suwenjia", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["周祥", "17", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["孙华强", "18", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["汪露晨", "wangluchen", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["张玲玲", "zhanglingling", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["赵周燕", "zhaozhouyan", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["高鹰飞", "gaoyingfei", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["朱伶臻", "zhulingzhen", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["陈律翼", "chenlyuyi", "投资与运作", "投运", "touyun,kb", "touyun", "投运", "read,submit,poster"]];
   function renderKbRoster(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'员工名单导入 · 批量令牌（33人）'}),
-      h('span',{class:'hint',text:'名单已按你确认的权限预填，可直接改表格。顺序：①导入权限与岗位 ②一键批量生成33枚令牌 ③导出分发清单逐人私发。令牌明文只显示一次，不要发聊天/群。'})));
+      h('span',{class:'hint',text:'33人全体调取+投喂双向（read+submit），poster 仅名单26人；存量令牌自动补 submit 不换令牌（wangbin 保留）。顺序：①导入权限与岗位 ②一键批量生成33枚令牌 ③导出分发清单逐人私发。员工先首登改密激活再刷新。令牌明文只显示一次，不要发聊天/群。'})));
     const csv=KB_ROSTER_33.map(r=>r.join('|')).join('\n');
     const ta=h('textarea',{style:'width:100%;min-height:340px;padding:12px;border:1px solid #d8c9a8;border-radius:10px;font-family:monospace;font-size:12px;line-height:1.7'});
     ta.value=csv;
@@ -1122,12 +1127,12 @@
         return btn;
       };
       oneList.append(h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #efe6d2;flex-wrap:wrap'},
-        h('span',{text:r[0]+'（'+r[1]+'）· '+r[2]+' · '+r[3]}),
+        h('span',{text:r[0]+'（'+r[1]+'）· '+r[2]+' · '+r[3]+' · read+submit'+(r[7].split(',').includes('poster')?'+poster':'')}),
         h('span',{style:'display:flex;gap:8px'},makeBtn(false,'生成令牌'),makeBtn(true,'重新生成'))));
     });
     box.append(h('div',{class:'group'},
       h('div',{class:'gtitle',text:'单人生成 / 重新生成令牌'}),
-      h('p',{class:'hint',text:'「生成令牌」：没有令牌时发第一枚，已有会跳过。「重新生成」：吊销旧令牌立即失效并换新，员工需用新令牌重跑安装。明文只显示一次，复制后私发本人。先导入①再生成，账号不存在会提示。'}),
+      h('p',{class:'hint',text:'每人默认 read+submit 双向，行内标注 poster 者另含海报（共26人）。「生成令牌」没有时发第一枚，已有会跳过且存量已自动补 submit、不用换；「重新生成」才吊销旧令牌换新。明文只显示一次，复制后私发本人。先导入①再生成。'}),
       oneList));
     box.append(oneOut);
     box.append(h('div',{class:'group'},
