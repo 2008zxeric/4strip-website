@@ -1008,7 +1008,6 @@
           <div class="contact-card"><h4>${T('总部地址', 'HEAD OFFICE')}</h4><p><b>${esc(T(C.contact.address, '19F06, Guangbo Guomao Center, Yinzhou District, Ningbo, Zhejiang'))}</b></p><p>${esc(T(C.contact.visit || '', 'Visit our head office or regional offices by appointment:'))}</p><p>${T('开放时间：', 'Hours: ')}${esc(T(C.contact.hours, 'Mon-Fri 8:40-17:30 (please book one day ahead)'))}</p></div>
         </div>
         <div class="cs-row"><a class="btn cs-btn" href="${C.contact.customerService}" target="_blank" rel="noopener"><span class="cs-dot" aria-hidden="true"></span>${T('在线客服咨询', 'Online Customer Service')}<span class="cs-sub">${T('企业微信 · 点开即聊','WeChat Work · Tap to chat')}</span></a></div>
-        <div class="cs-qr-row"><figure class="cs-qr"><img src="img/qr-wecom-xiaoshi.webp" alt="${esc(T('企业微信客服二维码','WeCom support QR code'))}" loading="lazy"><figcaption>${T('微信扫码，添加企业微信客服','Scan in WeChat to add our WeCom support')}</figcaption></figure></div>
       </div>
     </section>`;
   }
