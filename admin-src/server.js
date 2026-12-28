@@ -288,9 +288,21 @@ function kbApiEntry(e){
   return { id:e.id, title:e.title, brand:e.brand, brandLabel:KB_BRAND_CN[e.brand]||e.brand,
     category:e.category, tags:e.tags||[], sensitivity:e.sensitivity, author:e.author,
     updatedAt:e.updatedAt, summary:e.summary||kbExcerpt(e.body),
-    source:`四季游知识库《${e.title}》（${KB_BRAND_CN[e.brand]||e.brand}/${e.category}，${e.author}）` };
+    source:`四季游知识库《${e.title}》（${KB_BRAND_CN[e.brand]||e.brand}/${e.category}，${e.author}）`, citeCount:e.citeCount||0 };
 }
 
+
+/* 员工体验五条（Eric 20261228）：令牌过期人话提示 + 引用计数 + 我的状态 */
+function kbTokenWarn(token){
+  if(!token || !token.expiresAt) return null;
+  const days=Math.ceil((token.expiresAt-Date.now())/864e5);
+  if(days<=14) return `提醒：你的知识库令牌还有 ${days} 天到期，请提前找管理员续签，过期后刷新/调取会暂时用不了。`;
+  return null;
+}
+const KB_ERR_HUMAN={bad_token:'令牌不对或已过期：请检查 WorkBuddy 配置里的令牌有没有粘全，或找管理员重新签发。',
+  user_not_mapped:'账号对不上：配置里的员工账号与令牌绑定不一致，请管理员核对后重发。',
+  user_inactive:'账号还没激活：请先登录官网后台改掉初始口令，再回来用。',
+  rate_limited:'问得太快啦，稍等一分钟再试。'};
 
 /* 岗位-分类映射（Eric 20261228）：管理员维护，自动投喂默认归类优先级高于 AI 猜测。
  * 例：员工A=贵州岗位 → brand=mudidi、tags 含「贵州」，材料默认归贵州下；
@@ -932,15 +944,27 @@ const server = http.createServer(async (req, res) => {
     /* --- 知识库对外只读 API v1（令牌鉴权，不认 cookie） --- */
     if (p.startsWith('/api/kb/v1/')) {
       const auth = kbApiAuth(req);
-      if (!auth) { audit(`kb-api auth fail ${p} ${ip}`); return json(res,401,{ok:false,error:'bad_token'}); }
-      if (auth.error) { audit(`kb-api auth ${auth.error} ${p} ${ip}`); return json(res,403,{ok:false,error:auth.error}); }
+      if (!auth) { audit(`kb-api auth fail ${p} ${ip}`); return json(res,401,{ok:false,error:'bad_token',message:KB_ERR_HUMAN.bad_token}); }
+      if (auth.error) { audit(`kb-api auth ${auth.error} ${p} ${ip}`); return json(res,403,{ok:false,error:auth.error,message:KB_ERR_HUMAN[auth.error]||'没有权限，请找管理员开通。'}); }
       const me = auth.me, kb = loadKb();
       if (p === '/api/kb/v1/health' && req.method === 'GET')
-        return json(res,200,{ok:true,api:'kb-v1',user:me.username,scopes:me.scopes,tokenScopes:auth.token.scopes||['read']});
+        return json(res,200,{ok:true,api:'kb-v1',user:me.username,scopes:me.scopes,tokenScopes:auth.token.scopes||['read'],tokenExpiresAt:auth.token.expiresAt||null,warning:kbTokenWarn(auth.token)});
       if (p === '/api/kb/v1/profile' && req.method === 'GET') {
         const pr=kbJobProfile(me.username);
         return json(res,200,{ok:true,user:me.username,profile:pr?{jobTitle:pr.jobTitle||'',brand:pr.brand||'',category:pr.category||'',tags:pr.tags||[]}:null,
           note:pr?'自动投喂将默认按此岗位归类（优先于 AI 猜测），待审核时可改。':'尚未设置岗位映射，将按 AI 自动归类。'});
+      }
+      if (p === '/api/kb/v1/my-status' && req.method === 'GET') {
+        const mine=kb.entries.filter(e=>!e.deleted && e.author===me.username);
+        const rej=mine.filter(e=>e.status==='rejected').sort((a,b)=>b.updatedAt-a.updatedAt)
+          .map(e=>({title:e.title,reason:e.reviewNote||'管理员退回，请修改后重提',at:e.updatedAt}));
+        return json(res,200,{ok:true,user:me.username,
+          approved:mine.filter(e=>e.status==='approved').length,
+          pending:mine.filter(e=>e.status==='pending').length,
+          rejected:rej.length, rejectedList:rej.slice(0,10),
+          citeTotal:mine.reduce((n,e)=>n+(e.citeCount||0),0),
+          tokenExpiresAt:auth.token.expiresAt||null, warning:kbTokenWarn(auth.token),
+          summary:`你已入库 ${mine.filter(e=>e.status==='approved').length} 条、待审核 ${mine.filter(e=>e.status==='pending').length} 条、被引用 ${mine.reduce((n,e)=>n+(e.citeCount||0),0)} 次`+(rej.length?`；有 ${rej.length} 条被退回，原因见 rejectedList，改好放回文件夹再刷新即可。`:'。')});
       }
       if (p === '/api/kb/v1/search' && req.method === 'GET') {
         if(!hasPerm(me,'read')) return json(res,403,{ok:false,error:'read_not_allowed',message:'此账号未开通知识调取权限，请管理员在后台账号页勾选「调取」。'});
@@ -952,8 +976,9 @@ const server = http.createServer(async (req, res) => {
         const scored=kb.entries.filter(e=>kbApiVisible(e,me) && (!brand||e.brand===brand) && (!category||e.category===category))
           .map(e=>({e,score:kbIndexScore(e,tokens)})).filter(x=>x.score>0)
           .sort((a,b)=>b.score-a.score || b.e.updatedAt-a.e.updatedAt);
+        const top=scored.slice(0,limit); top.forEach(x=>{ x.e.citeCount=(x.e.citeCount||0)+1; }); if(top.length) saveKb(kb);
         audit(`kb-api search q="${q.slice(0,40)}" hits=${scored.length} user=${me.username} token=${auth.token.id} ${ip}`);
-        return json(res,200,{ok:true,hits:scored.length,entries:scored.slice(0,limit).map(x=>kbApiEntry(x.e)),
+        return json(res,200,{ok:true,hits:scored.length,entries:top.map(x=>kbApiEntry(x.e)),warning:kbTokenWarn(auth.token),
           note:'仅摘要与出处；引用时注明出处，查不到如实说明，不要编造。'});
       }
       if (p === '/api/kb/v1/index' && req.method === 'GET') {
@@ -1027,7 +1052,7 @@ const server = http.createServer(async (req, res) => {
         if(created.length) saveKb(kb);
         audit(`kb-api submit batch created=${created.length} skipped=${skipped.length} failed=${failed.length} user=${me.username} token=${auth.token.id} ${ip}`);
         return json(res,200,{ok:true,created,skipped,failed,
-          note:'已进待审核队列，审核通过前不会被检索/引用；作者不能审核自己的条目。'});
+          summary:`刷新完成：新建待审核 ${created.length} 条，重复跳过 ${skipped.length} 条，失败 ${failed.length} 条。审核通过后同事就能调到。`,warning:kbTokenWarn(auth.token),note:'已进待审核队列，审核通过前不会被检索/引用；作者不能审核自己的条目。'});
       }
       if (p === '/api/kb/v1/generate' && req.method === 'POST') {
         if (!kbApiRateOk(auth.token.id+'|'+me.username+'|generate', 10)) return json(res,429,{ok:false,error:'rate_limited'});
@@ -1165,15 +1190,15 @@ const server = http.createServer(async (req, res) => {
         if (p === '/api/kb/dashboard' && req.method === 'GET') {
           const mine = kb.entries.filter(e=>!e.deleted && e.author===me.username);
           const rank = {};
-          kb.entries.filter(e=>!e.deleted && e.status==='approved').forEach(e=>{ rank[e.author]=(rank[e.author]||0)+1; });
+          kb.entries.filter(e=>!e.deleted && e.status==='approved').forEach(e=>{ rank[e.author]=rank[e.author]||{n:0,cites:0}; rank[e.author].n++; rank[e.author].cites+=(e.citeCount||0); });
           return json(res,200,{ ok:true,
             todo:{ rejected: mine.filter(e=>e.status==='rejected').length,
                    pendingMine: mine.filter(e=>e.status==='pending').length,
                    reviewQueue: me.admin ? kb.entries.filter(e=>!e.deleted&&e.status==='pending').length : 0 },
-            mine:{ total:mine.length, approved:mine.filter(e=>e.status==='approved').length,
+            mine:{ total:mine.length, citeTotal:mine.reduce((n,e)=>n+(e.citeCount||0),0), approved:mine.filter(e=>e.status==='approved').length,
                    pending:mine.filter(e=>e.status==='pending').length, rejected:mine.filter(e=>e.status==='rejected').length },
             recent: mine.slice().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,5).map(e=>kbPublic(e,me)),
-            ranking: Object.entries(rank).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([author,n])=>({author,n})) });
+            ranking: Object.entries(rank).sort((a,b)=>b[1].n-a[1].n).slice(0,10).map(([author,v])=>({author,n:v.n,cites:v.cites})) });
         }
         if (p === '/api/kb/entries' && req.method === 'GET') {
           const mineOnly = u.searchParams.get('mine')==='1';
