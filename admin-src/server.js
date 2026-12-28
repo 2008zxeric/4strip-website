@@ -257,7 +257,7 @@ function kbApiAuth(req){
   const hash=kbTokenHash(m[1].trim());
   const rec=loadKbTokens().tokens.find(t=>!t.disabled && t.hash===hash && (!t.expiresAt || t.expiresAt>Date.now()));
   if(!rec) return null;
-  const user=String(req.headers['x-kb-user']||'').trim();
+  const user=String(req.headers['x-kb-user']||req.headers['x-poster-user']||'').trim();
   if(!user || !(rec.users||[]).includes(user)) return { error:'user_not_mapped' };
   const users=loadUsers(); const u=users[user];
   if(!u || u.disabled || u.mustChange) return { error:'user_inactive' };
@@ -694,6 +694,85 @@ const safeJoin = (base, rel) => {
   return p.startsWith(path.resolve(base) + path.sep) ? p : null;
 };
 
+
+/* ---------- WorkBuddy 海报发布 API v1（Eric 20261228 同意）----------
+ * 员工在 WorkBuddy 项目内一句话发布海报。安全设计：
+ * 1) 复用知识库令牌体系（Bearer+员工映射），令牌须带 poster scope，旧令牌一律 403；
+ * 2) 权限：管理员/site 全品牌；品牌一级本品牌；品牌二级仅 tongye 本分区；featured 首推仅品牌一级/管理员/site；
+ * 3) 两步防误发：publish 只进待发布队列（图片存 data/poster-queue 不公开），本人 confirm 或管理员审核后才上线；
+ * 4) 海报上限 20/板块（分区+首推）在入队与确认时双查；图片规格校验（格式/大小/尺寸）；qrBox 归一化坐标校验；
+ * 5) 删除不开放（无 delete 接口），待发布可本人撤回；全程审计。 */
+const POSTER_QUEUE_FILE = path.join(DATA,'poster-queue.json');
+const POSTER_QUEUE_DIR = path.join(DATA,'poster-queue');
+function loadPosterQueue(){ try{ const j=JSON.parse(fs.readFileSync(POSTER_QUEUE_FILE,'utf8')); return Array.isArray(j.items)?j:{items:[]}; }catch(_){ return {items:[]}; } }
+function savePosterQueue(q){ const t=POSTER_QUEUE_FILE+'.tmp-'+Date.now(); fs.writeFileSync(t,JSON.stringify(q,null,2),{mode:0o600}); fs.renameSync(t,POSTER_QUEUE_FILE); }
+const SECTION_CN={xinan:'西南',chuanyu:'川渝',beifang:'北方',huanan:'华南',qinglv:'四季轻旅',qita:'其它',all:'全部',featured:'本季首推'};
+function posterCan(me,brand,section,featured){
+  if(!BRANDS.includes(brand)) return false;
+  if(me.admin || (me.scopes||[]).includes('site') || (me.scopes||[]).includes('*')) return true;
+  if((me.scopes||[]).includes(brand)) return true;
+  if(brand==='tongye' && section && (me.scopes||[]).includes('tongye:'+section)) return !featured;
+  return false;
+}
+function posterScopesOf(me){
+  if(me.admin||(me.scopes||[]).includes('site')) return BRANDS.map(b=>({brand:b,sections:b==='tongye'?SECTIONS:['all'],featured:true}));
+  const out={};
+  for(const sc of me.scopes||[]){
+    if(BRANDS.includes(sc)) out[sc]={brand:sc,sections:sc==='tongye'?SECTIONS:['all'],featured:true};
+    else if(sc.startsWith('tongye:')){ out.tongye=out.tongye||{brand:'tongye',sections:[],featured:false}; out.tongye.sections.push(sc.slice(7)); }
+  }
+  return Object.values(out);
+}
+function imgSize(buf,ext){
+  try{
+    if(ext==='png' && buf.length>24) return {w:buf.readUInt32BE(16),h:buf.readUInt32BE(20)};
+    if(ext==='jpg'){ let i=2; while(i<buf.length-9){ if(buf[i]!==0xFF){i++;continue;} const m=buf[i+1];
+      if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC) return {h:buf.readUInt16BE(i+5),w:buf.readUInt16BE(i+7)};
+      i+=2+buf.readUInt16BE(i+2); } }
+    if(ext==='webp' && buf.length>30){ const t=buf.toString('ascii',12,16);
+      if(t==='VP8X') return {w:1+(buf[24]|buf[25]<<8|buf[26]<<16),h:1+(buf[27]|buf[28]<<8|buf[29]<<16)};
+      if(t==='VP8L') { const b=buf.readUInt32LE(21); return {w:1+(b&0x3FFF),h:1+((b>>14)&0x3FFF)}; }
+      if(t==='VP8 ') return {w:buf.readUInt16LE(26)&0x3FFF,h:buf.readUInt16LE(28)&0x3FFF}; }
+  }catch(_){}
+  return null;
+}
+function posterCounts(content,brand){
+  const b=((content&&content.business)||[]).find(x=>x.id===brand);
+  const counts={}; for(const p of (b&&b.posters)||[]){ if(!p)continue; const sec=String(p.section||'all');
+    counts[sec]=(counts[sec]||0)+1; if(p.featured) counts.featured=(counts.featured||0)+1; }
+  return counts;
+}
+function posterQueuePublic(it){
+  return {id:it.id,status:it.status,brand:it.brand,section:it.section,sectionLabel:SECTION_CN[it.section]||it.section,
+    title:it.title,price:it.price,days:it.days,from:it.from,featured:!!it.featured,qrBox:it.qrBox||null,
+    width:it.width,height:it.height,size:it.size,author:it.author,createdAt:it.createdAt,
+    publishedAt:it.publishedAt||null,img:it.status==='published'?it.img:undefined,note:it.note||''};
+}
+function publishPosterItem(it,by){
+  const content=loadContent();
+  const counts=posterCounts(content,it.brand);
+  if((counts[it.section]||0)>=POSTER_LIMIT) return {error:'poster_limit_exceeded',message:`「${SECTION_CN[it.section]||it.section}」板块已有 ${counts[it.section]} 张，已达上限 ${POSTER_LIMIT}，请先在后台下架旧海报。`};
+  if(it.featured && (counts.featured||0)>=POSTER_LIMIT) return {error:'poster_limit_exceeded',message:`本季首推已有 ${counts.featured} 张，已达上限 ${POSTER_LIMIT}。`};
+  const src=path.join(POSTER_QUEUE_DIR,it.file);
+  if(!fs.existsSync(src)) return {error:'image_missing',message:'待发布图片已不存在，请重新提交。'};
+  const buf=fs.readFileSync(src);
+  const dir=path.join(SITE_DIR,'img','uploads'); fs.mkdirSync(dir,{recursive:true});
+  const name=crypto.createHash('sha1').update(buf).digest('hex').slice(0,10)+'.'+it.ext;
+  fs.writeFileSync(path.join(dir,name),buf);
+  const biz=(content.business||[]).find(x=>x.id===it.brand);
+  if(!biz) return {error:'no_brand'};
+  biz.posters=Array.isArray(biz.posters)?biz.posters:[];
+  const poster={title:it.title,img:'img/uploads/'+name,section:it.section,featured:!!it.featured,
+    sort:null,fsort:null,createdAt:new Date().toISOString().slice(0,10),
+    price:it.price||0,days:it.days||'',from:it.from||'',qrBox:it.qrBox||null};
+  biz.posters.push(poster);
+  saveContent(content);
+  it.status='published'; it.img=poster.img; it.publishedAt=Date.now(); it.publishedBy=by;
+  try{fs.unlinkSync(src);}catch(_){}
+  audit(`poster publish ${it.id} ${it.brand}/${it.section} "${it.title}" by ${by} author=${it.author}`);
+  return {poster};
+}
+
 /* ---------- 路由 ---------- */
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost');
@@ -733,6 +812,108 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+
+    /* --- WorkBuddy 海报发布 API v1（令牌鉴权，poster scope） --- */
+    if (p.startsWith('/api/poster/v1/')) {
+      const auth = kbApiAuth(req);
+      if (!auth) { audit(`poster-api auth fail ${p} ${ip}`); return json(res,401,{ok:false,error:'bad_token'}); }
+      if (auth.error) { audit(`poster-api auth ${auth.error} ${p} ${ip}`); return json(res,403,{ok:false,error:auth.error}); }
+      const me = auth.me;
+      if (!((auth.token.scopes||[]).includes('poster'))) {
+        audit(`poster-api denied no-scope user=${me.username} token=${auth.token.id} ${ip}`);
+        return json(res,403,{ok:false,error:'poster_not_allowed',message:'此令牌没有海报发布权限。请管理员在后台「令牌签发」勾选海报发布后重新签发绑定本人的令牌。'});
+      }
+      if (p === '/api/poster/v1/health' && req.method === 'GET')
+        return json(res,200,{ok:true,api:'poster-v1',user:me.username,canPublish:posterScopesOf(me)});
+      if (p === '/api/poster/v1/list' && req.method === 'GET') {
+        if (!kbApiRateOk(auth.token.id+'|'+me.username+'|poster-list', 60)) return json(res,429,{ok:false,error:'rate_limited'});
+        const brand=String(u.searchParams.get('brand')||''), section=String(u.searchParams.get('section')||'');
+        const content=loadContent(); const out=[];
+        for(const sc of posterScopesOf(me)){
+          if(brand && sc.brand!==brand) continue;
+          const b=((content.business)||[]).find(x=>x.id===sc.brand);
+          const counts=posterCounts(content,sc.brand);
+          out.push({brand:sc.brand,sections:sc.sections,featured:sc.featured,counts,limit:POSTER_LIMIT,
+            posters:((b&&b.posters)||[]).filter(x=>!section||x.section===section)
+              .map(x=>({title:x.title,section:x.section,featured:!!x.featured,price:x.price||0,img:x.img,createdAt:x.createdAt||''}))});
+        }
+        const mine=loadPosterQueue().items.filter(x=>x.author===me.username&&x.status==='pending').map(posterQueuePublic);
+        return json(res,200,{ok:true,scopes:out,pendingMine:mine,note:'删除海报不开放 API，请在官网后台操作。'});
+      }
+      if (p === '/api/poster/v1/publish' && req.method === 'POST') {
+        if (!kbApiRateOk(auth.token.id+'|'+me.username+'|poster-publish', 20)) return json(res,429,{ok:false,error:'rate_limited'});
+        let body={}; try{ body=JSON.parse(await readBody(req)); }catch(_){ return json(res,400,{ok:false,error:'bad_json'}); }
+        const brand=String(body.brand||'tongye').trim();
+        const section=String(body.section||(brand==='tongye'?'':'all')).trim();
+        const featured=!!body.featured;
+        const title=String(body.title||'').trim().slice(0,80);
+        if(!title) return json(res,400,{ok:false,error:'no_title',message:'请给海报标题（如线路名）。'});
+        if(brand==='tongye' && !SECTIONS.includes(section))
+          return json(res,400,{ok:false,error:'bad_section',message:'同业分区须为 xinan西南/chuanyu川渝/beifang北方/huanan华南/qinglv四季轻旅/qita其它 之一。'});
+        if(brand!=='tongye' && section!=='all') return json(res,400,{ok:false,error:'bad_section',message:'该品牌海报分区固定 all。'});
+        if(!posterCan(me,brand,section,featured)){
+          audit(`poster-api publish denied scope ${brand}/${section} featured=${featured} user=${me.username} ${ip}`);
+          return json(res,403,{ok:false,error:'out_of_scope',message:`你没有「${brand}/${SECTION_CN[section]||section}」${featured?'首推':''}发布权限。你的范围：${JSON.stringify(posterScopesOf(me))}`});
+        }
+        const m=/^data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.imageData||''));
+        if(!m) return json(res,400,{ok:false,error:'bad_image',message:'图片须为 jpg/png/webp。'});
+        const ext=m[1]==='jpeg'?'jpg':m[1];
+        const buf=Buffer.from(m[2],'base64');
+        if(buf.length>12*1024*1024) return json(res,413,{ok:false,error:'too_big',message:'海报图上限 12MB，请压缩。'});
+        const dim=imgSize(buf,ext);
+        if(!dim||!dim.w||!dim.h) return json(res,400,{ok:false,error:'bad_image',message:'图片无法识别尺寸，可能已损坏。'});
+        if(dim.w<600) return json(res,400,{ok:false,error:'too_small',message:`海报宽仅 ${dim.w}px，上官网会糊，请提供宽≥900px 原图（最低 600）。`});
+        let qrBox=null;
+        if(body.qrBox!==undefined && body.qrBox!==null){
+          const q=body.qrBox;
+          if(!q||![q.x,q.y,q.w,q.h].every(v=>typeof v==='number'&&v>=0&&v<=1)||q.w<=0||q.h<=0||q.x+q.w>1.01||q.y+q.h>1.01)
+            return json(res,400,{ok:false,error:'bad_qrbox',message:'qrBox 须为归一化坐标 {x,y,w,h}（0-1）。'});
+          qrBox={x:q.x,y:q.y,w:q.w,h:q.h};
+        }
+        const counts=posterCounts(loadContent(),brand);
+        const pendingSame=loadPosterQueue().items.filter(x=>x.status==='pending'&&x.brand===brand&&x.section===section).length;
+        if((counts[section]||0)+pendingSame>=POSTER_LIMIT)
+          return json(res,409,{ok:false,error:'poster_limit_exceeded',message:`「${SECTION_CN[section]}」已上线 ${counts[section]||0} 张+待发布 ${pendingSame} 张，达上限 ${POSTER_LIMIT}。请先下架旧海报。`});
+        if(featured && (counts.featured||0)>=POSTER_LIMIT)
+          return json(res,409,{ok:false,error:'poster_limit_exceeded',message:'本季首推已达上限 20。'});
+        const hash=crypto.createHash('sha256').update(buf).digest('hex');
+        const dup=loadPosterQueue().items.find(x=>x.status==='pending'&&x.hash===hash);
+        if(dup) return json(res,409,{ok:false,error:'duplicate_pending',message:'同一张图已在待发布队列，确认发布即可，不要重复提交。',item:posterQueuePublic(dup)});
+        fs.mkdirSync(POSTER_QUEUE_DIR,{recursive:true});
+        const id=crypto.randomBytes(8).toString('hex');
+        const file=id+'.'+ext;
+        fs.writeFileSync(path.join(POSTER_QUEUE_DIR,file),buf,{mode:0o600});
+        const it={id,status:'pending',brand,section,featured,title,
+          price:Math.max(0,Number(body.price)||0),days:String(body.days||'').slice(0,30),from:String(body.from||'').slice(0,40),
+          qrBox,file,ext,hash,width:dim.w,height:dim.h,size:buf.length,author:me.username,createdAt:Date.now(),note:''};
+        const q=loadPosterQueue(); q.items.push(it); savePosterQueue(q);
+        audit(`poster-api queue ${id} ${brand}/${section} "${title}" ${dim.w}x${dim.h} user=${me.username} token=${auth.token.id} ${ip}`);
+        return json(res,200,{ok:true,item:posterQueuePublic(it),
+          warnings:[...(dim.w<900?['图片宽不足 900px，大屏可能偏糊']:[]),...(!qrBox?['未提供二维码坐标，点开将看全图（不放大二维码）']:[])],
+          note:'已进待发布队列，尚未上线。请向员工复述标题/分区/价格，员工确认后再调用 poster_confirm 发布。'});
+      }
+      if (p === '/api/poster/v1/confirm' && req.method === 'POST') {
+        let body={}; try{ body=JSON.parse(await readBody(req)); }catch(_){ return json(res,400,{ok:false,error:'bad_json'}); }
+        const q=loadPosterQueue(); const it=q.items.find(x=>x.id===String(body.id||''));
+        if(!it||it.status!=='pending') return json(res,404,{ok:false,error:'not_pending',message:'待发布项不存在或已处理。'});
+        if(it.author!==me.username && !me.admin) return json(res,403,{ok:false,error:'not_author',message:'只能确认自己提交的海报。'});
+        if(!posterCan(me,it.brand,it.section,it.featured)) return json(res,403,{ok:false,error:'out_of_scope',message:'你的权限范围已变化，不能发布此海报。'});
+        const r=publishPosterItem(it,me.username);
+        if(r.error){ audit(`poster-api confirm fail ${it.id} ${r.error} user=${me.username}`); return json(res,409,{ok:false,...r}); }
+        savePosterQueue(q);
+        return json(res,200,{ok:true,item:posterQueuePublic(it),message:`已上线：${it.brand}/${SECTION_CN[it.section]}「${it.title}」，刷新官网品牌页可见。`});
+      }
+      if (p === '/api/poster/v1/withdraw' && req.method === 'POST') {
+        let body={}; try{ body=JSON.parse(await readBody(req)); }catch(_){ return json(res,400,{ok:false,error:'bad_json'}); }
+        const q=loadPosterQueue(); const it=q.items.find(x=>x.id===String(body.id||''));
+        if(!it||it.status!=='pending') return json(res,404,{ok:false,error:'not_pending'});
+        if(it.author!==me.username && !me.admin) return json(res,403,{ok:false,error:'not_author'});
+        it.status='withdrawn'; try{fs.unlinkSync(path.join(POSTER_QUEUE_DIR,it.file));}catch(_){}
+        savePosterQueue(q); audit(`poster-api withdraw ${it.id} user=${me.username}`);
+        return json(res,200,{ok:true,message:'已撤回，未上线。'});
+      }
+      return json(res,404,{ok:false,error:'no_route'});
+    }
     /* --- 知识库对外只读 API v1（令牌鉴权，不认 cookie） --- */
     if (p.startsWith('/api/kb/v1/')) {
       const auth = kbApiAuth(req);
@@ -1130,7 +1311,7 @@ const server = http.createServer(async (req, res) => {
           if(!users.length) return json(res,400,{error:'no_users',message:'必须绑定至少一名员工账号（身份映射）。'});
           const all=loadUsers(); const bad=users.filter(x=>!all[x]);
           if(bad.length) return json(res,400,{error:'unknown_users',users:bad});
-          const scopes=(Array.isArray(b.scopes)?b.scopes:['read']).filter(x=>['read','submit'].includes(x));
+          const scopes=(Array.isArray(b.scopes)?b.scopes:['read']).filter(x=>['read','submit','poster'].includes(x));
           if(!scopes.length) scopes.push('read');
           const plain='kbk_'+crypto.randomBytes(24).toString('base64url');
           const rec={id:crypto.randomBytes(6).toString('hex'),name:String(b.name||'未命名工具').slice(0,60),
@@ -1152,6 +1333,27 @@ const server = http.createServer(async (req, res) => {
         return json(res,404,{error:'no_route'});
       }
 
+
+      /* 海报待发布队列审核（管理员）：WorkBuddy 提交的海报也可在此批准/退回 */
+      if (p === '/api/poster/queue' && req.method === 'GET') {
+        if (!me.admin) return json(res,403,{error:'forbidden'});
+        return json(res,200,{ok:true,items:loadPosterQueue().items.filter(x=>x.status==='pending').map(posterQueuePublic)});
+      }
+      const mPQ = p.match(/^\/api\/poster\/queue\/([a-f0-9]+)\/review$/);
+      if (mPQ && req.method === 'POST') {
+        if (!me.admin) return json(res,403,{error:'forbidden',message:'海报队列审核仅管理员。'});
+        let body={}; try{ body=JSON.parse(await readBody(req)); }catch(_){ return json(res,400,{error:'bad_json'}); }
+        const q=loadPosterQueue(); const it=q.items.find(x=>x.id===mPQ[1]);
+        if(!it||it.status!=='pending') return json(res,404,{error:'not_pending'});
+        if(body.action==='reject'){ it.status='rejected'; it.note=String(body.note||'管理员退回').slice(0,200);
+          try{fs.unlinkSync(path.join(POSTER_QUEUE_DIR,it.file));}catch(_){}
+          savePosterQueue(q); audit(`poster queue reject ${it.id} by ${me.username}`); return json(res,200,{ok:true,item:posterQueuePublic(it)}); }
+        if(body.action!=='approve') return json(res,400,{error:'bad_action'});
+        const r=publishPosterItem(it,me.username);
+        if(r.error) return json(res,409,{ok:false,...r});
+        savePosterQueue(q); audit(`poster queue approve ${it.id} by ${me.username}`);
+        return json(res,200,{ok:true,item:posterQueuePublic(it)});
+      }
       if (p === '/api/state') {
         return json(res, 200, {
           content: loadContent(),

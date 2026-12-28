@@ -950,6 +950,7 @@
     const nameIn=h('input',{type:'text',value:'WorkBuddy试点-'+(state.me?state.me.username:''),style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
     const usersIn=h('input',{type:'text',value:state.me?state.me.username:'',style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
     const submitIn=h('input',{type:'checkbox',style:'width:20px;height:20px;vertical-align:middle'});
+    const posterIn=h('input',{type:'checkbox',style:'width:20px;height:20px;vertical-align:middle'});
     const daysIn=h('input',{type:'number',value:'90',min:'1',max:'365',style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
     const out=h('div',{});
     const issueBtn=h('button',{class:'btn',type:'button',onclick:async()=>{
@@ -957,7 +958,7 @@
       if(!users.length){toast('请填写绑定账号',true);return;}
       issueBtn.disabled=true; issueBtn.textContent='签发中…';
       try{
-        const scopes=submitIn.checked?['read','submit']:['read'];
+        const scopes=['read',...(submitIn.checked?['submit']:[]),...(posterIn.checked?['poster']:[])];
         const r=await api('/api/kb/tokens',{name:nameIn.value.trim()||'WorkBuddy试点',users,days:Number(daysIn.value)||90,scopes});
         out.innerHTML='';
         const tokIn=h('input',{type:'text',readonly:true,value:r.token,style:'width:100%;padding:12px;border:2px solid #b8860b;border-radius:10px;font-family:monospace;font-size:15px;background:#fff8e6'});
@@ -968,7 +969,7 @@
         out.append(h('div',{class:'group'},
           h('div',{class:'gtitle',text:'⚠ 令牌明文只显示这一次，关掉页面就看不到了'}),
           tokIn,
-          h('p',{class:'hint',text:'权限：'+(scopes.includes('submit')?'只读调取 + 文件夹自动投喂（submit，进待审核）':'仅只读调取')+'；绑定账号：'+users.join('、')+'；有效期 '+(Number(daysIn.value)||90)+' 天。复制后粘贴到本机 mcp.json 的 KB_SERVICE_TOKEN，KB_USER 填 '+users[0]+'。不要发聊天/群，丢了就吊销重签。'}),
+          h('p',{class:'hint',text:'权限：'+scopes.join(' + ')+(scopes.includes('poster')?'（海报发布进待发布队列，本人确认后上线）':'')+'；绑定账号：'+users.join('、')+'；有效期 '+(Number(daysIn.value)||90)+' 天。复制后粘贴到本机 mcp.json 的 KB_SERVICE_TOKEN，KB_USER 填 '+users[0]+'。不要发聊天/群，丢了就吊销重签。'}),
           copyBtn));
         toast('签发成功');
         loadList();
@@ -981,6 +982,7 @@
       h('label',{class:'hint',text:'绑定员工账号（多个用逗号分隔，试点填你自己的账号）'}),usersIn,
       h('label',{class:'hint',text:'有效天数'}),daysIn,
       h('label',{style:'display:block;margin-top:12px;cursor:pointer'},submitIn,' 允许文件夹自动投喂（submit）：桌面「知识库」文件夹每周/手动上传进待审核；不勾选则仅只读调取'),
+      h('label',{style:'display:block;margin-top:8px;cursor:pointer'},posterIn,' 允许 WorkBuddy 海报发布（poster）：员工在项目内一句话发布本品牌/分区海报，进待发布队列、本人确认后上线；删除不开放'),
       h('div',{style:'margin-top:12px'},issueBtn)));
 
     const KB_PROJECT_INSTRUCTION=['你是四季游员工助手。本项目所有对话遵守：',
@@ -1007,7 +1009,7 @@
       r.tokens.slice().reverse().forEach(t=>{
         const exp=t.expiresAt?new Date(t.expiresAt).toLocaleDateString('zh-CN'):'长期';
         listBox.append(h('div',{class:'group'},
-          h('div',{text:(t.disabled?'⛔ 已吊销 · ':'✅ 有效 · ')+t.name+'（'+(((t.scopes||['read']).includes('submit'))?'调取+投喂':'仅调取')+'，绑定 '+(t.users||[]).join('、')+'，到期 '+exp+'）'}),
+          h('div',{text:(t.disabled?'⛔ 已吊销 · ':'✅ 有效 · ')+t.name+'（'+((t.scopes||['read']).join('+'))+'，绑定 '+(t.users||[]).join('、')+'，到期 '+exp+'）'}),
           t.disabled?null:h('button',{class:'btn sm',type:'button',onclick:async()=>{
             if(!confirm('吊销这枚令牌？用它的工具会立即断开。'))return;
             try{await api('/api/kb/tokens/'+t.id+'/revoke',{});toast('已吊销');loadList();}
