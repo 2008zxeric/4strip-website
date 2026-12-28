@@ -1371,16 +1371,16 @@
      手机号码不公开，数据层也不存。 */
   function contactCard(c) {
     return `<button type="button" class="ty-chip${c.group === 'lead' ? ' is-lead' : ''}" data-ty-qr="${esc(c.qr)}" data-ty-name="${esc(c.name)}"
-      data-ty-role="${esc(c.dept ? c.dept + ' · ' + c.role : c.role)}" data-ty-note="${esc(c.note || '')}" data-ty-email="${esc(c.email || '')}"
+      data-ty-role="${esc(c.dept ? c.dept + ' · ' + c.role : c.role)}" data-ty-note="${esc(c.note || '')}" data-ty-email="${esc(c.email || '')}" data-ty-phone="${esc(c.phone || '')}"
       aria-label="${esc(c.name)}${c.note ? '，' + esc(c.note) : ''}，${T('点开扫码加企业微信', 'tap to scan WeCom QR')}">
-      <b>${esc(c.name)}</b>${c.note ? `<span>${esc(c.note)}</span>` : ''}<i aria-hidden="true">›</i>
+      <b>${esc(c.name)}</b>${c.note ? `<span>${esc(c.note)}</span>` : ''}<em class="ty-chip-cta">${T('扫码联系','Scan')}</em><i aria-hidden="true">›</i>
     </button>`;
   }
   const contactsOf = (b) => (Array.isArray(b.contacts) ? b.contacts.filter(c => c && c.name && c.qr) : []);
   function contactsRow(b, secKey) {
     const list = contactsOf(b).filter(c => Array.isArray(c.sections) && c.sections.includes(secKey));
     if (!list.length) return '';
-    return `<div class="ty-contacts-head">${T('专线顾问 · 直接对接', 'ROUTE ADVISORS')}</div><div class="ty-contacts" aria-label="${T('专线顾问 · 直接对接', 'Route advisors')}">${list.map(contactCard).join('')}</div>`;
+    return `<div class="ty-contacts-head">${T('专线顾问 · 直接对接', 'ROUTE ADVISORS')}<span class="ty-contacts-hint">${T('点姓名扫码加企微 · 含电话邮箱','Tap a name to scan & contact')}</span></div><div class="ty-contacts" aria-label="${T('专线顾问 · 直接对接', 'Route advisors')}">${list.map(contactCard).join('')}</div>`;
   }
   /* 海报区后「同业中心销售对接」：销售按负责区域 + 王滨统筹卡 */
   function salesContactsSection(b) {
@@ -1692,7 +1692,7 @@
         btn.getAttribute('data-ty-note') || '',
         '',
         T('长按或扫码添加企业微信 · 点空白处返回', 'Scan to add on WeCom · tap outside to close')].filter(Boolean);
-      const em = btn.getAttribute('data-ty-email') || '';
+      const em = btn.getAttribute('data-ty-email') || ''; const ph = btn.getAttribute('data-ty-phone') || ''; const phLinks = ph.split('/').map(p=>p.trim()).filter(Boolean).map(p=>'<a class="ty-qr-tel" href="tel:'+esc(p)+'">☎ '+esc(p)+'</a>').join('');
       b.querySelector('figcaption').innerHTML = lines.map((t, i) => i === 0 ? '<b>' + esc(t) + '</b>' : '<span>' + esc(t) + '</span>').join('') + (em ? '<a class="ty-qr-mail" href="mailto:' + esc(em) + '">' + esc(em) + '</a>' : '');
       b.classList.add('open');
       document.documentElement.style.overflow = 'hidden';
