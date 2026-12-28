@@ -2657,31 +2657,24 @@ html[lang="en"] .guide-txt h3{letter-spacing:.01em}
 .poster-anchor-chip:hover em{color:var(--navy-deep)}
 .poster-anchor-chip.is-sales{background:var(--navy);border-color:var(--navy);color:#fff}
 .poster-anchor-chip.is-sales:hover{background:var(--gold);color:var(--navy-deep)}
-.ty-contacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,240px));gap:16px;margin:0 0 26px}
-.ty-contact{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:16px 14px 14px;box-shadow:var(--shadow-sm);transition:transform .3s cubic-bezier(.34,1.4,.64,1),box-shadow .3s,border-color .3s}
-.ty-contact:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--gold)}
-.ty-contact.is-lead{border:1.5px solid var(--gold);background:linear-gradient(180deg,#FBF7EC,var(--white) 62%)}
-.ty-contact-qr{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;cursor:zoom-in;font-family:var(--sans)}
-.ty-contact-qr img{width:92px;height:92px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)}
-.ty-contact-qr span{font-size:11.5px;font-weight:700;color:#B03A2E;letter-spacing:.1em}
-.ty-contact-qr:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
-.ty-contact-txt{display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.5;min-width:0}
-.ty-contact-txt b{font-family:var(--serif);font-size:17px;color:var(--navy);letter-spacing:.05em}
-.ty-contact-role{font-size:12px;color:var(--ink-soft);letter-spacing:.03em}
-.ty-contact-note{font-size:12.5px;font-weight:600;color:var(--navy);letter-spacing:.02em}
-.ty-contact-mail{font-size:12px;color:var(--gold);letter-spacing:.01em;text-decoration:none;word-break:break-all}
-.ty-contact-mail:hover{text-decoration:underline}
-.ty-sales .ty-contacts{margin-bottom:0}
+.ty-contacts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.ty-chip{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;background:transparent;border:1px solid rgba(191,160,95,.45);border-radius:999px;cursor:pointer;font-family:var(--sans);transition:all .3s cubic-bezier(.25,1,.5,1)}
+.ty-chip b{font-family:var(--serif);font-size:14.5px;font-weight:600;color:var(--navy);letter-spacing:.04em;white-space:nowrap}
+.ty-chip span{font-size:12px;color:#5A6578;letter-spacing:.02em;white-space:nowrap}
+.ty-chip i{font-style:normal;color:var(--gold);font-size:15px;line-height:1}
+.ty-chip:hover{background:#fff;box-shadow:0 4px 12px rgba(14,51,85,.08);border-color:var(--gold);transform:translateY(-1px)}
+.ty-chip.is-lead{background:linear-gradient(180deg,#FBF7EC,#fff);border-color:var(--gold)}
+.ty-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ty-qr-mail{margin-top:6px;color:var(--gold);font-size:13px;letter-spacing:.03em;text-decoration:none}
+.ty-qr-mail:hover{text-decoration:underline}
+.ty-sales .ty-contacts{margin-bottom:4px}
 @media(max-width:680px){
   .poster-anchors{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .poster-anchors::-webkit-scrollbar{display:none}
   .poster-anchor-chip{flex:0 0 auto;padding:7px 13px;font-size:13px}
-  .ty-contacts{grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
-  .ty-contact{padding:13px 9px 12px;border-radius:14px}
-  .ty-contact-qr img{width:78px;height:78px}
-  .ty-contact-txt b{font-size:15.5px}
-  .ty-contact-note{font-size:12px}
-  .ty-contact-mail{font-size:11px}
+  .ty-contacts{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:14px}
+  .ty-contacts::-webkit-scrollbar{display:none}
+  .ty-chip{flex:0 0 auto;height:38px}
 }
 /* 联系人二维码放大灯箱（复用 poster-box 深底 + pb-x 关闭钮） */
 .ty-qr-box{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:3vh 3vw;background:rgba(6,18,30,.95);backdrop-filter:blur(4px)}
