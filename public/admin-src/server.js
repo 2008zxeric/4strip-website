@@ -109,6 +109,45 @@ function kbIndexEntry(e, me){
   return pub;
 }
 
+/* ---------- 知识库对外只读 API v1（Eric 20261228 预设接口）----------
+ * 供 WorkBuddy(MCP)/企微机器人/LangBot 等 AI 工具调用。设计红线：
+ * 1) 鉴权=服务令牌(Bearer) + 员工身份映射(X-KB-User 必须在令牌绑定名单内)，不认后台 cookie；
+ * 2) 只回已审核条目的摘要+出处，永不回正文/附件；机密级永不经 API 外发（管理员也不行）；
+ * 3) 内部级仅当映射员工有品牌范围时可见；公开级全员可见；待审核/退回/删除永不可见；
+ * 4) 频控+审计；无导出/下载/批量接口，单次 limit 上限 20；
+ * 5) 生成调用先过铁律：无已批准模板拒绝生成（422），不自创版式。
+ * 令牌只存 sha256 哈希于 data/kb-tokens.json(0600)，明文仅签发时返回一次。 */
+const KB_TOKENS_FILE = path.join(DATA, 'kb-tokens.json');
+function loadKbTokens(){ try{ const j=JSON.parse(fs.readFileSync(KB_TOKENS_FILE,'utf8')); return Array.isArray(j.tokens)?j:{tokens:[]}; }catch(_){ return {tokens:[]}; } }
+function saveKbTokens(t){ const tmp=KB_TOKENS_FILE+'.tmp-'+Date.now(); fs.writeFileSync(tmp,JSON.stringify(t,null,2),{mode:0o600}); fs.renameSync(tmp,KB_TOKENS_FILE); }
+const kbTokenHash = (tok)=>crypto.createHash('sha256').update(String(tok)).digest('hex');
+const kbApiRate = new Map();
+function kbApiRateOk(key, limit){ const now=Date.now(); const arr=(kbApiRate.get(key)||[]).filter(t=>now-t<60000);
+  if(arr.length>=limit) return false; arr.push(now); kbApiRate.set(key,arr); return true; }
+function kbApiAuth(req){
+  const m=/^Bearer\s+(.+)$/.exec(req.headers.authorization||''); if(!m) return null;
+  const hash=kbTokenHash(m[1].trim());
+  const rec=loadKbTokens().tokens.find(t=>!t.disabled && t.hash===hash && (!t.expiresAt || t.expiresAt>Date.now()));
+  if(!rec) return null;
+  const user=String(req.headers['x-kb-user']||'').trim();
+  if(!user || !(rec.users||[]).includes(user)) return { error:'user_not_mapped' };
+  const users=loadUsers(); const u=users[user];
+  if(!u || u.disabled || u.mustChange) return { error:'user_inactive' };
+  return { token:rec, me:{ username:user, scopes:u.scopes||[], admin:isAdmin(u), mustChange:false } };
+}
+function kbApiVisible(e, me){
+  if(e.deleted || e.status!=='approved') return false;
+  if(e.sensitivity==='secret') return false;
+  if(e.sensitivity==='internal' && !(me.scopes||[]).length) return false;
+  return true;
+}
+function kbApiEntry(e){
+  return { id:e.id, title:e.title, brand:e.brand, brandLabel:KB_BRAND_CN[e.brand]||e.brand,
+    category:e.category, tags:e.tags||[], sensitivity:e.sensitivity, author:e.author,
+    updatedAt:e.updatedAt, summary:e.summary||kbExcerpt(e.body),
+    source:`四季游知识库《${e.title}》（${KB_BRAND_CN[e.brand]||e.brand}/${e.category}，${e.author}）` };
+}
+
 
 /* AI 自动整理（Eric 20261225 极简投喂）：员工只拖文件/粘贴，标题/摘要/品牌/类型/标签/密级全自动，
  * 员工在确认卡看一眼概况、点确认即可（可改分类）。规则引擎先行，FastGPT 接入后同接口换模型。 */
@@ -549,6 +588,48 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(502, { 'Content-Type': 'text/plain' }); return res.end(String((e && e.message) || 'wx_fail').slice(0, 160));
       }
     }
+
+    /* --- 知识库对外只读 API v1（令牌鉴权，不认 cookie） --- */
+    if (p.startsWith('/api/kb/v1/')) {
+      const auth = kbApiAuth(req);
+      if (!auth) { audit(`kb-api auth fail ${p} ${ip}`); return json(res,401,{ok:false,error:'bad_token'}); }
+      if (auth.error) { audit(`kb-api auth ${auth.error} ${p} ${ip}`); return json(res,403,{ok:false,error:auth.error}); }
+      const me = auth.me, kb = loadKb();
+      if (p === '/api/kb/v1/health' && req.method === 'GET')
+        return json(res,200,{ok:true,api:'kb-v1',user:me.username,scopes:me.scopes});
+      if (p === '/api/kb/v1/search' && req.method === 'GET') {
+        if (!kbApiRateOk(auth.token.id+'|'+me.username+'|search', 60)) return json(res,429,{ok:false,error:'rate_limited'});
+        const q=String(u.searchParams.get('q')||'').trim().toLowerCase();
+        const tokens=q.split(/\s+/).filter(Boolean);
+        const brand=String(u.searchParams.get('brand')||''), category=String(u.searchParams.get('category')||'');
+        const limit=Math.min(20, Math.max(1, Number(u.searchParams.get('limit')||10)||10));
+        const scored=kb.entries.filter(e=>kbApiVisible(e,me) && (!brand||e.brand===brand) && (!category||e.category===category))
+          .map(e=>({e,score:kbIndexScore(e,tokens)})).filter(x=>x.score>0)
+          .sort((a,b)=>b.score-a.score || b.e.updatedAt-a.e.updatedAt);
+        audit(`kb-api search q="${q.slice(0,40)}" hits=${scored.length} user=${me.username} token=${auth.token.id} ${ip}`);
+        return json(res,200,{ok:true,hits:scored.length,entries:scored.slice(0,limit).map(x=>kbApiEntry(x.e)),
+          note:'仅摘要与出处；引用时注明出处，查不到如实说明，不要编造。'});
+      }
+      if (p === '/api/kb/v1/index' && req.method === 'GET') {
+        if (!kbApiRateOk(auth.token.id+'|'+me.username+'|index', 30)) return json(res,429,{ok:false,error:'rate_limited'});
+        const visible=kb.entries.filter(e=>kbApiVisible(e,me));
+        const tree={}; visible.forEach(e=>{ const b=e.brand||'all'; tree[b]=tree[b]||{total:0,cats:{}};
+          tree[b].total++; tree[b].cats[e.category]=(tree[b].cats[e.category]||0)+1; });
+        audit(`kb-api index total=${visible.length} user=${me.username} token=${auth.token.id} ${ip}`);
+        return json(res,200,{ok:true,total:visible.length,
+          brands:Object.keys(tree).map(b=>({id:b,label:KB_BRAND_CN[b]||b,total:tree[b].total,
+            cats:Object.entries(tree[b].cats).sort((a,b)=>b[1]-a[1]).map(([name,n])=>({name,n}))}))});
+      }
+      if (p === '/api/kb/v1/generate' && req.method === 'POST') {
+        if (!kbApiRateOk(auth.token.id+'|'+me.username+'|generate', 10)) return json(res,429,{ok:false,error:'rate_limited'});
+        let body={}; try{ body=JSON.parse(await readBody(req)); }catch(_){ return json(res,400,{ok:false,error:'bad_json'}); }
+        audit(`kb-api generate type=${String(body.type||'').slice(0,20)} template=${String(body.templateId||'').slice(0,40)} user=${me.username} token=${auth.token.id} ${ip}`);
+        /* 铁律：对外生成只能走已批准模板。模板注册表未批准前一律拒绝，不自创版式/承诺措辞。 */
+        return json(res,422,{ok:false,error:'no_approved_template',
+          message:'尚无已批准的对外模板（铁律），拒绝生成。Eric 提供模板样张并批准后，此接口按模板组装并返回带水印、有效期绑定的文件链接。'});
+      }
+      return json(res,404,{ok:false,error:'no_route'});
+    }
     /* --- API --- */
     if (p === '/api/health') return json(res, 200, { ok: true, siteDir: SITE_DIR, hasPass: fs.existsSync(AUTH_FILE), preview: PREVIEW_URL });
 
@@ -739,6 +820,35 @@ const server = http.createServer(async (req, res) => {
           if(!me.admin) return json(res,403,{error:'forbidden'});
           return json(res,200,{ ok:true, entries: kb.entries.filter(e=>!e.deleted&&e.status==='pending')
             .sort((a,b)=>a.createdAt-b.createdAt).map(e=>kbPublic(e,me)) });
+        }
+
+        if (p === '/api/kb/tokens' && req.method === 'GET') {
+          if(!me.admin) return json(res,403,{error:'forbidden'});
+          return json(res,200,{ok:true,tokens:loadKbTokens().tokens.map(t=>({id:t.id,name:t.name,users:t.users,disabled:!!t.disabled,createdAt:t.createdAt,expiresAt:t.expiresAt||null}))});
+        }
+        if (p === '/api/kb/tokens' && req.method === 'POST') {
+          if(!me.admin) return json(res,403,{error:'forbidden',message:'令牌签发仅管理员。'});
+          const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
+          const users=Array.isArray(b.users)?b.users.map(x=>String(x).trim()).filter(Boolean):[];
+          if(!users.length) return json(res,400,{error:'no_users',message:'必须绑定至少一名员工账号（身份映射）。'});
+          const all=loadUsers(); const bad=users.filter(x=>!all[x]);
+          if(bad.length) return json(res,400,{error:'unknown_users',users:bad});
+          const plain='kbk_'+crypto.randomBytes(24).toString('base64url');
+          const rec={id:crypto.randomBytes(6).toString('hex'),name:String(b.name||'未命名工具').slice(0,60),
+            users,hash:kbTokenHash(plain),disabled:false,createdAt:Date.now(),
+            expiresAt:b.days?Date.now()+Math.min(365,Number(b.days)||90)*864e5:null,createdBy:me.username};
+          const store=loadKbTokens(); store.tokens.push(rec); saveKbTokens(store);
+          audit(`kb token create ${rec.id} users=${users.join(',')} by ${me.username}`);
+          return json(res,200,{ok:true,id:rec.id,token:plain,note:'明文仅此一次显示，请经安全方式交付，不要发聊天/群。'});
+        }
+        const mTok=p.match(/^\/api\/kb\/tokens\/([a-f0-9]+)\/revoke$/);
+        if (mTok && req.method==='POST') {
+          if(!me.admin) return json(res,403,{error:'forbidden'});
+          const store=loadKbTokens(); const rec=store.tokens.find(t=>t.id===mTok[1]);
+          if(!rec) return json(res,404,{error:'not_found'});
+          rec.disabled=true; saveKbTokens(store);
+          audit(`kb token revoke ${rec.id} by ${me.username}`);
+          return json(res,200,{ok:true});
         }
         return json(res,404,{error:'no_route'});
       }
