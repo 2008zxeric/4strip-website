@@ -253,11 +253,12 @@
     }
     if(state.me&&state.me.admin){
       const keys=listKeys();
-      const inMgmt=state.cur==='__kb_review'||state.cur==='__users'||keys.includes(state.cur);
+      const inMgmt=state.cur==='__kb_review'||state.cur==='__users'||state.cur==='__kb_tokens'||keys.includes(state.cur);
       if(groupHead('mgmt','⚙','管理','',inMgmt)){
         const sub=(cur,icon,label,count)=>{const el=navItem(cur,icon,label,count);el.classList.add('side-sub');side.append(el)};
         sub('__kb_review','✓','审核队列');
         sub('__users','⚿','账号与管理范围');
+        sub('__kb_tokens','🔑','令牌签发（WorkBuddy）');
         keys.forEach((k,i)=>{
           const v=state.content[k];
           const c=Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:'');
@@ -293,6 +294,7 @@
     if (state.cur === '__kb_search') { renderKbIndex(box); return; }
     if (state.cur === '__kb_review') { renderKbReview(box); return; }
     if (state.cur === '__users') { renderUsersPanel(box); return; }
+    if (state.cur === '__kb_tokens') { renderKbTokens(box); return; }
     if (String(state.cur || '').startsWith('__posters:')) {
       const bid = state.cur.slice('__posters:'.length);
       if (myBrands().includes(bid) && posterState.brand !== bid) { posterState.brand = bid; posterState.list = null; posterState.editing = -1; posterState.form = null; }
@@ -797,6 +799,65 @@
     let r; try{ r=await api('/api/kb/queue'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
     if(!r.entries.length) box.append(h('p',{class:'hint',text:'队列为空，没有待审核条目。'}));
     r.entries.forEach(e=>box.append(kbCard(e,{review:true,full:true})));
+  }
+
+
+  /* 令牌签发（Eric 20261228 本机 WorkBuddy 试点）：管理员可见；明文只显示一次可复制，不经聊天 */
+  async function renderKbTokens(box){
+    box.append(h('div',{class:'ed-top'},h('h2',{text:'令牌签发（WorkBuddy 等 AI 工具）'}),
+      h('span',{class:'hint',text:'令牌绑定员工账号、90天有效；明文只显示一次，复制后粘贴到本机 WorkBuddy 配置，不要发聊天/群。'})));
+    const nameIn=h('input',{type:'text',value:'WorkBuddy试点-'+(state.me?state.me.username:''),style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
+    const usersIn=h('input',{type:'text',value:state.me?state.me.username:'',style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
+    const daysIn=h('input',{type:'number',value:'90',min:'1',max:'365',style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
+    const out=h('div',{});
+    const issueBtn=h('button',{class:'btn',type:'button',onclick:async()=>{
+      const users=usersIn.value.split(/[,，\s]+/).filter(Boolean);
+      if(!users.length){toast('请填写绑定账号',true);return;}
+      issueBtn.disabled=true; issueBtn.textContent='签发中…';
+      try{
+        const r=await api('/api/kb/tokens',{name:nameIn.value.trim()||'WorkBuddy试点',users,days:Number(daysIn.value)||90});
+        out.innerHTML='';
+        const tokIn=h('input',{type:'text',readonly:true,value:r.token,style:'width:100%;padding:12px;border:2px solid #b8860b;border-radius:10px;font-family:monospace;font-size:15px;background:#fff8e6'});
+        const copyBtn=h('button',{class:'btn',type:'button',onclick:async()=>{
+          try{await navigator.clipboard.writeText(r.token);toast('已复制令牌，去粘贴到 WorkBuddy 配置');}
+          catch(_){tokIn.select();document.execCommand('copy');toast('已复制令牌');}
+        }},'📋 复制令牌');
+        out.append(h('div',{class:'group'},
+          h('div',{class:'gtitle',text:'⚠ 令牌明文只显示这一次，关掉页面就看不到了'}),
+          tokIn,
+          h('p',{class:'hint',text:'绑定账号：'+users.join('、')+'；有效期 '+(Number(daysIn.value)||90)+' 天。复制后粘贴到本机 mcp.json 的 KB_SERVICE_TOKEN，KB_USER 填 '+users[0]+'。不要发聊天/群，丢了就吊销重签。'}),
+          copyBtn));
+        toast('签发成功');
+        loadList();
+      }catch(e){toast('签发失败：'+(e.data&&e.data.message||e.message),true);}
+      issueBtn.disabled=false; issueBtn.textContent='签发令牌';
+    }},'签发令牌');
+    box.append(h('div',{class:'group'},
+      h('div',{class:'gtitle',text:'签发新令牌'}),
+      h('label',{class:'hint',text:'名称'}),nameIn,
+      h('label',{class:'hint',text:'绑定员工账号（多个用逗号分隔，试点填你自己的账号）'}),usersIn,
+      h('label',{class:'hint',text:'有效天数'}),daysIn,
+      h('div',{style:'margin-top:12px'},issueBtn)));
+    box.append(out);
+    const listBox=h('div',{});
+    box.append(listBox);
+    async function loadList(){
+      listBox.innerHTML='';
+      let r; try{r=await api('/api/kb/tokens');}catch(e){listBox.append(h('p',{text:'列表载入失败：'+e.message}));return;}
+      listBox.append(h('div',{class:'gtitle',text:'已签发令牌（不含明文）'}));
+      if(!r.tokens.length) listBox.append(h('p',{class:'hint',text:'还没有签发过令牌。'}));
+      r.tokens.slice().reverse().forEach(t=>{
+        const exp=t.expiresAt?new Date(t.expiresAt).toLocaleDateString('zh-CN'):'长期';
+        listBox.append(h('div',{class:'group'},
+          h('div',{text:(t.disabled?'⛔ 已吊销 · ':'✅ 有效 · ')+t.name+'（绑定 '+(t.users||[]).join('、')+'，到期 '+exp+'）'}),
+          t.disabled?null:h('button',{class:'btn sm',type:'button',onclick:async()=>{
+            if(!confirm('吊销这枚令牌？用它的工具会立即断开。'))return;
+            try{await api('/api/kb/tokens/'+t.id+'/revoke',{});toast('已吊销');loadList();}
+            catch(e){toast('吊销失败：'+e.message,true);}
+          }},'吊销')));
+      });
+    }
+    loadList();
   }
 
   /* ---------- 当季重点产品海报面板（20261225o） ----------
