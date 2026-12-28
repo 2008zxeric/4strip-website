@@ -1122,9 +1122,6 @@
         <h2 class="ty-big rv">${T('有项目，想一起做大？', 'Have a project? Let’s grow it together.')}</h2>
         <p class="ty-cta-p rv">${T('联系投运项目团队：项目考察、合作与投资，添加企业微信直接沟通。二维码筹备中，素材到位即点亮。', 'Talk to our projects team on WeCom for site visits, partnerships and investment — QR coming soon.')}</p>` : ''}
         <div class="brand-actions">
-          <div class="brand-coop-strip"><span>${T('集团商务合作 · 公司合作', 'Group partnerships')}</span>
-          <a class="btn" href="#cooperation">${T('集团商务合作', 'Partner With Us')}</a>
-          <a class="btn ghost dark" href="#contact">${T('公司合作', 'Group Contact')}</a></div>
           ${isProj ? `<a class="btn ghost dark" href="/invest/" data-inv-guide target="_blank" rel="noopener">${T('查看完整投资指南', 'Full Investment Guide')} <i aria-hidden="true">↗</i></a>` : ''}
         </div>
       </div></section>
@@ -1137,6 +1134,11 @@
             <em>${esc(bizText(x, 'desc'))}</em></span>
           </a>`).join('')}</div>
       </div></section>
+      <section class="section brand-coop-final"><div class="wrap brand-wrap"><div class="brand-actions">
+          <div class="brand-coop-strip"><span>${T('集团商务合作 · 公司合作', 'Group partnerships')}</span>
+          <a class="btn" href="#cooperation">${T('集团商务合作', 'Partner With Us')}</a>
+          <a class="btn ghost dark" href="#contact">${T('公司合作', 'Group Contact')}</a></div>
+        </div></div></section>
       ${isTy ? `<nav class="ty-chapters" aria-label="${T('章节导航', 'Chapters')}">
         <a href="#brand?id=touyun" data-scroll-to="channel-intro" data-ty-ch="channel-intro" aria-label="${T('品牌介绍', 'About')}"><i></i></a>
         <a href="#brand?id=touyun" data-scroll-to="ty-p1" data-ty-ch="ty-p1" aria-label="${T('双狮洞', 'Shuangshi Cave')}"><i></i></a>
