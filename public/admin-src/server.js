@@ -134,22 +134,13 @@ function tokenScopesForUsers(usernames,users,posterRequested=true){
   return scopes;
 }
 const hasPerm=(me,p)=>!!me&&(me.admin||(me.permissions||[]).includes(p));
-/* 登录名解析：中文姓名（唯一才行，重名返回 null 走通用失败）/邮箱前缀/完整邮箱/旧编号/eric 均可。
- * 完整邮箱须与记录 email 全等（域名不对不放行）；拼音与邮箱大小写不敏感。返回真实 username 或 null。 */
+/* 登录只认姓名拼音 username（大小写不敏感）；中文姓名、邮箱、旧编号一律拒绝。 */
 function resolveLoginUser(users, input){
   const raw=String(input||'').trim();
-  if(!raw) return null;
-  if(users[raw]) return raw;
+  if(!/^[A-Za-z]+$/.test(raw)) return null;
   const lower=raw.toLowerCase();
   for(const username of Object.keys(users)){ if(username.toLowerCase()===lower) return username; }
-  if(raw.includes('@')){
-    for(const [username,rec] of Object.entries(users)){
-      if(rec&&rec.email&&String(rec.email).toLowerCase()===lower) return username;
-    }
-    return null;
-  }
-  const byName=Object.entries(users).filter(([,rec])=>rec&&rec.name===raw).map(([username])=>username);
-  return byName.length===1?byName[0]:null;
+  return null;
 }
 const SECRET_FILE = path.join(DATA, 'secret');
 const CONTENT_FILE = path.join(DATA, 'content.json');
@@ -1142,9 +1133,8 @@ const server = http.createServer(async (req, res) => {
       try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
       const input = String(body.username || 'eric').trim();
       const users = loadUsers();
-      /* 中文姓名/邮箱前缀/完整邮箱/旧编号统一解析为真实 username（中文名重名不解析） */
-      const username = resolveLoginUser(users, input) || input;
-      if (/^\d{2}$/.test(username)) return json(res, 403, { error: 'legacy_retired', message: '旧编号账号已退役，请用姓名拼音账号登录（如 wangbin），也可输中文姓名。' });
+      const username = resolveLoginUser(users, input);
+      if (!username) return json(res, 403, { error: 'pinyin_only', message: '登录只认姓名拼音账号（如 wangbin），中文姓名、邮箱和旧编号都不能登录。' });
       // 锁定按 IP+账号计：办公室同 IP 下一人输错不锁全员（20261225 整体检查小修）；别名登录按解析后账号计，防换别名绕锁定
       const failKey = ip + '|' + username.toLowerCase();
       const f = fails.get(failKey);
