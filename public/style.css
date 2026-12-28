@@ -2688,3 +2688,7 @@ html[lang="en"] .guide-txt h3{letter-spacing:.01em}
 .ty-contacts-head{font-size:12px;letter-spacing:.18em;color:#8a6d3b;font-weight:700;margin:14px 0 8px}
 .brand-coop-strip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px dashed rgba(20,40,60,.25);padding-top:18px;margin-top:8px}
 .brand-coop-strip>span{font-size:13px;color:#5b6b7a;letter-spacing:.08em}
+
+.ty-chip-cta{font-style:normal;font-size:11px;color:#8a6d3b;background:rgba(191,160,95,.14);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.ty-contacts-hint{font-size:11px;letter-spacing:.04em;color:#8a94a6;font-weight:400;margin-left:10px}
+.ty-qr-tel{display:block;margin-top:6px;color:#fff;font-weight:600;text-decoration:none}
