@@ -1369,11 +1369,12 @@
   /* 同业中心对接联系人卡（20261228b）：小二维码 + 姓名/岗位/负责范围/邮箱，
      点二维码放大灯箱扫码（tyQrBox，复用 poster-box 的深底样式自写）。
      手机号码不公开，数据层也不存。 */
+  const TY_SHORT={'王成琳':'四川台州','欧阳莉平':'四川宁波','张运树':'四川散客','胡丽清':'东北北京团队','陈琦':'东北北京散客','朱丽萍':'贵州·新疆团队','蔡永波':'贵州·新疆散客','胡蓓芬':'云南贵州','方佩峰':'贵州散客','方凯玲':'广东西北','王滨':'同业统筹','肖利松':'台州销售','孙华兴':'鄞奉象宁舟','张运藤':'江慈余绍','郑勇':'海北镇'};
   function contactCard(c) {
     return `<button type="button" class="ty-chip${c.group === 'lead' ? ' is-lead' : ''}" data-ty-qr="${esc(c.qr)}" data-ty-name="${esc(c.name)}"
       data-ty-role="${esc(c.dept ? c.dept + ' · ' + c.role : c.role)}" data-ty-note="${esc(c.note || '')}" data-ty-email="${esc(c.email || '')}" data-ty-phone="${esc(c.phone || '')}"
       aria-label="${esc(c.name)}${c.note ? '，' + esc(c.note) : ''}，${T('点开扫码加企业微信', 'tap to scan WeCom QR')}">
-      <b>${esc(c.name)}</b>${c.note ? `<span>${esc(c.note)}</span>` : ''}<em class="ty-chip-cta">${T('扫码联系','Scan')}</em><i aria-hidden="true">›</i>
+      <b>${esc(c.name)}</b><span>${esc(TY_SHORT[c.name]||c.note||'')}</span><em class="ty-chip-cta">${T('扫码联系','Scan')}</em><i aria-hidden="true">›</i>
     </button>`;
   }
   const contactsOf = (b) => (Array.isArray(b.contacts) ? b.contacts.filter(c => c && c.name && c.qr) : []);
@@ -1693,7 +1694,7 @@
         '',
         T('长按或扫码添加企业微信 · 点空白处返回', 'Scan to add on WeCom · tap outside to close')].filter(Boolean);
       const em = btn.getAttribute('data-ty-email') || ''; const ph = btn.getAttribute('data-ty-phone') || ''; const phLinks = ph.split('/').map(p=>p.trim()).filter(Boolean).map(p=>'<a class="ty-qr-tel" href="tel:'+esc(p)+'">☎ '+esc(p)+'</a>').join('');
-      b.querySelector('figcaption').innerHTML = lines.map((t, i) => i === 0 ? '<b>' + esc(t) + '</b>' : '<span>' + esc(t) + '</span>').join('') + (em ? '<a class="ty-qr-mail" href="mailto:' + esc(em) + '">' + esc(em) + '</a>' : '');
+      b.querySelector('figcaption').innerHTML = lines.map((t, i) => i === 0 ? '<b>' + esc(t) + '</b>' : '<span>' + esc(t) + '</span>').join('') + phLinks + (em ? '<a class="ty-qr-mail" href="mailto:' + esc(em) + '">' + esc(em) + '</a>' : '');
       b.classList.add('open');
       document.documentElement.style.overflow = 'hidden';
       b.querySelector('.pb-x').focus();
