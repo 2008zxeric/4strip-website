@@ -311,5 +311,20 @@
  "/tongye/poster-shutong.jpg": "/img/tongye-poster-shutong-v1.svg",
  "/tongye/poster-binghu.jpg": "/img/tongye-poster-binghu-v1.svg",
  "/tongye/poster-jiuju.jpg": "/img/tongye-poster-jiuju-v1.svg",
- "/tongye/poster-xuejing.jpg": "/img/tongye-poster-xuejing-v1.svg"
+ "/tongye/poster-xuejing.jpg": "/img/tongye-poster-xuejing-v1.svg",
+ "/tongye/qr-wangchenglin.jpg": "/img/qr-ty-wangchenglin.jpg",
+ "/tongye/qr-ouyangliping.jpg": "/img/qr-ty-ouyangliping.jpg",
+ "/tongye/qr-huliqing.jpg": "/img/qr-ty-huliqing.jpg",
+ "/tongye/qr-zhuliping.jpg": "/img/qr-ty-zhuliping.jpg",
+ "/tongye/qr-hubeifen.jpg": "/img/qr-ty-hubeifen.jpg",
+ "/tongye/qr-fangpeifeng.jpg": "/img/qr-ty-fangpeifeng.jpg",
+ "/tongye/qr-fangkailing1.jpg": "/img/qr-ty-fangkailing1.jpg",
+ "/tongye/qr-chenqi.jpg": "/img/qr-ty-chenqi.jpg",
+ "/tongye/qr-caiyongbo.jpg": "/img/qr-ty-caiyongbo.jpg",
+ "/tongye/qr-zhangyunshu.jpg": "/img/qr-ty-zhangyunshu.jpg",
+ "/tongye/qr-wangbin.jpg": "/img/qr-ty-wangbin.jpg",
+ "/tongye/qr-xiaolisong.jpg": "/img/qr-ty-xiaolisong.jpg",
+ "/tongye/qr-sunhuaxing.jpg": "/img/qr-ty-sunhuaxing.jpg",
+ "/tongye/qr-zhangyunteng.jpg": "/img/qr-ty-zhangyunteng.jpg",
+ "/tongye/qr-zhengyong.jpg": "/img/qr-ty-zhengyong.jpg"
 }
