@@ -28,6 +28,29 @@ const USERS_FILE = path.join(DATA, 'users.json');
 const SEED_USERS = {"01":{"salt":"c7396f1f48af2970236976979e00f0e6","hash":"eed9b7e8eb44344ed91ea3ce81a54ce0fedb0e2f426239e7b1b1bd9a618868f3caafe71fec3373527494aeb6c37d99bfdfca89c8694033312294c29f7e0f2b48","scopes":["tongye"],"mustChange":true,"disabled":false,"ver":1},"02":{"salt":"40157edc4759f9d47cd4fe5ad24be3c5","hash":"312ab1e04f72d121f6fa0417174978b39bf8ae82a334b85ab17cd4f1e2e726240a6a3b4eb4a3b0c7e440c84096bfd78b536fc8129bb57ed8f88be7d4401c807e","scopes":["qinzi"],"mustChange":true,"disabled":false,"ver":1},"03":{"salt":"584b11549fcc7cba85e230279b861440","hash":"633e4ffa39bb2f05c45729fa94f966248c050d04c6f331d3fd0b8a9a5a7d4ce384fd5b1cfb469d64b2941864b342c68e6411649b0df9d4a346b585b2b166140b","scopes":["mudidi"],"mustChange":true,"disabled":false,"ver":1},"04":{"salt":"309dbf48a01f00e409471dd234e29ed6","hash":"a49bff00441c7f63b2d02f16a8b49ca37764ac4a848347ae798c22217568d39c20a1985e2bc29b697ef9f1a7ddfa2dd620709b6556e6be8b891529daa53f78fc","scopes":["qinnian"],"mustChange":true,"disabled":false,"ver":1},"05":{"salt":"0b4e3f51d8f12022cdae888aed0b49a2","hash":"2c8639008e4705d313e9bf534b64c27b70f0149b954b59f06d95c830f7f08ee78ad9d618594c270301f823784a00e9485412fae05d1e468efcb9a2215534b7d3","scopes":["leling"],"mustChange":true,"disabled":false,"ver":1},"06":{"salt":"b46b2bcd47ca7bd6c5abcfba249c2a54","hash":"1e16427edac403bfef92c834bf5dddcf6c9e0c20bf4bdbbc28a2167314ac7d6431ec6bab0950c1d0e03550e4e9e0d94b97bf0caafc64f048592863fc21946f85","scopes":["museum"],"mustChange":true,"disabled":false,"ver":1},"07":{"salt":"8b93d6401e296f431320a580a74df50b","hash":"68b68db7ba8b4c2e537856c86a5390366789805dc00d0a8859eab80d67b12e6360e740cb6e6bcdbf615eab74dc4c95b5dcd18226dd93243451457247c0f9f0b3","scopes":["touyun"],"mustChange":true,"disabled":false,"ver":1},"08":{"salt":"f27b826b4b5b040112f95c25c10703ea","hash":"f2404541bb5f0b3eab3b1c52c606e611688290f34d7a13cb2c06a275989bab0fe02baaba3db249efd3c70002f550ccdeafcdd329cdcdadf136700e1a0d7849b9","scopes":["tgo"],"mustChange":true,"disabled":false,"ver":1},"09":{"salt":"0285b26b7cd8d38cc834ab3ce50b7a20","hash":"9287acda9ef18fd74b719723f8666580ef714be78eac5de487d88d0990018badaf6120db54e86720ba63ced714923d6b5819b50adfe47ebbaa35d0572a51f491","scopes":[],"mustChange":true,"disabled":false,"ver":1},"10":{"salt":"c450b0b6c5c26e9c207240a77a4d993c","hash":"f9da47dd1041d8775728d18c4c8c0d5a940450f8fb11fb27fb714b26d8cbd09888f241e326600f425acb76921f0c6abeb82794b1e1b898746b7db638df704090","scopes":[],"mustChange":true,"disabled":false,"ver":1},"11":{"salt":"9af1925886823c2924d4ccf7d5a2da2c","hash":"337c027cb3a5cf3b1dd7848c2d14ea4c0cebf326f9c80b49c85257b7976b776feaa7ae28c89bfdefe48847c21d93263007e71d97c0080b2faa5fd0bd2a396b82","scopes":["tongye:xinan"],"mustChange":true,"disabled":false,"ver":1},"12":{"salt":"4c7affc292aa2f2752363a816e4ddff3","hash":"068918d782bd712577dc808a0abcced0494f768eb3400b686f643cb8a96acd61e956dd663ae8fb74610aecc7f9353cba3637298fa7fd27ce9c3519d125d3ea4c","scopes":["tongye:chuanyu"],"mustChange":true,"disabled":false,"ver":1},"13":{"salt":"561ae627c479c08c36d201e5f37b751a","hash":"c5cc0d2853a1f3501925332657a94185ff26de1f84706d061c26ef8e7d2cb69706c1b6f356a8e004cceac445a9d5b965abe208e9436c56ba632b2412e3d287b3","scopes":["tongye:beifang"],"mustChange":true,"disabled":false,"ver":1},"14":{"salt":"6c71a1f29998c39d20f807104f9f3226","hash":"c6421b95209bc34ea18dca3ac0d269475ce3994dd67841122deee1874eb1cae30e94658446580d6ce7ac4fc8ee5346a0dac6cea153146aa63446077d0a17ad49","scopes":["tongye:huanan"],"mustChange":true,"disabled":false,"ver":1},"15":{"salt":"6ee6126f0daed3e78e43b680da2fa102","hash":"dbfb48f063bf18c5a531f48ef75f723261e95949d9bb2402bb839e5fa50a36e4f65729a9f966f72d18eccadb16c62ccc3aa13b2c70df74f86433ea6deed3d21f","scopes":["tongye:qinglv"],"mustChange":true,"disabled":false,"ver":1},"16":{"salt":"f09bae04e0b5080eaefcb9db3b0cfb30","hash":"cbbcecc0f764b11a6fb3b2269718824a256873b407d044a8779c83fcaf7b87ee526f17df2c707c9d184e453661d87bc3fc5b4f85bd3c745c41a5645b499a4a2a","scopes":["tongye:qita"],"mustChange":true,"disabled":false,"ver":1},"17":{"salt":"0285b26b7cd8d38cc834ab3ce50b7a20","hash":"9287acda9ef18fd74b719723f8666580ef714be78eac5de487d88d0990018badaf6120db54e86720ba63ced714923d6b5819b50adfe47ebbaa35d0572a51f491","scopes":["*"],"mustChange":true,"disabled":false,"ver":1},"18":{"salt":"c450b0b6c5c26e9c207240a77a4d993c","hash":"f9da47dd1041d8775728d18c4c8c0d5a940450f8fb11fb27fb714b26d8cbd09888f241e326600f425acb76921f0c6abeb82794b1e1b898746b7db638df704090","scopes":["*"],"mustChange":true,"disabled":false,"ver":1},"eric":{"salt":"f3557d0fa8ca41f4796ba065a4fe88a8","hash":"7b3b1a05c6095a395fab4d6257e626c9c895b0e90a2a300856475fda3139493d67887c9c952282d8b04966659cdaf23f3061cce94eedcd8573b2d887faaedd72","scopes":["*"],"mustChange":false,"disabled":false,"ver":1}};
 const BRANDS=['tongye','mudidi','qinzi','qinnian','leling','museum','touyun','tgo'];
 const SECTIONS=['xinan','chuanyu','beifang','huanan','qinglv','qita'];
+/* 员工账号（Eric 20261228 账号体系重设计）：登录名=企业邮箱前缀拼音，中文姓名显示；
+ * 登录支持中文姓名（唯一时）/邮箱前缀/完整邮箱，服务端 resolveLoginUser 解析。
+ * 权限预勾类：super='*'（仅 eric，17/18 为迁移期旧管理员）；site=网站管理（全站对外图文保存，
+ * 无账号管理/备份恢复权）；品牌一级=品牌 scope；品牌二级=tongye:分区；kb=通用管理（知识库投喂/查）。
+ * 首批同业中心 15 人：王滨品牌一级（tongye+kb）；计调 10 人分区二级+kb；销售 4 人仅 kb。
+ * 初始口令复用种子 01 的 salt/hash（与现统一初始口令相同），mustChange=true，首登强制改密；明文不入代码。 */
+const STAFF_SEED=[
+  {username:'wangchenglin',name:'王成琳',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','kb']},
+  {username:'ouyangliping',name:'欧阳莉平',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','kb']},
+  {username:'huliqing',name:'胡丽清',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','tongye:beifang','kb']},
+  {username:'zhuliping',name:'朱丽萍',dept:'同业中心',role:'计调',scopes:['tongye:xinan','tongye:beifang','kb']},
+  {username:'hubeifen',name:'胡蓓芬',dept:'同业中心',role:'计调',scopes:['tongye:xinan','kb']},
+  {username:'fangpeifeng',name:'方佩峰',dept:'同业中心',role:'计调',scopes:['tongye:xinan','kb']},
+  {username:'fangkailing1',name:'方凯玲',dept:'同业中心',role:'计调',scopes:['tongye:huanan','tongye:beifang','kb']},
+  {username:'chenqi',name:'陈琦',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','tongye:beifang','kb']},
+  {username:'caiyongbo',name:'蔡永波',dept:'同业中心',role:'计调',scopes:['tongye:xinan','tongye:beifang','kb']},
+  {username:'zhangyunshu',name:'张运树',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','kb']},
+  {username:'wangbin',name:'王滨',dept:'同业中心',role:'同业总管',scopes:['tongye','kb']},
+  {username:'xiaolisong',name:'肖利松',dept:'同业中心',role:'销售',scopes:['kb']},
+  {username:'sunhuaxing',name:'孙华兴',dept:'同业中心',role:'销售',scopes:['kb']},
+  {username:'zhangyunteng',name:'张运藤',dept:'同业中心',role:'销售',scopes:['kb']},
+  {username:'zhengyong',name:'郑勇',dept:'同业中心',role:'销售',scopes:['kb']},
+].map(s=>({...s,email:s.username+'@4strip.com'}));
 /* 账号改名迁移（Eric 20261225：全部两位数 01-08/09-10预留/11-16分区，eric 不变）。
  * 幂等：旧名存在且新名不存在时改名，保留哈希/范围/首登状态/ver；旧会话 cookie 含旧名，改名后自然失效。 */
 const RENAME_USERS={'001':'01','002':'02','003':'03','004':'04','005':'05','006':'06','007':'07','008':'08','009':'09','010':'10','01A':'11','01B':'12','01C':'13','01D':'14','01E':'15','01F':'16'};
@@ -35,10 +58,47 @@ function migrateUserNames(users){ let changed=false; for(const [o,n] of Object.e
 /* 管理员 17/18（Eric 20261225）：全站范围，首登强制改密；eric 为超级管理员，下拉/列表隐藏且仅本人可改。
  * 幂等补种：users.json 缺 17/18 时从种子补入，已存在不覆盖（保留其改密/范围）。 */
 function ensureAdmins(users){ let changed=false; for(const n of ['17','18']){ if(!users[n]){ users[n]=JSON.parse(JSON.stringify(SEED_USERS[n])); changed=true; } } if(changed){ try{saveUsers(users);}catch(_){} } return users; }
-function loadUsers(){ if(!fs.existsSync(USERS_FILE)){ fs.writeFileSync(USERS_FILE,JSON.stringify(SEED_USERS,null,2),{mode:0o600}); } try{return ensureAdmins(migrateUserNames(JSON.parse(fs.readFileSync(USERS_FILE,'utf8'))));}catch(_){return JSON.parse(JSON.stringify(SEED_USERS));} }
+/* 员工账号幂等补种：缺失才建（初始哈希复用种子 01、mustChange=true）；
+ * 已存在只补空缺元数据（name/dept/role/email），绝不覆盖其改密/权限/停用状态。 */
+function ensureStaffUsers(users){
+  let changed=false;
+  for(const s of STAFF_SEED){
+    const rec=users[s.username];
+    if(!rec){
+      users[s.username]={ salt:SEED_USERS['01'].salt, hash:SEED_USERS['01'].hash,
+        scopes:[...s.scopes], mustChange:true, disabled:false, ver:1,
+        name:s.name, dept:s.dept, role:s.role, email:s.email };
+      changed=true;
+    } else {
+      for(const k of ['name','dept','role','email']){ if(!rec[k]){ rec[k]=s[k]; changed=true; } }
+    }
+  }
+  if(changed){ try{saveUsers(users);}catch(_){} }
+  return users;
+}
+function loadUsers(){ if(!fs.existsSync(USERS_FILE)){ fs.writeFileSync(USERS_FILE,JSON.stringify(SEED_USERS,null,2),{mode:0o600}); } try{return ensureStaffUsers(ensureAdmins(migrateUserNames(JSON.parse(fs.readFileSync(USERS_FILE,'utf8')))));}catch(_){return ensureStaffUsers(JSON.parse(JSON.stringify(SEED_USERS)));} }
 function saveUsers(u){ const t=USERS_FILE+'.tmp-'+Date.now(); fs.writeFileSync(t,JSON.stringify(u,null,2),{mode:0o600}); fs.renameSync(t,USERS_FILE); }
-const isAdmin=u=>!!u&&u.scopes.includes('*');
-function validScopes(sc){ return Array.isArray(sc)&&sc.every(x=>x==='*'||BRANDS.includes(x)||(x.startsWith('tongye:')&&SECTIONS.includes(x.slice(7)))); }
+const isAdmin=u=>!!u&&(u.scopes||[]).includes('*');
+const hasSite=u=>!!u&&((u.scopes||[]).includes('*')||(u.scopes||[]).includes('site'));
+const isLegacyUser=username=>/^\d{2}$/.test(String(username||''));
+function validScopes(sc){ return Array.isArray(sc)&&sc.every(x=>typeof x==='string'&&(x==='*'||x==='site'||x==='kb'||BRANDS.includes(x)||(x.startsWith('tongye:')&&SECTIONS.includes(x.slice(7))))); }
+/* 登录名解析：中文姓名（唯一才行，重名返回 null 走通用失败）/邮箱前缀/完整邮箱/旧编号/eric 均可。
+ * 完整邮箱须与记录 email 全等（域名不对不放行）；拼音与邮箱大小写不敏感。返回真实 username 或 null。 */
+function resolveLoginUser(users, input){
+  const raw=String(input||'').trim();
+  if(!raw) return null;
+  if(users[raw]) return raw;
+  const lower=raw.toLowerCase();
+  for(const username of Object.keys(users)){ if(username.toLowerCase()===lower) return username; }
+  if(raw.includes('@')){
+    for(const [username,rec] of Object.entries(users)){
+      if(rec&&rec.email&&String(rec.email).toLowerCase()===lower) return username;
+    }
+    return null;
+  }
+  const byName=Object.entries(users).filter(([,rec])=>rec&&rec.name===raw).map(([username])=>username);
+  return byName.length===1?byName[0]:null;
+}
 const SECRET_FILE = path.join(DATA, 'secret');
 const CONTENT_FILE = path.join(DATA, 'content.json');
 const META_FILE = path.join(DATA, 'content-meta.json');
@@ -322,7 +382,8 @@ function sessionUser(req) {
     if (Date.now() >= exp) return null;
     const users = loadUsers(); const rec = users[u];
     if (!rec || rec.disabled || (rec.ver||1) !== (ver||1)) return null;
-    return { username: u, scopes: rec.scopes||[], mustChange: !!rec.mustChange, admin: isAdmin(rec) };
+    return { username: u, name: rec.name||'', dept: rec.dept||'', role: rec.role||'', email: rec.email||'',
+      scopes: rec.scopes||[], mustChange: !!rec.mustChange, admin: isAdmin(rec), site: hasSite(rec) };
   } catch (_) { return null; }
 }
 const isAuthed = (req) => !!sessionUser(req);
@@ -345,8 +406,9 @@ function posterLimitError(content, user){
   const biz = (content && content.business) || [];
   // 相关范围：管理员查全部；全品牌账号查该品牌全部分区；分区账号查本区 + 本季首推（其海报可进首推）
   const checks = []; // [brand, sectionKey|'featured'|null=全部分区]
-  if (user.admin) biz.forEach(b=>checks.push([b.id,null]));
+  if (user.admin || (user.scopes||[]).includes('site')) biz.forEach(b=>checks.push([b.id,null]));
   else for (const scope of user.scopes||[]) {
+    if (scope==='kb' || scope==='site' || scope==='*') continue;
     const [brand, section] = scope.split(':');
     if (section) { checks.push([brand,section]); checks.push([brand,'featured']); }
     else checks.push([brand,null]);
@@ -373,6 +435,7 @@ function mergeScopedSave(current, submitted, user){
   const out = JSON.parse(JSON.stringify(current));
   const subBiz = (submitted && submitted.business) || [];
   for (const scope of user.scopes) {
+    if (scope==='kb' || scope==='site' || scope==='*') continue; /* site 走全站保存、kb 无海报权，均不参与局部合并 */
     const [brand, section] = scope.split(':');
     const dst = (out.business||[]).find(b=>b.id===brand);
     const src = subBiz.find(b=>b.id===brand);
@@ -784,18 +847,21 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/login' && req.method === 'POST') {
       let body = {};
       try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
-      const username = String(body.username || 'eric').trim();
-      // 锁定按 IP+账号计：办公室同 IP 下一人输错不锁全员（20261225 整体检查小修）
-      const failKey = ip + '|' + username;
+      const input = String(body.username || 'eric').trim();
+      const users = loadUsers();
+      /* 中文姓名/邮箱前缀/完整邮箱/旧编号统一解析为真实 username（中文名重名不解析） */
+      const username = resolveLoginUser(users, input) || input;
+      // 锁定按 IP+账号计：办公室同 IP 下一人输错不锁全员（20261225 整体检查小修）；别名登录按解析后账号计，防换别名绕锁定
+      const failKey = ip + '|' + username.toLowerCase();
       const f = fails.get(failKey);
       if (f && f.until && Date.now() < f.until) return json(res, 429, { error: 'locked', retryIn: Math.ceil((f.until - Date.now()) / 1000) });
-      const users = loadUsers(); const rec = users[username];
+      const rec = users[username];
       const okUser = rec && !rec.disabled && verifyUserPass(rec, body.password || '');
       const okLegacy = username === 'eric' && fs.existsSync(AUTH_FILE) && verifyPass(body.password || '');
       if (okUser || okLegacy) {
         fails.delete(failKey); audit(`login ok ${username} ${ip}`);
         const r = rec || { scopes: ['*'], mustChange: false, ver: 1 };
-        return json(res, 200, { ok: true, username, scopes: r.scopes, admin: isAdmin(r), mustChange: !!r.mustChange }, { 'Set-Cookie': makeCookie(username, r.ver) });
+        return json(res, 200, { ok: true, username, name: r.name || '', scopes: r.scopes, admin: isAdmin(r), site: hasSite(r), mustChange: !!r.mustChange }, { 'Set-Cookie': makeCookie(username, r.ver) });
       }
       const n = ((f && f.n) || 0) + 1;
       fails.set(failKey, { n, until: n >= MAX_FAIL ? Date.now() + LOCK_MS : 0 });
@@ -809,7 +875,7 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/api/')) {
       const me = sessionUser(req);
       if (!me) return json(res, 401, { error: 'unauthorized' });
-      if (p === '/api/me') return json(res, 200, { ok: true, username: me.username, scopes: me.scopes, admin: me.admin, mustChange: me.mustChange, brands: BRANDS, sections: SECTIONS });
+      if (p === '/api/me') return json(res, 200, { ok: true, username: me.username, name: me.name, dept: me.dept, role: me.role, email: me.email, scopes: me.scopes, admin: me.admin, site: me.site, mustChange: me.mustChange, brands: BRANDS, sections: SECTIONS });
       if (p === '/api/change-password' && req.method === 'POST') {
         let body = {}; try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
         const users = loadUsers(); const rec = users[me.username];
@@ -827,15 +893,55 @@ const server = http.createServer(async (req, res) => {
         if (!me.admin) return json(res, 403, { error: 'forbidden' });
         const users = loadUsers();
         return json(res, 200, { ok: true, brands: BRANDS, sections: SECTIONS,
-          users: Object.entries(users).filter(([username]) => username !== 'eric' || me.username === 'eric').map(([username, r]) => ({ username, scopes: r.scopes, disabled: !!r.disabled, mustChange: !!r.mustChange })) });
+          users: Object.entries(users).filter(([username]) => username !== 'eric' || me.username === 'eric')
+            .map(([username, r]) => ({ username, name: r.name || '', dept: r.dept || '', role: r.role || '', email: r.email || '',
+              legacy: isLegacyUser(username), scopes: r.scopes, disabled: !!r.disabled, mustChange: !!r.mustChange })) });
       }
       if (p === '/api/users' && req.method === 'POST') {
-        if (!me.admin) return json(res, 403, { error: 'forbidden' });
+        if (!me.admin) return json(res, 403, { error: 'forbidden' }); /* site 网站管理无账号管理权 */
         let body = {}; try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
-        const users = loadUsers(); const rec = users[String(body.username || '')];
+        const users = loadUsers();
+        /* 新建员工（其余员工逐个建）：username=邮箱前缀拼音，初始口令复用种子 01 哈希 + 首登强制改密 */
+        if (body.action === 'create' || body.create === true) {
+          const username = String(body.username || '').trim().toLowerCase();
+          const name = String(body.name || '').trim();
+          const email = String(body.email || (username ? username + '@4strip.com' : '')).trim().toLowerCase();
+          const scopes = body.scopes === undefined ? ['kb'] : body.scopes;
+          if (!/^[a-z][a-z0-9._-]{1,31}$/.test(username)) return json(res, 400, { error: 'bad_username', message: '登录名须为邮箱前缀拼音（小写字母开头，可含数字 . _ -）。' });
+          if (!name) return json(res, 400, { error: 'bad_name', message: '请填中文姓名。' });
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'bad_email', message: '邮箱格式不对。' });
+          if (!validScopes(scopes)) return json(res, 400, { error: 'bad_scopes' });
+          if (scopes.includes('*')) return json(res, 403, { error: 'super_reserved', message: '超级权限（*）仅 eric，不能新建授予。' });
+          if (users[username]) return json(res, 409, { error: 'user_exists', message: '该登录名已存在。' });
+          if (Object.values(users).some(r => r && r.email && String(r.email).toLowerCase() === email))
+            return json(res, 409, { error: 'email_exists', message: '该邮箱已被其它账号使用。' });
+          const nameDuplicate = Object.values(users).some(r => r && r.name === name);
+          users[username] = { salt: SEED_USERS['01'].salt, hash: SEED_USERS['01'].hash,
+            scopes: [...new Set(scopes)], mustChange: true, disabled: false, ver: 1,
+            name, dept: String(body.dept || '').trim().slice(0, 40), role: String(body.role || '').trim().slice(0, 40), email };
+          saveUsers(users);
+          audit(`users create ${username} ${name} scopes=${JSON.stringify(users[username].scopes)} by ${me.username} ${ip}`);
+          return json(res, 200, { ok: true, created: true, username, nameDuplicate,
+            message: nameDuplicate ? '已创建。注意：已有同名员工，中文姓名登录将不可用，请用邮箱前缀登录。' : '已创建，初始口令与统一初始口令相同，首登强制改密。' });
+        }
+        const rec = users[String(body.username || '')];
         if (!rec) return json(res, 404, { error: 'no_user' });
         if (String(body.username) === 'eric' && me.username !== 'eric') return json(res, 403, { error: 'protected_user' });
-        if (body.scopes !== undefined) { if (!validScopes(body.scopes)) return json(res, 400, { error: 'bad_scopes' }); rec.scopes = body.scopes; }
+        if (body.scopes !== undefined) {
+          if (!validScopes(body.scopes)) return json(res, 400, { error: 'bad_scopes' });
+          /* super='*' 仅 eric（17/18 迁移期旧管理员保留已有 *，不得新授予他人） */
+          if (body.scopes.includes('*') && !(rec.scopes || []).includes('*'))
+            return json(res, 403, { error: 'super_reserved', message: '超级权限（*）仅 eric，不能新授予。' });
+          rec.scopes = [...new Set(body.scopes)];
+        }
+        for (const k of ['name', 'dept', 'role']) if (body[k] !== undefined) rec[k] = String(body[k] || '').trim().slice(0, 40);
+        if (body.email !== undefined) {
+          const email = String(body.email || '').trim().toLowerCase();
+          if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'bad_email' });
+          if (email && Object.entries(users).some(([un, r]) => un !== String(body.username) && r && r.email && String(r.email).toLowerCase() === email))
+            return json(res, 409, { error: 'email_exists' });
+          rec.email = email;
+        }
         if (body.disabled !== undefined) rec.disabled = !!body.disabled;
         if (body.resetPassword) {
           const tp = String(body.resetPassword);
@@ -1051,7 +1157,7 @@ const server = http.createServer(async (req, res) => {
           content: loadContent(),
           backups: me.admin ? fs.readdirSync(BACKUPS).filter(f => f.endsWith('.json')).sort().reverse().slice(0, 20) : [],
           preview: PREVIEW_URL, siteDir: SITE_DIR,
-          me: { username: me.username, scopes: me.scopes, admin: me.admin, mustChange: me.mustChange }
+          me: { username: me.username, name: me.name, dept: me.dept, role: me.role, email: me.email, scopes: me.scopes, admin: me.admin, site: me.site, mustChange: me.mustChange }
         });
       }
       if (p === '/api/save' && req.method === 'POST') {
@@ -1059,16 +1165,20 @@ const server = http.createServer(async (req, res) => {
         try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
         const c = body && body.content;
         if (!c || typeof c !== 'object' || !c.brand || !Array.isArray(c.news)) return json(res, 400, { error: 'invalid_content' });
-        if (!me.admin && !me.scopes.length) return json(res, 403, { error: 'no_scope' });
+        /* site=网站管理可全站保存（同管理员内容保存，但无账号/备份恢复权）；
+         * 品牌/分区 scope 走局部合并；kb-only（仅通用管理）保存海报/内容一律拒绝。 */
+        const canSite = me.admin || me.scopes.includes('site');
+        const contentScopes = me.scopes.filter(x => BRANDS.includes(x) || x.startsWith('tongye:'));
+        if (!canSite && !contentScopes.length) return json(res, 403, { error: 'no_scope' });
         const metaBefore = readMeta(); const hashNow = contentJsHash();
         const staleBase = !!(metaBefore && hashNow && metaBefore.baseHash && metaBefore.baseHash !== hashNow);
-        let finalContent = me.admin ? c : mergeScopedSave(loadContent(), c, me);
+        let finalContent = canSite ? c : mergeScopedSave(loadContent(), c, me);
         let rebased = false;
         if (staleBase) {
           // 页面打开后 content.js 已更新：以新版为底合并，防旧快照回滚前台新图/新海报
           try {
             const freshBase = contentFromJs();
-            finalContent = me.admin ? unionBasePosters(overlayAdminData(freshBase, c, null), freshBase)
+            finalContent = canSite ? unionBasePosters(overlayAdminData(freshBase, c, null), freshBase)
               : unionBasePosters(finalContent, freshBase);
             rebased = true; audit(`save rebased stale-base by ${me.username}`);
           } catch (_) {}
@@ -1080,10 +1190,12 @@ const server = http.createServer(async (req, res) => {
             message: `「${({featured:'本季首推',xinan:'西南主推',chuanyu:'川渝主推',beifang:'北方主推',huanan:'华南主推',qinglv:'四季轻旅',qita:'其它主推'})[over.section]||over.section}」板块已有 ${over.count} 张海报，超过上限 ${over.limit} 张。请先删除旧海报，或编辑现有海报更换图片/标题，再新增。` });
         }
         saveContent(finalContent);
-        audit(me.admin ? `save by ${me.username}` : `scoped save by ${me.username} scopes=${me.scopes.join(',')}`);
+        audit(canSite ? `save by ${me.username}${me.admin ? '' : ' (site)'}` : `scoped save by ${me.username} scopes=${me.scopes.join(',')}`);
         return json(res, 200, { ok: true, savedAt: new Date().toISOString(), rebased });
       }
       if (p === '/api/upload' && req.method === 'POST') {
+        if (!me.admin && !me.scopes.includes('site') && !me.scopes.some(x => BRANDS.includes(x) || x.startsWith('tongye:')))
+          return json(res, 403, { error: 'no_scope' }); /* kb-only 不能上传海报图 */
         let body;
         try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
         const m = /^data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(body.data || '');
