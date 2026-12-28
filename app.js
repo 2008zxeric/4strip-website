@@ -103,7 +103,7 @@
   const BRAND_ENTRANCES = {
     tongye:   { name: '同业产品目录', nameEn: 'Travel Wholesale Catalogue',
                 slogan: '完整产品目录 · 实时更新', sloganEn: 'Full product catalogue · Always current',
-                qr: 'img/qr-tongye-catalog-v1.png', status: 'live', accent: '#BFA05F',
+                qr: 'img/qr-tongye-catalog-v1.png', link: 'https://C202009011123138340425666.szwego.com/static/index.html?link_type=scan_follow&follow_code=C202009011123138340425666&wsxc_app=wx877eef35efdc2df0', catalog: true, status: 'live', accent: '#BFA05F',
                 eyebrow: '业务入口', eyebrowTag: '产品目录', eyebrowTagEn: 'Catalogue',
                 note: '全部线路与产品都在目录里：微信扫码打开，价格、班期与余位以目录实时信息为准；收客对接找下方专线顾问。',
                 noteEn: 'Every route and product is in the catalogue — scan with WeChat to open; prices, schedules and availability there are always current.',
@@ -176,14 +176,18 @@
     const live = e.status === 'live' && (e.qr || e.link);
     const name = T(e.name, e.nameEn || e.name);
     const qrBox = e.qr
-      ? `<img class="be-qr-img" src="${esc(e.qr)}" alt="${esc(name)} ${T('小程序码', 'Mini Program QR code')}" loading="lazy">`
+      ? (e.catalog
+        ? `<button type="button" class="be-qr-btn" data-catalog-qr aria-label="${T('点开放大产品目录二维码','Tap to enlarge catalogue QR code')}"><img class="be-qr-img" src="${esc(e.qr)}" alt="${esc(name)} ${T('二维码', 'QR code')}" loading="lazy"></button>`
+        : `<img class="be-qr-img" src="${esc(e.qr)}" alt="${esc(name)} ${T('小程序码', 'Mini Program QR code')}" loading="lazy">`)
       : `<span class="be-qr-ph" aria-hidden="true">
            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
              <path d="M6 22V10a4 4 0 0 1 4-4h12M42 6h12a4 4 0 0 1 4 4v12M58 42v12a4 4 0 0 1-4 4H42M22 58H10a4 4 0 0 1-4-4V42"/>
              <path d="M32 20l9 12-9 12-9-12z" fill="currentColor" stroke="none" opacity=".85"/>
            </svg>
          </span>`;
-    const action = e.link
+    const action = e.catalog && e.link
+      ? `<a class="btn be-btn" href="${esc(e.link)}" target="_blank" rel="noopener">${T('打开产品目录', 'Open Catalogue')} <i aria-hidden="true">→</i></a>`
+      : e.link
       ? `<button type="button" class="btn be-btn" data-mini-link="${esc(e.link)}">${T('打开小程序', 'Open Mini Program')} <i aria-hidden="true">→</i></button>`
       : (live ? '' : `<span class="btn be-btn is-disabled" aria-disabled="true">${T('入口筹备中', 'Coming Soon')}</span>`);
     return `<aside id="channel-entrance" class="brand-entrance rv${e.featured ? ' is-featured' : ''}${live ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#C8A45C')}" aria-label="${esc(name)}">
@@ -2107,6 +2111,42 @@
     if (!b) return;
     openBrandContact(b, channel.getAttribute('data-brand-channel'));
   });
+
+  // 产品目录码：点开放大 + 打开/复制链接（Eric 2026-12-28）
+  document.addEventListener('click', function (ev) {
+    var copyBtn = ev.target.closest && ev.target.closest('[data-copy-link]');
+    if (copyBtn) {
+      var link = copyBtn.getAttribute('data-copy-link');
+      var done = function () { toast(T('产品目录链接已复制', 'Catalogue link copied')); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function(){ fallbackCopy(link); done(); });
+      else { fallbackCopy(link); done(); }
+      return;
+    }
+    var t = ev.target.closest && ev.target.closest('[data-catalog-qr]');
+    if (!t) return;
+    var e = BRAND_ENTRANCES.tongye;
+    var old = document.getElementById('bcMask'); if (old) old.remove();
+    var mask = document.createElement('div');
+    mask.id = 'bcMask'; mask.className = 'bc-mask';
+    mask.style.setProperty('--accent', e.accent || '#BFA05F');
+    mask.innerHTML = `<div class="bc-modal" role="dialog" aria-modal="true" aria-labelledby="bcTitle">
+        <button type="button" class="bc-close" data-bc-close aria-label="${T('关闭','Close')}">×</button>
+        <div class="bc-kicker"><span>PRODUCT CATALOGUE</span><em>${T('产品目录','Catalogue')}</em></div>
+        <h3 id="bcTitle">${T('同业产品目录','Travel Wholesale Catalogue')}</h3>
+        <div class="bc-stage"><img class="bc-modal-qr" src="${esc(e.qr)}" alt="${T('同业产品目录二维码','Catalogue QR code')}"></div>
+        <p class="bc-tip">${T('长按保存或微信扫码打开完整产品目录','Press and hold to save, or scan with WeChat')}</p>
+        <div class="bc-modal-actions"><a class="bc-btn" href="${esc(e.link)}" target="_blank" rel="noopener">${T('打开产品目录','Open Catalogue')}</a><button type="button" class="bc-ghost" data-copy-link="${esc(e.link)}">${T('复制链接','Copy link')}</button><button type="button" class="bc-ghost" data-bc-close>${T('关闭','Close')}</button></div>
+      </div>`;
+    document.body.appendChild(mask);
+    requestAnimationFrame(function(){ mask.classList.add('show'); });
+    mask.addEventListener('click', function(e2){ if (e2.target === mask) closeBrandContact(); });
+  });
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (err) {}
+    ta.remove();
+  }
 
   // 小程序入口：微信内直接跳；普通浏览器复制链接+提示扫码（#小程序:// 协议浏览器无法打开）
   document.addEventListener('click', function (ev) {
