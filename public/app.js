@@ -101,9 +101,14 @@
    *             status: 'live', accent: '#B5502A', featured: true }
    * qr 为空显示设计占位（不画假二维码）；link 为空按钮为「入口筹备中」禁用态。 */
   const BRAND_ENTRANCES = {
-    tongye:   { name: '同业服务独立入口', nameEn: 'Travel Wholesale Portal',
-                slogan: '国内 · 轻旅', sloganEn: 'Domestic · Light Travel',
-                qr: '', link: '', status: 'soon', accent: '#BFA05F' },
+    tongye:   { name: '同业产品目录', nameEn: 'Travel Wholesale Catalogue',
+                slogan: '完整产品目录 · 实时更新', sloganEn: 'Full product catalogue · Always current',
+                qr: 'img/qr-tongye-catalog-v1.png', status: 'live', accent: '#BFA05F',
+                eyebrow: '业务入口', eyebrowTag: '产品目录', eyebrowTagEn: 'Catalogue',
+                note: '全部线路与产品都在目录里：微信扫码打开，价格、班期与余位以目录实时信息为准；收客对接找下方专线顾问。',
+                noteEn: 'Every route and product is in the catalogue — scan with WeChat to open; prices, schedules and availability there are always current.',
+                hint: '微信扫一扫，打开完整产品目录', hintEn: 'Scan with WeChat to open the full catalogue',
+                qrCap: '微信扫码 · 产品目录', qrCapEn: 'Scan · Product Catalogue' },
     mudidi:   { name: '目的地接待独立入口', nameEn: 'Destination Services Portal',
                 slogan: '贵州 · 四川 · 浙江 · 入境业务部', sloganEn: 'Guizhou · Sichuan · Zhejiang · Inbound Division',
                 qr: '', link: '', status: 'soon', accent: '#0A8AC0',
@@ -183,19 +188,19 @@
       : (live ? '' : `<span class="btn be-btn is-disabled" aria-disabled="true">${T('入口筹备中', 'Coming Soon')}</span>`);
     return `<aside id="channel-entrance" class="brand-entrance rv${e.featured ? ' is-featured' : ''}${live ? ' is-live' : ' is-soon'}" style="--accent:${esc(e.accent || '#C8A45C')}" aria-label="${esc(name)}">
         <div class="be-copy">
-          <div class="be-eyebrow"><span>${T('业务入口', 'Business Entrance')}</span><em>${T('微信小程序', 'WeChat Mini Program')}</em></div>
+          <div class="be-eyebrow"><span>${T('业务入口', 'Business Entrance')}</span><em>${T(e.eyebrowTag || '微信小程序', e.eyebrowTagEn || 'WeChat Mini Program')}</em></div>
           <h3 class="be-name">${esc(name)}</h3>
           <p class="be-slogan">${esc(T(e.slogan, e.sloganEn || e.slogan))}</p>
           <p class="be-note">${live
-            ? T('订购与报名在小程序完成：扫码进入，产品与班期以小程序实时信息为准。', 'Booking happens in the mini program — scan to enter; products and schedules there are always current.')
+            ? T(e.note || '订购与报名在小程序完成：扫码进入，产品与班期以小程序实时信息为准。', e.noteEn || 'Booking happens in the mini program — scan to enter; products and schedules there are always current.')
             : T('品牌专属小程序正在筹备，活动与服务入口将在这里开放，敬请期待。', 'The brand\u2019s Mini Program is in preparation — events and services will open here soon.')}</p>
           <div class="be-actions">${action}
-            <span class="be-hint">${e.qr ? T('微信扫一扫，即可进入', 'Scan with WeChat to enter') : T('在微信中搜索小程序名，也可找到我们', 'Search the Mini Program name in WeChat to find us')}</span>
+            <span class="be-hint">${e.qr ? T(e.hint || '微信扫一扫，即可进入', e.hintEn || 'Scan with WeChat to enter') : T('在微信中搜索小程序名，也可找到我们', 'Search the Mini Program name in WeChat to find us')}</span>
           </div>
         </div>
         <div class="be-qr">
           <div class="be-qr-frame">${qrBox}</div>
-          <span class="be-qr-cap">${e.qr ? T('微信扫码进入', 'Scan with WeChat') : T('小程序码即将上线', 'QR code coming soon')}</span>
+          <span class="be-qr-cap">${e.qr ? T(e.qrCap || '微信扫码进入', e.qrCapEn || 'Scan with WeChat') : T('小程序码即将上线', 'QR code coming soon')}</span>
         </div>
       </aside>`;
   }
