@@ -23,13 +23,13 @@
       <form id="loginForm" class="login-card" autocomplete="off">
         <div class="lc-kicker">ADMIN CONSOLE</div>
         <h1>官网内容后台</h1>
-        <p class="lc-sub">选择你的部门，账号会自动填好，再输入自己的口令。连续输错 5 次锁定 15 分钟。</p>
-        <label for="unSelect">部门 / 品牌</label>
+        <p class="lc-sub">用中文姓名或邮箱前缀登录（也可填完整企业邮箱），再输入自己的口令。旧编号账号迁移期仍可登录。连续输错 5 次锁定 15 分钟。</p>
+        <label for="unSelect">旧编号账号（迁移期，可选）</label>
         <select id="unSelect">
-          <option value="">请选择部门（自动填账号）</option>
+          <option value="">旧编号账号（可选，选中自动填入）</option>
         </select>
-        <label for="un">账号</label>
-        <input id="un" type="text" placeholder="选择部门后自动填入，也可手动输入" autocomplete="username" required>
+        <label for="un">姓名或邮箱前缀</label>
+        <input id="un" type="text" placeholder="姓名或邮箱前缀，如 王成琳 或 wangchenglin" autocomplete="username" required>
         <label for="pw">口令</label>
         <div class="pw-wrap"><input id="pw" type="password" placeholder="请输入口令" autocomplete="current-password" required><button class="pw-eye" id="pwEye" type="button" aria-label="显示或隐藏口令" title="显示/隐藏口令">👁</button></div>
         <button type="submit" class="btn primary">登录</button>

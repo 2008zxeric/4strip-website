@@ -247,19 +247,22 @@
         side.append(h('div',{class:'side-item side-poster side-sub'+(state.cur===cur?' active':''),role:'button',tabindex:'0',
             onclick:go,onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},
           h('span',{class:'no',text:'·'}),
-          h('span',{class:'nm',text:bid==='tongye'?`当季重点产品（${brandAccount('tongye')} 同业总管）`:(BRAND_LABEL[bid]||bid)+'海报'}),
+          h('span',{class:'nm',text:bid==='tongye'?'当季重点产品（同业总管）':(BRAND_LABEL[bid]||bid)+'海报'}),
           h('span',{class:'c',text:bid==='tongye'?n+'张':n+'/'+POSTER_LIMIT})));
       });
     }
-    if(state.me&&state.me.admin){
+    /* 网站管理(site)可见全站内容编辑；账号/审核/令牌/岗位仅管理员(*) */
+    if(state.me&&(state.me.admin||state.me.site)){
       const keys=listKeys();
       const inMgmt=state.cur==='__kb_review'||state.cur==='__users'||state.cur==='__kb_tokens'||state.cur==='__kb_jobs'||keys.includes(state.cur);
       if(groupHead('mgmt','⚙','管理','',inMgmt)){
         const sub=(cur,icon,label,count)=>{const el=navItem(cur,icon,label,count);el.classList.add('side-sub');side.append(el)};
-        sub('__kb_review','✓','审核队列');
-        sub('__users','⚿','账号与管理范围');
-        sub('__kb_tokens','🔑','令牌签发（WorkBuddy）');
-        sub('__kb_jobs','🧭','岗位映射（自动归类）');
+        if(state.me.admin){
+          sub('__kb_review','✓','审核队列');
+          sub('__users','⚿','账号与管理范围');
+          sub('__kb_tokens','🔑','令牌签发（WorkBuddy）');
+          sub('__kb_jobs','🧭','岗位映射（自动归类）');
+        }
         keys.forEach((k,i)=>{
           const v=state.content[k];
           const c=Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:'');
@@ -285,10 +288,10 @@
     const box = $('#editor'); box.innerHTML = '';
     document.body.classList.toggle('posters-only', postersOnly());
     document.body.classList.toggle('in-posters', String(state.cur || '').startsWith('__posters:'));
-    const _ov=$('#overview'); if(_ov) _ov.style.display=(state.me&&state.me.admin&&!String(state.cur||'').startsWith('__kb'))?'':'none';
+    const _ov=$('#overview'); if(_ov) _ov.style.display=(state.me&&(state.me.admin||state.me.site)&&!String(state.cur||'').startsWith('__kb'))?'':'none';
     const _bs = $('#btnSave'); if (_bs) _bs.textContent = String(state.cur || '').startsWith('__posters:') ? '保存并发布海报' : '保存并发布';
-    if (postersOnly()) {
-      if (!String(state.cur || '').startsWith('__posters:')) state.cur = '__posters:' + (myBrands()[0] || 'tongye');
+    if (postersOnly() && myBrands().length) {
+      if (!String(state.cur || '').startsWith('__posters:')) state.cur = '__posters:' + myBrands()[0];
     }
     if (state.cur === '__kb_dashboard') { renderKbDashboard(box); return; }
     if (state.cur === '__kb_feed') { renderKbFeed(box); return; }
@@ -334,25 +337,85 @@
     btn.addEventListener('click', () => { const show = input.type === 'password'; input.type = show ? 'text' : 'password'; btn.classList.toggle('on', show); input.focus(); });
     return h('div', { class: 'pw-wrap' }, input, btn);
   }
+  /* 账号面板（Eric 20261228 账号体系重设计）：员工账号=邮箱前缀拼音+中文姓名，
+   * 权限按类分组勾选：网站管理(site)/品牌一级/同业二级/通用管理(kb)；super(*) 仅 eric 不可勾改；
+   * 旧编号账号迁移期保留、单独分组标注。新建员工初始口令与统一初始口令相同、首登强制改密。 */
+  const SCOPE_GROUPS = () => [
+    ['网站管理', [['site', '网站管理（全站对外图文保存，无账号/备份权）']]],
+    ['品牌一级（管该品牌全部海报）', BRAND_ORDER.map(b => [b, BRAND_LABEL[b] || b])],
+    ['同业二级（只管该分区海报）', POSTER_SECS.map(([k, label]) => ['tongye:' + k, label])],
+    ['通用管理', [['kb', '知识库（投喂 / 查）']]],
+  ];
+  function scopeChecks(selected) {
+    const checks = [];
+    const wrap = h('div', {});
+    SCOPE_GROUPS().forEach(([groupLabel, items]) => {
+      const row = h('div', { style: 'margin:6px 0' },
+        h('span', { class: 'hint', style: 'display:inline-block;min-width:210px;font-weight:600', text: groupLabel }));
+      items.forEach(([val, label]) => {
+        const c = h('input', { type: 'checkbox' }); c.checked = (selected || []).includes(val); checks.push([val, c]);
+        row.append(h('label', { style: 'display:inline-flex;gap:6px;margin:4px 14px 4px 0;align-items:center' }, c, label));
+      });
+      wrap.append(row);
+    });
+    return { wrap, values: () => checks.filter(([, c]) => c.checked).map(([v]) => v) };
+  }
   async function renderUsersPanel(box) {
     box.append(h('div', { class: 'ed-top' }, h('h2', { text: '账号与管理范围' }),
-      h('span', { class: 'hint', text: '勾选即授权：品牌=可管该品牌全部海报；同业分区=只管该区。保存后该账号需重新登录。' })));
+      h('span', { class: 'hint', text: '员工用中文姓名或邮箱前缀登录。勾选即授权，保存后该账号需重新登录。超级权限（*）仅 eric，不可勾选授予。' })));
     let data; try { data = await api('/api/users'); } catch (e) { box.append(h('p', { text: '载入失败：' + e.message })); return; }
-    const secLabel = { xinan:'11 西南', chuanyu:'12 川渝', beifang:'13 北方', huanan:'14 华南', qinglv:'15 四季轻旅', qita:'16 其它' };
-    data.users.forEach(u => {
+
+    /* 新建员工表单（其余员工逐个建） */
+    const nu = {};
+    const mkInput = (key, label, placeholder) => {
+      const input = h('input', { type: 'text', placeholder, style: 'padding:8px 10px;border:1px solid #d8c9a8;border-radius:8px;min-width:170px' });
+      nu[key] = input;
+      return h('label', { style: 'display:inline-flex;flex-direction:column;gap:4px;margin:4px 12px 4px 0' },
+        h('span', { class: 'hint', text: label }), input);
+    };
+    const newScopes = scopeChecks(['kb']);
+    const createBox = h('div', { class: 'group' },
+      h('div', { class: 'gtitle', text: '＋ 新建员工账号' }),
+      h('div', { style: 'display:flex;flex-wrap:wrap;align-items:end' },
+        mkInput('username', '登录名（邮箱前缀拼音）', '如 zhangsan'),
+        mkInput('name', '中文姓名', '如 张三'),
+        mkInput('dept', '部门', '如 同业中心'),
+        mkInput('role', '岗位', '如 计调 / 销售'),
+        mkInput('email', '企业邮箱（可空）', '空=登录名@4strip.com')),
+      newScopes.wrap,
+      h('div', { style: 'margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap' },
+        h('button', { class: 'btn primary sm', type: 'button', onclick: async () => {
+          const payload = { action: 'create', username: nu.username.value.trim().toLowerCase(), name: nu.name.value.trim(),
+            dept: nu.dept.value.trim(), role: nu.role.value.trim(), email: nu.email.value.trim(), scopes: newScopes.values() };
+          if (!payload.username || !payload.name) { toast('登录名和中文姓名必填', true); return; }
+          try { const r = await api('/api/users', payload); toast(r.message || '已创建'); renderEditor(); }
+          catch (e) { toast('新建失败：' + ((e.data && e.data.message) || e.message), true); }
+        } }, '新建员工'),
+        h('span', { class: 'hint', text: '初始口令与统一初始口令相同，首登强制改密；请私下告知本人，不要发群聊。' })));
+    box.append(createBox);
+
+    const staff = data.users.filter(u => !u.legacy);
+    const legacy = data.users.filter(u => u.legacy);
+    const renderUser = (u) => {
+      const isSuper = u.scopes.includes('*');
       const g = h('div', { class: 'group' });
-      g.append(h('div', { class: 'gtitle', text: u.username + (u.scopes.includes('*') ? '（管理员）' : '') + (u.mustChange ? ' · 待首次改密' : '') + (u.disabled ? ' · 已停用' : '') }));
-      const checks = [];
-      const mk = (val, label) => { const c = h('input', { type: 'checkbox' }); c.checked = u.scopes.includes(val); checks.push([val, c]);
-        return h('label', { style: 'display:inline-flex;gap:6px;margin:4px 14px 4px 0;align-items:center' }, c, label); };
-      Object.entries(BRAND_LABEL).forEach(([k, v]) => g.append(mk(k, v)));
-      g.append(h('div', { style: 'margin-top:6px' }, Object.entries(secLabel).map(([k, v]) => mk('tongye:' + k, v))));
+      const title = u.legacy
+        ? '旧编号账号 ' + u.username + (isSuper ? '（管理员）' : '') + ' · 迁移期保留'
+        : (u.name ? u.name + '（' + u.username + '）' : u.username)
+          + (u.username === 'eric' ? '（超级管理员）' : isSuper ? '（管理员）' : '');
+      g.append(h('div', { class: 'gtitle', text: title + (u.mustChange ? ' · 待首次改密' : '') + (u.disabled ? ' · 已停用' : '') }));
+      const meta = [u.dept, u.role, u.email].filter(Boolean).join(' · ');
+      if (meta) g.append(h('div', { class: 'hint', style: 'margin:2px 0 6px', text: meta }));
+      if (isSuper) g.append(h('div', { class: 'hint', style: 'margin:2px 0 6px', text: '超级权限（*）：' + (u.username === 'eric' ? '仅 eric 本人' : '迁移期旧管理员') + '，不可在此勾改；下方勾选为附加范围。' }));
+      const sc = scopeChecks(u.scopes);
+      g.append(sc.wrap);
       const dis = h('input', { type: 'checkbox' }); dis.checked = u.disabled;
       g.append(h('div', { style: 'margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap' },
         h('label', { style: 'display:inline-flex;gap:6px;align-items:center' }, dis, '停用'),
         h('button', { class: 'btn primary sm', type: 'button', onclick: async () => {
-          try { await api('/api/users', { username: u.username, scopes: u.username === 'eric' ? ['*'] : checks.filter(([, c]) => c.checked).map(([v]) => v), disabled: dis.checked });
-            toast(u.username + ' 范围已保存'); renderEditor(); } catch (e) { toast('保存失败：' + e.message, true); }
+          const scopes = u.username === 'eric' ? ['*'] : (isSuper ? ['*', ...sc.values()] : sc.values());
+          try { await api('/api/users', { username: u.username, scopes, disabled: dis.checked });
+            toast((u.name || u.username) + ' 范围已保存'); renderEditor(); } catch (e) { toast('保存失败：' + ((e.data && e.data.message) || e.message), true); }
         } }, '保存范围'),
         h('button', { class: 'btn sm', type: 'button', onclick: () => {
           const input = h('input', { type: 'password', placeholder: '至少 8 位，含字母和数字', autocomplete: 'new-password', 'aria-label': '临时口令' });
@@ -360,7 +423,7 @@
           const okBtn = h('button', { class: 'btn primary cpw-submit', type: 'submit', text: '确认重置' });
           const noBtn = h('button', { class: 'btn cpw-cancel', type: 'button', text: '取消' });
           const form = h('form', { class: 'cpw-card', autocomplete: 'off', novalidate: true },
-            h('h1', { text: '重置 ' + u.username + ' 的口令' }),
+            h('h1', { text: '重置 ' + (u.name || u.username) + ' 的口令' }),
             h('p', { class: 'lc-sub', text: '设置临时口令，本人首次登录强制改密。临时口令请私下告知本人，不要发群聊。' }),
             h('div', { class: 'cpw-field' }, h('label', { text: '临时口令' }), pwEye(input), err),
             h('div', { class: 'cpw-actions' }, noBtn, okBtn));
@@ -374,7 +437,14 @@
             catch (e2) { okBtn.disabled = false; err.textContent = '重置失败：' + e2.message; err.hidden = false; } });
         } }, '重置口令')));
       box.append(g);
-    });
+    };
+    box.append(h('div', { class: 'ed-top', style: 'margin-top:18px' }, h('h2', { text: '员工账号（' + staff.length + '）' })));
+    staff.forEach(renderUser);
+    if (legacy.length) {
+      box.append(h('div', { class: 'ed-top', style: 'margin-top:18px' }, h('h2', { text: '旧编号账号（' + legacy.length + ' · 迁移期保留）' }),
+        h('span', { class: 'hint', text: '员工账号稳定后逐个停用旧编号，避免双账号长期并存。' })));
+      legacy.forEach(renderUser);
+    }
   }
   /* 首次登录强制改密（表单版 20261225）：三框一次看清，逐框中文提示；
    * 取消 = 登出回登录页，不改密不能进后台。服务端仍验当前口令，语义不变。 */
@@ -1076,7 +1146,7 @@
     : `${brandAccount(bid)} 管理`;
   const sectionOwnerTag = (key) => ACCOUNT_MAP.sections[key] ? `${ACCOUNT_MAP.sections[key]} 管理` : '';
   const myBrands = () => {
-    if (!state.me || state.me.admin) return BRAND_ORDER.slice();
+    if (!state.me || state.me.admin || state.me.site) return BRAND_ORDER.slice();
     const mine = new Set(state.me.scopes.map(x => x.split(':')[0]));
     return BRAND_ORDER.filter(b => mine.has(b));
   };
@@ -1084,7 +1154,7 @@
   const brandSections = (bid) => bid === 'tongye' ? POSTER_SECS : [['all', '全部海报（当季重点产品）']];
   const mySections = () => {
     if (posterState.brand !== 'tongye') return brandSections(posterState.brand);
-    if (!state.me || state.me.admin) return POSTER_SECS;
+    if (!state.me || state.me.admin || state.me.site) return POSTER_SECS;
     const secs = state.me.scopes.filter(x=>x.startsWith('tongye:')).map(x=>x.split(':')[1]);
     return secs.length && !state.me.scopes.includes('tongye') ? POSTER_SECS.filter(([k])=>secs.includes(k)) : POSTER_SECS;
   };
@@ -1199,7 +1269,7 @@
     const list = posterState.list;
 
     /* --- 本季首推勾选墙（Eric 20261225：01 从各分区已提供海报里勾选进首推，最快） --- */
-    const canFeatured = posterState.brand === 'tongye' && state.me && (state.me.admin || (state.me.scopes || []).includes('tongye'));
+    const canFeatured = posterState.brand === 'tongye' && state.me && (state.me.admin || state.me.site || (state.me.scopes || []).includes('tongye'));
     if (canFeatured) {
       const feat = list.filter(p => p.featured);
       const fsortKey = (a, b) => {
@@ -1524,7 +1594,7 @@
     document.body.classList.remove('login-mode');
     $('#app').hidden = false;
     const pl = $('#previewLink'); pl.href = state.preview;
-    if (postersOnly()) { state.cur = '__posters:' + (myBrands()[0] || 'tongye'); posterState.brand = myBrands()[0] || 'tongye'; }
+    if (postersOnly() && myBrands().length) { state.cur = '__posters:' + myBrands()[0]; posterState.brand = myBrands()[0]; }
     else if (!state.cur || !(state.cur in state.content)) state.cur = '__kb_dashboard'; // 登录直达我的看板（Eric 20261225）
     renderSide(); renderOverview(); renderEditor(); renderBackups();
     loadPosters().then(() => renderSide());
@@ -1541,10 +1611,10 @@
       entries.forEach(([value, text]) => { const o = document.createElement('option'); o.value = value; o.textContent = text; g.append(o); });
       unSelect.append(g);
     };
-    mkGroup('品牌账号', BRAND_ORDER.map(bid => [brandAccount(bid),
+    mkGroup('旧编号·品牌账号（迁移期）', BRAND_ORDER.map(bid => [brandAccount(bid),
       bid === 'tongye' ? `${BRAND_LABEL[bid]}（总管 · 含当季首推）· ${brandAccount(bid)}` : `${BRAND_LABEL[bid]} · ${brandAccount(bid)}`]));
-    mkGroup('同业区域（不管首推）', POSTER_SECS.map(([key]) => [ACCOUNT_MAP.sections[key], `同业-${ACCOUNT_MAP.sectionShort[key]} · ${ACCOUNT_MAP.sections[key]}`]));
-    mkGroup('管理员', ACCOUNT_MAP.admins.map(n => [n, `管理员 · ${n}`]));
+    mkGroup('旧编号·同业区域（迁移期，不管首推）', POSTER_SECS.map(([key]) => [ACCOUNT_MAP.sections[key], `同业-${ACCOUNT_MAP.sectionShort[key]} · ${ACCOUNT_MAP.sections[key]}`]));
+    mkGroup('旧编号·管理员（迁移期）', ACCOUNT_MAP.admins.map(n => [n, `管理员 · ${n}`]));
     unSelect.addEventListener('change', () => {
       if (unSelect.value) { $('#un').value = unSelect.value; $('#pw').focus(); }
     });
@@ -1560,7 +1630,7 @@
     try {
       const lr = await api('/api/login', { username: $('#un').value.trim(), password: $('#pw').value });
       $('#pw').value = '';
-      if (lr.mustChange) { const ok = await forceChangePassword(lr.username || $('#un').value.trim()); if (!ok) { await api('/api/logout', {}); msg.textContent = '须先改密才能进入后台。'; return; } }
+      if (lr.mustChange) { const ok = await forceChangePassword(lr.name ? lr.name + '（' + lr.username + '）' : (lr.username || $('#un').value.trim())); if (!ok) { await api('/api/logout', {}); msg.textContent = '须先改密才能进入后台。'; return; } }
       await boot();
     } catch (err) {
       if (err.status === 503) msg.textContent = '后台还没设置口令：服务器上先运行 `node server.js passwd`。';
