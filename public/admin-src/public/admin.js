@@ -591,7 +591,8 @@
     if(state.me.admin&&d.todo.reviewQueue) todo.push(`待审核 ${d.todo.reviewQueue} 条`);
     box.append(h('div',{class:'group kb-dash-cta'},
       h('div',{class:'kb-dash-big',text:todo.length?('需要你处理：'+todo.join(' · ')):'今天没什么待办'}),
-      h('p',{class:'hint',text:`我的知识：已入库 ${d.mine.approved} · 待审核 ${d.mine.pending}`+(d.ranking.length?`　｜　贡献榜：${d.ranking.slice(0,3).map((r,i)=>`${i+1}.${r.author} ${r.n}条`).join(' ')}`:'')}),
+      h('p',{class:'hint',text:`我的贡献：已入库 ${d.mine.approved} 条 · 被引用 ${d.mine.citeTotal||0} 次 · 待审核 ${d.mine.pending} 条`+(d.ranking.length?`　｜　贡献榜：${d.ranking.slice(0,3).map((r,i)=>`${i+1}.${r.author} ${r.n}条/引用${r.cites||0}`).join(' ')}`:'')}),
+      h('p',{class:'hint',text:'零学习用法：文件丢桌面「四季游AI知识库」文件夹，在 WorkBuddy 说「刷新知识库」；要查直接问，自动带出处。'}),
       h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},
         h('button',{class:'btn primary kb-cta',type:'button',onclick:go('__kb_feed')},'＋ 投喂知识（拖文件就行）'),
         state.me.admin?h('button',{class:'btn',type:'button',onclick:go('__kb_review')},'审核队列'):null,
