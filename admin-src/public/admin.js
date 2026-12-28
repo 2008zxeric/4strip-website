@@ -360,6 +360,17 @@
     });
     return { wrap, values: () => checks.filter(([, c]) => c.checked).map(([v]) => v) };
   }
+  const PERM_LABELS = [['read','调取知识'],['submit','投喂知识'],['poster','海报管理'],['review','审核'],['site','网站管理']];
+  function permChecks(selected) {
+    const checks = [];
+    const wrap = h('div', { style: 'margin:6px 0' },
+      h('span', { class: 'hint', style: 'display:inline-block;min-width:210px;font-weight:600', text: '可用权限（复选）' }));
+    PERM_LABELS.forEach(([val, label]) => {
+      const c = h('input', { type: 'checkbox' }); c.checked = (selected || []).includes(val); checks.push([val, c]);
+      wrap.append(h('label', { style: 'display:inline-flex;gap:6px;margin:4px 14px 4px 0;align-items:center' }, c, label));
+    });
+    return { wrap, values: () => checks.filter(([, c]) => c.checked).map(([v]) => v) };
+  }
   async function renderUsersPanel(box) {
     box.append(h('div', { class: 'ed-top' }, h('h2', { text: '账号与管理范围' }),
       h('span', { class: 'hint', text: '员工用中文姓名或邮箱前缀登录。勾选即授权，保存后该账号需重新登录。超级权限（*）仅 eric，不可勾选授予。' })));
@@ -374,6 +385,7 @@
         h('span', { class: 'hint', text: label }), input);
     };
     const newScopes = scopeChecks(['kb']);
+    const newPerms = permChecks(['read','submit']);
     const createBox = h('div', { class: 'group' },
       h('div', { class: 'gtitle', text: '＋ 新建员工账号' }),
       h('div', { style: 'display:flex;flex-wrap:wrap;align-items:end' },
@@ -382,11 +394,11 @@
         mkInput('dept', '部门', '如 同业中心'),
         mkInput('role', '岗位', '如 计调 / 销售'),
         mkInput('email', '企业邮箱（可空）', '空=登录名@4strip.com')),
-      newScopes.wrap,
+      newScopes.wrap, newPerms.wrap,
       h('div', { style: 'margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap' },
         h('button', { class: 'btn primary sm', type: 'button', onclick: async () => {
           const payload = { action: 'create', username: nu.username.value.trim().toLowerCase(), name: nu.name.value.trim(),
-            dept: nu.dept.value.trim(), role: nu.role.value.trim(), email: nu.email.value.trim(), scopes: newScopes.values() };
+            dept: nu.dept.value.trim(), role: nu.role.value.trim(), email: nu.email.value.trim(), scopes: newScopes.values(), permissions: newPerms.values() };
           if (!payload.username || !payload.name) { toast('登录名和中文姓名必填', true); return; }
           try { const r = await api('/api/users', payload); toast(r.message || '已创建'); renderEditor(); }
           catch (e) { toast('新建失败：' + ((e.data && e.data.message) || e.message), true); }
@@ -408,14 +420,15 @@
       if (meta) g.append(h('div', { class: 'hint', style: 'margin:2px 0 6px', text: meta }));
       if (isSuper) g.append(h('div', { class: 'hint', style: 'margin:2px 0 6px', text: '超级权限（*）：' + (u.username === 'eric' ? '仅 eric 本人' : '迁移期旧管理员') + '，不可在此勾改；下方勾选为附加范围。' }));
       const sc = scopeChecks(u.scopes);
-      g.append(sc.wrap);
+      const pc = permChecks(u.permissions);
+      g.append(sc.wrap, pc.wrap);
       const dis = h('input', { type: 'checkbox' }); dis.checked = u.disabled;
       g.append(h('div', { style: 'margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap' },
         h('label', { style: 'display:inline-flex;gap:6px;align-items:center' }, dis, '停用'),
         h('button', { class: 'btn primary sm', type: 'button', onclick: async () => {
           const scopes = u.username === 'eric' ? ['*'] : (isSuper ? ['*', ...sc.values()] : sc.values());
-          try { await api('/api/users', { username: u.username, scopes, disabled: dis.checked });
-            toast((u.name || u.username) + ' 范围已保存'); renderEditor(); } catch (e) { toast('保存失败：' + ((e.data && e.data.message) || e.message), true); }
+          try { await api('/api/users', { username: u.username, scopes, permissions: pc.values(), disabled: dis.checked });
+            toast((u.name || u.username) + ' 范围与权限已保存'); renderEditor(); } catch (e) { toast('保存失败：' + ((e.data && e.data.message) || e.message), true); }
         } }, '保存范围'),
         h('button', { class: 'btn sm', type: 'button', onclick: () => {
           const input = h('input', { type: 'password', placeholder: '至少 8 位，含字母和数字', autocomplete: 'new-password', 'aria-label': '临时口令' });

@@ -82,6 +82,21 @@ const isAdmin=u=>!!u&&(u.scopes||[]).includes('*');
 const hasSite=u=>!!u&&((u.scopes||[]).includes('*')||(u.scopes||[]).includes('site'));
 const isLegacyUser=username=>/^\d{2}$/.test(String(username||''));
 function validScopes(sc){ return Array.isArray(sc)&&sc.every(x=>typeof x==='string'&&(x==='*'||x==='site'||x==='kb'||BRANDS.includes(x)||(x.startsWith('tongye:')&&SECTIONS.includes(x.slice(7))))); }
+/* 每人权限复选（Eric 20261228）：调取/投喂/海报/审核/网站管理，管理员在账号页勾选保存、服务端强制、审计。
+ * 未设置过 permissions 的旧账号按 scopes 推导（kb→调取+投喂，品牌范围→海报，site→网站管理，*→全部），不改变现状。 */
+const PERMISSIONS=['read','submit','poster','review','site'];
+function validPermissions(p){ return Array.isArray(p)&&p.every(x=>PERMISSIONS.includes(x)); }
+function permissionsOf(rec){
+  if(!rec) return [];
+  if((rec.scopes||[]).includes('*')) return [...PERMISSIONS];
+  if(Array.isArray(rec.permissions)) return rec.permissions.filter(x=>PERMISSIONS.includes(x));
+  const out=[]; const sc=rec.scopes||[];
+  if(sc.includes('kb')) out.push('read','submit');
+  if(sc.some(x=>BRANDS.includes(x)||x.startsWith('tongye:'))) out.push('poster');
+  if(sc.includes('site')) out.push('site');
+  return out;
+}
+const hasPerm=(me,p)=>!!me&&(me.admin||(me.permissions||[]).includes(p));
 /* 登录名解析：中文姓名（唯一才行，重名返回 null 走通用失败）/邮箱前缀/完整邮箱/旧编号/eric 均可。
  * 完整邮箱须与记录 email 全等（域名不对不放行）；拼音与邮箱大小写不敏感。返回真实 username 或 null。 */
 function resolveLoginUser(users, input){
@@ -261,7 +276,7 @@ function kbApiAuth(req){
   if(!user || !(rec.users||[]).includes(user)) return { error:'user_not_mapped' };
   const users=loadUsers(); const u=users[user];
   if(!u || u.disabled || u.mustChange) return { error:'user_inactive' };
-  return { token:rec, me:{ username:user, scopes:u.scopes||[], admin:isAdmin(u), mustChange:false } };
+  return { token:rec, me:{ username:user, scopes:u.scopes||[], permissions:permissionsOf(u), admin:isAdmin(u), mustChange:false } };
 }
 function kbApiVisible(e, me){
   if(e.deleted || e.status!=='approved') return false;
@@ -383,7 +398,7 @@ function sessionUser(req) {
     const users = loadUsers(); const rec = users[u];
     if (!rec || rec.disabled || (rec.ver||1) !== (ver||1)) return null;
     return { username: u, name: rec.name||'', dept: rec.dept||'', role: rec.role||'', email: rec.email||'',
-      scopes: rec.scopes||[], mustChange: !!rec.mustChange, admin: isAdmin(rec), site: hasSite(rec) };
+      scopes: rec.scopes||[], permissions: permissionsOf(rec), mustChange: !!rec.mustChange, admin: isAdmin(rec), site: hasSite(rec) };
   } catch (_) { return null; }
 }
 const isAuthed = (req) => !!sessionUser(req);
@@ -819,7 +834,7 @@ const server = http.createServer(async (req, res) => {
       if (!auth) { audit(`poster-api auth fail ${p} ${ip}`); return json(res,401,{ok:false,error:'bad_token'}); }
       if (auth.error) { audit(`poster-api auth ${auth.error} ${p} ${ip}`); return json(res,403,{ok:false,error:auth.error}); }
       const me = auth.me;
-      if (!((auth.token.scopes||[]).includes('poster'))) {
+      if (!((auth.token.scopes||[]).includes('poster')) || !hasPerm(me,'poster')) {
         audit(`poster-api denied no-scope user=${me.username} token=${auth.token.id} ${ip}`);
         return json(res,403,{ok:false,error:'poster_not_allowed',message:'此令牌没有海报发布权限。请管理员在后台「令牌签发」勾选海报发布后重新签发绑定本人的令牌。'});
       }
@@ -928,6 +943,7 @@ const server = http.createServer(async (req, res) => {
           note:pr?'自动投喂将默认按此岗位归类（优先于 AI 猜测），待审核时可改。':'尚未设置岗位映射，将按 AI 自动归类。'});
       }
       if (p === '/api/kb/v1/search' && req.method === 'GET') {
+        if(!hasPerm(me,'read')) return json(res,403,{ok:false,error:'read_not_allowed',message:'此账号未开通知识调取权限，请管理员在后台账号页勾选「调取」。'});
         if (!kbApiRateOk(auth.token.id+'|'+me.username+'|search', 60)) return json(res,429,{ok:false,error:'rate_limited'});
         const q=String(u.searchParams.get('q')||'').trim().toLowerCase();
         const tokens=q.split(/\s+/).filter(Boolean);
@@ -941,6 +957,7 @@ const server = http.createServer(async (req, res) => {
           note:'仅摘要与出处；引用时注明出处，查不到如实说明，不要编造。'});
       }
       if (p === '/api/kb/v1/index' && req.method === 'GET') {
+        if(!hasPerm(me,'read')) return json(res,403,{ok:false,error:'read_not_allowed'});
         if (!kbApiRateOk(auth.token.id+'|'+me.username+'|index', 30)) return json(res,429,{ok:false,error:'rate_limited'});
         const visible=kb.entries.filter(e=>kbApiVisible(e,me));
         const tree={}; visible.forEach(e=>{ const b=e.brand||'all'; tree[b]=tree[b]||{total:0,cats:{}};
@@ -954,7 +971,7 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/kb/v1/submit' && req.method === 'POST') {
         /* 文件夹自动投喂（Eric 20261228 试点）：只进待审核，作者不能自审（审核端强制）。
          * 写入权限与只读分离：令牌必须带 submit scope，旧只读令牌一律 403。 */
-        if (!((auth.token.scopes||['read']).includes('submit'))) {
+        if (!((auth.token.scopes||['read']).includes('submit')) || !hasPerm(me,'submit')) {
           audit(`kb-api submit denied no-scope user=${me.username} token=${auth.token.id} ${ip}`);
           return json(res,403,{ok:false,error:'submit_not_allowed',message:'此令牌只有只读权限。自动投喂请管理员另签带 submit 权限、绑定本人的令牌。'});
         }
@@ -1056,7 +1073,7 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/api/')) {
       const me = sessionUser(req);
       if (!me) return json(res, 401, { error: 'unauthorized' });
-      if (p === '/api/me') return json(res, 200, { ok: true, username: me.username, name: me.name, dept: me.dept, role: me.role, email: me.email, scopes: me.scopes, admin: me.admin, site: me.site, mustChange: me.mustChange, brands: BRANDS, sections: SECTIONS });
+      if (p === '/api/me') return json(res, 200, { ok: true, username: me.username, name: me.name, dept: me.dept, role: me.role, email: me.email, scopes: me.scopes, permissions: me.permissions, admin: me.admin, site: me.site, mustChange: me.mustChange, brands: BRANDS, sections: SECTIONS });
       if (p === '/api/change-password' && req.method === 'POST') {
         let body = {}; try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
         const users = loadUsers(); const rec = users[me.username];
@@ -1076,7 +1093,7 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, { ok: true, brands: BRANDS, sections: SECTIONS,
           users: Object.entries(users).filter(([username]) => username !== 'eric' || me.username === 'eric')
             .map(([username, r]) => ({ username, name: r.name || '', dept: r.dept || '', role: r.role || '', email: r.email || '',
-              legacy: isLegacyUser(username), scopes: r.scopes, disabled: !!r.disabled, mustChange: !!r.mustChange })) });
+              legacy: isLegacyUser(username), scopes: r.scopes, permissions: permissionsOf(r), disabled: !!r.disabled, mustChange: !!r.mustChange })) });
       }
       if (p === '/api/users' && req.method === 'POST') {
         if (!me.admin) return json(res, 403, { error: 'forbidden' }); /* site 网站管理无账号管理权 */
@@ -1092,6 +1109,7 @@ const server = http.createServer(async (req, res) => {
           if (!name) return json(res, 400, { error: 'bad_name', message: '请填中文姓名。' });
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'bad_email', message: '邮箱格式不对。' });
           if (!validScopes(scopes)) return json(res, 400, { error: 'bad_scopes' });
+          if (body.permissions !== undefined && !validPermissions(body.permissions)) return json(res, 400, { error: 'bad_permissions' });
           if (scopes.includes('*')) return json(res, 403, { error: 'super_reserved', message: '超级权限（*）仅 eric，不能新建授予。' });
           if (users[username]) return json(res, 409, { error: 'user_exists', message: '该登录名已存在。' });
           if (Object.values(users).some(r => r && r.email && String(r.email).toLowerCase() === email))
@@ -1099,7 +1117,8 @@ const server = http.createServer(async (req, res) => {
           const nameDuplicate = Object.values(users).some(r => r && r.name === name);
           users[username] = { salt: SEED_USERS['01'].salt, hash: SEED_USERS['01'].hash,
             scopes: [...new Set(scopes)], mustChange: true, disabled: false, ver: 1,
-            name, dept: String(body.dept || '').trim().slice(0, 40), role: String(body.role || '').trim().slice(0, 40), email };
+            name, dept: String(body.dept || '').trim().slice(0, 40), role: String(body.role || '').trim().slice(0, 40), email,
+            permissions: body.permissions !== undefined ? [...new Set(body.permissions)] : undefined };
           saveUsers(users);
           audit(`users create ${username} ${name} scopes=${JSON.stringify(users[username].scopes)} by ${me.username} ${ip}`);
           return json(res, 200, { ok: true, created: true, username, nameDuplicate,
@@ -1123,6 +1142,10 @@ const server = http.createServer(async (req, res) => {
             return json(res, 409, { error: 'email_exists' });
           rec.email = email;
         }
+        if (body.permissions !== undefined) {
+          if (!validPermissions(body.permissions)) return json(res, 400, { error: 'bad_permissions' });
+          rec.permissions = [...new Set(body.permissions)];
+        }
         if (body.disabled !== undefined) rec.disabled = !!body.disabled;
         if (body.resetPassword) {
           const tp = String(body.resetPassword);
@@ -1130,7 +1153,7 @@ const server = http.createServer(async (req, res) => {
           rec.salt = crypto.randomBytes(16).toString('hex'); rec.hash = hashPass(tp, rec.salt); rec.mustChange = true;
         }
         rec.ver = (rec.ver || 1) + 1; saveUsers(users);
-        audit(`users update ${body.username} scopes=${JSON.stringify(rec.scopes)} by ${me.username} ${ip}`);
+        audit(`users update ${body.username} scopes=${JSON.stringify(rec.scopes)} permissions=${JSON.stringify(permissionsOf(rec))} by ${me.username} ${ip}`);
         return json(res, 200, { ok: true });
       }
 
@@ -1159,6 +1182,7 @@ const server = http.createServer(async (req, res) => {
           return json(res,200,{ ok:true, entries:list });
         }
         if (p === '/api/kb/index' && req.method === 'GET') {
+          if(!hasPerm(me,'read')) return json(res,403,{error:'read_not_allowed',message:'未开通知识调取权限。'});
           const q = String(u.searchParams.get('q')||'').trim().toLowerCase();
           const tokens = q.split(/\s+/).filter(Boolean);
           const brand = String(u.searchParams.get('brand')||'');
@@ -1184,6 +1208,7 @@ const server = http.createServer(async (req, res) => {
               cats:Object.entries(tree[b].cats).sort((a,b)=>b[1]-a[1]).map(([name,n])=>({name,n}))})) });
         }
         if (p === '/api/kb/search' && req.method === 'GET') {
+          if(!hasPerm(me,'read')) return json(res,403,{error:'read_not_allowed',message:'未开通知识调取权限。'});
           const q = String(u.searchParams.get('q')||'').trim().toLowerCase();
           const tokens = q.split(/\s+/).filter(Boolean);
           const hits = kb.entries.filter(e=>kbCanSee(e,me) && e.status==='approved')
@@ -1199,6 +1224,7 @@ const server = http.createServer(async (req, res) => {
           return json(res,200,{ ok:true, suggestions:items.map(it=>kbAuto(it.text||it.body||'', it.fileName||'', me)) });
         }
         if (p === '/api/kb/entries' && req.method === 'POST') {
+          if(!hasPerm(me,'submit')) return json(res,403,{error:'submit_not_allowed',message:'未开通知识投喂权限。'});
           const b = await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
           const items=Array.isArray(b.items)?b.items:[b];
           if(items.length>10) return json(res,400,{error:'too_many',message:'单次最多提交 10 个文件，请分批投喂。'});
@@ -1239,7 +1265,7 @@ const server = http.createServer(async (req, res) => {
           return json(res,200,{ ok:true, entry:kbPublic(e,me) });
         }
         if (p === '/api/kb/review' && req.method === 'POST') {
-          if(!me.admin) return json(res,403,{error:'forbidden',message:'审核仅管理员。'});
+          if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden',message:'审核需管理员勾选「审核」权限。'});
           const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
           /* 批量审核（Eric 20261228）：ids 数组或单个 id；动作 approve 通过 / reject 退回修改 / delete 不通过删除。
            * 退回=作者可见意见可改重提；不通过删除=明显不合格直接移除（软删留审计）。重要档批量通过须 confirmHigh 二次确认。 */
@@ -1270,7 +1296,7 @@ const server = http.createServer(async (req, res) => {
           return json(res,200,{ ok:true, done:okN, failed:results.length-okN, results, entry:results.find(r=>r.ok).entry });
         }
         if (p === '/api/kb/queue' && req.method === 'GET') {
-          if(!me.admin) return json(res,403,{error:'forbidden'});
+          if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden'});
           const pend=kb.entries.filter(e=>!e.deleted&&e.status==='pending').map(e=>{ const p=kbPublic(e,me); p.dupHints=kbDupHints(e,kb); return p; });
           const rank={high:0,low:1,none:2};
           pend.sort((a,b)=>(rank[a.risk.level]-rank[b.risk.level])||(a.createdAt-b.createdAt));
@@ -1359,7 +1385,7 @@ const server = http.createServer(async (req, res) => {
           content: loadContent(),
           backups: me.admin ? fs.readdirSync(BACKUPS).filter(f => f.endsWith('.json')).sort().reverse().slice(0, 20) : [],
           preview: PREVIEW_URL, siteDir: SITE_DIR,
-          me: { username: me.username, name: me.name, dept: me.dept, role: me.role, email: me.email, scopes: me.scopes, admin: me.admin, site: me.site, mustChange: me.mustChange }
+          me: { username: me.username, name: me.name, dept: me.dept, role: me.role, email: me.email, scopes: me.scopes, permissions: me.permissions, admin: me.admin, site: me.site, mustChange: me.mustChange }
         });
       }
       if (p === '/api/save' && req.method === 'POST') {
