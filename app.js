@@ -608,7 +608,7 @@
           <a href="#privacy">${T('隐私政策', 'Privacy Policy')}</a>
         </div>
         <div class="footer-contact">
-          <h4>${T('联系我们', 'Contact')}</h4>
+          <h4>${T('公司合作', 'Group Contact')}</h4>
           <p>${T('电话', 'Tel')} <a class="foot-link" href="${telHref(C.contact.tel)}">${esc(C.contact.tel)}</a></p>
           <p>${T('邮箱', 'Email')} <a class="foot-link" href="${mailHref()}">${esc(C.contact.email)}</a></p>
           <p>${T('地址', 'Address')} ${esc(T(C.contact.address, '19F06, Guangbo Guomao Center, Yinzhou District, Ningbo, Zhejiang'))}</p>
@@ -1122,8 +1122,9 @@
         <h2 class="ty-big rv">${T('有项目，想一起做大？', 'Have a project? Let’s grow it together.')}</h2>
         <p class="ty-cta-p rv">${T('联系投运项目团队：项目考察、合作与投资，添加企业微信直接沟通。二维码筹备中，素材到位即点亮。', 'Talk to our projects team on WeCom for site visits, partnerships and investment — QR coming soon.')}</p>` : ''}
         <div class="brand-actions">
-          <a class="btn" href="#cooperation">${T('商务合作', 'Partner With Us')}</a>
-          <a class="btn ghost dark" href="#contact">${T('联系我们', 'Contact Us')}</a>
+          <div class="brand-coop-strip"><span>${T('集团商务合作 · 公司合作', 'Group partnerships')}</span>
+          <a class="btn" href="#cooperation">${T('集团商务合作', 'Partner With Us')}</a>
+          <a class="btn ghost dark" href="#contact">${T('公司合作', 'Group Contact')}</a></div>
           ${isProj ? `<a class="btn ghost dark" href="/invest/" data-inv-guide target="_blank" rel="noopener">${T('查看完整投资指南', 'Full Investment Guide')} <i aria-hidden="true">↗</i></a>` : ''}
         </div>
       </div></section>
@@ -1320,7 +1321,9 @@
    * 数据：business.<brand>.posters[]（后台逐品牌海报入口维护，content.json 发布覆盖）。
    * 同业区域分区；其它品牌本季首推（featured）+ 全部海报两段，无首推则单段。
    * 分区：01 本季首推（featured 精选，与区域区重复出现）→ 西南/川渝/北方/华南/其它；
-   * 空区隐藏，有几个显几个，每区最多显示 6 张，超出折叠点「展开」。
+   * 空区隐藏，有几个显几个，每区最多显示 8 张，超出折叠点「展开」（20261228b 由 6 扩到 8）。
+   * 同业联系人（20261228b）：business.tongye.contacts 按 sections 挂到各分区标题下，
+   * 销售 4 人 + 统筹王滨在海报区后单独成段；点联系人二维码放大灯箱扫码。
    * 排序：sort（首推 fsort）升序优先，空值按 createdAt 新→旧。
    * 交互：无二维码点开全图灯箱；有二维码点开先放大二维码方便扫，灯箱内可切全图。 */
   const POSTER_SECTIONS = [
@@ -1332,7 +1335,7 @@
     { key: 'qinglv', no: '06', zh: '四季轻旅', en: 'LIGHT TRAVEL', sub: '汽车线 · 高铁线 · 海岛线', subEn: 'Coach · High-speed rail · Island routes' },
     { key: 'qita', no: '07', zh: '其它主推', en: 'MORE', sub: '汇总与航线公告', subEn: 'Collections & route news' }
   ];
-  const POSTER_FOLD = 6;
+  const POSTER_FOLD = 8;
   const posterSort = (key) => (a, b) => {
     const sa = a[key], sb = b[key];
     const ha = sa !== null && sa !== undefined && sa !== '' && !isNaN(Number(sa));
@@ -1361,6 +1364,42 @@
       </div>
     </article>`;
   }
+  /* 同业中心对接联系人卡（20261228b）：小二维码 + 姓名/岗位/负责范围/邮箱，
+     点二维码放大灯箱扫码（tyQrBox，复用 poster-box 的深底样式自写）。
+     手机号码不公开，数据层也不存。 */
+  function contactCard(c) {
+    return `<article class="ty-contact${c.group === 'lead' ? ' is-lead' : ''}">
+      <button type="button" class="ty-contact-qr" data-ty-qr="${esc(c.qr)}" data-ty-name="${esc(c.name)}"
+        data-ty-role="${esc(c.role)}" data-ty-note="${esc(c.note || '')}" data-ty-email="${esc(c.email || '')}"
+        aria-label="${esc(c.name)}，${T('点开放大企业微信二维码扫码', 'tap to enlarge WeCom QR code')}">
+        <img src="${esc(c.qr)}" alt="${esc(c.name)} ${T('企业微信二维码', 'WeCom QR code')}" loading="lazy">
+        <span>${T('扫码加企微', 'Scan WeCom')}</span>
+      </button>
+      <div class="ty-contact-txt">
+        <b>${esc(c.name)}</b>
+        <span class="ty-contact-role">${esc(c.dept ? c.dept + ' · ' : '')}${esc(c.role)}</span>
+        ${c.note ? `<span class="ty-contact-note">${esc(c.note)}</span>` : ''}
+        ${c.email ? `<a class="ty-contact-mail" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}
+      </div>
+    </article>`;
+  }
+  const contactsOf = (b) => (Array.isArray(b.contacts) ? b.contacts.filter(c => c && c.name && c.qr) : []);
+  function contactsRow(b, secKey) {
+    const list = contactsOf(b).filter(c => Array.isArray(c.sections) && c.sections.includes(secKey));
+    if (!list.length) return '';
+    return `<div class="ty-contacts-head">${T('专线顾问 · 直接对接', 'ROUTE ADVISORS')}</div><div class="ty-contacts" aria-label="${T('专线顾问 · 直接对接', 'Route advisors')}">${list.map(contactCard).join('')}</div>`;
+  }
+  /* 海报区后「同业中心销售对接」：销售按负责区域 + 王滨统筹卡 */
+  function salesContactsSection(b) {
+    const all = contactsOf(b);
+    const sales = all.filter(c => c.group === 'sales');
+    const lead = all.filter(c => c.group === 'lead');
+    if (!sales.length && !lead.length) return '';
+    return `<div class="poster-sec ty-sales" id="poster-sec-sales">
+      <div class="poster-sec-head rv"><b>08</b><h3>${T('专线顾问 · 区域销售对接', 'Route Advisors · Regional Sales')}</h3><span>${T('按所在区域找销售 · 点二维码扫码加企业微信', 'Find your regional sales contact — tap a QR code to scan')}</span></div>
+      <div class="ty-contacts ty-contacts-sales">${sales.map(contactCard).join('')}${lead.map(contactCard).join('')}</div>
+    </div>`;
+  }
   function brandPostersSection(b) {
     const all = (b.posters || []).filter(p => p && p.img && p.title);
     if (!all.length) return '';
@@ -1382,7 +1421,9 @@
     // 网格列数按可见张数自适应，填满行宽不留空格（6 张=3 列两行，8 张=4 列两行…）
     const colsFor = (n) => ({ 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 3, 7: 4, 8: 4, 9: 3, 10: 5, 11: 4, 12: 4 }[n] || 4);
     const owners = b.sectionOwners || {};
+    const hasContacts = contactsOf(b).length > 0;
     const ownerCard = (sec) => {
+      if (hasContacts) return ''; // 已有对接联系人卡，旧 sectionOwners 占位卡不再显示
       const o = owners[sec.key] || {};
       const regional = b.id === 'tongye' && ['xinan', 'chuanyu', 'beifang', 'huanan', 'qinglv'].includes(sec.key);
       if (!regional && !o.qr && !o.name) return '';
@@ -1403,16 +1444,24 @@
     const html = groups.map(({ sec, items }) => {
       const visible = Math.min(items.length, POSTER_FOLD);
       const rest = items.length - visible;
-      return `<div class="poster-sec" data-poster-group="${sec.key}">
+      return `<div class="poster-sec" id="poster-sec-${sec.key}" data-poster-group="${sec.key}">
         <div class="poster-sec-head rv"><b>${sec.no}</b><h3>${T(sec.zh, sec.en)}</h3><span>${T(sec.sub, sec.subEn)}</span><em>${items.length} ${T('张', 'posters')}</em>${ownerCard(sec)}</div>
+        ${contactsRow(b, sec.key)}
         <div class="poster-grid" style="--poster-cols:${colsFor(visible)}" data-cols-fold="${colsFor(visible)}" data-cols-all="${colsFor(items.length)}">${items.map((p, i) => posterCard(p, sec.key, i, i >= POSTER_FOLD, b.id)).join('')}</div>
         ${rest > 0 ? `<button type="button" class="poster-expand" data-poster-expand="${sec.key}" aria-expanded="false">${T('展开其余 ' + rest + ' 张', 'Show ' + rest + ' more')} <i aria-hidden="true">↓</i></button>` : ''}
       </div>`;
     }).join('');
+    const anchors = b.id === 'tongye' && groups.length > 1
+      ? `<nav class="poster-anchors" aria-label="${T('海报分区导航', 'Poster section navigation')}">${groups.map(({ sec, items }) =>
+          `<button type="button" class="poster-anchor-chip" data-poster-anchor="${sec.key}">${T(sec.zh, sec.en)}<em>${items.length} ${T('张', '')}</em></button>`).join('')}${
+          contactsOf(b).some(c => c.group === 'sales') ? `<button type="button" class="poster-anchor-chip is-sales" data-poster-anchor="sales">${T('专线顾问', 'Advisors')}</button>` : ''}</nav>`
+      : '';
     return `<section class="section alt brand-prods poster-wall" id="channel-products"><div class="wrap">
       ${secHead('SEASON PICKS', '当季重点产品', '当季主推海报一览，价格为起价；点开海报看全图，带二维码的自动放大方便扫码报名', null, 'Season Highlights', 'This season’s featured posters — prices are starting prices; tap a poster for the full image, QR posters zoom straight to the code')}
+      ${anchors}
       ${html}
-      <p class="poster-note">${b.id === 'tongye' ? T('海报价格与班期以报名时确认为准；同业合作与收客请联系同业服务中心。', 'Prices and schedules are confirmed at booking; wholesale partners please contact our wholesale center.') : T('海报价格与班期以报名时确认为准；报名与咨询请扫海报二维码或联系品牌顾问。', 'Prices and schedules are confirmed at booking; scan the poster QR code or contact the brand advisor to enquire.')}</p>
+      ${b.id === 'tongye' ? salesContactsSection(b) : ''}
+      <p class="poster-note">${b.id === 'tongye' ? T('海报价格与班期以报名时确认为准；收客与线路对接请找上方专线顾问，集团商务合作见页脚「公司合作」。', 'Prices and schedules are confirmed at booking; for routes contact the advisors above, for group partnerships see Group Contact in the footer.') : T('海报价格与班期以报名时确认为准；报名与咨询请扫海报二维码或联系品牌顾问。', 'Prices and schedules are confirmed at booking; scan the poster QR code or contact the brand advisor to enquire.')}</p>
     </div></section>`;
   }
 
@@ -1612,6 +1661,51 @@
       }
       const card = e.target.closest && e.target.closest('.poster-card');
       if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openFrom(card); }
+    });
+  })();
+
+  /* 联系人二维码放大灯箱 + 分区锚点导航（20261228b） */
+  (function tyQrBox() {
+    let box = null;
+    const close = () => { if (box) { box.classList.remove('open'); document.documentElement.style.overflow = ''; } };
+    const ensure = () => {
+      if (box) return box;
+      box = document.createElement('div');
+      box.className = 'ty-qr-box';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.innerHTML = '<figure class="ty-qr-fig"><img alt=""><figcaption></figcaption></figure>'
+        + '<button type="button" class="pb-x" aria-label="' + T('关闭', 'Close') + '">×</button>';
+      document.body.appendChild(box);
+      box.querySelector('.pb-x').addEventListener('click', close);
+      box.addEventListener('click', (e) => { if (e.target === box || e.target.tagName === 'FIGCAPTION') close(); });
+      return box;
+    };
+    document.addEventListener('click', (e) => {
+      const chip = e.target.closest && e.target.closest('[data-poster-anchor]');
+      if (chip) {
+        const target = document.getElementById('poster-sec-' + chip.getAttribute('data-poster-anchor'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      const btn = e.target.closest && e.target.closest('[data-ty-qr]');
+      if (!btn) return;
+      const b = ensure();
+      const name = btn.getAttribute('data-ty-name') || '';
+      const img = b.querySelector('img');
+      img.src = btn.getAttribute('data-ty-qr');
+      img.alt = name + T(' 企业微信二维码', ' WeCom QR code');
+      const lines = [name + (btn.getAttribute('data-ty-role') ? ' · ' + btn.getAttribute('data-ty-role') : ''),
+        btn.getAttribute('data-ty-note') || '',
+        btn.getAttribute('data-ty-email') || '',
+        T('长按或扫码添加企业微信 · 点空白处返回', 'Scan to add on WeCom · tap outside to close')].filter(Boolean);
+      b.querySelector('figcaption').innerHTML = lines.map((t, i) => i === 0 ? '<b>' + esc(t) + '</b>' : '<span>' + esc(t) + '</span>').join('');
+      b.classList.add('open');
+      document.documentElement.style.overflow = 'hidden';
+      b.querySelector('.pb-x').focus();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && box && box.classList.contains('open')) close();
     });
   })();
 
