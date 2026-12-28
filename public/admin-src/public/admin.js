@@ -409,6 +409,44 @@
         h('span', { class: 'hint', text: '初始口令与统一初始口令相同，首登强制改密；请私下告知本人，不要发群聊。' })));
     box.append(createBox);
 
+    /* 批量重置非管理员统一初始口令（Eric 后台自设）：显示/隐藏 + 二次确认清单，排除管理员 */
+    const batchTargets = data.users.filter(u => !u.scopes.includes('*') && u.username !== 'eric' && !u.disabled);
+    const batchSkipped = data.users.filter(u => u.scopes.includes('*') || u.username === 'eric' || u.disabled);
+    const bp1 = h('input', { type: 'password', placeholder: '至少 8 位，含字母和数字', autocomplete: 'new-password', 'aria-label': '新统一初始口令', style: 'padding:8px 10px;border:1px solid #d8c9a8;border-radius:8px;min-width:220px' });
+    const bp2 = h('input', { type: 'password', placeholder: '再输入一次确认', autocomplete: 'new-password', 'aria-label': '确认新统一初始口令', style: 'padding:8px 10px;border:1px solid #d8c9a8;border-radius:8px;min-width:220px' });
+    const batchBox = h('div', { class: 'group' },
+      h('div', { class: 'gtitle', text: '🔑 批量重置非管理员统一初始口令（' + batchTargets.length + ' 个账号）' }),
+      h('div', { class: 'hint', style: 'margin:2px 0 8px', text: '管理员在此自设新统一初始口令，一键重置全部非管理员账号（含旧编号迁移账号）。管理员（eric / 17 / 18 等 * 权限）与已停用账号自动排除。重置后员工首登强制改密、旧登录会话失效、登录锁定清除；知识库令牌不变。口令只存哈希，明文不保存，请私下告知员工，不要发群聊。' }),
+      h('div', { style: 'display:flex;flex-wrap:wrap;gap:12px;align-items:end' },
+        h('label', { style: 'display:inline-flex;flex-direction:column;gap:4px' }, h('span', { class: 'hint', text: '新统一初始口令' }), pwEye(bp1)),
+        h('label', { style: 'display:inline-flex;flex-direction:column;gap:4px' }, h('span', { class: 'hint', text: '确认口令' }), pwEye(bp2)),
+        h('button', { class: 'btn primary sm', type: 'button', onclick: () => {
+          const pw = bp1.value;
+          if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) { toast('统一初始口令至少 8 位，且要同时含字母和数字', true); return; }
+          if (bp2.value !== pw) { toast('两次输入不一致', true); return; }
+          const listText = batchTargets.map(u => '· ' + (u.name ? u.name + '（' + u.username + '）' : u.username) + (u.legacy ? '［旧编号］' : '')).join('\n');
+          const skipText = batchSkipped.map(u => u.username).join('、') || '无';
+          const err = h('p', { class: 'cpw-err', role: 'alert', hidden: true });
+          const okBtn = h('button', { class: 'btn primary cpw-submit', type: 'submit', text: '确认重置 ' + batchTargets.length + ' 个账号' });
+          const noBtn = h('button', { class: 'btn cpw-cancel', type: 'button', text: '取消' });
+          const form = h('form', { class: 'cpw-card', autocomplete: 'off', novalidate: true, style: 'max-width:560px' },
+            h('h1', { text: '二次确认：批量重置初始口令' }),
+            h('p', { class: 'lc-sub', text: '以下 ' + batchTargets.length + ' 个非管理员账号将被重置为你刚设置的新统一初始口令，首登强制改密，旧会话立即失效，知识库令牌不变：' }),
+            h('pre', { style: 'white-space:pre-wrap;max-height:240px;overflow:auto;background:#faf6ec;border:1px solid #e5d9bd;border-radius:8px;padding:10px;font-size:13px;line-height:1.7', text: listText }),
+            h('p', { class: 'hint', text: '自动排除（管理员/已停用）：' + skipText }),
+            err,
+            h('div', { class: 'cpw-actions' }, noBtn, okBtn));
+          const overlay = h('div', { class: 'cpw-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': '批量重置二次确认' }, form);
+          document.body.append(overlay); okBtn.focus();
+          noBtn.addEventListener('click', () => overlay.remove());
+          form.addEventListener('submit', async (e) => { e.preventDefault(); okBtn.disabled = true;
+            try { const r = await api('/api/users', { action: 'batchResetInitialPassword', password: pw, confirmPassword: bp2.value });
+              bp1.value = ''; bp2.value = ''; overlay.remove();
+              toast(r.message || ('已重置 ' + r.resetCount + ' 个账号')); renderEditor(); }
+            catch (e2) { okBtn.disabled = false; err.textContent = '重置失败：' + ((e2.data && e2.data.message) || e2.message); err.hidden = false; } });
+        } }, '批量重置…')));
+    box.append(batchBox);
+
     const staff = data.users.filter(u => !u.legacy);
     const legacy = data.users.filter(u => u.legacy);
     const renderUser = (u) => {
@@ -452,15 +490,67 @@
             try { await api('/api/users', { username: u.username, resetPassword: tp }); toast('已重置，通知本人用临时口令登录改密'); overlay.remove(); }
             catch (e2) { okBtn.disabled = false; err.textContent = '重置失败：' + e2.message; err.hidden = false; } });
         } }, '重置口令')));
-      box.append(g);
+      listBox.append(g);
     };
-    box.append(h('div', { class: 'ed-top', style: 'margin-top:18px' }, h('h2', { text: '员工账号（' + staff.length + '）' })));
-    staff.forEach(renderUser);
-    if (legacy.length) {
-      box.append(h('div', { class: 'ed-top', style: 'margin-top:18px' }, h('h2', { text: '旧编号账号（' + legacy.length + ' · 迁移期保留）' }),
-        h('span', { class: 'hint', text: '员工账号稳定后逐个停用旧编号，避免双账号长期并存。' })));
-      legacy.forEach(renderUser);
-    }
+    /* 筛选查找（Eric 20261228）：姓名/拼音/邮箱/旧编号模糊 + 权限/激活/品牌筛选 + 计数 + 清除。
+     * 只过滤下方账号列表，新建/批量重置/逐人保存重置等基本功能零丢失。 */
+    const listBox = h('div', {});
+    const fSearch = h('input', { type: 'search', placeholder: '搜姓名 / 拼音 / 邮箱 / 旧编号，如 王滨、wangbin、01', 'aria-label': '搜索账号',
+      style: 'padding:9px 12px;border:1px solid #d8c9a8;border-radius:8px;min-width:min(340px,90vw);flex:1' });
+    const mkSelect = (label, opts) => {
+      const sel = h('select', { 'aria-label': label, style: 'padding:9px 10px;border:1px solid #d8c9a8;border-radius:8px;background:#fff' },
+        opts.map(([v, t]) => h('option', { value: v, text: t })));
+      return { sel, wrap: h('label', { style: 'display:inline-flex;flex-direction:column;gap:4px' }, h('span', { class: 'hint', text: label }), sel) };
+    };
+    const fPerm = mkSelect('按权限', [['', '全部权限'], ...PERM_LABELS, ['admin', '管理员（*）']]);
+    const fState = mkSelect('按激活状态', [['', '全部状态'], ['pending', '待首次改密'], ['active', '已激活'], ['disabled', '已停用']]);
+    const fBrand = mkSelect('按品牌范围', [['', '全部品牌'], ...BRAND_ORDER.map(b => [b, BRAND_LABEL[b] || b]), ['kb', '通用管理（知识库）'], ['site', '网站管理']]);
+    const fCount = h('span', { class: 'hint', role: 'status' });
+    const matchUser = (u) => {
+      const q = fSearch.value.trim().toLowerCase();
+      if (q) {
+        const hay = [u.name, u.username, u.email, u.dept, u.role].filter(Boolean).join(' ').toLowerCase();
+        if (!q.split(/\s+/).every(tok => hay.includes(tok))) return false;
+      }
+      const perm = fPerm.sel.value;
+      if (perm === 'admin' && !u.scopes.includes('*')) return false;
+      if (perm && perm !== 'admin' && !(u.permissions || []).includes(perm)) return false;
+      const st = fState.sel.value;
+      if (st === 'pending' && (u.disabled || !u.mustChange)) return false;
+      if (st === 'active' && (u.disabled || u.mustChange)) return false;
+      if (st === 'disabled' && !u.disabled) return false;
+      const br = fBrand.sel.value;
+      if (br && !(u.scopes.includes(br) || u.scopes.some(sc => sc.startsWith(br + ':')) || u.scopes.includes('*'))) return false;
+      return true;
+    };
+    const renderList = () => {
+      listBox.textContent = '';
+      const s2 = staff.filter(matchUser), l2 = legacy.filter(matchUser);
+      fCount.textContent = '显示 ' + (s2.length + l2.length) + ' / ' + data.users.length + ' 个账号（员工 ' + s2.length + ' · 旧编号 ' + l2.length + '）';
+      listBox.append(h('div', { class: 'ed-top', style: 'margin-top:18px' }, h('h2', { text: '员工账号（' + s2.length + '）' })));
+      if (!s2.length) listBox.append(h('p', { class: 'hint', text: '没有符合筛选的员工账号，换个关键词或清除筛选。' }));
+      s2.forEach(renderUser);
+      if (legacy.length) {
+        listBox.append(h('div', { class: 'ed-top', style: 'margin-top:18px' }, h('h2', { text: '旧编号账号（' + l2.length + ' · 迁移期保留）' }),
+          h('span', { class: 'hint', text: '员工账号稳定后逐个停用旧编号，避免双账号长期并存。' })));
+        if (!l2.length) listBox.append(h('p', { class: 'hint', text: '没有符合筛选的旧编号账号。' }));
+        l2.forEach(renderUser);
+      }
+    };
+    [fSearch].forEach(el => el.addEventListener('input', renderList));
+    [fPerm.sel, fState.sel, fBrand.sel].forEach(el => el.addEventListener('change', renderList));
+    box.append(h('div', { class: 'group', style: 'margin-top:14px' },
+      h('div', { class: 'gtitle', text: '🔎 筛选查找账号' }),
+      h('div', { style: 'display:flex;flex-wrap:wrap;gap:12px;align-items:end' },
+        h('label', { style: 'display:inline-flex;flex-direction:column;gap:4px;flex:1;min-width:min(340px,90vw)' },
+          h('span', { class: 'hint', text: '模糊搜索（姓名/拼音/邮箱/旧编号）' }), fSearch),
+        fPerm.wrap, fState.wrap, fBrand.wrap,
+        h('button', { class: 'btn sm', type: 'button', onclick: () => {
+          fSearch.value = ''; fPerm.sel.value = ''; fState.sel.value = ''; fBrand.sel.value = ''; renderList(); fSearch.focus();
+        } }, '清除筛选'),
+        fCount)));
+    box.append(listBox);
+    renderList();
   }
   /* 首次登录强制改密（表单版 20261225）：三框一次看清，逐框中文提示；
    * 取消 = 登出回登录页，不改密不能进后台。服务端仍验当前口令，语义不变。 */

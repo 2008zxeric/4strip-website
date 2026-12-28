@@ -1198,6 +1198,31 @@ const server = http.createServer(async (req, res) => {
           return json(res, 200, { ok: true, created: true, username, nameDuplicate,
             message: nameDuplicate ? '已创建。注意：已有同名员工，中文姓名登录将不可用，请用邮箱前缀登录。' : '已创建，初始口令与统一初始口令相同，首登强制改密。' });
         }
+        /* 批量重置非管理员统一初始口令（Eric 20261228 后台自设）：管理员在后台输入新统一初始口令，
+         * 服务端只存每账号独立盐 scrypt 哈希，明文不落盘不进审计；排除管理员(*)/eric/本人/已停用；
+         * 重置后 mustChange=true 首登强制改密，ver+1 使旧会话失效，清登录失败锁定；KB 令牌不变。 */
+        if (body.action === 'batchResetInitialPassword') {
+          const pw = String(body.password || '');
+          if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw))
+            return json(res, 400, { error: 'weak_password', message: '统一初始口令至少 8 位，且要同时含字母和数字。' });
+          if (body.confirmPassword !== undefined && String(body.confirmPassword) !== pw)
+            return json(res, 400, { error: 'password_mismatch', message: '两次输入的统一初始口令不一致。' });
+          const reset = [], skippedAdmin = [], skippedDisabled = [];
+          for (const [username, r] of Object.entries(users)) {
+            if (username === 'eric' || username === me.username || isAdmin(r)) { skippedAdmin.push(username); continue; }
+            if (r.disabled) { skippedDisabled.push(username); continue; }
+            r.salt = crypto.randomBytes(16).toString('hex');
+            r.hash = hashPass(pw, r.salt);
+            r.mustChange = true;
+            r.ver = (r.ver || 1) + 1;
+            for (const k of [...fails.keys()]) if (k.endsWith('|' + username.toLowerCase())) fails.delete(k);
+            reset.push(username);
+          }
+          saveUsers(users);
+          audit(`users batch-reset-initial-password count=${reset.length} users=${reset.join(',')} skippedAdmin=${skippedAdmin.join(',')} skippedDisabled=${skippedDisabled.join(',')} by ${me.username} ${ip}`);
+          return json(res, 200, { ok: true, reset, resetCount: reset.length, skippedAdmin, skippedDisabled,
+            message: `已批量重置 ${reset.length} 个非管理员账号为新统一初始口令，首登强制改密，旧会话已失效，知识库令牌不变。` });
+        }
         const rec = users[String(body.username || '')];
         if (!rec) return json(res, 404, { error: 'no_user' });
         if (String(body.username) === 'eric' && me.username !== 'eric') return json(res, 403, { error: 'protected_user' });
