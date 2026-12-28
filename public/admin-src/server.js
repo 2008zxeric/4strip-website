@@ -78,7 +78,7 @@ function ensureStaffUsers(users){
 }
 /* 旧编号退役（Eric 20261228：一律姓名拼音）：周祥17→zhouxiang、孙华强18→sunhuaqiang
  * 复制原记录（哈希/范围/权限/待改密状态）建拼音管理员；全部两位数字旧编号停用+会话失效，
- * 数据保留供审计回滚不删除。姓名拼音账号与知识库令牌（如 wangbin）完全不受影响。幂等。 */
+ * 数据保留供审计回滚不删除。姓名拼音账号与知识库令牌（如 zhangsan）完全不受影响。幂等。 */
 const LEGACY_ADMIN_PINYIN={'17':{username:'zhouxiang',name:'周祥'},'18':{username:'sunhuaqiang',name:'孙华强'}};
 function retireLegacyUsers(users){
   let changed=false;
@@ -168,12 +168,14 @@ function kbPublic(e, me){
   return { id:e.id, title:e.title, brand:e.brand, category:e.category, tags:e.tags||[], sensitivity:e.sensitivity,
     status:e.status, author:e.author, createdAt:e.createdAt, updatedAt:e.updatedAt, reviewNote:e.reviewNote||'',
     fileName:e.fileName||'', fileSize:e.fileSize||0, hasFile:!!e.fileName, mine, summary:e.summary||kbExcerpt(e.body), auto:!!e.auto, source:e.source||'admin', qaQuery:e.qaQuery||'', coreInfo:kbCoreInfo(e),
+    reviewedBy:e.reviewedBy||'', reviewedAt:e.reviewedAt||0, reviewMode:e.reviewMode||'', autoApproved:!!e.autoApproved,
     body: full ? e.body : undefined, excerpt: kbExcerpt(e.body),
     risk: me.admin ? kbRiskAssess(e) : undefined };
 }
 
 /* 审核 AI 预判断（Eric 20261228）：按旅游行业常规风险规则给待审核条目打标签提醒，
- * 三档：无风险 / 风险较小 / 重要需关注。只提醒、永不自动通过，eric/管理员最终审核。
+ * 三档：无风险 / 风险较小 / 重要需关注。仅无风险且过全部安全门槛才自动通过（见 kbAutoApproveEligible）；
+ * 风险较小须审核人批量确认，重要需关注逐条审。
  * 规则引擎先行（与 kbAuto 同口径），FastGPT 接入后同接口可换模型复核。 */
 const KB_RISK_RULES = [
   /* [档位, 标签, 正则, 提醒] */
@@ -213,7 +215,7 @@ function kbRiskAssess(e){
   }
   const label=level==='high'?'🔴 重要需关注':level==='low'?'🟡 风险较小':'🟢 无风险';
   return { level, label, reasons:reasons.slice(0,6), assessedAt:Date.now(),
-    note:'AI 预判断仅作提醒，不自动通过；最终以管理员审核为准。' };
+    note:level==='none'?'无风险且过安全门槛可自动通过，审计留痕、可回滚待审。':'AI 预判断仅作提醒；风险较小须审核人确认，重要需关注逐条审。' };
 }
 
 /* 重复/更新提示（Eric 20261228）：审核时提示同标题/同内容/相似条目及新旧，帮判断是重复还是更新版。 */
@@ -236,6 +238,35 @@ function kbDupHints(e, kb){
     if(hints.length>=4) break;
   }
   return hints;
+}
+
+/* 低风险自动审批安全边界（Eric 20261228）：只自动通过🟢无风险，🟡风险较小（含价格/退改/证件等）
+ * 仍须审核人批量确认，🔴逐条审。自动门槛全部满足才放行：非机密、无个人信息/机密词、
+ * 非问答候选、非 output 成果（AI 生成物须人工核事实）、正文足够、无重复/相似提示。
+ * 自动通过记 reviewedBy=system-auto + reviewHistory，审核人可一键回滚待审，全程审计。 */
+function kbAutoApproveEligible(kb,e){
+  if(!e || e.deleted || e.status!=='pending') return {ok:false,reason:'not_pending'};
+  if(e.sensitivity==='secret') return {ok:false,reason:'secret'};
+  const src=String(e.source||'');
+  if(src.startsWith('qa-')) return {ok:false,reason:'qa_candidate_manual'};
+  if(src==='output') return {ok:false,reason:'output_manual'};
+  const hay=[e.title,e.summary,e.body].join('\n');
+  if(kbQaHasPii(hay)) return {ok:false,reason:'pii'};
+  if(kbQaSecret(hay)) return {ok:false,reason:'secret_terms'};
+  if(kbRiskAssess(e).level!=='none') return {ok:false,reason:'risk_not_none'};
+  if(String(e.body||'').replace(/\s+/g,'').length<80) return {ok:false,reason:'body_too_short'};
+  if(kbDupHints(e,kb).length) return {ok:false,reason:'duplicate_hint'};
+  return {ok:true,reason:'none_risk_all_gates_passed'};
+}
+function kbApplyAutoApprove(kb,e,trigger){
+  const chk=kbAutoApproveEligible(kb,e); if(!chk.ok) return chk;
+  const now=Date.now();
+  e.status='approved'; e.reviewNote=''; e.reviewedBy='system-auto'; e.reviewedAt=now;
+  e.reviewMode='auto-none-risk'; e.autoApproved=true; e.selfReview=false; e.updatedAt=now;
+  e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
+  e.reviewHistory.push({action:'approve',by:'system-auto',mode:'auto-none-risk',trigger:String(trigger||'create').slice(0,40),at:now});
+  try{audit(`kb review ${e.id} approve by system-auto [auto-none-risk trigger=${trigger||'create'}]`);}catch(_){}
+  return {ok:true,reason:chk.reason};
 }
 
 /* 问答沉淀一期（Eric 20261228）：查不到记缺口，纠正/记住生成候选卡，审核后入库。
@@ -286,18 +317,32 @@ function kbRangeSince(range){
   return range==='7d'?now-7*864e5:range==='30d'?now-30*864e5:range==='90d'?now-90*864e5
     :range==='year'?new Date(new Date().getFullYear(),0,1).getTime():0;
 }
+/* 部门按 Eric 名单表层级（20261228）：同业中心-计调/销售/主管，新质文旅-博物馆/目的地地接/
+ * 主管/老友记/启程亲子，品宣部/财务部/人事行政部/总经办-超级管理员/春夏秋冬/投资与运作。
+ * 存量账号 dept 可能只写一级（如同业中心），按岗位补二级；eric 隐藏超管不进统计考核表。 */
+function kbDeptLabel(rec,job){
+  const dept=String((rec&&rec.dept)||(job&&job.dept)||'').trim();
+  const role=String((rec&&rec.role)||(job&&job.jobTitle)||'').trim();
+  if(!dept) return '未填部门';
+  if(dept.includes('-')) return dept;
+  if(dept==='同业中心') return '同业中心-'+(role.includes('销售')?'销售':role.includes('总管')||role.includes('主管')?'主管':'计调');
+  if(dept==='新质文旅') return '新质文旅-'+(role||'主管');
+  if(dept==='总经办'&&role.includes('管理员')) return '总经办-超级管理员';
+  return dept;
+}
 function kbContributorStats(kb, me, opts={}){
   const range=['7d','30d','90d','year','all'].includes(opts.range)?opts.range:'30d';
   const since=kbRangeSince(range); const brand=String(opts.brand||''); const dept=String(opts.dept||'');
   const users=loadUsers(); const jobs=loadKbJobProfiles().profiles||{};
   const blank=(username)=>{ const rec=users[username]||{}; const job=jobs[username]||{};
-    return {username,name:rec.name||username,dept:rec.dept||job.dept||'未填部门',role:rec.role||job.jobTitle||'',
-      submitted:0,approved:0,pending:0,rejected:0,cites:0,qaSubmitted:0,qaApproved:0,lastAt:0,brands:{},score:0}; };
+    return {username,name:rec.name||username,dept:kbDeptLabel(rec,job),role:rec.role||job.jobTitle||'',
+      submitted:0,approved:0,pending:0,rejected:0,cites:0,qaSubmitted:0,qaApproved:0,
+      outputSubmitted:0,outputApproved:0,autoApproved:0,manualApproved:0,activeWeeks:new Set(),lastAt:0,brands:{},score:0}; };
   const rows={};
   const ensure=(u)=>rows[u]||(rows[u]=blank(u));
-  if(me.admin){ for(const [u,rec] of Object.entries(users)){ if(!isLegacyUser(u)&&!rec.disabled) ensure(u); } }
-  else ensure(me.username);
-  const entries=(kb.entries||[]).filter(e=>!e.deleted&&(e.createdAt||0)>=since&&(!brand||e.brand===brand));
+  if(me.admin){ for(const [u,rec] of Object.entries(users)){ if(u!=='eric'&&!isLegacyUser(u)&&!rec.disabled) ensure(u); } }
+  else if(me.username!=='eric') ensure(me.username);
+  const entries=(kb.entries||[]).filter(e=>!e.deleted&&e.author!=='eric'&&(e.createdAt||0)>=since&&(!brand||e.brand===brand));
   for(const e of entries){
     if(!me.admin&&e.author!==me.username) continue;
     const r=ensure(e.author); r.submitted++;
@@ -305,26 +350,34 @@ function kbContributorStats(kb, me, opts={}){
     else if(e.status==='pending')r.pending++;
     else if(e.status==='rejected')r.rejected++;
     if(String(e.source||'').startsWith('qa-')){r.qaSubmitted++; if(e.status==='approved')r.qaApproved++;}
+    if(e.source==='output'){r.outputSubmitted++; if(e.status==='approved')r.outputApproved++;}
+    if(e.status==='approved'&&e.autoApproved)r.autoApproved++;
+    if(e.status==='approved'&&!e.autoApproved)r.manualApproved++;
+    if(e.createdAt)r.activeWeeks.add(Math.floor(e.createdAt/(7*864e5)));
     r.lastAt=Math.max(r.lastAt,e.createdAt||0);
     const b=e.brand||'all'; r.brands[b]=(r.brands[b]||0)+1;
   }
   let list=Object.values(rows);
   if(dept) list=list.filter(r=>r.dept===dept);
-  list.forEach(r=>{ r.score=r.approved*10+r.cites*2+r.qaApproved*5+r.pending*2;
+  list.forEach(r=>{ r.activeWeeks=r.activeWeeks?r.activeWeeks.size:0;
+    r.approvalRate=(r.approved+r.rejected)?Math.round(r.approved/(r.approved+r.rejected)*100):null;
+    r.score=r.approved*10+r.cites*2+r.qaApproved*5+r.outputApproved*5+r.pending*2;
     r.brandList=Object.entries(r.brands).sort((a,b)=>b[1]-a[1]).map(([id,n])=>({id,label:KB_BRAND_CN[id]||id,n})); delete r.brands; });
   list.sort((a,b)=>b.score-a.score||b.approved-a.approved||b.cites-a.cites||b.submitted-a.submitted||a.username.localeCompare(b.username));
   list.forEach((r,i)=>r.rank=i+1);
   const sum=(arr,k)=>arr.reduce((n,r)=>n+(r[k]||0),0);
   const totals={people:list.length,active:list.filter(r=>r.submitted>0).length,submitted:sum(list,'submitted'),
     approved:sum(list,'approved'),pending:sum(list,'pending'),rejected:sum(list,'rejected'),cites:sum(list,'cites'),
-    qaSubmitted:sum(list,'qaSubmitted'),qaApproved:sum(list,'qaApproved')};
+    qaSubmitted:sum(list,'qaSubmitted'),qaApproved:sum(list,'qaApproved'),
+    outputSubmitted:sum(list,'outputSubmitted'),outputApproved:sum(list,'outputApproved'),
+    autoApproved:sum(list,'autoApproved'),manualApproved:sum(list,'manualApproved')};
   const group=(keyFn,labelFn)=>{ const m={}; for(const r of list){ const k=keyFn(r); if(!k)continue;
       m[k]=m[k]||{id:k,label:labelFn(k),people:0,active:0,submitted:0,approved:0,pending:0,rejected:0,cites:0,qaApproved:0};
       const g=m[k]; g.people++; if(r.submitted)g.active++;
       for(const f of ['submitted','approved','pending','rejected','cites','qaApproved'])g[f]+=r[f]||0; }
     return Object.values(m).sort((a,b)=>b.approved-a.approved||b.cites-a.cites||b.submitted-a.submitted); };
   const brandGroups={};
-  for(const e of entries){ if(!me.admin&&e.author!==me.username)continue; if(dept&&((users[e.author]||{}).dept||'未填部门')!==dept)continue;
+  for(const e of entries){ if(!me.admin&&e.author!==me.username)continue; if(dept&&kbDeptLabel(users[e.author],jobs[e.author])!==dept)continue;
     const b=e.brand||'all'; brandGroups[b]=brandGroups[b]||{id:b,label:KB_BRAND_CN[b]||b,submitted:0,approved:0,pending:0,rejected:0,cites:0,qaApproved:0,authors:new Set()};
     const g=brandGroups[b]; g.submitted++; g.authors.add(e.author);
     if(e.status==='approved'){g.approved++;g.cites+=(e.citeCount||0);} else if(e.status==='pending')g.pending++; else if(e.status==='rejected')g.rejected++;
@@ -334,9 +387,67 @@ function kbContributorStats(kb, me, opts={}){
   return {range,since,scope:me.admin?'all':'self',rows:list,totals,
     departments:me.admin?group(r=>r.dept,k=>k):[],brands,
     inactive:me.admin?list.filter(r=>!r.submitted).map(r=>({username:r.username,name:r.name,dept:r.dept})):[],
-    departmentsAvailable:[...new Set(Object.values(users).filter(r=>!r.disabled).map(r=>r.dept).filter(Boolean))].sort(),
-    note:'引用为入库条目累计引用次数；提交/入库/待审/退回按提交时间筛选。'};
+    departmentsAvailable:[...new Set(Object.entries(users).filter(([u,r])=>u!=='eric'&&!r.disabled&&!isLegacyUser(u)).map(([u,r])=>kbDeptLabel(r,jobs[u])))].sort(),
+    note:'引用为入库条目累计引用次数；提交/入库/待审/退回按提交时间筛选；eric 隐藏超管不计入统计考核。'};
 }
+/* 审批人统计（Eric 20261228）：谁审、有效审批（审后仍入库未删）、驳回/退回、不通过删除、
+ * 自动通过单列 system-auto 不冒充人工；平均审核时长。存量条目用 reviewedBy/reviewedAt，
+ * 新条目另有 reviewHistory 可追溯回滚。 */
+function kbReviewerStats(kb,since){
+  const users=loadUsers(); const m={};
+  const blank=(u)=>m[u]||(m[u]={username:u,name:u==='system-auto'?'系统自动（无风险）':((users[u]||{}).name||u),
+    dept:u==='system-auto'?'系统':kbDeptLabel(users[u],null),reviewed:0,effectiveApproved:0,rejected:0,deleted:0,
+    autoApproved:0,manualApproved:0,selfReview:0,hoursSum:0,hoursN:0,lastAt:0});
+  for(const e of (kb.entries||[])){
+    if(!e.reviewedBy || e.reviewedBy==='eric' || !(e.reviewedAt>=since)) continue;
+    const r=blank(e.reviewedBy); r.reviewed++; r.lastAt=Math.max(r.lastAt,e.reviewedAt||0);
+    if(e.selfReview)r.selfReview++;
+    if(e.createdAt&&e.reviewedAt>=e.createdAt){r.hoursSum+=(e.reviewedAt-e.createdAt)/36e5;r.hoursN++;}
+    if(e.status==='approved'&&!e.deleted){r.effectiveApproved++;
+      if(e.autoApproved)r.autoApproved++; else r.manualApproved++;}
+    else if(e.deleted)r.deleted++;
+    else if(e.status==='rejected')r.rejected++;
+  }
+  const rows=Object.values(m).map(r=>({...r,avgHours:r.hoursN?Math.round(r.hoursSum/r.hoursN*10)/10:null,
+    effectiveRate:r.reviewed?Math.round(r.effectiveApproved/r.reviewed*100):null,hoursSum:undefined,hoursN:undefined}))
+    .sort((a,b)=>b.reviewed-a.reviewed||b.effectiveApproved-a.effectiveApproved);
+  return {rows,totals:{reviewed:rows.reduce((n,r)=>n+r.reviewed,0),
+    effectiveApproved:rows.reduce((n,r)=>n+r.effectiveApproved,0),
+    rejected:rows.reduce((n,r)=>n+r.rejected,0),deleted:rows.reduce((n,r)=>n+r.deleted,0),
+    autoApproved:rows.reduce((n,r)=>n+r.autoApproved,0)}};
+}
+/* 3个月考核 271（Eric 20261228）：不只拼数量，防灌水。
+ * 100分=有效入库量30（90天30条封顶）+通过质量20（通过率，提交<3条按比例打折）
+ * +被引用价值25（50次封顶）+持续性15（活跃周/13）+沉淀贡献10（问答+output入库，10条封顶）。
+ * 分层配额 20%优秀/70%一般/10%待改进，但设门槛不硬凑：优秀须≥60分且入库≥10，
+ * 待改进仅限后10%且（<30分或零入库）；不达门槛宁可优秀/待改进不满额，避免误伤误奖。 */
+function kbAssessment90(kb){
+  const stats=kbContributorStats(kb,{username:'eric',admin:true},{range:'90d'});
+  const rows=stats.rows.map(r=>{
+    const qty=Math.min(r.approved,30)/30*30;
+    const decided=r.approved+r.rejected;
+    const quality=decided?(r.approved/decided)*20*Math.min(1,decided/3):0;
+    const value=Math.min(r.cites,50)/50*25;
+    const steady=Math.min(r.activeWeeks||0,13)/13*15;
+    const deposit=Math.min((r.qaApproved||0)+(r.outputApproved||0),10)/10*10;
+    const total=Math.round((qty+quality+value+steady+deposit)*10)/10;
+    return {username:r.username,name:r.name,dept:r.dept,role:r.role,submitted:r.submitted,
+      approved:r.approved,rejected:r.rejected,pending:r.pending,cites:r.cites,
+      qaApproved:r.qaApproved,outputApproved:r.outputApproved,activeWeeks:r.activeWeeks||0,
+      approvalRate:r.approvalRate,parts:{qty:Math.round(qty*10)/10,quality:Math.round(quality*10)/10,
+      value:Math.round(value*10)/10,steady:Math.round(steady*10)/10,deposit:Math.round(deposit*10)/10},total};
+  }).sort((a,b)=>b.total-a.total||b.approved-a.approved||b.cites-a.cites||a.username.localeCompare(b.username));
+  const n=rows.length, excellentQuota=Math.round(n*0.2), poorQuota=Math.round(n*0.1);
+  rows.forEach((r,i)=>{ r.rank=i+1; r.percentile=n?Math.round((n-i)/n*100):0;
+    if(i<excellentQuota&&r.total>=60&&r.approved>=10)r.tier='优秀';
+    else if(i>=n-poorQuota&&(r.total<30||r.approved===0))r.tier='待改进';
+    else r.tier='一般'; });
+  return {days:90,people:n,quota:{excellent:excellentQuota,general:Math.max(0,n-excellentQuota-poorQuota),poor:poorQuota},
+    actual:{excellent:rows.filter(r=>r.tier==='优秀').length,general:rows.filter(r=>r.tier==='一般').length,
+      poor:rows.filter(r=>r.tier==='待改进').length},rows,
+    rubric:'100分=有效入库30+通过质量20+被引用25+持续性15+问答/output沉淀10；优秀门槛≥60分且入库≥10，待改进仅后10%且<30分或零入库，不硬凑271。'};
+}
+
 /* 问答沉淀二期：高频缺口按品牌+类别聚类，周报汇总近7天缺口/候选/入库/贡献。 */
 function kbQaWeekly(kb,me){
   const since=Date.now()-7*864e5; const users=loadUsers();
@@ -579,6 +690,7 @@ function kbCreateEntry(kb, b, me){
     sourceKey: String(b.sourceKey||'').slice(0,200),
     clientMtime: Number(b.clientMtime)||0, jobTitle:String(b.jobTitle||'').slice(0,60),
     classifiedBy:String(b.classifiedBy||'ai').slice(0,20), format:'markdown', storageVersion:1 };
+  kbApplyAutoApprove(kb,e,'create');
   kb.entries.push(e);
   return {entry:e};
 }
@@ -1255,11 +1367,12 @@ const server = http.createServer(async (req, res) => {
           const job=kbJobProfile(me.username);
           /* 机密自动标记不可降级；文件夹材料最低内部级，不自动公开。 */
           const sensitivity = auto.sensitivity==='secret' || it.sensitivity==='secret' ? 'secret' : 'internal';
-          const r=kbCreateEntry(kb, {...it, sensitivity, contentHash:hash, source:'folder-sync',
+          const isOutput=/^(output|成果产出)[\\/]/i.test(String(it.relativePath||''))||it.source==='output';
+          const r=kbCreateEntry(kb, {...it, sensitivity, contentHash:hash, source:isOutput?'output':'folder-sync',
             /* 岗位映射优先于 AI 与客户端建议；无映射才用 AI。员工待审核确认时可改。 */
             brand: job&&KB_BRANDS.includes(job.brand)?job.brand:auto.brand,
             category: job&&KB_CATS.includes(job.category)?job.category:auto.category,
-            tags: [...new Set([...(job&&Array.isArray(job.tags)?job.tags:[]), ...auto.tags])].slice(0,10),
+            tags: [...new Set([...(isOutput?['成果产出']:[]),...(job&&Array.isArray(job.tags)?job.tags:[]), ...auto.tags])].slice(0,10),
             jobTitle: job?String(job.jobTitle||''):'', classifiedBy: job?'job-profile':'ai',
             sourceKey:String(it.relativePath||fn).slice(0,200), clientMtime:Number(it.clientMtime)||0}, me);
           if(r.error){ failed.push({fileName:fn,error:r.error,message:r.message||''}); continue; }
@@ -1270,7 +1383,7 @@ const server = http.createServer(async (req, res) => {
         if(created.length) saveKb(kb);
         audit(`kb-api submit batch created=${created.length} skipped=${skipped.length} failed=${failed.length} user=${me.username} token=${auth.token.id} ${ip}`);
         return json(res,200,{ok:true,created,skipped,failed,
-          summary:`刷新完成：新建待审核 ${created.length} 条，重复跳过 ${skipped.length} 条，失败 ${failed.length} 条。审核通过后同事就能调到。`,warning:kbTokenWarn(auth.token),note:'已进待审核队列，审核通过前不会被检索/引用；作者不能审核自己的条目。'});
+          summary:`刷新完成：新建 ${created.length} 条（无风险自动入库 ${created.filter(c=>c.status==='approved').length} 条，待审核 ${created.filter(c=>c.status==='pending').length} 条），重复跳过 ${skipped.length} 条，失败 ${failed.length} 条。`,warning:kbTokenWarn(auth.token),note:'无风险自动入库可立即调取；其余进待审核，审核通过前不会被检索/引用；作者不能审核自己的条目。output 成果一律人工审核。'});
       }
 
       if ((p === '/api/kb/v1/feedback' || p === '/api/kb/v1/remember') && req.method === 'POST') {
@@ -1333,7 +1446,7 @@ const server = http.createServer(async (req, res) => {
       const input = String(body.username || 'eric').trim();
       const users = loadUsers();
       const username = resolveLoginUser(users, input);
-      if (!username) return json(res, 403, { error: 'pinyin_only', message: '登录只认姓名拼音账号（如 wangbin），中文姓名、邮箱和旧编号都不能登录。' });
+      if (!username) return json(res, 403, { error: 'pinyin_only', message: '登录只认姓名拼音账号（如 zhangsan），中文姓名、邮箱和旧编号都不能登录。' });
       // 锁定按 IP+账号计：办公室同 IP 下一人输错不锁全员（20261225 整体检查小修）；别名登录按解析后账号计，防换别名绕锁定
       const failKey = ip + '|' + username.toLowerCase();
       const f = fails.get(failKey);
@@ -1475,7 +1588,11 @@ const server = http.createServer(async (req, res) => {
         if (p === '/api/kb/contributors' && req.method === 'GET') {
           const stats=kbContributorStats(kb,me,{range:String(u.searchParams.get('range')||'30d'),
             brand:String(u.searchParams.get('brand')||''),dept:me.admin?String(u.searchParams.get('dept')||''):''});
-          return json(res,200,{ok:true,...stats});
+          const reviewers=kbReviewerStats(kb,stats.since);
+          if(!me.admin)reviewers.rows=reviewers.rows.filter(r=>r.username===me.username);
+          const assess=kbAssessment90(kb);
+          const assessment=me.admin?assess:{...assess,rows:assess.rows.filter(r=>r.username===me.username)};
+          return json(res,200,{ok:true,...stats,reviewers,assessment});
         }
         if (p === '/api/kb/dashboard' && req.method === 'GET') {
           const mine = kb.entries.filter(e=>!e.deleted && e.author===me.username);
@@ -1621,6 +1738,9 @@ const server = http.createServer(async (req, res) => {
             else if(b.action==='reject'){ e.status='rejected'; e.reviewNote=String(b.note||'请修改后重提').slice(0,300); }
             else { e.status='rejected'; e.deleted=true; e.reviewNote=String(b.note||'不通过，已删除').slice(0,300); }
             e.reviewedBy=me.username; e.selfReview=selfReview; e.reviewedAt=Date.now(); e.updatedAt=Date.now();
+            e.reviewMode='manual'; e.autoApproved=false;
+            e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
+            e.reviewHistory.push({action:b.action,by:me.username,mode:'manual',note:e.reviewNote||'',at:e.reviewedAt});
             audit(`kb review ${e.id} ${b.action} by ${me.username}${selfReview?' [self-review eric]':''}`);
             results.push({id,ok:true,entry:kbPublic(e,me)});
           }
@@ -1629,13 +1749,42 @@ const server = http.createServer(async (req, res) => {
           if(!okN) return json(res,403,{error:'all_failed',results});
           return json(res,200,{ ok:true, done:okN, failed:results.length-okN, results, entry:results.find(r=>r.ok).entry });
         }
+        if (p === '/api/kb/review/auto-approve' && req.method === 'POST') {
+          if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden',message:'审核需管理员勾选「审核」权限。'});
+          const done=[],skipped=[];
+          for(const e of kb.entries.filter(x=>!x.deleted&&x.status==='pending')){
+            const r=kbApplyAutoApprove(kb,e,'reviewer-sweep:'+me.username);
+            if(r.ok)done.push({id:e.id,title:e.title,author:e.author});
+            else skipped.push({id:e.id,title:e.title,reason:r.reason});
+          }
+          if(done.length)saveKb(kb);
+          audit(`kb auto-approve sweep done=${done.length} skipped=${skipped.length} by ${me.username}`);
+          return json(res,200,{ok:true,done:done.length,entries:done,skipped:skipped.length,
+            message:`无风险自动通过 ${done.length} 条；其余 ${skipped.length} 条因风险/机密/重复/output/问答候选等留人工审核。`});
+        }
+        if (p === '/api/kb/review/rollback-auto' && req.method === 'POST') {
+          if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden',message:'审核需管理员勾选「审核」权限。'});
+          const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
+          const ids=Array.isArray(b.ids)?b.ids.slice(0,100):null;
+          const targets=kb.entries.filter(e=>!e.deleted&&e.status==='approved'&&e.autoApproved&&(!ids||ids.includes(e.id)));
+          for(const e of targets){ e.status='pending'; e.autoApproved=false; e.reviewMode='rolled-back';
+            e.reviewNote='自动通过已回滚待审，请审核人核对。'; e.updatedAt=Date.now();
+            e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
+            e.reviewHistory.push({action:'rollback-auto',by:me.username,mode:'manual',at:Date.now()});
+            audit(`kb auto-approve rollback ${e.id} by ${me.username}`); }
+          if(targets.length)saveKb(kb);
+          return json(res,200,{ok:true,done:targets.length,entries:targets.map(e=>({id:e.id,title:e.title,author:e.author})),
+            message:`已回滚 ${targets.length} 条自动通过条目到待审核。`});
+        }
         if (p === '/api/kb/queue' && req.method === 'GET') {
           if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden'});
           const pend=kb.entries.filter(e=>!e.deleted&&e.status==='pending').map(e=>{ const p=kbPublic(e,me); p.dupHints=kbDupHints(e,kb); return p; });
           const rank={high:0,low:1,none:2};
           pend.sort((a,b)=>(rank[a.risk.level]-rank[b.risk.level])||(a.createdAt-b.createdAt));
           const riskCounts={high:0,low:0,none:0}; pend.forEach(e=>riskCounts[e.risk.level]++);
-          return json(res,200,{ ok:true, entries:pend, riskCounts });
+          const autoEligible=kb.entries.filter(e=>!e.deleted&&e.status==='pending'&&kbAutoApproveEligible(kb,e).ok).length;
+          const autoApproved=kb.entries.filter(e=>!e.deleted&&e.status==='approved'&&e.autoApproved).length;
+          return json(res,200,{ ok:true, entries:pend, riskCounts, autoEligible, autoApproved });
         }
 
         if (p === '/api/kb/qa' && req.method === 'GET') {
