@@ -113,6 +113,28 @@ function kbRiskAssess(e){
     note:'AI 预判断仅作提醒，不自动通过；最终以管理员审核为准。' };
 }
 
+/* 重复/更新提示（Eric 20261228）：审核时提示同标题/同内容/相似条目及新旧，帮判断是重复还是更新版。 */
+function kbNormTitle(t){ return String(t||'').toLowerCase().replace(/[\s\-—_·.。,:：;；()（）\[\]【】]/g,''); }
+function kbBigrams(t){ const x=String(t||'').replace(/\s+/g,''); const set=new Set(); for(let i=0;i<x.length-1;i++) set.add(x.slice(i,i+2)); return set; }
+function kbDupHints(e, kb){
+  const hints=[]; const myTitle=kbNormTitle(e.title); const myBg=kbBigrams((e.title||'')+(e.summary||''));
+  for(const o of kb.entries){
+    if(o.id===e.id||o.deleted) continue;
+    let relation='';
+    if(e.contentHash && o.contentHash===e.contentHash) relation='内容完全相同（疑似重复提交）';
+    else if(e.sourceKey && o.sourceKey===e.sourceKey && o.author===e.author) relation='同一文件更新版';
+    else if(myTitle && kbNormTitle(o.title)===myTitle) relation=(o.createdAt<e.createdAt?'同标题旧条目，本条可能是更新版':'同标题更新条目，本条可能已被替代');
+    else {
+      const ob=kbBigrams((o.title||'')+(o.summary||''));
+      if(myBg.size>8&&ob.size>8){ let inter=0; myBg.forEach(x=>{if(ob.has(x))inter++;});
+        const j=inter/(myBg.size+ob.size-inter); if(j>=0.45) relation='内容相似（'+Math.round(j*100)+'%），核对是否重复'; }
+    }
+    if(relation) hints.push({id:o.id,title:o.title,status:o.status,author:o.author,createdAt:o.createdAt,relation});
+    if(hints.length>=4) break;
+  }
+  return hints;
+}
+
 function kbCanSee(e, me){
   if(e.deleted) return false;
   if(e.author===me.username || me.admin) return true;
@@ -932,22 +954,37 @@ const server = http.createServer(async (req, res) => {
         if (p === '/api/kb/review' && req.method === 'POST') {
           if(!me.admin) return json(res,403,{error:'forbidden',message:'审核仅管理员。'});
           const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
-          const e=kb.entries.find(x=>x.id===b.id && !x.deleted);
-          if(!e) return json(res,404,{error:'not_found'});
-          const selfReview = e.author===me.username;
-          /* eric 超级管理员可自审（Eric 20261228）；17/18 及员工仍不能自审，自审审计标记。 */
-          if(selfReview && me.username!=='eric') return json(res,403,{error:'self_review',message:'不能审核自己提交的条目，请另一位管理员审核。'});
-          if(b.action==='approve'){ e.status='approved'; e.reviewNote=''; }
-          else if(b.action==='reject'){ e.status='rejected'; e.reviewNote=String(b.note||'请修改后重提').slice(0,300); }
-          else return json(res,400,{error:'bad_action'});
-          e.reviewedBy=me.username; e.selfReview=selfReview; e.reviewedAt=Date.now();
-          e.updatedAt=Date.now(); saveKb(kb);
-          audit(`kb review ${e.id} ${b.action} by ${me.username}${selfReview?' [self-review eric]':''}`);
-          return json(res,200,{ ok:true, entry:kbPublic(e,me) });
+          /* 批量审核（Eric 20261228）：ids 数组或单个 id；动作 approve 通过 / reject 退回修改 / delete 不通过删除。
+           * 退回=作者可见意见可改重提；不通过删除=明显不合格直接移除（软删留审计）。重要档批量通过须 confirmHigh 二次确认。 */
+          const ids=(Array.isArray(b.ids)&&b.ids.length?b.ids:[b.id]).filter(Boolean).slice(0,100);
+          if(!ids.length) return json(res,400,{error:'no_ids'});
+          if(!['approve','reject','delete'].includes(b.action)) return json(res,400,{error:'bad_action'});
+          const targets=ids.map(id=>kb.entries.find(x=>x.id===id && !x.deleted)).filter(Boolean);
+          if(b.action==='approve' && !b.confirmHigh){
+            const high=targets.filter(e=>kbRiskAssess(e).level==='high');
+            if(high.length) return json(res,409,{error:'high_risk_confirm',message:'含重要需关注条目，请确认已核对。',high:high.map(e=>({id:e.id,title:e.title,reasons:kbRiskAssess(e).reasons.map(r=>r.tag)}))});
+          }
+          const results=[];
+          for(const id of ids){
+            const e=kb.entries.find(x=>x.id===id && !x.deleted);
+            if(!e){ results.push({id,ok:false,error:'not_found'}); continue; }
+            const selfReview=e.author===me.username;
+            if(selfReview && me.username!=='eric'){ results.push({id,ok:false,error:'self_review',message:'不能审核自己提交的条目'}); continue; }
+            if(b.action==='approve'){ e.status='approved'; e.reviewNote=''; }
+            else if(b.action==='reject'){ e.status='rejected'; e.reviewNote=String(b.note||'请修改后重提').slice(0,300); }
+            else { e.status='rejected'; e.deleted=true; e.reviewNote=String(b.note||'不通过，已删除').slice(0,300); }
+            e.reviewedBy=me.username; e.selfReview=selfReview; e.reviewedAt=Date.now(); e.updatedAt=Date.now();
+            audit(`kb review ${e.id} ${b.action} by ${me.username}${selfReview?' [self-review eric]':''}`);
+            results.push({id,ok:true,entry:kbPublic(e,me)});
+          }
+          saveKb(kb);
+          const okN=results.filter(r=>r.ok).length;
+          if(!okN) return json(res,403,{error:'all_failed',results});
+          return json(res,200,{ ok:true, done:okN, failed:results.length-okN, results, entry:results.find(r=>r.ok).entry });
         }
         if (p === '/api/kb/queue' && req.method === 'GET') {
           if(!me.admin) return json(res,403,{error:'forbidden'});
-          const pend=kb.entries.filter(e=>!e.deleted&&e.status==='pending').map(e=>kbPublic(e,me));
+          const pend=kb.entries.filter(e=>!e.deleted&&e.status==='pending').map(e=>{ const p=kbPublic(e,me); p.dupHints=kbDupHints(e,kb); return p; });
           const rank={high:0,low:1,none:2};
           pend.sort((a,b)=>(rank[a.risk.level]-rank[b.risk.level])||(a.createdAt-b.createdAt));
           const riskCounts={high:0,low:0,none:0}; pend.forEach(e=>riskCounts[e.risk.level]++);
