@@ -411,13 +411,13 @@
     box.append(createBox);
 
     /* 批量重置非管理员统一初始口令（Eric 后台自设）：显示/隐藏 + 二次确认清单，排除管理员 */
-    const batchTargets = data.users.filter(u => !u.scopes.includes('*') && u.username !== 'eric' && !u.disabled);
-    const batchSkipped = data.users.filter(u => u.scopes.includes('*') || u.username === 'eric' || u.disabled);
+    const batchTargets = data.users.filter(u => u.username !== 'eric' && !u.disabled); /* 只排除 eric，其余33人全重置 */
+    const batchSkipped = data.users.filter(u => u.username === 'eric' || u.disabled);
     const bp1 = h('input', { type: 'password', placeholder: '至少 8 位，含字母和数字', autocomplete: 'new-password', 'aria-label': '新统一初始口令', style: 'padding:8px 10px;border:1px solid #d8c9a8;border-radius:8px;min-width:220px' });
     const bp2 = h('input', { type: 'password', placeholder: '再输入一次确认', autocomplete: 'new-password', 'aria-label': '确认新统一初始口令', style: 'padding:8px 10px;border:1px solid #d8c9a8;border-radius:8px;min-width:220px' });
     const batchBox = h('div', { class: 'group', style: 'border:2px solid #c8871a;background:#fff8e8' },
-      h('div', { class: 'gtitle', text: '🔑 批量重置非管理员统一初始口令（' + batchTargets.length + ' 个账号）' }),
-      h('div', { class: 'hint', style: 'margin:2px 0 8px', text: '管理员在此自设新统一初始口令，一键重置全部非管理员姓名拼音账号。管理员（eric / zhouxiang / sunhuaqiang 等 * 权限）与已停用账号自动排除。重置后员工首登强制改密、旧登录会话失效、登录锁定清除；知识库令牌不变。口令只存哈希，明文不保存，请私下告知员工，不要发群聊。' }),
+      h('div', { class: 'gtitle', text: '🔑 批量重置统一初始口令（' + batchTargets.length + ' 人，仅排除 eric）' }),
+      h('div', { class: 'hint', style: 'margin:2px 0 8px', text: '管理员在此自设新统一初始口令，一键重置除 eric 外全部 33 人（含 zhouxiang / sunhuaqiang 管理员与网站管理 4 人）；只硬排除 eric，已停用账号跳过。重置后员工首登强制改密、旧登录会话失效、登录锁定清除；知识库令牌不变。口令只存哈希，明文不保存，请私下告知员工，不要发群聊。' }),
       h('div', { style: 'display:flex;flex-wrap:wrap;gap:12px;align-items:end' },
         h('label', { style: 'display:inline-flex;flex-direction:column;gap:4px' }, h('span', { class: 'hint', text: '新统一初始口令' }), pwEye(bp1)),
         h('label', { style: 'display:inline-flex;flex-direction:column;gap:4px' }, h('span', { class: 'hint', text: '确认口令' }), pwEye(bp2)),
@@ -432,9 +432,9 @@
           const noBtn = h('button', { class: 'btn cpw-cancel', type: 'button', text: '取消' });
           const form = h('form', { class: 'cpw-card', autocomplete: 'off', novalidate: true, style: 'max-width:560px' },
             h('h1', { text: '二次确认：批量重置初始口令' }),
-            h('p', { class: 'lc-sub', text: '以下 ' + batchTargets.length + ' 个非管理员账号将被重置为你刚设置的新统一初始口令，首登强制改密，旧会话立即失效，知识库令牌不变：' }),
+            h('p', { class: 'lc-sub', text: '以下 ' + batchTargets.length + ' 个账号将被重置（仅排除 eric）为你刚设置的新统一初始口令，首登强制改密，旧会话立即失效，知识库令牌不变：' }),
             h('pre', { style: 'white-space:pre-wrap;max-height:240px;overflow:auto;background:#faf6ec;border:1px solid #e5d9bd;border-radius:8px;padding:10px;font-size:13px;line-height:1.7', text: listText }),
-            h('p', { class: 'hint', text: '自动排除（管理员/已停用）：' + skipText }),
+            h('p', { class: 'hint', text: '自动排除（eric/已停用）：' + skipText }),
             err,
             h('div', { class: 'cpw-actions' }, noBtn, okBtn));
           const overlay = h('div', { class: 'cpw-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': '批量重置二次确认' }, form);
