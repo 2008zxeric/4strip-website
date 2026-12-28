@@ -2745,3 +2745,7 @@ img,video{max-width:100%}
 .conv-bar.collapsed .conv-txt,.conv-bar.collapsed .conv-actions,.conv-bar.collapsed .conv-close{display:none}
 .conv-bar:not(.collapsed) .conv-toggle{display:none}
 @media(max-width:640px){.conv-bar.collapsed{right:auto;border-radius:999px}}
+
+/* 产品目录码点开放大（20261228k） */
+.be-qr-btn{background:none;border:0;padding:0;cursor:zoom-in;display:block}
+.be-qr-btn:focus-visible{outline:2px solid var(--accent,#BFA05F);outline-offset:3px;border-radius:12px}
