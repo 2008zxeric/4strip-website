@@ -2735,3 +2735,13 @@ img,video{max-width:100%}
   .poster-anchor-chip,.ty-chip{min-height:40px}
   body{overflow-x:clip}
 }
+
+/* 20261228i 品牌浮条默认折叠：小标签，点开展开，×关闭记会话 */
+.conv-toggle{display:none;align-items:center;gap:7px;min-height:44px;padding:10px 16px;border-radius:999px;border:0;cursor:pointer;
+  font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:.08em;color:#fff;background:transparent}
+.conv-dot{width:8px;height:8px;border-radius:50%;background:var(--gold-light,#E8CF9A);box-shadow:0 0 0 4px rgba(228,200,138,.22)}
+.conv-bar.collapsed{padding:2px 6px;gap:0}
+.conv-bar.collapsed .conv-toggle{display:inline-flex}
+.conv-bar.collapsed .conv-txt,.conv-bar.collapsed .conv-actions,.conv-bar.collapsed .conv-close{display:none}
+.conv-bar:not(.collapsed) .conv-toggle{display:none}
+@media(max-width:640px){.conv-bar.collapsed{right:auto;border-radius:999px}}
