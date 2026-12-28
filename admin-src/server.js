@@ -888,12 +888,15 @@ const server = http.createServer(async (req, res) => {
           const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
           const e=kb.entries.find(x=>x.id===b.id && !x.deleted);
           if(!e) return json(res,404,{error:'not_found'});
-          if(e.author===me.username) return json(res,403,{error:'self_review',message:'不能审核自己提交的条目，请另一位管理员审核。'});
+          const selfReview = e.author===me.username;
+          /* eric 超级管理员可自审（Eric 20261228）；17/18 及员工仍不能自审，自审审计标记。 */
+          if(selfReview && me.username!=='eric') return json(res,403,{error:'self_review',message:'不能审核自己提交的条目，请另一位管理员审核。'});
           if(b.action==='approve'){ e.status='approved'; e.reviewNote=''; }
           else if(b.action==='reject'){ e.status='rejected'; e.reviewNote=String(b.note||'请修改后重提').slice(0,300); }
           else return json(res,400,{error:'bad_action'});
+          e.reviewedBy=me.username; e.selfReview=selfReview; e.reviewedAt=Date.now();
           e.updatedAt=Date.now(); saveKb(kb);
-          audit(`kb review ${e.id} ${b.action} by ${me.username}`);
+          audit(`kb review ${e.id} ${b.action} by ${me.username}${selfReview?' [self-review eric]':''}`);
           return json(res,200,{ ok:true, entry:kbPublic(e,me) });
         }
         if (p === '/api/kb/queue' && req.method === 'GET') {
