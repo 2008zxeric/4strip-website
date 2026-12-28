@@ -380,7 +380,7 @@
   }
   async function renderUsersPanel(box) {
     box.append(h('div', { class: 'ed-top' }, h('h2', { text: '账号与管理范围' }),
-      h('span', { class: 'hint', text: '员工用姓名拼音登录（也可输中文姓名）。勾选即授权，保存后该账号需重新登录。超级权限（*）仅 eric，不可勾选授予。' })));
+      h('span', { class: 'hint', text: '员工用姓名拼音登录。勾选即授权，保存后该账号需重新登录。超级权限（*）仅 eric，不可勾选授予。' })));
     let data; try { data = await api('/api/users'); } catch (e) { box.append(h('p', { text: '载入失败：' + e.message })); return; }
 
     /* 新建员工表单（其余员工逐个建） */
@@ -1849,7 +1849,7 @@
     } catch (err) {
       if (err.status === 503) msg.textContent = '后台还没设置口令：服务器上先运行 `node server.js passwd`。';
       else if (err.status === 429) msg.textContent = '失败次数过多，请 ' + Math.ceil((err.data.retryIn || 900) / 60) + ' 分钟后再试。';
-      else if (err.data && err.data.error === 'legacy_retired') msg.textContent = err.data.message;
+      else if (err.data && err.data.error === 'pinyin_only' || err.data.error === 'legacy_retired') msg.textContent = err.data.message;
       else if (err.status === 401) msg.textContent = '口令不对' + (err.data.left ? '，还可试 ' + err.data.left + ' 次' : '');
       else msg.textContent = '登录失败：' + err.message;
     }
