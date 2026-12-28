@@ -407,6 +407,7 @@
           catch (e) { toast('新建失败：' + ((e.data && e.data.message) || e.message), true); }
         } }, '新建员工'),
         h('span', { class: 'hint', text: '初始口令与统一初始口令相同，首登强制改密；请私下告知本人，不要发群聊。' })));
+    box.append(batchBox); /* 顶部醒目入口（Eric 优先） */
     box.append(createBox);
 
     /* 批量重置非管理员统一初始口令（Eric 后台自设）：显示/隐藏 + 二次确认清单，排除管理员 */
@@ -414,17 +415,17 @@
     const batchSkipped = data.users.filter(u => u.scopes.includes('*') || u.username === 'eric' || u.disabled);
     const bp1 = h('input', { type: 'password', placeholder: '至少 8 位，含字母和数字', autocomplete: 'new-password', 'aria-label': '新统一初始口令', style: 'padding:8px 10px;border:1px solid #d8c9a8;border-radius:8px;min-width:220px' });
     const bp2 = h('input', { type: 'password', placeholder: '再输入一次确认', autocomplete: 'new-password', 'aria-label': '确认新统一初始口令', style: 'padding:8px 10px;border:1px solid #d8c9a8;border-radius:8px;min-width:220px' });
-    const batchBox = h('div', { class: 'group' },
+    const batchBox = h('div', { class: 'group', style: 'border:2px solid #c8871a;background:#fff8e8' },
       h('div', { class: 'gtitle', text: '🔑 批量重置非管理员统一初始口令（' + batchTargets.length + ' 个账号）' }),
-      h('div', { class: 'hint', style: 'margin:2px 0 8px', text: '管理员在此自设新统一初始口令，一键重置全部非管理员账号（含旧编号迁移账号）。管理员（eric / 17 / 18 等 * 权限）与已停用账号自动排除。重置后员工首登强制改密、旧登录会话失效、登录锁定清除；知识库令牌不变。口令只存哈希，明文不保存，请私下告知员工，不要发群聊。' }),
+      h('div', { class: 'hint', style: 'margin:2px 0 8px', text: '管理员在此自设新统一初始口令，一键重置全部非管理员姓名拼音账号。管理员（eric / zhouxiang / sunhuaqiang 等 * 权限）与已停用账号自动排除。重置后员工首登强制改密、旧登录会话失效、登录锁定清除；知识库令牌不变。口令只存哈希，明文不保存，请私下告知员工，不要发群聊。' }),
       h('div', { style: 'display:flex;flex-wrap:wrap;gap:12px;align-items:end' },
         h('label', { style: 'display:inline-flex;flex-direction:column;gap:4px' }, h('span', { class: 'hint', text: '新统一初始口令' }), pwEye(bp1)),
         h('label', { style: 'display:inline-flex;flex-direction:column;gap:4px' }, h('span', { class: 'hint', text: '确认口令' }), pwEye(bp2)),
-        h('button', { class: 'btn primary sm', type: 'button', onclick: () => {
+        h('button', { class: 'btn primary', type: 'button', style: 'font-size:16px;padding:12px 22px', onclick: () => {
           const pw = bp1.value;
           if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) { toast('统一初始口令至少 8 位，且要同时含字母和数字', true); return; }
           if (bp2.value !== pw) { toast('两次输入不一致', true); return; }
-          const listText = batchTargets.map(u => '· ' + (u.name ? u.name + '（' + u.username + '）' : u.username) + (u.legacy ? '［旧编号］' : '')).join('\n');
+          const listText = batchTargets.map(u => '· ' + (u.name ? u.name + '（' + u.username + '）' : u.username)).join('\n');
           const skipText = batchSkipped.map(u => u.username).join('、') || '无';
           const err = h('p', { class: 'cpw-err', role: 'alert', hidden: true });
           const okBtn = h('button', { class: 'btn primary cpw-submit', type: 'submit', text: '确认重置 ' + batchTargets.length + ' 个账号' });
@@ -445,10 +446,9 @@
               toast(r.message || ('已重置 ' + r.resetCount + ' 个账号')); renderEditor(); }
             catch (e2) { okBtn.disabled = false; err.textContent = '重置失败：' + ((e2.data && e2.data.message) || e2.message); err.hidden = false; } });
         } }, '批量重置…')));
-    box.append(batchBox);
 
     const staff = data.users.filter(u => !u.legacy);
-    const legacy = data.users.filter(u => u.legacy);
+    const legacy = []; /* 旧编号已退役，账号页不再显示 */
     const renderUser = (u) => {
       const isSuper = u.scopes.includes('*');
       const g = h('div', { class: 'group' });
@@ -492,10 +492,10 @@
         } }, '重置口令')));
       listBox.append(g);
     };
-    /* 筛选查找（Eric 20261228）：姓名/拼音/邮箱/旧编号模糊 + 权限/激活/品牌筛选 + 计数 + 清除。
+    /* 筛选查找（Eric 20261228）：姓名/拼音/邮箱模糊 + 权限/激活/品牌筛选 + 计数 + 清除。
      * 只过滤下方账号列表，新建/批量重置/逐人保存重置等基本功能零丢失。 */
     const listBox = h('div', {});
-    const fSearch = h('input', { type: 'search', placeholder: '搜姓名 / 拼音 / 邮箱 / 旧编号，如 王滨、wangbin、01', 'aria-label': '搜索账号',
+    const fSearch = h('input', { type: 'search', placeholder: '搜姓名 / 拼音 / 邮箱，如 王滨、wangbin', 'aria-label': '搜索账号',
       style: 'padding:9px 12px;border:1px solid #d8c9a8;border-radius:8px;min-width:min(340px,90vw);flex:1' });
     const mkSelect = (label, opts) => {
       const sel = h('select', { 'aria-label': label, style: 'padding:9px 10px;border:1px solid #d8c9a8;border-radius:8px;background:#fff' },
@@ -526,7 +526,7 @@
     const renderList = () => {
       listBox.textContent = '';
       const s2 = staff.filter(matchUser), l2 = legacy.filter(matchUser);
-      fCount.textContent = '显示 ' + (s2.length + l2.length) + ' / ' + data.users.length + ' 个账号（员工 ' + s2.length + ' · 旧编号 ' + l2.length + '）';
+      fCount.textContent = '显示 ' + s2.length + ' / ' + data.users.length + ' 个账号';
       listBox.append(h('div', { class: 'ed-top', style: 'margin-top:18px' }, h('h2', { text: '员工账号（' + s2.length + '）' })));
       if (!s2.length) listBox.append(h('p', { class: 'hint', text: '没有符合筛选的员工账号，换个关键词或清除筛选。' }));
       s2.forEach(renderUser);
@@ -543,7 +543,7 @@
       h('div', { class: 'gtitle', text: '🔎 筛选查找账号' }),
       h('div', { style: 'display:flex;flex-wrap:wrap;gap:12px;align-items:end' },
         h('label', { style: 'display:inline-flex;flex-direction:column;gap:4px;flex:1;min-width:min(340px,90vw)' },
-          h('span', { class: 'hint', text: '模糊搜索（姓名/拼音/邮箱/旧编号）' }), fSearch),
+          h('span', { class: 'hint', text: '模糊搜索（姓名/拼音/邮箱）' }), fSearch),
         fPerm.wrap, fState.wrap, fBrand.wrap,
         h('button', { class: 'btn sm', type: 'button', onclick: () => {
           fSearch.value = ''; fPerm.sel.value = ''; fState.sel.value = ''; fBrand.sel.value = ''; renderList(); fSearch.focus();
@@ -1135,7 +1135,7 @@
 
   /* 名单导入·批量令牌（Eric 20261228 确认33人）：预填名单可改，导入权限/岗位后一键生成令牌，
    * 明文只显示一次，导出分发清单逐人私发，不经聊天。 */
-  const KB_ROSTER_33=[["王成琳", "wangchenglin", "同业中心", "计调-四川", "tongye:chuanyu,kb", "tongye", "四川,川渝", "read,submit,poster"], ["欧阳莉平", "ouyangliping", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["胡丽清", "huliqing", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["陈琦", "chenqi", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["胡蓓芬", "hubeifen", "同业中心", "计调-云南/贵州", "tongye:xinan,kb", "tongye", "云南,贵州,西南", "read,submit,poster"], ["朱丽萍", "zhuliping", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["蔡永波", "caiyongbo", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["方佩峰", "fangpeifeng", "同业中心", "计调-贵州散客", "tongye:xinan,kb", "tongye", "贵州,西南", "read,submit,poster"], ["张运婷", "zhangyunshu", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["方凯玲", "fangkailing1", "同业中心", "计调-广东/西北", "tongye:huanan,tongye:beifang,kb", "tongye", "广东,西北,华南", "read,submit,poster"], ["王滨", "wangbin", "同业中心", "同业总管", "tongye,kb", "tongye", "同业", "read,submit,poster,review"], ["孙华兴", "sunhuaxing", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["张运藤", "zhangyunteng", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["肖利松", "xiaolisong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["郑勇", "zhengyong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["吴迪", "wudi", "新质文旅", "博物馆", "museum,kb", "museum", "博物馆", "read,submit,poster"], ["施磊杰", "shileijie", "新质文旅", "目的地地接", "mudidi,kb", "mudidi", "目的地", "read,submit,poster"], ["王燕萍", "wangyanping", "新质文旅", "新质文旅主管", "mudidi,museum,leling,qinzi,kb", "all", "新质文旅", "read,submit,poster,review"], ["戴思乐", "daisile", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["胡佳雯", "hujiawen", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["赵洁遥", "zhaojieyao", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["俞意君", "yuyijun", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["周涛", "zhoutao", "人事行政部", "人事行政", "kb", "all", "人事行政", "read,submit"], ["张倩倩", "zhangqianqian", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["苏玟嘉", "suwenjia", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["周祥", "17", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["孙华强", "18", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["汪露晨", "wangluchen", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["张玲玲", "zhanglingling", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["赵周燕", "zhaozhouyan", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["高鹰飞", "gaoyingfei", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["朱伶臻", "zhulingzhen", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["陈律翼", "chenlyuyi", "投资与运作", "投运", "touyun,kb", "touyun", "投运", "read,submit,poster"]];
+  const KB_ROSTER_33=[["王成琳", "wangchenglin", "同业中心", "计调-四川", "tongye:chuanyu,kb", "tongye", "四川,川渝", "read,submit,poster"], ["欧阳莉平", "ouyangliping", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["胡丽清", "huliqing", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["陈琦", "chenqi", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["胡蓓芬", "hubeifen", "同业中心", "计调-云南/贵州", "tongye:xinan,kb", "tongye", "云南,贵州,西南", "read,submit,poster"], ["朱丽萍", "zhuliping", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["蔡永波", "caiyongbo", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["方佩峰", "fangpeifeng", "同业中心", "计调-贵州散客", "tongye:xinan,kb", "tongye", "贵州,西南", "read,submit,poster"], ["张运婷", "zhangyunshu", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["方凯玲", "fangkailing1", "同业中心", "计调-广东/西北", "tongye:huanan,tongye:beifang,kb", "tongye", "广东,西北,华南", "read,submit,poster"], ["王滨", "wangbin", "同业中心", "同业总管", "tongye,kb", "tongye", "同业", "read,submit,poster,review"], ["孙华兴", "sunhuaxing", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["张运藤", "zhangyunteng", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["肖利松", "xiaolisong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["郑勇", "zhengyong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["吴迪", "wudi", "新质文旅", "博物馆", "museum,kb", "museum", "博物馆", "read,submit,poster"], ["施磊杰", "shileijie", "新质文旅", "目的地地接", "mudidi,kb", "mudidi", "目的地", "read,submit,poster"], ["王燕萍", "wangyanping", "新质文旅", "新质文旅主管", "mudidi,museum,leling,qinzi,kb", "all", "新质文旅", "read,submit,poster,review"], ["戴思乐", "daisile", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["胡佳雯", "hujiawen", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["赵洁遥", "zhaojieyao", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["俞意君", "yuyijun", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["周涛", "zhoutao", "人事行政部", "人事行政", "kb", "all", "人事行政", "read,submit"], ["张倩倩", "zhangqianqian", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["苏玟嘉", "suwenjia", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["周祥", "zhouxiang", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["孙华强", "sunhuaqiang", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["汪露晨", "wangluchen", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["张玲玲", "zhanglingling", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["赵周燕", "zhaozhouyan", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["高鹰飞", "gaoyingfei", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["朱伶臻", "zhulingzhen", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["陈律翼", "chenlyuyi", "投资与运作", "投运", "touyun,kb", "touyun", "投运", "read,submit,poster"]];
   function renderKbRoster(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'员工名单导入 · 批量令牌（33人）'}),
       h('span',{class:'hint',text:'33人全体调取+投喂双向（read+submit），poster 仅名单26人；存量令牌自动补 submit 不换令牌（wangbin 保留）。顺序：①导入权限与岗位 ②一键批量生成33枚令牌 ③导出分发清单逐人私发。员工先首登改密激活再刷新。令牌明文只显示一次，不要发聊天/群。'})));
@@ -1228,7 +1228,7 @@
     box.append(h('div',{class:'group'},
       h('div',{class:'gtitle',text:'预填名单（姓名|账号|部门|岗位|范围|品牌|标签|权限，可改）'}),
       ta,
-      h('p',{class:'hint',text:'账号=企业邮箱前缀拼音；周祥17/孙华强18为管理员；春夏秋冬暂通用范围，品牌定后在账号页改。张运婷账号沿用 zhangyunshu。'}),
+      h('p',{class:'hint',text:'账号=企业邮箱前缀拼音；周祥 zhouxiang/孙华强 sunhuaqiang 为管理员；旧编号已退役；春夏秋冬暂通用范围，品牌定后在账号页改。张运婷账号沿用 zhangyunshu。'}),
       h('div',{style:'display:flex;gap:10px;flex-wrap:wrap;margin-top:12px'},importBtn,genBtn)));
     box.append(out);
   }
@@ -1355,10 +1355,8 @@
     sectionShort: { xinan: '西南', chuanyu: '川渝', beifang: '北方', huanan: '华南', qinglv: '四季轻旅', qita: '其它' }
   };
   const brandAccount = (bid) => ACCOUNT_MAP.brands[bid] || '';
-  const brandOwnerTag = (bid) => bid === 'tongye'
-    ? `${brandAccount(bid)} 同业总管 · 含当季首推`
-    : `${brandAccount(bid)} 管理`;
-  const sectionOwnerTag = (key) => ACCOUNT_MAP.sections[key] ? `${ACCOUNT_MAP.sections[key]} 管理` : '';
+  const brandOwnerTag = (bid) => bid === 'tongye' ? '同业总管 · 含当季首推' : '品牌管理';
+  const sectionOwnerTag = (key) => ACCOUNT_MAP.sections[key] ? '分区管理' : '';
   const myBrands = () => {
     if (!state.me || state.me.admin || state.me.site) return BRAND_ORDER.slice();
     const mine = new Set(state.me.scopes.map(x => x.split(':')[0]));
@@ -1825,10 +1823,8 @@
       entries.forEach(([value, text]) => { const o = document.createElement('option'); o.value = value; o.textContent = text; g.append(o); });
       unSelect.append(g);
     };
-    mkGroup('旧编号·品牌账号（迁移期）', BRAND_ORDER.map(bid => [brandAccount(bid),
-      bid === 'tongye' ? `${BRAND_LABEL[bid]}（总管 · 含当季首推）· ${brandAccount(bid)}` : `${BRAND_LABEL[bid]} · ${brandAccount(bid)}`]));
-    mkGroup('旧编号·同业区域（迁移期，不管首推）', POSTER_SECS.map(([key]) => [ACCOUNT_MAP.sections[key], `同业-${ACCOUNT_MAP.sectionShort[key]} · ${ACCOUNT_MAP.sections[key]}`]));
-    mkGroup('旧编号·管理员（迁移期）', ACCOUNT_MAP.admins.map(n => [n, `管理员 · ${n}`]));
+    /* 旧编号已退役：登录页不再提供旧编号下拉，一律姓名拼音（也可输中文姓名） */
+    unSelect.hidden = true;
     unSelect.addEventListener('change', () => {
       if (unSelect.value) { $('#un').value = unSelect.value; $('#pw').focus(); }
     });
@@ -1849,6 +1845,7 @@
     } catch (err) {
       if (err.status === 503) msg.textContent = '后台还没设置口令：服务器上先运行 `node server.js passwd`。';
       else if (err.status === 429) msg.textContent = '失败次数过多，请 ' + Math.ceil((err.data.retryIn || 900) / 60) + ' 分钟后再试。';
+      else if (err.data && err.data.error === 'legacy_retired') msg.textContent = err.data.message;
       else if (err.status === 401) msg.textContent = '口令不对' + (err.data.left ? '，还可试 ' + err.data.left + ' 次' : '');
       else msg.textContent = '登录失败：' + err.message;
     }

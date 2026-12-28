@@ -76,7 +76,28 @@ function ensureStaffUsers(users){
   if(changed){ try{saveUsers(users);}catch(_){} }
   return users;
 }
-function loadUsers(){ if(!fs.existsSync(USERS_FILE)){ fs.writeFileSync(USERS_FILE,JSON.stringify(SEED_USERS,null,2),{mode:0o600}); } try{return ensureStaffUsers(ensureAdmins(migrateUserNames(JSON.parse(fs.readFileSync(USERS_FILE,'utf8')))));}catch(_){return ensureStaffUsers(JSON.parse(JSON.stringify(SEED_USERS)));} }
+/* 旧编号退役（Eric 20261228：一律姓名拼音）：周祥17→zhouxiang、孙华强18→sunhuaqiang
+ * 复制原记录（哈希/范围/权限/待改密状态）建拼音管理员；全部两位数字旧编号停用+会话失效，
+ * 数据保留供审计回滚不删除。姓名拼音账号与知识库令牌（如 wangbin）完全不受影响。幂等。 */
+const LEGACY_ADMIN_PINYIN={'17':{username:'zhouxiang',name:'周祥'},'18':{username:'sunhuaqiang',name:'孙华强'}};
+function retireLegacyUsers(users){
+  let changed=false;
+  for(const [num,info] of Object.entries(LEGACY_ADMIN_PINYIN)){
+    if(users[num] && !users[info.username]){
+      users[info.username]={...JSON.parse(JSON.stringify(users[num])),name:info.name,
+        dept:users[num].dept||'总经办',role:users[num].role||'管理员',email:info.username+'@4strip.com',disabled:false,retiredLegacyFrom:num};
+      changed=true;
+    }
+  }
+  for(const [username,r] of Object.entries(users)){
+    if(/^\d{2}$/.test(username) && (!r.disabled || !r.retiredLegacy)){
+      r.disabled=true; r.retiredLegacy=true; r.ver=(r.ver||1)+1; changed=true;
+    }
+  }
+  if(changed){ try{saveUsers(users); audit('legacy numeric accounts retired; pinyin admins zhouxiang/sunhuaqiang ensured');}catch(_){} }
+  return users;
+}
+function loadUsers(){ if(!fs.existsSync(USERS_FILE)){ fs.writeFileSync(USERS_FILE,JSON.stringify(SEED_USERS,null,2),{mode:0o600}); } try{return retireLegacyUsers(ensureStaffUsers(ensureAdmins(migrateUserNames(JSON.parse(fs.readFileSync(USERS_FILE,'utf8'))))));}catch(_){return retireLegacyUsers(ensureStaffUsers(JSON.parse(JSON.stringify(SEED_USERS))));} }
 function saveUsers(u){ const t=USERS_FILE+'.tmp-'+Date.now(); fs.writeFileSync(t,JSON.stringify(u,null,2),{mode:0o600}); fs.renameSync(t,USERS_FILE); }
 const isAdmin=u=>!!u&&(u.scopes||[]).includes('*');
 const hasSite=u=>!!u&&((u.scopes||[]).includes('*')||(u.scopes||[]).includes('site'));
@@ -1123,6 +1144,7 @@ const server = http.createServer(async (req, res) => {
       const users = loadUsers();
       /* 中文姓名/邮箱前缀/完整邮箱/旧编号统一解析为真实 username（中文名重名不解析） */
       const username = resolveLoginUser(users, input) || input;
+      if (/^\d{2}$/.test(username)) return json(res, 403, { error: 'legacy_retired', message: '旧编号账号已退役，请用姓名拼音账号登录（如 wangbin），也可输中文姓名。' });
       // 锁定按 IP+账号计：办公室同 IP 下一人输错不锁全员（20261225 整体检查小修）；别名登录按解析后账号计，防换别名绕锁定
       const failKey = ip + '|' + username.toLowerCase();
       const f = fails.get(failKey);
@@ -1165,7 +1187,7 @@ const server = http.createServer(async (req, res) => {
         if (!me.admin) return json(res, 403, { error: 'forbidden' });
         const users = loadUsers();
         return json(res, 200, { ok: true, brands: BRANDS, sections: SECTIONS,
-          users: Object.entries(users).filter(([username]) => username !== 'eric' || me.username === 'eric')
+          users: Object.entries(users).filter(([username]) => !/^\d{2}$/.test(username) && (username !== 'eric' || me.username === 'eric'))
             .map(([username, r]) => ({ username, name: r.name || '', dept: r.dept || '', role: r.role || '', email: r.email || '',
               legacy: isLegacyUser(username), scopes: r.scopes, permissions: permissionsOf(r), disabled: !!r.disabled, mustChange: !!r.mustChange })) });
       }
@@ -1209,7 +1231,7 @@ const server = http.createServer(async (req, res) => {
             return json(res, 400, { error: 'password_mismatch', message: '两次输入的统一初始口令不一致。' });
           const reset = [], skippedAdmin = [], skippedDisabled = [];
           for (const [username, r] of Object.entries(users)) {
-            if (username === 'eric' || username === me.username || isAdmin(r)) { skippedAdmin.push(username); continue; }
+            if (/^\d{2}$/.test(username) || username === 'eric' || username === me.username || isAdmin(r)) { skippedAdmin.push(username); continue; }
             if (r.disabled) { skippedDisabled.push(username); continue; }
             r.salt = crypto.randomBytes(16).toString('hex');
             r.hash = hashPass(pw, r.salt);
