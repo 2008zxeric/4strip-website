@@ -1368,20 +1368,11 @@
      点二维码放大灯箱扫码（tyQrBox，复用 poster-box 的深底样式自写）。
      手机号码不公开，数据层也不存。 */
   function contactCard(c) {
-    return `<article class="ty-contact${c.group === 'lead' ? ' is-lead' : ''}">
-      <button type="button" class="ty-contact-qr" data-ty-qr="${esc(c.qr)}" data-ty-name="${esc(c.name)}"
-        data-ty-role="${esc(c.role)}" data-ty-note="${esc(c.note || '')}" data-ty-email="${esc(c.email || '')}"
-        aria-label="${esc(c.name)}，${T('点开放大企业微信二维码扫码', 'tap to enlarge WeCom QR code')}">
-        <img src="${esc(c.qr)}" alt="${esc(c.name)} ${T('企业微信二维码', 'WeCom QR code')}" loading="lazy">
-        <span>${T('扫码加企微', 'Scan WeCom')}</span>
-      </button>
-      <div class="ty-contact-txt">
-        <b>${esc(c.name)}</b>
-        <span class="ty-contact-role">${esc(c.dept ? c.dept + ' · ' : '')}${esc(c.role)}</span>
-        ${c.note ? `<span class="ty-contact-note">${esc(c.note)}</span>` : ''}
-        ${c.email ? `<a class="ty-contact-mail" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}
-      </div>
-    </article>`;
+    return `<button type="button" class="ty-chip${c.group === 'lead' ? ' is-lead' : ''}" data-ty-qr="${esc(c.qr)}" data-ty-name="${esc(c.name)}"
+      data-ty-role="${esc(c.dept ? c.dept + ' · ' + c.role : c.role)}" data-ty-note="${esc(c.note || '')}" data-ty-email="${esc(c.email || '')}"
+      aria-label="${esc(c.name)}${c.note ? '，' + esc(c.note) : ''}，${T('点开扫码加企业微信', 'tap to scan WeCom QR')}">
+      <b>${esc(c.name)}</b>${c.note ? `<span>${esc(c.note)}</span>` : ''}<i aria-hidden="true">›</i>
+    </button>`;
   }
   const contactsOf = (b) => (Array.isArray(b.contacts) ? b.contacts.filter(c => c && c.name && c.qr) : []);
   function contactsRow(b, secKey) {
@@ -1697,9 +1688,10 @@
       img.alt = name + T(' 企业微信二维码', ' WeCom QR code');
       const lines = [name + (btn.getAttribute('data-ty-role') ? ' · ' + btn.getAttribute('data-ty-role') : ''),
         btn.getAttribute('data-ty-note') || '',
-        btn.getAttribute('data-ty-email') || '',
+        '',
         T('长按或扫码添加企业微信 · 点空白处返回', 'Scan to add on WeCom · tap outside to close')].filter(Boolean);
-      b.querySelector('figcaption').innerHTML = lines.map((t, i) => i === 0 ? '<b>' + esc(t) + '</b>' : '<span>' + esc(t) + '</span>').join('');
+      const em = btn.getAttribute('data-ty-email') || '';
+      b.querySelector('figcaption').innerHTML = lines.map((t, i) => i === 0 ? '<b>' + esc(t) + '</b>' : '<span>' + esc(t) + '</span>').join('') + (em ? '<a class="ty-qr-mail" href="mailto:' + esc(em) + '">' + esc(em) + '</a>' : '');
       b.classList.add('open');
       document.documentElement.style.overflow = 'hidden';
       b.querySelector('.pb-x').focus();
