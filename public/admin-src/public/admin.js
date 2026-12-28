@@ -459,6 +459,10 @@
     const card = h('div',{class:'group kb-card'},
       h('div',{class:'gtitle',text:e.title}),
       h('p',{class:'hint',text:meta + (e.fileName?` · 附件 ${e.fileName}`:'')}),
+      (opts.review&&e.risk)?h('p',{style:'margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.6;background:'+(e.risk.level==='high'?'#fdecea;border:1px solid #e5a09a':e.risk.level==='low'?'#fff6e0;border:1px solid #e3cf8f':'#eaf6ec;border:1px solid #a8d5b0')},
+        h('b',{text:'AI 预判断：'+e.risk.label}),
+        e.risk.reasons&&e.risk.reasons.length?h('span',{text:'　'+e.risk.reasons.map(r=>'【'+r.tag+'】'+r.tip).join('；')}):h('span',{text:'　未命中常规风险规则，可快速审核。'}),
+        h('span',{class:'hint',text:'（只提醒，不自动通过）'})):null,
       h('p',{class:'kb-excerpt',text:(opts.full&&e.body)?e.body:(e.summary||e.excerpt)}),
       (e.tags&&e.tags.length)?h('p',{class:'kb-tags'},e.tags.map(t=>h('span',{class:'kb-chip',text:t}))):null,
       e.reviewNote?h('p',{class:'kb-note',text:'退回意见：'+e.reviewNote}):null);
@@ -472,6 +476,7 @@
     }
     if(opts.review){
       row.append(h('button',{class:'btn primary sm',type:'button',onclick:async()=>{
+        if(e.risk&&e.risk.level==='high'&&!confirm('AI 预判断为「重要需关注」：'+(e.risk.reasons||[]).map(r=>r.tag).join('、')+'。确认已核对并通过入库？')) return;
         try{ await api('/api/kb/review',{id:e.id,action:'approve'}); toast('已入库，AI 可调用'); renderEditor(); }catch(err){ toast('审核失败：'+err.message,true); }
       }},'通过入库'));
       row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
@@ -799,8 +804,18 @@
     box.append(h('div',{class:'ed-top'},h('h2',{text:'审核队列'}),
       h('span',{class:'hint',text:'通过即入库，AI 可调用；退回请写具体意见。'})));
     let r; try{ r=await api('/api/kb/queue'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
-    if(!r.entries.length) box.append(h('p',{class:'hint',text:'队列为空，没有待审核条目。'}));
-    r.entries.forEach(e=>box.append(kbCard(e,{review:true,full:true})));
+    if(!r.entries.length){ box.append(h('p',{class:'hint',text:'队列为空，没有待审核条目。'})); return; }
+    const counts=r.riskCounts||{high:0,low:0,none:0};
+    const listBox=h('div',{});
+    const filters=[['all','全部 '+r.entries.length],['high','🔴 重要需关注 '+counts.high],['low','🟡 风险较小 '+counts.low],['none','🟢 无风险 '+counts.none]];
+    const bar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0'});
+    const draw=(f)=>{ listBox.innerHTML='';
+      const list=r.entries.filter(e=>f==='all'||(e.risk&&e.risk.level===f));
+      if(!list.length) listBox.append(h('p',{class:'hint',text:'这一档没有待审核条目。'}));
+      list.forEach(e=>listBox.append(kbCard(e,{review:true,full:true})));
+      [...bar.children].forEach((b,i)=>{ b.className='btn sm'+(filters[i][0]===f?' primary':''); }); };
+    filters.forEach(([f,label])=>bar.append(h('button',{class:'btn sm',type:'button',onclick:()=>draw(f)},label)));
+    box.append(bar,listBox); draw('all');
   }
 
 
