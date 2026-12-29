@@ -148,7 +148,7 @@ const CONTENT_FILE = path.join(DATA, 'content.json');
 const META_FILE = path.join(DATA, 'content-meta.json');
 const BACKUP_KEEP = 60;
 const COOKIE = 's4adm';
-const MAX_BODY = 30 * 1024 * 1024;
+const MAX_BODY = 75 * 1024 * 1024; /* 知识单批50MB，base64膨胀后约67MB，留正文余量 */
 
 fs.mkdirSync(BACKUPS, { recursive: true });
 
@@ -809,7 +809,7 @@ function kbCreateEntry(kb, b, me){
     const m=/^data:[^;]+;base64,([A-Za-z0-9+/=]+)$/.exec(b.fileData);
     if(!m) return {error:'bad_file'};
     const buf=Buffer.from(m[1],'base64'); fileBuf=buf;
-    if(buf.length>5*1024*1024) return {error:'file_too_big',message:'单个文件上限 5MB，图片请压缩后再传。'};
+    if(buf.length>10*1024*1024) return {error:'file_too_big',message:'单个文件上限 10MB，图片请压缩后再传。'};
     fs.mkdirSync(KB_FILES,{recursive:true});
     const hash=crypto.createHash('sha1').update(buf).digest('hex'); fileHash=hash;
     fs.writeFileSync(path.join(KB_FILES,hash),buf,{mode:0o600});
@@ -1483,11 +1483,11 @@ const server = http.createServer(async (req, res) => {
             const m=/^data:[^;]+;base64,([A-Za-z0-9+/=]+)$/.exec(String(it.fileData));
             if(!m) return json(res,400,{ok:false,error:'bad_file',fileName:fn});
             const n=Buffer.from(m[1],'base64').length;
-            if(n>5*1024*1024) return json(res,413,{ok:false,error:'file_too_big',message:'单个文件上限 5MB。',fileName:fn});
+            if(n>10*1024*1024) return json(res,413,{ok:false,error:'file_too_big',message:'单个文件上限 10MB。',fileName:fn});
             totalBytes+=n;
           } else totalBytes+=Buffer.byteLength(String(it.body||''),'utf8');
         }
-        if(totalBytes>20*1024*1024) return json(res,413,{ok:false,error:'batch_too_big',message:'单次总容量上限 20MB，请分批。'});
+        if(totalBytes>50*1024*1024) return json(res,413,{ok:false,error:'batch_too_big',message:'单次总容量上限 50MB，请分批。'});
         const created=[], skipped=[], failed=[];
         for(const it of items){
           const fn=String(it.fileName||'').slice(0,120);
@@ -1845,7 +1845,7 @@ const server = http.createServer(async (req, res) => {
               return json(res,400,{error:'video_not_allowed',message:'视频不收（空间有限），请截取关键画面成图片，或把要点写成文字投喂。'});
             if(it.fileData) totalBytes+=Math.floor(String(it.fileData).length*3/4);
           }
-          if(totalBytes>20*1024*1024) return json(res,413,{error:'batch_too_big',message:'单次总容量上限 20MB，请分批或压缩图片后再传。'});
+          if(totalBytes>50*1024*1024) return json(res,413,{error:'batch_too_big',message:'单次总容量上限 50MB，请分批或压缩图片后再传。'});
           const created=[], failed=[];
           for(const it of items){
             if(!String(it.body||'').trim() && !it.fileData){ failed.push({fileName:it.fileName||'',error:'empty'}); continue; }
