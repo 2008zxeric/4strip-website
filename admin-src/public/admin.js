@@ -208,15 +208,19 @@
       h('img', { src: '/site/img/logo-white.webp', alt: '四季游' }),
       h('div', { class: 'sb-sub', text: '官网内容后台' }),
       h('div', { class: 'sb-slogan', text: (state.content.brand && state.content.brand.slogan) || '' })));
-    /* 左侧导航按频率分组折叠：员工日常 / 管理员管理 / 网站内容，功能不丢。
-     * 折叠规则（Eric 20261229 修「管理员管理无法折叠」）：用户手动折叠/展开的记忆优先，
-     * 当前页所在组只决定首次默认展开，绝不强制撑开；点子项导航时自动展开其所在组。 */
+    /* 左侧导航分组折叠（Eric 20261229：知识审核放知识栏目下，不要别的栏目）：
+     * 员工日常（看板/我的海报）/ 知识（索引/投喂/审核/问答/统计）/ 管理员管理 / 网站内容，功能不丢。
+     * 审核队列、问答沉淀只对有审核权限者（含管理员）显示，普通员工不见。
+     * 折叠规则：用户手动折叠/展开的记忆优先，当前页所在组只决定首次默认展开，
+     * 绝不强制撑开；点子项导航时自动展开其所在组。 */
     let fold={}; try{fold=JSON.parse(localStorage.getItem('kbSideFold')||'{}')}catch(e){}
     const saveFold=()=>{try{localStorage.setItem('kbSideFold',JSON.stringify(fold))}catch(e){}};
+    const canReview=!!(state.me&&(state.me.admin||(state.me.permissions||[]).includes('review')));
     const groupOfCur=(cur)=>{
-      if(['__kb_dashboard','__kb_feed','__kb_search','__kb_contributors'].includes(cur)) return ['daily'];
+      if(cur==='__kb_dashboard') return ['daily'];
       if(String(cur||'').startsWith('__posters:')) return ['daily','posters'];
-      if(['__kb_review','__kb_qa','__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(cur)) return ['mgmt'];
+      if(['__kb_search','__kb_feed','__kb_review','__kb_qa','__kb_contributors'].includes(cur)) return ['kb'];
+      if(['__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(cur)) return ['mgmt'];
       return ['site'];
     };
     const goCur=(cur)=>{ groupOfCur(cur).forEach(k=>{fold[k]=true}); saveFold();
@@ -245,12 +249,9 @@
       return (posterState.brand===bid&&posterState.list)?posterState.list.length:(biz&&Array.isArray(biz.posters)?biz.posters.length:0)};
     const totalPosters=brands.reduce((a,b)=>a+posterCount(b),0);
     const inPosters=String(state.cur||'').startsWith('__posters:');
-    const inDaily=['__kb_dashboard','__kb_feed','__kb_search','__kb_contributors'].includes(state.cur)||inPosters;
+    const inDaily=state.cur==='__kb_dashboard'||inPosters;
     if(groupHead('daily','☰','员工日常','',inDaily,true)){
       subItem('__kb_dashboard','▦','看板');
-      subItem('__kb_feed','＋','投喂');
-      subItem('__kb_search','⌕','知识索引');
-      subItem('__kb_contributors','🏆','投喂统计');
       if(groupHead('posters','★','我的海报',totalPosters+'张',inPosters,false)){
         brands.forEach((bid)=>{
           const n=posterCount(bid); const cur='__posters:'+bid;
@@ -269,11 +270,19 @@
         });
       }
     }
-    if(state.me&&state.me.admin){
-      const inMgmt=['__kb_review','__kb_qa','__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(state.cur);
-      if(groupHead('mgmt','⚙','管理员管理','',inMgmt,false)){
+    const inKb=['__kb_search','__kb_feed','__kb_review','__kb_qa','__kb_contributors'].includes(state.cur);
+    if(groupHead('kb','📚','知识','',inKb,true)){
+      subItem('__kb_search','⌕','知识索引');
+      subItem('__kb_feed','＋','投喂');
+      if(canReview){
         subItem('__kb_review','✓','审核队列');
         subItem('__kb_qa','✦','问答沉淀');
+      }
+      subItem('__kb_contributors','🏆','投喂统计');
+    }
+    if(state.me&&state.me.admin){
+      const inMgmt=['__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(state.cur);
+      if(groupHead('mgmt','⚙','管理员管理','',inMgmt,false)){
         subItem('__users','⚿','账号与管理范围');
         subItem('__kb_tokens','🔑','令牌签发（WorkBuddy）');
         subItem('__kb_jobs','🧭','岗位映射（自动归类）');
@@ -784,14 +793,14 @@
     const go=(cur)=>()=>{ state.cur=cur; renderSide(); renderEditor(); };
     const todo=[];
     if(d.todo.rejected) todo.push(`退回待改 ${d.todo.rejected} 条`);
-    if(state.me.admin&&d.todo.reviewQueue) todo.push(`待审核 ${d.todo.reviewQueue} 条`);
+    if((state.me.admin||(state.me.permissions||[]).includes('review'))&&d.todo.reviewQueue) todo.push(`待审核 ${d.todo.reviewQueue} 条`);
     box.append(h('div',{class:'group kb-dash-cta'},
       h('div',{class:'kb-dash-big',text:todo.length?('需要你处理：'+todo.join(' · ')):'今天没什么待办'}),
       h('p',{class:'hint',text:`我的贡献：已入库 ${d.mine.approved} 条 · 被引用 ${d.mine.citeTotal||0} 次 · 待审核 ${d.mine.pending} 条`+(d.ranking.length?`　｜　贡献榜：${d.ranking.slice(0,3).map((r,i)=>`${i+1}.${r.author} ${r.n}条/引用${r.cites||0}`).join(' ')}`:'')}),
       h('p',{class:'hint',text:'零学习用法：文件丢桌面「四季游AI知识库」文件夹，在 WorkBuddy 说「刷新知识库」；要查直接问，自动带出处。'}),
       h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},
         h('button',{class:'btn primary kb-cta',type:'button',onclick:go('__kb_feed')},'＋ 投喂知识（拖文件就行）'),
-        state.me.admin?h('button',{class:'btn',type:'button',onclick:go('__kb_review')},'审核队列'):null,
+        (state.me.admin||(state.me.permissions||[]).includes('review'))?h('button',{class:'btn',type:'button',onclick:go('__kb_review')},'审核队列'):null,
         h('button',{class:'btn',type:'button',onclick:go('__kb_search')},'知识索引'),
         h('button',{class:'btn',type:'button',onclick:go('__kb_contributors')},'🏆 投喂统计'))));
     if(d.recent.length) box.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'我最近投喂的'}),

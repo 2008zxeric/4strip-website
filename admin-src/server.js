@@ -1737,7 +1737,7 @@ const server = http.createServer(async (req, res) => {
           return json(res,200,{ ok:true,
             todo:{ rejected: mine.filter(e=>e.status==='rejected').length,
                    pendingMine: mine.filter(e=>e.status==='pending').length,
-                   reviewQueue: me.admin ? kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='pending').length : 0 },
+                   reviewQueue: hasPerm(me,'review') ? kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='pending').length : 0 },
             mine:{ total:mine.length, citeTotal:mine.reduce((n,e)=>n+(e.citeCount||0),0), approved:mine.filter(e=>e.status==='approved').length,
                    pending:mine.filter(e=>e.status==='pending').length, rejected:mine.filter(e=>e.status==='rejected').length },
             recent: mine.slice().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,5).map(e=>kbPublic(e,me)),
