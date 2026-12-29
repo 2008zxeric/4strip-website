@@ -433,6 +433,18 @@
     .line .limg{height:108px}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+  /* 20261229 图片完整展示升级（Gemini规范：主体100%露出/留白10-15%/contain/统一比例） */
+  .pointsbar .gift img{height:auto;aspect-ratio:4/3;object-fit:contain;background:linear-gradient(180deg,#FFFDF8,#F7EBD8);padding:10px}
+  .pointsbar .gift{transition:transform .35s cubic-bezier(.22,.8,.32,1),box-shadow .35s}
+  .pointsbar .gift:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(0,0,0,.28)}
+  .reco-card img.thumb{object-fit:contain;background:#FFF8EC;padding:6px}
+  .gallery img{height:auto;aspect-ratio:4/3}
+  .hero .photos img{height:auto;aspect-ratio:4/3}
+  .featcard .fimg>img{object-position:center 30%}
+  img{max-width:100%}
+  @media(max-width:640px){.pointsbar .gifts{display:grid;grid-template-columns:1fr 1fr}.pointsbar .gift img{padding:8px}.pointsbar{padding:22px 18px}}
+  @media(min-width:900px){.pointsbar .gift img{height:auto}}
 </style>
 </head>
 <body>
