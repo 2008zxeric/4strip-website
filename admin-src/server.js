@@ -483,6 +483,70 @@ function kbCanSee(e, me){
 /* 知识索引（Eric 20261225）：员工看全公司已审核目录与摘要出处，不看他人原文、无导出无下载。
  * 模糊搜索只匹配标题/标签/摘要/分类/品牌（不搜正文，防套取他人原文），支持拼音首字母与子序列。 */
 const KB_BRAND_CN = { tongye:'同业服务', mudidi:'目的地接待', qinzi:'亲子品牌', qinnian:'青年品牌', leling:'乐龄品牌', museum:'博物馆精讲', touyun:'投资与运作部', tgo:'TGO部门', all:'全公司通用' };
+/* 知识索引分类体系（Eric 20261229 重构）：按官网业务架构固定书架，不再只显示有数据的品牌。
+ * 一级=业务线/品牌（核心业务/品牌矩阵/集团支撑），二级=知识类型，另以区域线路/时效/密级/来源多维筛选。
+ * 区域由标题/标签/摘要派生（不搜正文派生，防套取）；一条可属多个区域，区域计数之和可大于总数。 */
+const KB_SHELF = [
+  {id:'core', label:'一 · 核心业务', brands:[
+    {id:'tongye', label:'同业批发 · 国内轻旅', sub:'同业中心 · 计调/销售'},
+    {id:'mudidi', label:'目的地接待', sub:'贵州 · 四川 · 浙江 · 入境'}]},
+  {id:'matrix', label:'二 · 品牌矩阵', brands:[
+    {id:'qinzi', label:'四季豆亲子', sub:'启程亲子 · 行走课堂'},
+    {id:'qinnian', label:'青遇青年', sub:'青年社交旅行'},
+    {id:'leling', label:'老友记乐龄', sub:'乐龄兴趣旅行俱乐部'},
+    {id:'museum', label:'博物馆精讲', sub:'小团精讲 · 名师'}]},
+  {id:'support', label:'三 · 集团支撑', brands:[
+    {id:'touyun', label:'投资与运作', sub:'目的地投资运营'},
+    {id:'tgo', label:'TGO 四季导行家', sub:'执行部门 · 旅伴'},
+    {id:'all', label:'全公司通用', sub:'制度 · 铁律 · 通用规范'}]},
+];
+const KB_SHELF_BRAND = {}; KB_SHELF.forEach(g=>g.brands.forEach(b=>{ KB_SHELF_BRAND[b.id]={...b,group:g.id,groupLabel:g.label}; }));
+const KB_TYPE_GROUPS = [
+  {id:'product', label:'产品与线路', cats:['产品知识','线路行程','目的地见闻']},
+  {id:'policy', label:'价格与政策', cats:['价格政策','同业政策','退改规则']},
+  {id:'service', label:'销售与服务', cats:['销售话术','集合交通','适老适童']},
+  {id:'ops', label:'运营与规范', cats:['内部流程']},
+];
+const kbTypeGroupOf = (cat)=> (KB_TYPE_GROUPS.find(g=>g.cats.includes(cat))||{id:'other',label:'其他知识'}).id;
+const KB_REGIONS = [
+  ['贵州',['贵州','黄果树','西江','荔波','遵义','贵阳']],
+  ['四川·成都',['四川','成都','九寨','峨眉','乐山','都江堰']],
+  ['浙江·宁波',['浙江','宁波','杭州','绍兴','舟山','普陀','溪口','四明山']],
+  ['云南',['云南','昆明','大理','丽江','西双版纳','香格里拉']],
+  ['重庆',['重庆']],
+  ['潮汕·广东',['潮汕','汕头','潮州','广东','广州','深圳']],
+  ['港澳',['港澳','香港','澳门']],
+  ['海南',['海南','三亚','海口']],
+  ['新疆',['新疆','乌鲁木齐','喀什','伊犁']],
+  ['西藏',['西藏','拉萨']],
+  ['东北',['东北','哈尔滨','长春','沈阳','漠河']],
+  ['北京·华北',['北京','华北','天津','河北','山西']],
+  ['华南',['华南']],
+  ['西南',['西南']],
+  ['西北',['西北','西安','陕西','甘肃','青海','宁夏']],
+  ['入境接待',['入境','inbound']],
+];
+function kbEntryRegions(e){
+  const hay=[e.title,(e.tags||[]).join(' '),e.summary||'',e.category||''].join(' ');
+  const out=KB_REGIONS.filter(([,ks])=>ks.some(k=>hay.toLowerCase().includes(k.toLowerCase()))).map(([name])=>name);
+  return out.length?out:['未标注区域'];
+}
+const KB_SENS_CN = {public:'公开级', internal:'内部级', secret:'机密级'};
+function kbSourceGroup(e){
+  const src=String(e.source||'admin');
+  if(src.startsWith('qa-')) return 'qa';
+  if(src==='output') return 'output';
+  if(src==='folder-sync') return 'folder';
+  return 'admin';
+}
+const KB_SOURCE_CN = {folder:'文件夹投喂', admin:'后台投喂', qa:'问答沉淀', output:'成果提炼'};
+function kbFreshness(e,now){
+  const age=now-(e.updatedAt||0);
+  if(age<=7*864e5) return '近7天更新';
+  if(age<=30*864e5) return '近30天更新';
+  if(age<=90*864e5) return '近90天更新';
+  return '超90天未更新';
+}
 const KB_PY = (()=>{ const m={}; const pairs='贵g 州z 云y 南n 四s 川c 重c 庆q 潮c 汕s 港g 澳a 海h 三s 亚y 新x 疆j 西x 藏z 东d 北b 哈h 尔e 滨b 博b 物w 馆g 研y 学x 冬d 令l 营y 夏x 亲q 子z 老l 人r 爸b 妈m 长c 辈b 乐l 龄l 青q 年n 徒t 步b 露l 营y 旅l 伴b 名m 师s 产c 品p 知z 识s 线x 路l 行h 程c 价j 格g 政z 策c 退t 改g 规g 则z 集j 合h 交j 通t 适s 童t 销x 售s 话h 术s 同t 业y 内n 部b 流l 沉c 见j 闻w 目m 的d 地d 接j 待d 服f 务w 投t 资z 运y 作z 黄h 果g 树s 西x 江j 成c 都d 汕s 头t 景j 点d 酒j 店d 住z 宿s 餐c 饮y 门m 票p 车c 队d 导d 游y 团t 费f 优y 惠h 报b 价j 结j 算s 批p 发f 返f 佣y 分f 销x 话h 异y 议y 成c 交j 推t 车c 轮l 椅y 步b 行h 强q 度d 慢m 节j 奏z 审s 批p 报b 销x 排p 操c 作z 规g 范f 攻略l 好h 吃c 避b 坑k 当d 地d 集j 合h 点d 接j 送s 大d 巴b 航h 班b 高g 铁t 退t 款k 取q 消x 违w 约y 金j 费f 用y 包b 含h 适s 老l 孩h 子z 家j 庭t 朋p 友y 朋p 友y 温w 泉q 雪x 山s 湖h 岛d 寺s 庙m 园y 林l 古g 镇z 村c 寨z 峡x 谷g 草c 原y 沙s 漠m 森s 林l 海h 滩t 日r 出c 夜y 市s 美m 食s 特t 产c 购g 物w 免m 税s 证z 件j 签q 证z 护h 照z 保b 险x 安a 全q 医y 疗l 紧j 急j 联l 系x 电d 话h 微w 信x 客k 服f 咨z 询x 预y 订d 订d 单d 支z 付f 发f 票p 合h 同t 协x 议y 资z 质z 许x 可k 营y 业y 执z 照z 备b 案a 审s 核h 入r 库k 投t 喂w 分f 类l 标b 签q 摘z 要y 出c 处c 红h 线x 铁t 律l 模m 板b 样y 张z 对d 外w 输s 出c 引y 用y 原y 文w 下x 载z 导d 出c 机j 密m 公g 开k 权q 限x 账z 号h 密m 码m 登d 录l 注z 册c 会h 员y 积j 分f 兑d 换h 礼l 品p 商s 城c 店d 铺p 频p 道d 详x 情q 首s 页y 推t 荐j 热r 门m 精j 选x 榜b 单d 口k 碑b 放f 心x 榜b';
   pairs.split(' ').forEach(x=>{ if(x.length>=2) m[x[0]]=x[1]; }); return m; })();
 const kbPyInitials = (t)=>String(t||'').split('').map(c=>KB_PY[c]||(/[a-z0-9]/i.test(c)?c.toLowerCase():'')).join('');
@@ -492,13 +556,18 @@ function kbIndexScore(e, tokens){
   const title=(e.title||'').toLowerCase(), tags=(e.tags||[]).join(' ').toLowerCase(),
         sum=(e.summary||'').toLowerCase(), cat=(e.category||'').toLowerCase(),
         brand=(KB_BRAND_CN[e.brand]||e.brand||'').toLowerCase();
-  const pySegs=[kbPyInitials(e.title),kbPyInitials(e.category),kbPyInitials(KB_BRAND_CN[e.brand]||''),...(e.tags||[]).map(t=>kbPyInitials(t))];
+  const facetText=[(KB_SHELF_BRAND[e.brand]||{}).label||'',(KB_SHELF_BRAND[e.brand]||{}).sub||'',
+    (KB_TYPE_GROUPS.find(g=>g.id===kbTypeGroupOf(e.category))||{}).label||'',...kbEntryRegions(e),
+    KB_SENS_CN[e.sensitivity]||'',KB_SOURCE_CN[kbSourceGroup(e)]||''].join(' ').toLowerCase();
+  const pySegs=[kbPyInitials(e.title),kbPyInitials(e.category),kbPyInitials(KB_BRAND_CN[e.brand]||''),
+    kbPyInitials((KB_SHELF_BRAND[e.brand]||{}).label||''),...kbEntryRegions(e).map(t=>kbPyInitials(t)),
+    ...(e.tags||[]).map(t=>kbPyInitials(t))];
   let score=0;
   for(const t of tokens){
     let s=0;
     if(title.includes(t)) s=Math.max(s,10);
     if(tags.includes(t)) s=Math.max(s,8);
-    if(cat.includes(t)||brand.includes(t)) s=Math.max(s,6);
+    if(cat.includes(t)||brand.includes(t)||facetText.includes(t)) s=Math.max(s,6);
     if(sum.includes(t)) s=Math.max(s,4);
     if(/^[a-z0-9]+$/.test(t) && pySegs.some(seg=>seg.startsWith(t))) s=Math.max(s,7);
     if(!s && t.length>=2 && kbSubseq(t,title+tags)) s=2;
@@ -509,7 +578,14 @@ function kbIndexScore(e, tokens){
 }
 function kbIndexEntry(e, me){
   const pub=kbPublic(e,me); delete pub.body; pub.excerpt=pub.summary; /* 索引只回摘要出处，原文/正文片段不外发（含本人/管理员，原文走各自页面） */
-  pub.brandLabel=KB_BRAND_CN[e.brand]||e.brand;
+  const shelf=KB_SHELF_BRAND[e.brand]||{label:KB_BRAND_CN[e.brand]||e.brand,sub:'',group:'support',groupLabel:'三 · 集团支撑'};
+  pub.brandLabel=shelf.label; pub.brandSub=shelf.sub; pub.shelfGroup=shelf.group; pub.shelfGroupLabel=shelf.groupLabel;
+  pub.typeGroup=kbTypeGroupOf(e.category);
+  pub.typeGroupLabel=(KB_TYPE_GROUPS.find(g=>g.id===pub.typeGroup)||{label:'其他知识'}).label;
+  pub.regions=kbEntryRegions(e);
+  pub.sensitivityLabel=KB_SENS_CN[e.sensitivity]||e.sensitivity||'内部级';
+  pub.sourceGroup=kbSourceGroup(e); pub.sourceLabel=KB_SOURCE_CN[pub.sourceGroup];
+  pub.freshness=kbFreshness(e,Date.now()); pub.citeCount=e.citeCount||0;
   return pub;
 }
 
@@ -1619,25 +1695,68 @@ const server = http.createServer(async (req, res) => {
           const tokens = q.split(/\s+/).filter(Boolean);
           const brand = String(u.searchParams.get('brand')||'');
           const category = String(u.searchParams.get('category')||'');
-          const sort = u.searchParams.get('sort')==='old' ? 'old' : 'new';
+          const typeGroup = String(u.searchParams.get('typeGroup')||'');
+          const region = String(u.searchParams.get('region')||'');
+          const sensitivity = String(u.searchParams.get('sensitivity')||'');
+          const source = String(u.searchParams.get('source')||'');
+          const sort = ['old','cites'].includes(u.searchParams.get('sort')) ? u.searchParams.get('sort') : 'new';
           const range = String(u.searchParams.get('range')||'all');
           const now = Date.now();
           const since = range==='7d' ? now-7*864e5 : range==='30d' ? now-30*864e5 : range==='90d' ? now-90*864e5
             : range==='year' ? new Date(new Date().getFullYear(),0,1).getTime() : 0;
+          const inRange = (e)=> range==='stale' ? e.updatedAt < now-90*864e5 : e.updatedAt>=since;
           const visible = kb.entries.filter(e=>kbCanSee(e,me) && e.status==='approved');
-          const tree = {};
-          visible.forEach(e=>{ const b=e.brand||'all'; tree[b]=tree[b]||{total:0,cats:{}};
-            tree[b].total++; tree[b].cats[e.category]=(tree[b].cats[e.category]||0)+1; });
-          const scored = visible
-            .filter(e=>(!brand||e.brand===brand) && (!category||e.category===category) && e.updatedAt>=since)
-            .map(e=>({e,score:kbIndexScore(e,tokens)})).filter(x=>x.score>0)
-            .sort((a,b)=> tokens.length ? (b.score-a.score || b.e.updatedAt-a.e.updatedAt)
-                                         : (sort==='old' ? a.e.updatedAt-b.e.updatedAt : b.e.updatedAt-a.e.updatedAt));
+          const scoredAll = visible.map(e=>({e,score:kbIndexScore(e,tokens)})).filter(x=>x.score>0);
+          /* 多维筛选：每个维度的计数按「其余维度已选条件」计算，点选后计数不自相矛盾 */
+          const matchDim = (e,except)=>{
+            if(except!=='brand' && brand && e.brand!==brand) return false;
+            if(except!=='category' && category && e.category!==category) return false;
+            if(except!=='typeGroup' && typeGroup && kbTypeGroupOf(e.category)!==typeGroup) return false;
+            if(except!=='region' && region && !kbEntryRegions(e).includes(region)) return false;
+            if(except!=='sensitivity' && sensitivity && e.sensitivity!==sensitivity) return false;
+            if(except!=='source' && source && kbSourceGroup(e)!==source) return false;
+            if(except!=='range' && !inRange(e)) return false;
+            return true;
+          };
+          const countFor = (except,fn)=>{ const m={};
+            scoredAll.forEach(({e})=>{ if(!matchDim(e,except)) return;
+              const vals=fn(e); (Array.isArray(vals)?vals:[vals]).forEach(v=>{ m[v]=(m[v]||0)+1; }); });
+            return m; };
+          const brandCounts=countFor('brand',e=>e.brand||'all');
+          const catCounts=countFor('category',e=>e.category);
+          const typeCounts=countFor('typeGroup',e=>kbTypeGroupOf(e.category));
+          const regionCounts=countFor('region',e=>kbEntryRegions(e));
+          const sensCounts=countFor('sensitivity',e=>e.sensitivity||'internal');
+          const sourceCounts=countFor('source',e=>kbSourceGroup(e));
+          const rangeCounts={}; ['all','7d','30d','90d','year','stale'].forEach(r=>{
+            const sv=r==='7d'?now-7*864e5:r==='30d'?now-30*864e5:r==='90d'?now-90*864e5
+              :r==='year'?new Date(new Date().getFullYear(),0,1).getTime():0;
+            rangeCounts[r]=scoredAll.filter(({e})=>matchDim(e,'range') &&
+              (r==='stale' ? e.updatedAt<now-90*864e5 : e.updatedAt>=sv)).length; });
+          const facets={
+            shelf: KB_SHELF.map(g=>({id:g.id,label:g.label,
+              total:g.brands.reduce((n,b)=>n+(brandCounts[b.id]||0),0),
+              brands:g.brands.map(b=>({...b,total:brandCounts[b.id]||0}))})),
+            types: [...KB_TYPE_GROUPS.map(g=>({id:g.id,label:g.label,total:typeCounts[g.id]||0,cats:g.cats})),
+              ...(typeCounts.other?[{id:'other',label:'其他知识',total:typeCounts.other,cats:[]}]:[])],
+            categories: KB_CATS.map(name=>({name,total:catCounts[name]||0,typeGroup:kbTypeGroupOf(name)})),
+            regions: [...KB_REGIONS.map(([name])=>({name,total:regionCounts[name]||0})),
+              {name:'未标注区域',total:regionCounts['未标注区域']||0}],
+            sensitivities: Object.entries(KB_SENS_CN).map(([id,label])=>({id,label,total:sensCounts[id]||0})),
+            sources: Object.entries(KB_SOURCE_CN).map(([id,label])=>({id,label,total:sourceCounts[id]||0})),
+            ranges: rangeCounts,
+          };
+          const scored = scoredAll.filter(({e})=>matchDim(e,''))
+            .sort((a,b)=> sort==='cites' ? ((b.e.citeCount||0)-(a.e.citeCount||0) || b.e.updatedAt-a.e.updatedAt)
+              : tokens.length ? (b.score-a.score || b.e.updatedAt-a.e.updatedAt)
+              : (sort==='old' ? a.e.updatedAt-b.e.updatedAt : b.e.updatedAt-a.e.updatedAt));
           const hits = scored.slice(0,200).map(x=>kbIndexEntry(x.e,me));
-          audit(`kb index q="${q.slice(0,40)}" brand=${brand} cat=${category} range=${range} hits=${scored.length} by ${me.username}`);
-          return json(res,200,{ ok:true, total:visible.length, hits:scored.length, entries:hits,
-            tree, brands:Object.keys(tree).map(b=>({id:b,label:KB_BRAND_CN[b]||b,total:tree[b].total,
-              cats:Object.entries(tree[b].cats).sort((a,b)=>b[1]-a[1]).map(([name,n])=>({name,n}))})) });
+          audit(`kb index q="${q.slice(0,40)}" brand=${brand} cat=${category} type=${typeGroup} region=${region} sens=${sensitivity} source=${source} range=${range} hits=${scored.length} by ${me.username}`);
+          const tree={}; visible.forEach(e=>{ const b=e.brand||'all'; tree[b]=tree[b]||{total:0,cats:{}};
+            tree[b].total++; tree[b].cats[e.category]=(tree[b].cats[e.category]||0)+1; });
+          return json(res,200,{ ok:true, total:visible.length, hits:scored.length, entries:hits, facets,
+            tree, brands:KB_SHELF.flatMap(g=>g.brands).map(b=>({id:b.id,label:b.label,total:brandCounts[b.id]||0,
+              cats:KB_CATS.filter(c=>catCounts[c]).map(name=>({name,n:catCounts[name]}))})) });
         }
         if (p === '/api/kb/search' && req.method === 'GET') {
           if(!hasPerm(me,'read')) return json(res,403,{error:'read_not_allowed',message:'未开通知识调取权限。'});
