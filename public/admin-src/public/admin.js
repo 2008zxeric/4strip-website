@@ -801,7 +801,7 @@
   async function renderKbContributors(box){
     const isAdmin=!!(state.me&&state.me.admin);
     box.append(h('div',{class:'ed-top'},h('h2',{text:'投喂统计'}),
-      h('span',{class:'hint',text:isAdmin?'全员投喂汇总：提交、入库、待审、退回、引用、问答沉淀；零投喂也列出，方便提醒鼓励。':'你的投喂成绩：提交、入库、待审、退回、引用、问答沉淀。'})));
+      h('span',{class:'hint',text:isAdmin?'参与考核员工投喂汇总：提交、入库、待审、退回、引用、问答沉淀；零投喂也列出，方便提醒鼓励；超级管理员不参与考核、不列入。':'你的投喂成绩：提交、入库、待审、退回、引用、问答沉淀。'})));
     const rangeSel=h('select',{style:'padding:8px;border:1px solid #d8c9a8;border-radius:10px'},
       [['7d','近7天'],['30d','近30天'],['90d','近90天'],['year','今年'],['all','全部']].map(([v,t])=>h('option',{value:v,text:t})));
     rangeSel.value='30d';
@@ -850,7 +850,7 @@
       const as=r.assessment||{rows:[],quota:{},actual:{}};
       if((as.rows||[]).length){
         out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'3个月考核 · 271分层（近90天）'}),
-          h('p',{class:'hint',text:`${as.rubric||''} 配额 优秀${as.quota.excellent||0}/一般${as.quota.general||0}/待改进${as.quota.poor||0}，实际 优秀${as.actual.excellent||0}/一般${as.actual.general||0}/待改进${as.actual.poor||0}（共${as.people||0}人，不含eric）。`}),
+          h('p',{class:'hint',text:`${as.rubric||''} 配额 优秀${as.quota.excellent||0}/一般${as.quota.general||0}/待改进${as.quota.poor||0}，实际 优秀${as.actual.excellent||0}/一般${as.actual.general||0}/待改进${as.actual.poor||0}（共${as.people||0}人，不含eric及超级管理员周祥、孙华强）。`}),
           table(['名次','员工','部门','总分','分层','入库量30','质量20','引用价值25','持续15','沉淀10','入库','退回','引用','活跃周'],
             as.rows.map(x=>h('tr',{},td(x.rank,true),td(`${x.name}（${x.username}）`,true),td(x.dept||''),td(x.total,true),
               td(x.tier==='优秀'?'🌟 优秀':x.tier==='待改进'?'⚠️ 待改进':'一般',true),
