@@ -170,6 +170,7 @@ function kbPublic(e, me){
     status:e.status, author:e.author, createdAt:e.createdAt, updatedAt:e.updatedAt, reviewNote:e.reviewNote||'',
     fileName:e.fileName||'', fileSize:e.fileSize||0, hasFile:!!e.fileName, mine, summary:e.summary||kbExcerpt(e.body), auto:!!e.auto, source:e.source||'admin', qaQuery:e.qaQuery||'', coreInfo:kbCoreInfo(e),
     reviewedBy:e.reviewedBy||'', reviewedAt:e.reviewedAt||0, reviewMode:e.reviewMode||'', autoApproved:!!e.autoApproved,
+    deleteRequest:e.deleteRequest||null, deletePending:!!(e.deleteRequest&&e.deleteRequest.status==='pending'),
     body: full ? e.body : undefined, excerpt: kbExcerpt(e.body),
     risk: me.admin ? kbRiskAssess(e) : undefined };
 }
@@ -225,7 +226,7 @@ function kbBigrams(t){ const x=String(t||'').replace(/\s+/g,''); const set=new S
 function kbDupHints(e, kb){
   const hints=[]; const myTitle=kbNormTitle(e.title); const myBg=kbBigrams((e.title||'')+(e.summary||''));
   for(const o of kb.entries){
-    if(o.id===e.id||o.deleted) continue;
+    if(o.id===e.id||o.deleted||kbDeletePending(o)) continue;
     let relation='';
     if(e.contentHash && o.contentHash===e.contentHash) relation='内容完全相同（疑似重复提交）';
     else if(e.sourceKey && o.sourceKey===e.sourceKey && o.author===e.author) relation='同一文件更新版';
@@ -246,7 +247,7 @@ function kbDupHints(e, kb){
  * 非问答候选、非 output 成果（AI 生成物须人工核事实）、正文足够、无重复/相似提示。
  * 自动通过记 reviewedBy=system-auto + reviewHistory，审核人可一键回滚待审，全程审计。 */
 function kbAutoApproveEligible(kb,e){
-  if(!e || e.deleted || e.status!=='pending') return {ok:false,reason:'not_pending'};
+  if(!e || e.deleted || kbDeletePending(e) || e.status!=='pending') return {ok:false,reason:'not_pending'};
   if(e.sensitivity==='secret') return {ok:false,reason:'secret'};
   const src=String(e.source||'');
   if(src.startsWith('qa-')) return {ok:false,reason:'qa_candidate_manual'};
@@ -333,6 +334,49 @@ function kbStatsExcluded(username,users,jobs){
   const role=String(rec.role||job.jobTitle||'');
   return (rec.scopes||[]).includes('*') || role.includes('超级管理员');
 }
+/* 删除阀门（Eric 20261229）：桌面文件夹清理/同步缺失永不删后台；同步接口只有新增与去重，
+ * 无删除/墓碑通道，100条传后本地剩30条后台仍100条。后台手动删除只生成申请并冻结条目
+ * （索引/API/审核队列不可见），超级管理员批准后才软删彻底生效；驳回恢复原状态。全程审计，
+ * 已批准删除仍可由管理员恢复到待审核，避免误删不可逆。 */
+const KB_SUPER_ADMINS=new Set(['eric','zhouxiang','sunhuaqiang']);
+const kbDeletePending=e=>!!(e&&e.deleteRequest&&e.deleteRequest.status==='pending');
+const isKbSuperAdmin=me=>!!me&&KB_SUPER_ADMINS.has(me.username)&&(me.admin||(me.scopes||[]).includes('*'));
+function kbRequestDelete(e,me,mode,note){
+  if(!e||e.deleted) return {ok:false,error:'not_found'};
+  if(kbDeletePending(e)) return {ok:false,error:'delete_pending',message:'已提交删除申请，等待超级管理员审批。'};
+  const now=Date.now();
+  e.deleteRequest={status:'pending',requestedBy:me.username,requestedAt:now,mode:String(mode||'self').slice(0,20),
+    note:String(note||'').slice(0,300),prevStatus:e.status,prevReviewNote:e.reviewNote||''};
+  e.updatedAt=now;
+  e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
+  e.reviewHistory.push({action:'delete-request',by:me.username,mode:e.deleteRequest.mode,note:e.deleteRequest.note,at:now});
+  try{audit(`kb delete-request ${e.id} by ${me.username} mode=${e.deleteRequest.mode}`);}catch(_){}
+  return {ok:true};
+}
+function kbApproveDelete(e,me){
+  if(!kbDeletePending(e)) return {ok:false,error:'no_delete_request'};
+  const now=Date.now(), req=e.deleteRequest;
+  e.deleted=true; e.deletedBy=req.requestedBy; e.deletedAt=now; e.deleteMode=req.mode;
+  e.deleteApprovedBy=me.username; e.deleteApprovedAt=now;
+  if(req.mode==='review'){ e.status='rejected'; e.reviewNote=req.note||'不通过，超级管理员已批准删除。'; }
+  e.deleteRequest={...req,status:'approved',decidedBy:me.username,decidedAt:now};
+  e.updatedAt=now;
+  e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
+  e.reviewHistory.push({action:'delete-approved',by:me.username,requestedBy:req.requestedBy,mode:req.mode,at:now});
+  try{audit(`kb delete-approved ${e.id} requestedBy=${req.requestedBy} approvedBy=${me.username} mode=${req.mode}`);}catch(_){}
+  return {ok:true};
+}
+function kbRejectDelete(e,me,note){
+  if(!kbDeletePending(e)) return {ok:false,error:'no_delete_request'};
+  const now=Date.now(), req=e.deleteRequest;
+  e.status=req.prevStatus||e.status; e.reviewNote=req.prevReviewNote||'';
+  e.deleteRequest={...req,status:'rejected',decidedBy:me.username,decidedAt:now,decisionNote:String(note||'').slice(0,300)};
+  e.updatedAt=now;
+  e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
+  e.reviewHistory.push({action:'delete-rejected',by:me.username,requestedBy:req.requestedBy,mode:req.mode,note:String(note||'').slice(0,300),at:now});
+  try{audit(`kb delete-rejected ${e.id} requestedBy=${req.requestedBy} rejectedBy=${me.username} mode=${req.mode}`);}catch(_){}
+  return {ok:true};
+}
 function kbDeptLabel(rec,job){
   const dept=String((rec&&rec.dept)||(job&&job.dept)||'').trim();
   const role=String((rec&&rec.role)||(job&&job.jobTitle)||'').trim();
@@ -355,7 +399,7 @@ function kbContributorStats(kb, me, opts={}){
   const ensure=(u)=>rows[u]||(rows[u]=blank(u));
   if(me.admin){ for(const [u,rec] of Object.entries(users)){ if(!kbStatsExcluded(u,users,jobs)&&!isLegacyUser(u)&&!rec.disabled) ensure(u); } }
   else if(!kbStatsExcluded(me.username,users,jobs)) ensure(me.username);
-  const entries=(kb.entries||[]).filter(e=>!e.deleted&&!kbStatsExcluded(e.author,users,jobs)&&(e.createdAt||0)>=since&&(!brand||e.brand===brand));
+  const entries=(kb.entries||[]).filter(e=>!e.deleted&&!kbDeletePending(e)&&!kbStatsExcluded(e.author,users,jobs)&&(e.createdAt||0)>=since&&(!brand||e.brand===brand));
   for(const e of entries){
     if(!me.admin&&e.author!==me.username) continue;
     const r=ensure(e.author); r.submitted++;
@@ -474,7 +518,7 @@ function kbQaWeekly(kb,me){
     const c=clusters[k]; c.gaps++; c.asks+=g.count||0; (g.users||[]).forEach(u=>c.users.add(u));
     if(!g.assignee)c.unassigned++; if(c.topics.length<5)c.topics.push(g.topic); }
   const jobs=loadKbJobProfiles().profiles||{};
-  const qa=(kb.entries||[]).filter(e=>!e.deleted&&!kbStatsExcluded(e.author,users,jobs)&&String(e.source||'').startsWith('qa-')&&(e.createdAt||0)>=since);
+  const qa=(kb.entries||[]).filter(e=>!e.deleted&&!kbDeletePending(e)&&!kbStatsExcluded(e.author,users,jobs)&&String(e.source||'').startsWith('qa-')&&(e.createdAt||0)>=since);
   const stats=kbContributorStats(kb,{...me,admin:true},{range:'7d'});
   return {since,generatedAt:Date.now(),openGaps:gaps.length,gapAsks:gaps.reduce((n,g)=>n+(g.count||0),0),
     unassigned:gaps.filter(g=>!g.assignee).length,
@@ -488,6 +532,7 @@ function kbQaWeekly(kb,me){
 
 function kbCanSee(e, me){
   if(e.deleted) return false;
+  if(kbDeletePending(e)) return e.author===me.username || me.admin;
   if(e.author===me.username || me.admin) return true;
   if(e.status!=='approved') return false;
   if(e.sensitivity==='secret') return false;
@@ -664,7 +709,7 @@ function kbApiAuth(req){
   return { token:rec, me:{ username:user, scopes:u.scopes||[], permissions:permissionsOf(u), admin:isAdmin(u), mustChange:false } };
 }
 function kbApiVisible(e, me){
-  if(e.deleted || e.status!=='approved') return false;
+  if(e.deleted || kbDeletePending(e) || e.status!=='approved') return false;
   if(e.sensitivity==='secret') return false;
   if(e.sensitivity==='internal' && !(me.scopes||[]).length) return false;
   return true;
@@ -1451,7 +1496,7 @@ const server = http.createServer(async (req, res) => {
           if(it.fileData){ const m=/^data:[^;]+;base64,([A-Za-z0-9+/=]+)$/.exec(String(it.fileData));
             hash=crypto.createHash('sha256').update(Buffer.from(m[1],'base64')).digest('hex'); }
           else hash=crypto.createHash('sha256').update(String(it.title||'').trim()+'\n'+String(it.body||'').trim()).digest('hex');
-          const dup=kb.entries.find(e=>!e.deleted && e.contentHash===hash);
+          const dup=kb.entries.find(e=>e.contentHash===hash); /* 删除阀门：本地缺失不删；已删/待删同内容不靠同步复活 */
           if(dup){ skipped.push({fileName:fn,duplicate:true,entryId:dup.id,status:dup.status});
             audit(`kb-api submit duplicate ${dup.id} user=${me.username} token=${auth.token.id} ${ip}`); continue; }
           const auto=kbAuto((it.title||'')+'\n'+(it.body||''), fn, me);
@@ -1474,7 +1519,7 @@ const server = http.createServer(async (req, res) => {
         if(created.length) saveKb(kb);
         audit(`kb-api submit batch created=${created.length} skipped=${skipped.length} failed=${failed.length} user=${me.username} token=${auth.token.id} ${ip}`);
         return json(res,200,{ok:true,created,skipped,failed,
-          summary:`刷新完成：新建 ${created.length} 条（无风险自动入库 ${created.filter(c=>c.status==='approved').length} 条，待审核 ${created.filter(c=>c.status==='pending').length} 条），重复跳过 ${skipped.length} 条，失败 ${failed.length} 条。`,warning:kbTokenWarn(auth.token),note:'无风险自动入库可立即调取；其余进待审核，审核通过前不会被检索/引用；作者不能审核自己的条目。output 成果一律人工审核。'});
+          summary:`刷新完成：新建 ${created.length} 条（无风险自动入库 ${created.filter(c=>c.status==='approved').length} 条，待审核 ${created.filter(c=>c.status==='pending').length} 条），重复跳过 ${skipped.length} 条，失败 ${failed.length} 条。`,warning:kbTokenWarn(auth.token),note:'无风险自动入库可立即调取；其余进待审核，审核通过前不会被检索/引用；作者不能审核自己的条目。output 成果一律人工审核。桌面文件夹删除/清理不会减少后台知识，只有官网后台手动申请并经超级管理员批准才删除。'});
       }
 
       if ((p === '/api/kb/v1/feedback' || p === '/api/kb/v1/remember') && req.method === 'POST') {
@@ -1688,11 +1733,11 @@ const server = http.createServer(async (req, res) => {
         if (p === '/api/kb/dashboard' && req.method === 'GET') {
           const mine = kb.entries.filter(e=>!e.deleted && e.author===me.username);
           const rank = {}; const rankUsers=loadUsers(); const rankJobs=loadKbJobProfiles().profiles||{};
-          kb.entries.filter(e=>!e.deleted && e.status==='approved' && !kbStatsExcluded(e.author,rankUsers,rankJobs)).forEach(e=>{ rank[e.author]=rank[e.author]||{n:0,cites:0}; rank[e.author].n++; rank[e.author].cites+=(e.citeCount||0); });
+          kb.entries.filter(e=>!e.deleted && !kbDeletePending(e) && e.status==='approved' && !kbStatsExcluded(e.author,rankUsers,rankJobs)).forEach(e=>{ rank[e.author]=rank[e.author]||{n:0,cites:0}; rank[e.author].n++; rank[e.author].cites+=(e.citeCount||0); });
           return json(res,200,{ ok:true,
             todo:{ rejected: mine.filter(e=>e.status==='rejected').length,
                    pendingMine: mine.filter(e=>e.status==='pending').length,
-                   reviewQueue: me.admin ? kb.entries.filter(e=>!e.deleted&&e.status==='pending').length : 0 },
+                   reviewQueue: me.admin ? kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='pending').length : 0 },
             mine:{ total:mine.length, citeTotal:mine.reduce((n,e)=>n+(e.citeCount||0),0), approved:mine.filter(e=>e.status==='approved').length,
                    pending:mine.filter(e=>e.status==='pending').length, rejected:mine.filter(e=>e.status==='rejected').length },
             recent: mine.slice().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,5).map(e=>kbPublic(e,me)),
@@ -1720,7 +1765,7 @@ const server = http.createServer(async (req, res) => {
           const since = range==='7d' ? now-7*864e5 : range==='30d' ? now-30*864e5 : range==='90d' ? now-90*864e5
             : range==='year' ? new Date(new Date().getFullYear(),0,1).getTime() : 0;
           const inRange = (e)=> range==='stale' ? e.updatedAt < now-90*864e5 : e.updatedAt>=since;
-          const visible = kb.entries.filter(e=>kbCanSee(e,me) && e.status==='approved');
+          const visible = kb.entries.filter(e=>!kbDeletePending(e) && kbCanSee(e,me) && e.status==='approved');
           const scoredAll = visible.map(e=>({e,score:kbIndexScore(e,tokens)})).filter(x=>x.score>0);
           /* 多维筛选：每个维度的计数按「其余维度已选条件」计算，点选后计数不自相矛盾 */
           const matchDim = (e,except)=>{
@@ -1836,8 +1881,14 @@ const server = http.createServer(async (req, res) => {
           const e = kb.entries.find(x=>x.id===mId[1] && !x.deleted);
           if(!e) return json(res,404,{error:'not_found'});
           if(e.author!==me.username && !me.admin) return json(res,403,{error:'forbidden',message:'只能修改或删除自己上传的条目。'});
-          if(req.method==='DELETE'){ e.deleted=true; e.deletedBy=me.username; e.deletedAt=Date.now(); e.deleteMode=e.author===me.username?'self':'admin'; e.updatedAt=Date.now(); saveKb(kb);
-            audit(`kb delete ${e.id} by ${me.username}`); return json(res,200,{ok:true}); }
+          if(req.method==='DELETE'){
+            let b={}; try{ b=await bodyJson()||{}; }catch(_){}
+            const r=kbRequestDelete(e,me,e.author===me.username?'self':'admin',b.note||b.reason||'');
+            if(!r.ok) return json(res,409,{error:r.error,message:r.message||'删除申请提交失败。'});
+            saveKb(kb);
+            return json(res,200,{ok:true,pendingApproval:true,entry:kbPublic(e,me),
+              message:'删除申请已提交，条目已冻结；超级管理员批准后才彻底删除，驳回将恢复。'}); }
+          if(kbDeletePending(e)) return json(res,409,{error:'delete_pending',message:'该条目已提交删除申请，等待超级管理员审批，暂不能修改。'});
           const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
           if(b.title!==undefined) e.title=String(b.title).trim().slice(0,200);
           if(b.body!==undefined) e.body=String(b.body).trim().slice(0,200000);
@@ -1866,11 +1917,14 @@ const server = http.createServer(async (req, res) => {
           for(const id of ids){
             const e=kb.entries.find(x=>x.id===id && !x.deleted);
             if(!e){ results.push({id,ok:false,error:'not_found'}); continue; }
+            if(kbDeletePending(e) && b.action!=='delete'){ results.push({id,ok:false,error:'delete_pending',message:'已提交删除申请，等待超级管理员审批'}); continue; }
             const selfReview=e.author===me.username;
             if(selfReview && me.username!=='eric'){ results.push({id,ok:false,error:'self_review',message:'不能审核自己提交的条目'}); continue; }
             if(b.action==='approve'){ e.status='approved'; e.reviewNote=''; }
             else if(b.action==='reject'){ e.status='rejected'; e.reviewNote=String(b.note||'请修改后重提').slice(0,300); }
-            else { e.status='rejected'; e.deleted=true; e.deletedBy=me.username; e.deletedAt=Date.now(); e.deleteMode='review'; e.reviewNote=String(b.note||'不通过，已删除').slice(0,300); }
+            else { const dr=kbRequestDelete(e,me,'review',b.note||'不通过，申请删除');
+              if(!dr.ok){ results.push({id,ok:false,error:dr.error,message:dr.message||'删除申请失败'}); continue; }
+              e.reviewNote='不通过删除申请待超级管理员审批。'; }
             e.reviewedBy=me.username; e.selfReview=selfReview; e.reviewedAt=Date.now(); e.updatedAt=Date.now();
             e.reviewMode='manual'; e.autoApproved=false;
             e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
@@ -1886,7 +1940,7 @@ const server = http.createServer(async (req, res) => {
         if (p === '/api/kb/review/auto-approve' && req.method === 'POST') {
           if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden',message:'审核需管理员勾选「审核」权限。'});
           const done=[],skipped=[];
-          for(const e of kb.entries.filter(x=>!x.deleted&&x.status==='pending')){
+          for(const e of kb.entries.filter(x=>!x.deleted&&!kbDeletePending(x)&&x.status==='pending')){
             const r=kbApplyAutoApprove(kb,e,'reviewer-sweep:'+me.username);
             if(r.ok)done.push({id:e.id,title:e.title,author:e.author});
             else skipped.push({id:e.id,title:e.title,reason:r.reason});
@@ -1900,7 +1954,7 @@ const server = http.createServer(async (req, res) => {
           if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden',message:'审核需管理员勾选「审核」权限。'});
           const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
           const ids=Array.isArray(b.ids)?b.ids.slice(0,100):null;
-          const targets=kb.entries.filter(e=>!e.deleted&&e.status==='approved'&&e.autoApproved&&(!ids||ids.includes(e.id)));
+          const targets=kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='approved'&&e.autoApproved&&(!ids||ids.includes(e.id)));
           for(const e of targets){ e.status='pending'; e.autoApproved=false; e.reviewMode='rolled-back';
             e.reviewNote='自动通过已回滚待审，请审核人核对。'; e.updatedAt=Date.now();
             e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
@@ -1920,6 +1974,8 @@ const server = http.createServer(async (req, res) => {
           try{ auditLines=fs.readFileSync(path.join(DATA,'audit.log'),'utf8').split(/\n/).filter(x=>/\bkb\b|wangbin/.test(x)).slice(-200); }catch(_){}
           return json(res,200,{ok:true,total:kb.entries.length,byAuthor:Object.values(byAuthor),
             deletedEntries:kb.entries.filter(e=>e.deleted).map(meta),
+            deleteRequests:kb.entries.filter(e=>kbDeletePending(e)).map(e=>({...meta(e),deleteRequest:e.deleteRequest})),
+            canApproveDelete:isKbSuperAdmin(me),
             wangbinEntries:kb.entries.filter(e=>e.author==='wangbin').map(meta),auditLines});
         }
         if (p === '/api/kb/diagnostics/restore' && req.method === 'POST') {
@@ -1928,19 +1984,38 @@ const server = http.createServer(async (req, res) => {
           const e=kb.entries.find(x=>x.id===String(b.id||'')&&x.deleted);
           if(!e) return json(res,404,{error:'not_found',message:'未找到已删除条目。'});
           e.deleted=false; e.status='pending'; e.reviewNote='管理员已恢复，待重新审核。'; e.updatedAt=Date.now();
+          if(e.deleteRequest) e.deleteRequest={...e.deleteRequest,status:'restored',restoredBy:me.username,restoredAt:Date.now()};
           e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
           e.reviewHistory.push({action:'restore',by:me.username,mode:'manual',at:Date.now()});
           saveKb(kb); audit(`kb restore ${e.id} by ${me.username}`);
           return json(res,200,{ok:true,entry:kbPublic(e,me),message:'已恢复到待审核。'});
         }
+        if (p === '/api/kb/delete-requests/decide' && req.method === 'POST') {
+          if(!isKbSuperAdmin(me)) return json(res,403,{error:'forbidden',message:'删除审批仅超级管理员操作。'});
+          const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
+          const ids=(Array.isArray(b.ids)&&b.ids.length?b.ids:[b.id]).filter(Boolean).slice(0,100);
+          if(!ids.length || !['approve','reject'].includes(b.action)) return json(res,400,{error:'bad_action'});
+          const results=[];
+          for(const id of ids){
+            const e=kb.entries.find(x=>x.id===String(id));
+            if(!e||!kbDeletePending(e)){ results.push({id,ok:false,error:'no_delete_request'}); continue; }
+            const r=b.action==='approve'?kbApproveDelete(e,me):kbRejectDelete(e,me,b.note||'');
+            results.push({id,ok:r.ok,error:r.error||undefined,entry:r.ok?kbPublic(e,me):undefined});
+          }
+          if(results.some(r=>r.ok)) saveKb(kb);
+          const done=results.filter(r=>r.ok).length;
+          if(!done) return json(res,409,{error:'all_failed',results,message:'没有可审批的删除申请。'});
+          return json(res,200,{ok:true,done,failed:results.length-done,results,
+            message:b.action==='approve'?`已批准删除 ${done} 条（软删留审计，可恢复）。`:`已驳回删除申请 ${done} 条，条目已恢复原状态。`});
+        }
         if (p === '/api/kb/queue' && req.method === 'GET') {
           if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden'});
-          const pend=kb.entries.filter(e=>!e.deleted&&e.status==='pending').map(e=>{ const p=kbPublic(e,me); p.dupHints=kbDupHints(e,kb); return p; });
+          const pend=kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='pending').map(e=>{ const p=kbPublic(e,me); p.dupHints=kbDupHints(e,kb); return p; });
           const rank={high:0,low:1,none:2};
           pend.sort((a,b)=>(rank[a.risk.level]-rank[b.risk.level])||(a.createdAt-b.createdAt));
           const riskCounts={high:0,low:0,none:0}; pend.forEach(e=>riskCounts[e.risk.level]++);
-          const autoEligible=kb.entries.filter(e=>!e.deleted&&e.status==='pending'&&kbAutoApproveEligible(kb,e).ok).length;
-          const autoApproved=kb.entries.filter(e=>!e.deleted&&e.status==='approved'&&e.autoApproved).length;
+          const autoEligible=kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='pending'&&kbAutoApproveEligible(kb,e).ok).length;
+          const autoApproved=kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='approved'&&e.autoApproved).length;
           return json(res,200,{ ok:true, entries:pend, riskCounts, autoEligible, autoApproved });
         }
 
@@ -1948,9 +2023,9 @@ const server = http.createServer(async (req, res) => {
           if(!hasPerm(me,'review') && !me.admin) return json(res,403,{error:'forbidden',message:'问答沉淀仅审核/管理员查看。'});
           const gaps=(kb.gaps||[]).filter(g=>g.status==='open').sort((a,b)=>b.count-a.count||b.lastAt-a.lastAt)
             .map(g=>({...g,brandLabel:KB_BRAND_CN[g.brand]||g.brand,userCount:(g.users||[]).length,assigneeName:g.assignee?((loadUsers()[g.assignee]||{}).name||g.assignee):''}));
-          const candidates=kb.entries.filter(e=>!e.deleted&&e.status==='pending'&&String(e.source||'').startsWith('qa-'))
+          const candidates=kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='pending'&&String(e.source||'').startsWith('qa-'))
             .map(e=>{const x=kbPublic(e,me);x.dupHints=kbDupHints(e,kb);return x;});
-          const approvedQa=kb.entries.filter(e=>!e.deleted&&e.status==='approved'&&String(e.source||'').startsWith('qa-')).length;
+          const approvedQa=kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='approved'&&String(e.source||'').startsWith('qa-')).length;
           return json(res,200,{ok:true,gaps,candidates,weekly:kbQaWeekly(kb,me),stats:{openGaps:gaps.length,gapAsks:gaps.reduce((n,g)=>n+g.count,0),pendingCandidates:candidates.length,approvedQa}});
         }
         if (p === '/api/kb/qa/gap' && req.method === 'POST') {
