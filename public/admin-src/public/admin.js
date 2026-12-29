@@ -749,14 +749,15 @@
       h('p',{class:'hint',text:'核心信息（Markdown+元数据保存，省空间供 AI 调用；原件只预览不下载）：'+((e.coreInfo&&e.coreInfo.core)||e.summary||e.excerpt||'')}),
       h('p',{class:'kb-excerpt',style:'white-space:pre-wrap',text:(opts.full&&e.body)?e.body:(e.summary||e.excerpt)}),
       (e.tags&&e.tags.length)?h('p',{class:'kb-tags'},e.tags.map(t=>h('span',{class:'kb-chip',text:t}))):null,
-      e.reviewNote?h('p',{class:'kb-note',text:'退回意见：'+e.reviewNote}):null);
+      e.reviewNote?h('p',{class:'kb-note',text:'退回意见：'+e.reviewNote}):null,
+      e.deletePending?h('p',{class:'kb-note',text:'🛑 删除申请待超级管理员审批：申请人 '+(e.deleteRequest.requestedBy||'')+'；批准前条目冻结，驳回恢复。桌面文件夹删除不会减少后台知识。'}):null);
     const row = h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'});
     if(opts.mine){
       row.append(h('button',{class:'btn sm',type:'button',onclick:()=>{ kbState.editing=e; state.cur='__kb_feed'; renderSide(); renderEditor(); }},'修改'));
-      row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
-        if(!confirm('删除这条知识？')) return;
-        try{ await api('/api/kb/entries/'+e.id,null,'DELETE'); toast('已删除'); renderEditor(); }catch(err){ toast('删除失败：'+err.message,true); }
-      }},'删除'));
+      if(!e.deletePending) row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
+        const note=prompt('申请删除这条知识？须超级管理员批准后才彻底删除；驳回将恢复。删除原因（可空）',''); if(note===null) return;
+        try{ const r=await api('/api/kb/entries/'+e.id,{note},'DELETE'); toast(r.message||'删除申请已提交'); renderEditor(); }catch(err){ toast('删除申请失败：'+err.message,true); }
+      }},'申请删除'));
     }
     if(e.fileName&&(opts.review||opts.mine)) row.append(h('button',{class:'btn sm',type:'button',onclick:()=>kbPreviewFile(e)},'👁 预览原件'));
     if(opts.review){
@@ -769,9 +770,9 @@
         try{ await api('/api/kb/review',{id:e.id,action:'reject',note}); toast('已退回修改'); renderEditor(); }catch(err){ toast('退回失败：'+err.message,true); }
       }},'退回修改'));
       row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
-        if(!confirm('不通过并删除这条？明显不合格/重复/无关内容用这个，作者不能改重提（可重新投喂）。')) return;
-        try{ await api('/api/kb/review',{id:e.id,action:'delete'}); toast('已不通过删除'); renderEditor(); }catch(err){ toast('删除失败：'+err.message,true); }
-      }},'不通过删除'));
+        if(!confirm('不通过并申请删除这条？须超级管理员批准后才彻底删除，驳回将恢复待审。')) return;
+        try{ await api('/api/kb/review',{id:e.id,action:'delete'}); toast('删除申请已提交，待超级管理员审批'); renderEditor(); }catch(err){ toast('删除申请失败：'+err.message,true); }
+      }},'不通过·申请删除'));
     }
     if(row.children.length) card.append(row);
     return card;
@@ -1224,7 +1225,7 @@
   }
   async function renderKbReview(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'审核队列'}),
-      h('span',{class:'hint',text:'🟢无风险过安全门槛自动通过；🟡风险较小批量人工确认；🔴重要逐条审。退回=改后重提，不通过删除=明显不合格移除。'})));
+      h('span',{class:'hint',text:'🟢无风险过安全门槛自动通过；🟡风险较小批量人工确认；🔴重要逐条审。退回=改后重提；删除只提交申请，超级管理员批准后才彻底删除。桌面文件夹清理不会减少后台知识。'})));
     let r; try{ r=await api('/api/kb/queue'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
     const autoBar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;padding:10px;border:1px solid #b9d8b9;border-radius:12px;background:#f4fbf4'},
       h('span',{class:'hint',text:`存量待审可自动通过 ${r.autoEligible||0} 条 · 已自动入库 ${r.autoApproved||0} 条（可回滚）`}),
@@ -1239,9 +1240,21 @@
       api('/api/kb/diagnostics').then(d=>{
         diagBox.innerHTML='';
         diagBox.append(h('div',{class:'gtitle',text:'知识诊断 · 删除与恢复（仅管理员）'}),
-          h('p',{class:'hint',text:`条目总计 ${d.total} · 已删除 ${d.deletedEntries.length} · 王滨条目 ${d.wangbinEntries.length}（含已删除）`}));
+          h('p',{class:'hint',text:`条目总计 ${d.total} · 删除申请待审批 ${(d.deleteRequests||[]).length} · 已删除 ${d.deletedEntries.length} · 王滨条目 ${d.wangbinEntries.length}（含已删除）`}));
         const fmt=e=>`《${e.title}》 作者 ${e.author} · 状态 ${e.status}${e.deleted?' · 已删除':''}${e.deletedBy?' · 删除人 '+e.deletedBy:''}${e.deleteMode?'（'+e.deleteMode+'）':''}${e.reviewedBy?' · 审核人 '+e.reviewedBy:''}`;
         if(d.wangbinEntries.length) diagBox.append(h('p',{class:'hint',text:'王滨条目：'+d.wangbinEntries.map(fmt).join('；')}));
+        (d.deleteRequests||[]).forEach(e=>{
+          const req=e.deleteRequest||{};
+          const row=h('div',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;padding:8px;border:1px solid #e5a09a;border-radius:10px;background:#fff5f5'},
+            h('span',{class:'hint',text:'🛑 待审批删除：'+fmt(e)+' · 申请人 '+(req.requestedBy||'')+(req.note?' · 原因 '+req.note:'')}));
+          if(d.canApproveDelete){
+            row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{ if(!confirm('批准彻底删除《'+e.title+'》？软删留审计，可恢复到待审核。'))return;
+              try{ const r=await api('/api/kb/delete-requests/decide',{id:e.id,action:'approve'}); toast(r.message); renderEditor(); }catch(err){ toast('审批失败：'+err.message,true); } }},'批准删除'));
+            row.append(h('button',{class:'btn sm primary',type:'button',onclick:async()=>{ const note=prompt('驳回删除申请，条目恢复原状态。驳回说明（可空）',''); if(note===null)return;
+              try{ const r=await api('/api/kb/delete-requests/decide',{id:e.id,action:'reject',note}); toast(r.message); renderEditor(); }catch(err){ toast('审批失败：'+err.message,true); } }},'驳回并恢复'));
+          } else row.append(h('span',{class:'hint',text:'仅超级管理员可审批'}));
+          diagBox.append(row);
+        });
         d.deletedEntries.forEach(e=>{
           const row=h('div',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0'},
             h('span',{class:'hint',text:fmt(e)}),
@@ -1263,7 +1276,7 @@
       const ids=[...selected]; if(!ids.length){ toast('先勾选条目',true); return; }
       let note='';
       if(action==='reject'){ note=prompt('退回意见（作者会看到，批量共用）','请补充细节后重提'); if(note===null) return; }
-      if(action==='delete'&&!confirm(`不通过并删除勾选的 ${ids.length} 条？`)) return;
+      if(action==='delete'&&!confirm(`不通过并申请删除勾选的 ${ids.length} 条？须超级管理员批准后才彻底删除。`)) return;
       const doCall=async(confirmHigh)=>api('/api/kb/review',{ids,action,note,confirmHigh});
       try{ const res=await doCall(false); toast(`完成 ${res.done} 条`+(res.failed?`，失败 ${res.failed} 条（多为自审限制）`:'')); renderEditor(); }
       catch(err){
@@ -1278,7 +1291,7 @@
     batchBar.append(selInfo,
       h('button',{class:'btn primary sm',type:'button',onclick:()=>batch('approve')},'批量通过入库'),
       h('button',{class:'btn sm',type:'button',onclick:()=>batch('reject')},'批量退回修改'),
-      h('button',{class:'btn sm danger',type:'button',onclick:()=>batch('delete')},'批量不通过删除'),
+      h('button',{class:'btn sm danger',type:'button',onclick:()=>batch('delete')},'批量申请删除'),
       h('button',{class:'btn sm',type:'button',onclick:()=>{ visible().forEach(e=>selected.add(e.id)); draw(); }},'勾选当前列表'),
       h('button',{class:'btn sm',type:'button',onclick:()=>{ visible().filter(e=>e.risk&&e.risk.level==='none').forEach(e=>selected.add(e.id)); draw(); }},'只勾无风险'),
       h('button',{class:'btn sm',type:'button',onclick:()=>{ selected.clear(); draw(); }},'清空勾选'));
