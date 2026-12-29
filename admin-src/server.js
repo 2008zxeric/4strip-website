@@ -165,14 +165,14 @@ function saveKb(kb){ writeJsonAtomic(KB_FILE, kb); }
 const kbExcerpt = (t,n=140)=>String(t||'').replace(/\s+/g,' ').slice(0,n);
 function kbPublic(e, me){
   const mine = e.author===me.username;
-  const full = mine || me.admin;
+  const full = mine || me.admin || (me.permissions||[]).includes('review');
   return { id:e.id, title:e.title, brand:e.brand, category:e.category, tags:e.tags||[], sensitivity:e.sensitivity,
     status:e.status, author:e.author, createdAt:e.createdAt, updatedAt:e.updatedAt, reviewNote:e.reviewNote||'',
     fileName:e.fileName||'', fileSize:e.fileSize||0, hasFile:!!e.fileName, mine, summary:e.summary||kbExcerpt(e.body), auto:!!e.auto, source:e.source||'admin', qaQuery:e.qaQuery||'', coreInfo:kbCoreInfo(e),
     reviewedBy:e.reviewedBy||'', reviewedAt:e.reviewedAt||0, reviewMode:e.reviewMode||'', autoApproved:!!e.autoApproved,
     deleteRequest:e.deleteRequest||null, deletePending:!!(e.deleteRequest&&e.deleteRequest.status==='pending'),
     body: full ? e.body : undefined, excerpt: kbExcerpt(e.body),
-    risk: me.admin ? kbRiskAssess(e) : undefined };
+    risk: (me.admin||(me.permissions||[]).includes('review')) ? kbRiskAssess(e) : undefined };
 }
 
 /* 审核 AI 预判断（Eric 20261228）：按旅游行业常规风险规则给待审核条目打标签提醒，
@@ -375,6 +375,22 @@ function kbRejectDelete(e,me,note){
   e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
   e.reviewHistory.push({action:'delete-rejected',by:me.username,requestedBy:req.requestedBy,mode:req.mode,note:String(note||'').slice(0,300),at:now});
   try{audit(`kb delete-rejected ${e.id} requestedBy=${req.requestedBy} rejectedBy=${me.username} mode=${req.mode}`);}catch(_){}
+  return {ok:true};
+}
+/* 超级管理员直接删除（Eric 20261229：无用知识管理员直接删要有入口）：
+ * 仅 eric/周祥/孙华强，软删留审计，诊断面板可恢复；普通管理员/审核仍走申请审批。 */
+function kbDirectDelete(e,me,note){
+  if(!e||e.deleted) return {ok:false,error:'not_found'};
+  const now=Date.now();
+  e.deleted=true; e.deletedBy=me.username; e.deletedAt=now; e.deleteMode='super-direct';
+  e.deleteApprovedBy=me.username; e.deleteApprovedAt=now;
+  e.reviewNote=String(note||'超级管理员直接删除（无用知识）。').slice(0,300);
+  if(e.deleteRequest&&e.deleteRequest.status==='pending')
+    e.deleteRequest={...e.deleteRequest,status:'approved',decidedBy:me.username,decidedAt:now,decisionNote:'超级管理员直接删除'};
+  e.updatedAt=now;
+  e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
+  e.reviewHistory.push({action:'delete-direct',by:me.username,mode:'super-direct',note:e.reviewNote,at:now});
+  try{audit(`kb delete-direct ${e.id} by ${me.username}`);}catch(_){}
   return {ok:true};
 }
 function kbDeptLabel(rec,job){
@@ -876,7 +892,7 @@ function sessionUser(req) {
     const users = loadUsers(); const rec = users[u];
     if (!rec || rec.disabled || (rec.ver||1) !== (ver||1)) return null;
     return { username: u, name: rec.name||'', dept: rec.dept||'', role: rec.role||'', email: rec.email||'',
-      scopes: rec.scopes||[], permissions: permissionsOf(rec), mustChange: !!rec.mustChange, admin: isAdmin(rec), site: hasSite(rec) };
+      scopes: rec.scopes||[], permissions: permissionsOf(rec), mustChange: !!rec.mustChange, admin: isAdmin(rec), site: hasSite(rec), superAdmin: KB_SUPER_ADMINS.has(u)&&isAdmin(rec) };
   } catch (_) { return null; }
 }
 const isAuthed = (req) => !!sessionUser(req);
@@ -1607,7 +1623,7 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/api/')) {
       const me = sessionUser(req);
       if (!me) return json(res, 401, { error: 'unauthorized' });
-      if (p === '/api/me') return json(res, 200, { ok: true, username: me.username, name: me.name, dept: me.dept, role: me.role, email: me.email, scopes: me.scopes, permissions: me.permissions, admin: me.admin, site: me.site, mustChange: me.mustChange, brands: BRANDS, sections: SECTIONS });
+      if (p === '/api/me') return json(res, 200, { ok: true, username: me.username, name: me.name, dept: me.dept, role: me.role, email: me.email, scopes: me.scopes, permissions: me.permissions, admin: me.admin, site: me.site, superAdmin: !!me.superAdmin, mustChange: me.mustChange, brands: BRANDS, sections: SECTIONS });
       if (p === '/api/change-password' && req.method === 'POST') {
         let body = {}; try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'bad_json' }); }
         const users = loadUsers(); const rec = users[me.username];
@@ -1876,6 +1892,18 @@ const server = http.createServer(async (req, res) => {
           res.writeHead(200,{'Content-Type':mime,'Content-Disposition':'inline','X-Content-Type-Options':'nosniff','Content-Security-Policy':"sandbox",'Cache-Control':'no-store'});
           return res.end(fs.readFileSync(fp));
         }
+        const mDirectDel = p.match(/^\/api\/kb\/entries\/([a-f0-9]+)\/direct-delete$/);
+        if (mDirectDel && req.method==='POST') {
+          if(!isKbSuperAdmin(me)) return json(res,403,{error:'forbidden',message:'直接删除仅超级管理员操作；普通管理员请提交删除申请。'});
+          const e = kb.entries.find(x=>x.id===mDirectDel[1] && !x.deleted);
+          if(!e) return json(res,404,{error:'not_found',message:'未找到该条目。'});
+          let b={}; try{ b=await bodyJson()||{}; }catch(_){}
+          const r=kbDirectDelete(e,me,b.note||b.reason||'');
+          if(!r.ok) return json(res,409,{error:r.error,message:'直接删除失败。'});
+          saveKb(kb);
+          return json(res,200,{ok:true,directDeleted:true,entry:kbPublic(e,me),
+            message:'已直接删除（软删留审计，审核队列诊断面板可恢复）。'});
+        }
         const mId = p.match(/^\/api\/kb\/entries\/([a-f0-9]+)$/);
         if (mId && (req.method==='POST' || req.method==='DELETE')) {
           const e = kb.entries.find(x=>x.id===mId[1] && !x.deleted);
@@ -1883,6 +1911,9 @@ const server = http.createServer(async (req, res) => {
           if(e.author!==me.username && !me.admin) return json(res,403,{error:'forbidden',message:'只能修改或删除自己上传的条目。'});
           if(req.method==='DELETE'){
             let b={}; try{ b=await bodyJson()||{}; }catch(_){}
+            if(isKbSuperAdmin(me)){ const dr=kbDirectDelete(e,me,b.note||b.reason||''); saveKb(kb);
+              return json(res,200,{ok:true,directDeleted:true,entry:kbPublic(e,me),
+                message:'已直接删除（软删留审计，审核队列诊断面板可恢复）。'}); }
             const r=kbRequestDelete(e,me,e.author===me.username?'self':'admin',b.note||b.reason||'');
             if(!r.ok) return json(res,409,{error:r.error,message:r.message||'删除申请提交失败。'});
             saveKb(kb);
@@ -1922,6 +1953,7 @@ const server = http.createServer(async (req, res) => {
             if(selfReview && me.username!=='eric'){ results.push({id,ok:false,error:'self_review',message:'不能审核自己提交的条目'}); continue; }
             if(b.action==='approve'){ e.status='approved'; e.reviewNote=''; }
             else if(b.action==='reject'){ e.status='rejected'; e.reviewNote=String(b.note||'请修改后重提').slice(0,300); }
+            else if(isKbSuperAdmin(me)){ kbDirectDelete(e,me,b.note||'不通过，超级管理员直接删除'); e.status='rejected'; }
             else { const dr=kbRequestDelete(e,me,'review',b.note||'不通过，申请删除');
               if(!dr.ok){ results.push({id,ok:false,error:dr.error,message:dr.message||'删除申请失败'}); continue; }
               e.reviewNote='不通过删除申请待超级管理员审批。'; }
@@ -2216,7 +2248,7 @@ const server = http.createServer(async (req, res) => {
           content: loadContent(),
           backups: me.admin ? fs.readdirSync(BACKUPS).filter(f => f.endsWith('.json')).sort().reverse().slice(0, 20) : [],
           preview: PREVIEW_URL, siteDir: SITE_DIR,
-          me: { username: me.username, name: me.name, dept: me.dept, role: me.role, email: me.email, scopes: me.scopes, permissions: me.permissions, admin: me.admin, site: me.site, mustChange: me.mustChange }
+          me: { username: me.username, name: me.name, dept: me.dept, role: me.role, email: me.email, scopes: me.scopes, permissions: me.permissions, admin: me.admin, site: me.site, superAdmin: !!me.superAdmin, mustChange: me.mustChange }
         });
       }
       if (p === '/api/save' && req.method === 'POST') {
