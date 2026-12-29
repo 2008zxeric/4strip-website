@@ -319,7 +319,19 @@ function kbRangeSince(range){
 }
 /* 部门按 Eric 名单表层级（20261228）：同业中心-计调/销售/主管，新质文旅-博物馆/目的地地接/
  * 主管/老友记/启程亲子，品宣部/财务部/人事行政部/总经办-超级管理员/春夏秋冬/投资与运作。
- * 存量账号 dept 可能只写一级（如同业中心），按岗位补二级；eric 隐藏超管不进统计考核表。 */
+ * 存量账号 dept 可能只写一级（如同业中心），按岗位补二级。
+ * 知识统计/考核排除（Eric 20261229）：eric 隐藏超管 + 名单内超级管理员周祥 zhouxiang、
+ * 孙华强 sunhuaqiang 不参与知识考核，从投喂名单、271、部门/品牌汇总与未投喂名单剔除；
+ * 只改统计口径，不改账号、权限、审核与投喂能力。判定以名单用户名兜底，并识别 scopes=['*']
+ * 或岗位为超级管理员，避免存量 dept/role 写法不同漏排。 */
+const KB_STATS_EXCLUDED_USERNAMES=new Set(['eric','zhouxiang','sunhuaqiang']);
+function kbStatsExcluded(username,users,jobs){
+  const u=String(username||'');
+  if(KB_STATS_EXCLUDED_USERNAMES.has(u)) return true;
+  const rec=(users&&users[u])||{}; const job=(jobs&&jobs[u])||{};
+  const role=String(rec.role||job.jobTitle||'');
+  return (rec.scopes||[]).includes('*') || role.includes('超级管理员');
+}
 function kbDeptLabel(rec,job){
   const dept=String((rec&&rec.dept)||(job&&job.dept)||'').trim();
   const role=String((rec&&rec.role)||(job&&job.jobTitle)||'').trim();
@@ -340,9 +352,9 @@ function kbContributorStats(kb, me, opts={}){
       outputSubmitted:0,outputApproved:0,autoApproved:0,manualApproved:0,activeWeeks:new Set(),lastAt:0,brands:{},score:0}; };
   const rows={};
   const ensure=(u)=>rows[u]||(rows[u]=blank(u));
-  if(me.admin){ for(const [u,rec] of Object.entries(users)){ if(u!=='eric'&&!isLegacyUser(u)&&!rec.disabled) ensure(u); } }
-  else if(me.username!=='eric') ensure(me.username);
-  const entries=(kb.entries||[]).filter(e=>!e.deleted&&e.author!=='eric'&&(e.createdAt||0)>=since&&(!brand||e.brand===brand));
+  if(me.admin){ for(const [u,rec] of Object.entries(users)){ if(!kbStatsExcluded(u,users,jobs)&&!isLegacyUser(u)&&!rec.disabled) ensure(u); } }
+  else if(!kbStatsExcluded(me.username,users,jobs)) ensure(me.username);
+  const entries=(kb.entries||[]).filter(e=>!e.deleted&&!kbStatsExcluded(e.author,users,jobs)&&(e.createdAt||0)>=since&&(!brand||e.brand===brand));
   for(const e of entries){
     if(!me.admin&&e.author!==me.username) continue;
     const r=ensure(e.author); r.submitted++;
@@ -387,8 +399,9 @@ function kbContributorStats(kb, me, opts={}){
   return {range,since,scope:me.admin?'all':'self',rows:list,totals,
     departments:me.admin?group(r=>r.dept,k=>k):[],brands,
     inactive:me.admin?list.filter(r=>!r.submitted).map(r=>({username:r.username,name:r.name,dept:r.dept})):[],
-    departmentsAvailable:[...new Set(Object.entries(users).filter(([u,r])=>u!=='eric'&&!r.disabled&&!isLegacyUser(u)).map(([u,r])=>kbDeptLabel(r,jobs[u])))].sort(),
-    note:'引用为入库条目累计引用次数；提交/入库/待审/退回按提交时间筛选；eric 隐藏超管不计入统计考核。'};
+    departmentsAvailable:[...new Set(Object.entries(users).filter(([u,r])=>!kbStatsExcluded(u,users,jobs)&&!r.disabled&&!isLegacyUser(u)).map(([u,r])=>kbDeptLabel(r,jobs[u])))].sort(),
+    excludedFromAssessment:[...KB_STATS_EXCLUDED_USERNAMES],
+    note:'引用为入库条目累计引用次数；提交/入库/待审/退回按提交时间筛选；eric 及超级管理员周祥、孙华强不参与知识考核，不计入投喂统计、271与部门汇总。'};
 }
 /* 审批人统计（Eric 20261228）：谁审、有效审批（审后仍入库未删）、驳回/退回、不通过删除、
  * 自动通过单列 system-auto 不冒充人工；平均审核时长。存量条目用 reviewedBy/reviewedAt，
@@ -445,7 +458,7 @@ function kbAssessment90(kb){
   return {days:90,people:n,quota:{excellent:excellentQuota,general:Math.max(0,n-excellentQuota-poorQuota),poor:poorQuota},
     actual:{excellent:rows.filter(r=>r.tier==='优秀').length,general:rows.filter(r=>r.tier==='一般').length,
       poor:rows.filter(r=>r.tier==='待改进').length},rows,
-    rubric:'100分=有效入库30+通过质量20+被引用25+持续性15+问答/output沉淀10；优秀门槛≥60分且入库≥10，待改进仅后10%且<30分或零入库，不硬凑271。'};
+    rubric:'100分=有效入库30+通过质量20+被引用25+持续性15+问答/output沉淀10；优秀门槛≥60分且入库≥10，待改进仅后10%且<30分或零入库，不硬凑271；eric及超级管理员周祥、孙华强不参与考核。'};
 }
 
 /* 问答沉淀二期：高频缺口按品牌+类别聚类，周报汇总近7天缺口/候选/入库/贡献。 */
@@ -459,7 +472,8 @@ function kbQaWeekly(kb,me){
       gaps:0,asks:0,users:new Set(),topics:[],unassigned:0};
     const c=clusters[k]; c.gaps++; c.asks+=g.count||0; (g.users||[]).forEach(u=>c.users.add(u));
     if(!g.assignee)c.unassigned++; if(c.topics.length<5)c.topics.push(g.topic); }
-  const qa=(kb.entries||[]).filter(e=>!e.deleted&&String(e.source||'').startsWith('qa-')&&(e.createdAt||0)>=since);
+  const jobs=loadKbJobProfiles().profiles||{};
+  const qa=(kb.entries||[]).filter(e=>!e.deleted&&!kbStatsExcluded(e.author,users,jobs)&&String(e.source||'').startsWith('qa-')&&(e.createdAt||0)>=since);
   const stats=kbContributorStats(kb,{...me,admin:true},{range:'7d'});
   return {since,generatedAt:Date.now(),openGaps:gaps.length,gapAsks:gaps.reduce((n,g)=>n+(g.count||0),0),
     unassigned:gaps.filter(g=>!g.assignee).length,
@@ -1672,8 +1686,8 @@ const server = http.createServer(async (req, res) => {
         }
         if (p === '/api/kb/dashboard' && req.method === 'GET') {
           const mine = kb.entries.filter(e=>!e.deleted && e.author===me.username);
-          const rank = {};
-          kb.entries.filter(e=>!e.deleted && e.status==='approved').forEach(e=>{ rank[e.author]=rank[e.author]||{n:0,cites:0}; rank[e.author].n++; rank[e.author].cites+=(e.citeCount||0); });
+          const rank = {}; const rankUsers=loadUsers(); const rankJobs=loadKbJobProfiles().profiles||{};
+          kb.entries.filter(e=>!e.deleted && e.status==='approved' && !kbStatsExcluded(e.author,rankUsers,rankJobs)).forEach(e=>{ rank[e.author]=rank[e.author]||{n:0,cites:0}; rank[e.author].n++; rank[e.author].cites+=(e.citeCount||0); });
           return json(res,200,{ ok:true,
             todo:{ rejected: mine.filter(e=>e.status==='rejected').length,
                    pendingMine: mine.filter(e=>e.status==='pending').length,
