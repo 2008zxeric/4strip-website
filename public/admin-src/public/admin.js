@@ -983,8 +983,8 @@
       let total=items.reduce((a,it)=>a+(it.size||0),0);
       for(let f of list){
         if(/^image\//.test(f.type)) f=await kbCompressImage(f);
-        if(f.size>5*1024*1024){ toast(f.name+' 超过单个 5MB 上限，已跳过',true); continue; }
-        if(total+f.size>20*1024*1024){ toast('单次总容量上限 20MB，'+f.name+' 已跳过，请分批',true); continue; }
+        if(f.size>10*1024*1024){ toast(f.name+' 超过单个 10MB 上限，已跳过',true); continue; }
+        if(total+f.size>50*1024*1024){ toast('单次总容量上限 50MB，'+f.name+' 已跳过，请分批',true); continue; }
         total+=f.size;
         const text=await kbExtractText(f);
         const fileData=await new Promise(res=>{ const rd=new FileReader(); rd.onload=()=>res(rd.result); rd.onerror=()=>res(''); rd.readAsDataURL(f); });
@@ -995,7 +995,7 @@
     const drop=h('div',{class:'kb-drop kb-drop-big',tabindex:'0'},
       h('div',{class:'kb-drop-icon',text:'⬇'}),
       h('div',{class:'kb-drop-main',text:'把文件拖到这里，或点这里选择'}),
-      h('div',{class:'kb-drop-sub',text:'Excel / Word / PDF / PPT / 图片 / 文本 · 一次最多 10 个、总计 ≤20MB · 视频不收，图片自动压缩'}));
+      h('div',{class:'kb-drop-sub',text:'Excel / Word / PDF / PPT / 图片 / 文本 · 一次最多 10 个、总计 ≤50MB · 视频不收，图片自动压缩'}));
     const fileInput=h('input',{type:'file',hidden:true,multiple:true,
       accept:'.xlsx,.xls,.csv,.docx,.doc,.pdf,.pptx,.ppt,.txt,.md,.png,.jpg,.jpeg,.webp,.gif'});
     drop.addEventListener('click',()=>fileInput.click());
