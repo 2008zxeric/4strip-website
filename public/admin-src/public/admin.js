@@ -264,7 +264,7 @@
           side.append(h('div',{class:'side-item side-poster side-sub side-sub2'+(state.cur===cur?' active':''),role:'button',tabindex:'0',
               onclick:go,onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},
             h('span',{class:'no',text:'·'}),
-            h('span',{class:'nm',text:bid==='tongye'?'当季重点产品（同业总管）':(BRAND_LABEL[bid]||bid)+'海报'}),
+            h('span',{class:'nm',text:bid==='tongye'?'当季重点产品（同业主管）':(BRAND_LABEL[bid]||bid)+'海报'}),
             h('span',{class:'c',text:bid==='tongye'?n+'张':n+'/'+POSTER_LIMIT})));
         });
       }
@@ -1233,6 +1233,26 @@
       h('button',{class:'btn sm',type:'button',onclick:async()=>{ if(!confirm('把全部已自动入库条目回滚到待审核？'))return;
         try{ const res=await api('/api/kb/review/rollback-auto',{}); toast(res.message); renderEditor(); }catch(e){ toast('回滚失败：'+e.message,true); } }},'回滚自动通过'));
     box.append(autoBar);
+    if(state.me&&state.me.admin){
+      const diagBox=h('div',{class:'group'},h('div',{class:'gtitle',text:'知识诊断 · 删除与恢复（仅管理员）'}),h('p',{class:'hint',text:'载入中…'}));
+      box.append(diagBox);
+      api('/api/kb/diagnostics').then(d=>{
+        diagBox.innerHTML='';
+        diagBox.append(h('div',{class:'gtitle',text:'知识诊断 · 删除与恢复（仅管理员）'}),
+          h('p',{class:'hint',text:`条目总计 ${d.total} · 已删除 ${d.deletedEntries.length} · 王滨条目 ${d.wangbinEntries.length}（含已删除）`}));
+        const fmt=e=>`《${e.title}》 作者 ${e.author} · 状态 ${e.status}${e.deleted?' · 已删除':''}${e.deletedBy?' · 删除人 '+e.deletedBy:''}${e.deleteMode?'（'+e.deleteMode+'）':''}${e.reviewedBy?' · 审核人 '+e.reviewedBy:''}`;
+        if(d.wangbinEntries.length) diagBox.append(h('p',{class:'hint',text:'王滨条目：'+d.wangbinEntries.map(fmt).join('；')}));
+        d.deletedEntries.forEach(e=>{
+          const row=h('div',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0'},
+            h('span',{class:'hint',text:fmt(e)}),
+            h('button',{class:'btn sm primary',type:'button',onclick:async()=>{ if(!confirm('恢复《'+e.title+'》到待审核？'))return;
+              try{ const r=await api('/api/kb/diagnostics/restore',{id:e.id}); toast(r.message); renderEditor(); }catch(err){ toast('恢复失败：'+err.message,true); } }},'恢复到待审核'));
+          diagBox.append(row);
+        });
+        const kbAudit=(d.auditLines||[]).filter(x=>/kb (delete|review|update|restore|submit|auto-approve)/.test(x)).slice(-30);
+        if(kbAudit.length) diagBox.append(h('pre',{style:'white-space:pre-wrap;font-size:12px;line-height:1.6;background:#f7f3ea;padding:10px;border-radius:10px;max-height:260px;overflow:auto',text:kbAudit.join('\n')}));
+      }).catch(e=>{ diagBox.append(h('p',{class:'hint',text:'诊断载入失败：'+e.message})); });
+    }
     if(!r.entries.length){ box.append(h('p',{class:'hint',text:'队列为空，没有待审核条目。'})); return; }
     const counts=r.riskCounts||{high:0,low:0,none:0};
     const selected=new Set(); let riskF='all', authorF='all', sortBy='risk', sourceF='all';
@@ -1427,7 +1447,7 @@
 
   /* 名单导入·批量令牌（Eric 20261228 确认33人）：预填名单可改，导入权限/岗位后一键生成令牌，
    * 明文只显示一次，导出分发清单逐人私发，不经聊天。 */
-  const KB_ROSTER_33=[["王成琳", "wangchenglin", "同业中心", "计调-四川", "tongye:chuanyu,kb", "tongye", "四川,川渝", "read,submit,poster"], ["欧阳莉平", "ouyangliping", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["胡丽清", "huliqing", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["陈琦", "chenqi", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["胡蓓芬", "hubeifen", "同业中心", "计调-云南/贵州", "tongye:xinan,kb", "tongye", "云南,贵州,西南", "read,submit,poster"], ["朱丽萍", "zhuliping", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["蔡永波", "caiyongbo", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["方佩峰", "fangpeifeng", "同业中心", "计调-贵州散客", "tongye:xinan,kb", "tongye", "贵州,西南", "read,submit,poster"], ["张运婷", "zhangyunshu", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["方凯玲", "fangkailing1", "同业中心", "计调-广东/西北", "tongye:huanan,tongye:beifang,kb", "tongye", "广东,西北,华南", "read,submit,poster"], ["王滨", "wangbin", "同业中心", "同业总管", "tongye,kb", "tongye", "同业", "read,submit,poster,review"], ["孙华兴", "sunhuaxing", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["张运藤", "zhangyunteng", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["肖利松", "xiaolisong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["郑勇", "zhengyong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["吴迪", "wudi", "新质文旅", "博物馆", "museum,kb", "museum", "博物馆", "read,submit,poster"], ["施磊杰", "shileijie", "新质文旅", "目的地地接", "mudidi,kb", "mudidi", "目的地", "read,submit,poster"], ["王燕萍", "wangyanping", "新质文旅", "新质文旅主管", "mudidi,museum,leling,qinzi,kb", "all", "新质文旅", "read,submit,poster,review"], ["戴思乐", "daisile", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["胡佳雯", "hujiawen", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["赵洁遥", "zhaojieyao", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["俞意君", "yuyijun", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["周涛", "zhoutao", "人事行政部", "人事行政", "kb", "all", "人事行政", "read,submit"], ["张倩倩", "zhangqianqian", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["苏玟嘉", "suwenjia", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["周祥", "zhouxiang", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["孙华强", "sunhuaqiang", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["汪露晨", "wangluchen", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["张玲玲", "zhanglingling", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["赵周燕", "zhaozhouyan", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["高鹰飞", "gaoyingfei", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["朱伶臻", "zhulingzhen", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["陈律翼", "chenlyuyi", "投资与运作", "投运", "touyun,kb", "touyun", "投运", "read,submit,poster"]];
+  const KB_ROSTER_33=[["王成琳", "wangchenglin", "同业中心", "计调-四川", "tongye:chuanyu,kb", "tongye", "四川,川渝", "read,submit,poster"], ["欧阳莉平", "ouyangliping", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["胡丽清", "huliqing", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["陈琦", "chenqi", "同业中心", "计调-重庆/东北/北京", "tongye:chuanyu,tongye:beifang,kb", "tongye", "重庆,东北,北京", "read,submit,poster"], ["胡蓓芬", "hubeifen", "同业中心", "计调-云南/贵州", "tongye:xinan,kb", "tongye", "云南,贵州,西南", "read,submit,poster"], ["朱丽萍", "zhuliping", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["蔡永波", "caiyongbo", "同业中心", "计调-新疆/贵州", "tongye:xinan,tongye:beifang,kb", "tongye", "新疆,贵州", "read,submit,poster"], ["方佩峰", "fangpeifeng", "同业中心", "计调-贵州散客", "tongye:xinan,kb", "tongye", "贵州,西南", "read,submit,poster"], ["张运婷", "zhangyunshu", "同业中心", "计调-四川/西昌", "tongye:chuanyu,kb", "tongye", "四川,西昌,川渝", "read,submit,poster"], ["方凯玲", "fangkailing1", "同业中心", "计调-广东/西北", "tongye:huanan,tongye:beifang,kb", "tongye", "广东,西北,华南", "read,submit,poster"], ["王滨", "wangbin", "同业中心", "同业主管", "tongye,kb", "tongye", "同业", "read,submit,poster,review"], ["孙华兴", "sunhuaxing", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["张运藤", "zhangyunteng", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["肖利松", "xiaolisong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["郑勇", "zhengyong", "同业中心", "销售", "kb", "tongye", "销售", "read,submit"], ["吴迪", "wudi", "新质文旅", "博物馆", "museum,kb", "museum", "博物馆", "read,submit,poster"], ["施磊杰", "shileijie", "新质文旅", "目的地地接", "mudidi,kb", "mudidi", "目的地", "read,submit,poster"], ["王燕萍", "wangyanping", "新质文旅", "新质文旅主管", "mudidi,museum,leling,qinzi,kb", "all", "新质文旅", "read,submit,poster,review"], ["戴思乐", "daisile", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["胡佳雯", "hujiawen", "品宣部", "品宣", "site,kb", "all", "品宣", "read,submit,poster,site"], ["赵洁遥", "zhaojieyao", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["俞意君", "yuyijun", "财务部", "财务", "kb", "all", "财务", "read,submit"], ["周涛", "zhoutao", "人事行政部", "人事行政", "kb", "all", "人事行政", "read,submit"], ["张倩倩", "zhangqianqian", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["苏玟嘉", "suwenjia", "新质文旅", "老友记", "leling,kb", "leling", "老友记,乐龄", "read,submit,poster"], ["周祥", "zhouxiang", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["孙华强", "sunhuaqiang", "总经办", "超级管理员", "*", "all", "管理", "read,submit,poster,review,site"], ["汪露晨", "wangluchen", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["张玲玲", "zhanglingling", "新质文旅", "启程亲子", "qinzi,kb", "qinzi", "亲子", "read,submit,poster"], ["赵周燕", "zhaozhouyan", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["高鹰飞", "gaoyingfei", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["朱伶臻", "zhulingzhen", "春夏秋冬", "春夏秋冬", "kb", "all", "春夏秋冬", "read,submit,poster"], ["陈律翼", "chenlyuyi", "投资与运作", "投运", "touyun,kb", "touyun", "投运", "read,submit,poster"]];
   function renderKbRoster(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'员工名单导入 · 批量令牌（33人）'}),
       h('span',{class:'hint',text:'33人全体调取+投喂双向（read+submit），poster 仅名单26人；存量令牌自动补 submit 不换令牌（已有令牌保留）。顺序：①导入权限与岗位 ②一键批量生成33枚令牌 ③导出分发清单逐人私发。员工先首登改密激活再刷新。令牌明文只显示一次，不要发聊天/群。'})));
@@ -1647,7 +1667,7 @@
     sectionShort: { xinan: '西南', chuanyu: '川渝', beifang: '北方', huanan: '华南', qinglv: '四季轻旅', qita: '其它' }
   };
   const brandAccount = (bid) => ACCOUNT_MAP.brands[bid] || '';
-  const brandOwnerTag = (bid) => bid === 'tongye' ? '同业总管 · 含当季首推' : '品牌管理';
+  const brandOwnerTag = (bid) => bid === 'tongye' ? '同业主管 · 含当季首推' : '品牌管理';
   const sectionOwnerTag = (key) => ACCOUNT_MAP.sections[key] ? '分区管理' : '';
   const myBrands = () => {
     if (!state.me || state.me.admin || state.me.site) return BRAND_ORDER.slice();
@@ -1762,8 +1782,8 @@
     const brandSel = h('select', { onchange: (e) => { posterState.brand = e.target.value; state.cur = '__posters:' + posterState.brand; posterState.list = null; posterState.editing = -1; posterState.form = null; posterState.featQuery = ''; posterState.listQuery = ''; renderSide(); renderEditor(); } },
       brands.map(b => { const o = h('option', { value: b, text: BRAND_LABEL[b] || b }); if (b === posterState.brand) o.selected = true; return o; }));
     box.append(h('div', { class: 'ed-top' },
-      h('h2', { text: posterState.brand === 'tongye' ? `当季重点产品（${brandAccount('tongye')} 同业总管 · 含当季首推）` : '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) + '（' + brandOwnerTag(posterState.brand) + '）' }), brandSel,
-      h('span', { class: 'hint', text: `每板块上限 ${POSTER_LIMIT} 张（含本季首推${posterState.brand === 'tongye' ? '，由 ' + brandAccount('tongye') + ' 同业总管管理，分区账号不管首推' : ''}），满额新增须先删旧或编辑现有更换。只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。` }),
+      h('h2', { text: posterState.brand === 'tongye' ? `当季重点产品（${brandAccount('tongye')} 同业主管 · 含当季首推）` : '品牌海报 · ' + (BRAND_LABEL[posterState.brand] || posterState.brand) + '（' + brandOwnerTag(posterState.brand) + '）' }), brandSel,
+      h('span', { class: 'hint', text: `每板块上限 ${POSTER_LIMIT} 张（含本季首推${posterState.brand === 'tongye' ? '，由 ' + brandAccount('tongye') + ' 同业主管管理，分区账号不管首推' : ''}），满额新增须先删旧或编辑现有更换。只能管理授权范围内的品牌/分区（服务端强制）。改完点「保存并发布海报」。` }),
       h('a', { class: 'btn sm', href: 'https://www.4strip.com/#brand?id=' + posterState.brand, target: '_blank', rel: 'noopener', text: '打开前台品牌页确认 ↗' })));
     if (!posterState.list) {
       box.append(h('div', { class: 'group' }, h('p', { class: 'list-empty', text: '海报载入中…' })));
@@ -1791,7 +1811,7 @@
         markDirty(); renderEditor();
       };
       const wall = h('div', { class: 'group feat-wall', id: 'featWall' },
-        h('div', { class: 'gtitle', text: `★ 本季首推勾选（${brandAccount('tongye')} 同业总管）：从各分区海报里勾选，勾上即进首推` }),
+        h('div', { class: 'gtitle', text: `★ 本季首推勾选（${brandAccount('tongye')} 同业主管）：从各分区海报里勾选，勾上即进首推` }),
         h('p', { class: 'hint', style: 'margin:0 0 10px;color:#68788A;font-size:13px',
           text: `已选 ${feat.length}/${POSTER_LIMIT} 张（目标至少 10 张${feat.length < 10 ? '，还差 ' + (10 - feat.length) + ' 张' : '，已达标'}）。分区没有合适海报时，用下方「新增海报」自己加，首推选「是」直接进首推。勾选/排序后点底部「保存并发布海报」生效。` }));
       if (!list.length) wall.append(h('p', { class: 'list-empty', text: '同业还没有任何海报，先让各分区录入，或用下方新增表单自己加。' }));
@@ -1934,7 +1954,7 @@
           h('div', { class: 'field' }, h('label', { text: '分区' }),
             h('select', { onchange: (e) => { f.section = e.target.value; } },
               mySections().map(([k, label]) => h('option', { value: k, selected: f.section === k }, label)))),
-          h('div', { class: 'field' }, h('label', { text: posterState.brand === 'tongye' ? `本季首推（由 ${brandAccount('tongye')} 同业总管管理；精选位，与区域区重复出现）` : `本季首推（由 ${brandAccount(posterState.brand)} 管理；精选位，在全部海报上方单独成段）` }),
+          h('div', { class: 'field' }, h('label', { text: posterState.brand === 'tongye' ? `本季首推（由 ${brandAccount('tongye')} 同业主管管理；精选位，与区域区重复出现）` : `本季首推（由 ${brandAccount(posterState.brand)} 管理；精选位，在全部海报上方单独成段）` }),
             h('select', { onchange: (e) => { f.featured = e.target.value === 'true'; } },
               h('option', { value: 'false', selected: !f.featured }, '否'),
               h('option', { value: 'true', selected: !!f.featured }, '是，进本季首推'))),

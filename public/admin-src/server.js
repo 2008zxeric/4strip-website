@@ -45,7 +45,7 @@ const STAFF_SEED=[
   {username:'chenqi',name:'陈琦',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','tongye:beifang','kb']},
   {username:'caiyongbo',name:'蔡永波',dept:'同业中心',role:'计调',scopes:['tongye:xinan','tongye:beifang','kb']},
   {username:'zhangyunshu',name:'张运树',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','kb']},
-  {username:'wangbin',name:'王滨',dept:'同业中心',role:'同业总管',scopes:['tongye','kb']},
+  {username:'wangbin',name:'王滨',dept:'同业中心',role:'同业主管',scopes:['tongye','kb']},
   {username:'xiaolisong',name:'肖利松',dept:'同业中心',role:'销售',scopes:['kb']},
   {username:'sunhuaxing',name:'孙华兴',dept:'同业中心',role:'销售',scopes:['kb']},
   {username:'zhangyunteng',name:'张运藤',dept:'同业中心',role:'销售',scopes:['kb']},
@@ -71,6 +71,7 @@ function ensureStaffUsers(users){
       changed=true;
     } else {
       for(const k of ['name','dept','role','email']){ if(!rec[k]){ rec[k]=s[k]; changed=true; } }
+      if(rec.role==='同业总管'){ rec.role='同业主管'; changed=true; }
     }
   }
   if(changed){ try{saveUsers(users);}catch(_){} }
@@ -1835,7 +1836,7 @@ const server = http.createServer(async (req, res) => {
           const e = kb.entries.find(x=>x.id===mId[1] && !x.deleted);
           if(!e) return json(res,404,{error:'not_found'});
           if(e.author!==me.username && !me.admin) return json(res,403,{error:'forbidden',message:'只能修改或删除自己上传的条目。'});
-          if(req.method==='DELETE'){ e.deleted=true; e.updatedAt=Date.now(); saveKb(kb);
+          if(req.method==='DELETE'){ e.deleted=true; e.deletedBy=me.username; e.deletedAt=Date.now(); e.deleteMode=e.author===me.username?'self':'admin'; e.updatedAt=Date.now(); saveKb(kb);
             audit(`kb delete ${e.id} by ${me.username}`); return json(res,200,{ok:true}); }
           const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
           if(b.title!==undefined) e.title=String(b.title).trim().slice(0,200);
@@ -1869,7 +1870,7 @@ const server = http.createServer(async (req, res) => {
             if(selfReview && me.username!=='eric'){ results.push({id,ok:false,error:'self_review',message:'不能审核自己提交的条目'}); continue; }
             if(b.action==='approve'){ e.status='approved'; e.reviewNote=''; }
             else if(b.action==='reject'){ e.status='rejected'; e.reviewNote=String(b.note||'请修改后重提').slice(0,300); }
-            else { e.status='rejected'; e.deleted=true; e.reviewNote=String(b.note||'不通过，已删除').slice(0,300); }
+            else { e.status='rejected'; e.deleted=true; e.deletedBy=me.username; e.deletedAt=Date.now(); e.deleteMode='review'; e.reviewNote=String(b.note||'不通过，已删除').slice(0,300); }
             e.reviewedBy=me.username; e.selfReview=selfReview; e.reviewedAt=Date.now(); e.updatedAt=Date.now();
             e.reviewMode='manual'; e.autoApproved=false;
             e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
@@ -1908,6 +1909,29 @@ const server = http.createServer(async (req, res) => {
           if(targets.length)saveKb(kb);
           return json(res,200,{ok:true,done:targets.length,entries:targets.map(e=>({id:e.id,title:e.title,author:e.author})),
             message:`已回滚 ${targets.length} 条自动通过条目到待审核。`});
+        }
+        if (p === '/api/kb/diagnostics' && req.method === 'GET') {
+          if(!me.admin) return json(res,403,{error:'forbidden',message:'知识诊断仅管理员查看。'});
+          const meta=e=>({id:e.id,title:e.title,author:e.author,status:e.status,deleted:!!e.deleted,deletedBy:e.deletedBy||'',deletedAt:e.deletedAt||null,deleteMode:e.deleteMode||'',reviewedBy:e.reviewedBy||'',reviewedAt:e.reviewedAt||null,createdAt:e.createdAt,updatedAt:e.updatedAt,brand:e.brand,category:e.category,sensitivity:e.sensitivity,source:e.source||''});
+          const byAuthor={};
+          for(const e of kb.entries){ const r=byAuthor[e.author]=byAuthor[e.author]||{author:e.author,total:0,approved:0,pending:0,rejected:0,deleted:0};
+            r.total++; if(e.deleted)r.deleted++; else if(r[e.status]!==undefined)r[e.status]++; }
+          let auditLines=[];
+          try{ auditLines=fs.readFileSync(path.join(DATA,'audit.log'),'utf8').split(/\n/).filter(x=>/\bkb\b|wangbin/.test(x)).slice(-200); }catch(_){}
+          return json(res,200,{ok:true,total:kb.entries.length,byAuthor:Object.values(byAuthor),
+            deletedEntries:kb.entries.filter(e=>e.deleted).map(meta),
+            wangbinEntries:kb.entries.filter(e=>e.author==='wangbin').map(meta),auditLines});
+        }
+        if (p === '/api/kb/diagnostics/restore' && req.method === 'POST') {
+          if(!me.admin) return json(res,403,{error:'forbidden',message:'恢复仅管理员操作。'});
+          const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
+          const e=kb.entries.find(x=>x.id===String(b.id||'')&&x.deleted);
+          if(!e) return json(res,404,{error:'not_found',message:'未找到已删除条目。'});
+          e.deleted=false; e.status='pending'; e.reviewNote='管理员已恢复，待重新审核。'; e.updatedAt=Date.now();
+          e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
+          e.reviewHistory.push({action:'restore',by:me.username,mode:'manual',at:Date.now()});
+          saveKb(kb); audit(`kb restore ${e.id} by ${me.username}`);
+          return json(res,200,{ok:true,entry:kbPublic(e,me),message:'已恢复到待审核。'});
         }
         if (p === '/api/kb/queue' && req.method === 'GET') {
           if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden'});
