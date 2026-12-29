@@ -743,6 +743,16 @@
     });
     addImages('ppt/media/');
   }
+  const isSuperAdmin=()=>!!(state.me&&state.me.superAdmin);
+  function directDeleteBtn(e,after){
+    return h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
+      const note=prompt('超级管理员直接删除《'+e.title+'》？\n软删留审计，审核队列诊断面板可恢复。删除原因（可空）','无用知识');
+      if(note===null) return;
+      if(!confirm('确认直接删除《'+e.title+'》？')) return;
+      try{ const r=await api('/api/kb/entries/'+e.id+'/direct-delete',{note}); toast(r.message||'已直接删除'); (after||renderEditor)(); }
+      catch(err){ toast('直接删除失败：'+err.message,true); }
+    }},'🗑 直接删除（超管）');
+  }
   function kbCard(e, opts={}){
     const meta = `${kbBrandLabel(e.brand)} · ${e.category} · ${KB_STATUS[e.status]||e.status} · 提交人 ${e.author} · 提交 ${kbFmtTime(e.createdAt)}（${kbRelTime(e.createdAt)}）`+(e.updatedAt&&e.updatedAt-e.createdAt>60e3?` · 更新 ${kbFmtTime(e.updatedAt)}`:'');
     const card = h('div',{class:'group kb-card'},
@@ -768,6 +778,7 @@
         try{ const r=await api('/api/kb/entries/'+e.id,{note},'DELETE'); toast(r.message||'删除申请已提交'); renderEditor(); }catch(err){ toast('删除申请失败：'+err.message,true); }
       }},'申请删除'));
     }
+    if(isSuperAdmin()&&!e.deleted) row.append(directDeleteBtn(e));
     if(e.fileName&&(opts.review||opts.mine)) row.append(h('button',{class:'btn sm',type:'button',onclick:()=>kbPreviewFile(e)},'👁 预览原件'));
     if(opts.review){
       row.append(h('button',{class:'btn primary sm',type:'button',onclick:async()=>{
@@ -1178,7 +1189,8 @@
           h('p',{class:'kb-tags'},badges.map(t=>h('span',{class:'kb-chip',text:t}))),
           h('p',{class:'kb-book-sum',text:e.summary||e.excerpt||''}),
           (e.tags&&e.tags.length)?h('p',{class:'kb-tags'},e.tags.map(t=>h('span',{class:'kb-chip kb-chip-tag',text:'#'+t}))):null,
-          h('p',{class:'hint kb-book-meta',text:`出处：${e.brandLabel||kbBrandLabel(e.brand)} · ${e.category} · 作者 ${e.author} · ${date} · 被引用 ${e.citeCount||0} 次`+(e.fileName?' · 附件 '+e.fileName+'（原件归档，不下载）':'')})));
+          h('p',{class:'hint kb-book-meta',text:`出处：${e.brandLabel||kbBrandLabel(e.brand)} · ${e.category} · 作者 ${e.author} · ${date} · 被引用 ${e.citeCount||0} 次`+(e.fileName?' · 附件 '+e.fileName+'（原件归档，不下载）':'')}),
+          isSuperAdmin()?h('div',{style:'margin-top:8px'},directDeleteBtn(e,()=>run())):null));
     }
     function activeSummary(){
       const f=st.facets; const parts=[];
@@ -1234,7 +1246,7 @@
   }
   async function renderKbReview(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'审核队列'}),
-      h('span',{class:'hint',text:'🟢无风险过安全门槛自动通过；🟡风险较小批量人工确认；🔴重要逐条审。退回=改后重提；删除只提交申请，超级管理员批准后才彻底删除。桌面文件夹清理不会减少后台知识。'})));
+      h('span',{class:'hint',text:'🟢无风险过安全门槛自动通过；🟡风险较小批量人工确认；🔴重要逐条审。退回=改后重提；普通管理员删除只提交申请、超级管理员批准后才彻底删除；超级管理员可直接删除（软删可恢复）。桌面文件夹清理不会减少后台知识。'})));
     let r; try{ r=await api('/api/kb/queue'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
     const autoBar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;padding:10px;border:1px solid #b9d8b9;border-radius:12px;background:#f4fbf4'},
       h('span',{class:'hint',text:`存量待审可自动通过 ${r.autoEligible||0} 条 · 已自动入库 ${r.autoApproved||0} 条（可回滚）`}),
