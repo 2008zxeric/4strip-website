@@ -351,3 +351,34 @@ body.in-posters .overview{display:none}
 .side-sub2{margin-left:28px}
 .side-item.active{box-shadow:inset 3px 0 0 var(--gold),inset 0 0 0 1px rgba(228,200,138,.4)}
 @media(max-width:860px){.side-sub,.side-sub2{margin-left:0}.side-group-head{margin-top:0}}
+
+/* 知识索引分类重构 20261229：固定业务书架 + 多维筛选 */
+.kb-index-layout{grid-template-columns:272px minmax(0,1fr)}
+.kb-shelf-note{color:var(--muted);font-size:12.5px;margin:0 8px 10px;line-height:1.6}
+.kb-shelf-group{display:flex;justify-content:space-between;align-items:center;margin:14px 8px 6px;padding-top:10px;border-top:1px dashed var(--line);font-family:var(--serif);font-weight:800;color:var(--navy);font-size:13.5px;letter-spacing:.08em}
+.kb-tree-main{display:flex;flex-direction:column;min-width:0;text-align:left}
+.kb-tree-label{font-weight:700;line-height:1.35}
+.kb-tree-sub{font-size:12px;color:var(--muted);font-weight:400;line-height:1.45;white-space:normal}
+.kb-tree-brand.on .kb-tree-sub{color:rgba(255,255,255,.78)}
+.kb-tree-brand.kb-tree-empty{opacity:.62}
+.kb-tree-all{border:1.5px solid var(--line);background:#fff;margin-bottom:4px}
+.kb-facets{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 8px;margin-bottom:12px}
+.kb-facet-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:start;margin-bottom:10px}
+.kb-facet-label{font-family:var(--serif);font-weight:800;color:var(--navy);font-size:13.5px;padding-top:8px;letter-spacing:.06em}
+.kb-fchip{display:inline-flex;align-items:center;gap:7px}
+.kb-fchip-n{background:rgba(200,164,92,.28);border-radius:999px;padding:0 8px;font-size:12px;font-weight:800;line-height:1.7}
+.kb-fchip.on .kb-fchip-n{background:var(--gold);color:var(--navy-deep)}
+.kb-fchip-sub{font-size:13px;min-height:34px;padding:5px 12px;background:#FCFAF4}
+.kb-fchip-warn{border-color:#e5a49f;color:#b3261e}
+.kb-fchip-warn.on{background:#b3261e;border-color:#b3261e;color:#fff}
+.kb-chip-tag{background:rgba(47,126,140,.13);color:#1f5b66}
+.kb-index-main .kb-filter-bar{justify-content:flex-end}
+.kb-index-main .kb-index-count{flex:1;margin:0}
+@media(max-width:900px){
+  .kb-index-layout{grid-template-columns:1fr}
+  .kb-tree{display:block}
+  .kb-tree-brand{width:100%}
+  .kb-facet-row{grid-template-columns:1fr;gap:4px}
+  .kb-facet-label{padding-top:2px}
+  .kb-fchip{min-height:40px}
+}

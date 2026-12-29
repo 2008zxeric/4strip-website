@@ -208,20 +208,33 @@
       h('img', { src: '/site/img/logo-white.webp', alt: '四季游' }),
       h('div', { class: 'sb-sub', text: '官网内容后台' }),
       h('div', { class: 'sb-slogan', text: (state.content.brand && state.content.brand.slogan) || '' })));
-    const navItem = (cur, icon, label, count) => h('div',
-      { class: 'side-item' + (state.cur === cur ? ' active' : ''), role: 'button', tabindex: '0',
-        onclick: () => { state.cur = cur; renderSide(); renderEditor(); },
-        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); state.cur = cur; renderSide(); renderEditor(); } } },
-      h('span', { class: 'no', text: icon }), h('span', { class: 'nm', text: label }),
-      count ? h('span', { class: 'c', text: count }) : null);
-    /* 左侧导航按频率分组折叠：员工日常 / 管理员管理 / 网站内容，功能不丢 */
+    /* 左侧导航按频率分组折叠：员工日常 / 管理员管理 / 网站内容，功能不丢。
+     * 折叠规则（Eric 20261229 修「管理员管理无法折叠」）：用户手动折叠/展开的记忆优先，
+     * 当前页所在组只决定首次默认展开，绝不强制撑开；点子项导航时自动展开其所在组。 */
     let fold={}; try{fold=JSON.parse(localStorage.getItem('kbSideFold')||'{}')}catch(e){}
     const saveFold=()=>{try{localStorage.setItem('kbSideFold',JSON.stringify(fold))}catch(e){}};
+    const groupOfCur=(cur)=>{
+      if(['__kb_dashboard','__kb_feed','__kb_search','__kb_contributors'].includes(cur)) return ['daily'];
+      if(String(cur||'').startsWith('__posters:')) return ['daily','posters'];
+      if(['__kb_review','__kb_qa','__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(cur)) return ['mgmt'];
+      return ['site'];
+    };
+    const goCur=(cur)=>{ groupOfCur(cur).forEach(k=>{fold[k]=true}); saveFold();
+      state.cur=cur; renderSide(); renderEditor(); };
+    const navItem = (cur, icon, label, count) => h('div',
+      { class: 'side-item' + (state.cur === cur ? ' active' : ''), role: 'button', tabindex: '0',
+        'aria-current': state.cur===cur ? 'page' : null,
+        onclick: () => goCur(cur),
+        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goCur(cur); } } },
+      h('span', { class: 'no', text: icon }), h('span', { class: 'nm', text: label }),
+      count ? h('span', { class: 'c', text: count }) : null);
     const groupHead=(key,icon,label,count,active,defOpen)=>{
-      const open=active||(key in fold?!!fold[key]:!!defOpen);
-      const el=h('div',{class:'side-item side-fold side-group-head'+(active?' active':''),role:'button',tabindex:'0','aria-expanded':open?'true':'false',
-        onclick:()=>{fold[key]=!open;saveFold();renderSide()},
-        onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fold[key]=!open;saveFold();renderSide()}}},
+      const open=(key in fold)?!!fold[key]:(!!active||!!defOpen);
+      const toggle=()=>{fold[key]=!open;saveFold();renderSide()};
+      const el=h('div',{class:'side-item side-fold side-group-head'+(active?' active':''),role:'button',tabindex:'0',
+        'aria-expanded':open?'true':'false','aria-label':label+(open?'，点击折叠':'，点击展开'),
+        onclick:toggle,
+        onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}},
         h('span',{class:'no',text:icon}),h('span',{class:'nm',text:label}),
         count?h('span',{class:'c',text:count}):null,h('span',{class:'fold-arrow',text:open?'▾':'▸'}));
       side.append(el); return open;
@@ -246,7 +259,7 @@
               if(state.dirty&&!confirm('当前品牌有未发布的海报修改，切换品牌将放弃这些修改，确定？'))return;
               posterState.brand=bid;posterState.list=null;posterState.editing=-1;posterState.form=null;markDirty(false);
             }
-            state.cur=cur;renderSide();renderEditor();
+            fold.daily=true;fold.posters=true;saveFold();state.cur=cur;renderSide();renderEditor();
           };
           side.append(h('div',{class:'side-item side-poster side-sub side-sub2'+(state.cur===cur?' active':''),role:'button',tabindex:'0',
               onclick:go,onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},
@@ -1027,27 +1040,27 @@
       r.entries.forEach(e=>mineBox.append(kbCard(e,{mine:true,full:true})));
     }).catch(e=>{ mineBox.append(h('p',{text:'载入失败：'+e.message})); });
   }
-  /* 知识索引（Eric 20261225）：贾维斯光圈 + 书架目录；目录/模糊/分类/时间，语音查找；
-   * 只看全公司已审核目录与摘要出处，无导出无下载；红线原则折叠置顶（标题醒目）。 */
+  /* 知识索引（Eric 20261229 重构）：按官网业务架构固定书架 + 多维筛选。
+   * 左=业务线/品牌（核心业务/品牌矩阵/集团支撑，空书架也显示）；右=类型/区域线路/时效/密级/来源。
+   * 只看全公司已审核目录与摘要出处，无导出无下载；红线原则折叠置顶。 */
   function renderKbIndex(box){
-    const st = { q:'', brand:'', category:'', sort:'new', range:'all', brands:[], total:0 };
+    const st = { q:'', brand:'', category:'', typeGroup:'', region:'', sensitivity:'', source:'',
+      sort:'new', range:'all', facets:null, total:0, hits:0 };
     box.append(h('div',{class:'ed-top'},h('h2',{text:'知识索引'}),
-      h('span',{class:'hint',text:'全公司已审核知识的目录在这里。看摘要与出处；生成出品以后在企业微信里调用。'})));
+      h('span',{class:'hint',text:'按业务书架翻，或用类型、区域、时效多维筛选；看摘要与出处。'})));
 
     const orb = h('div',{class:'kb-orb','aria-hidden':'true'},
       h('span',{class:'kb-orb-ring r1'}),h('span',{class:'kb-orb-ring r2'}),h('span',{class:'kb-orb-ring r3'}),
       h('span',{class:'kb-orb-core',text:'四季'}));
-    const input = h('input',{type:'search',class:'kb-index-input',placeholder:'想找什么？打几个字，或点话筒说一句，如：贵州集合点 / gz / 退改'});
+    const input = h('input',{type:'search',class:'kb-index-input',placeholder:'想找什么？如：贵州集合点 / gz / 退改 / 老友记 价格'});
     const micBtn = h('button',{class:'btn kb-mic',type:'button','aria-label':'语音查找'},'🎙 说一句');
-    const heroHint = h('p',{class:'kb-index-hint',text:'支持模糊搜索与拼音首字母（如 gz=贵州、cs=潮汕）；也可以点左侧书架按品牌与类型翻。'});
     box.append(h('div',{class:'kb-index-hero'}, orb,
       h('div',{class:'kb-index-hero-main'},
         h('div',{class:'kb-index-hello',text:'你好，我是四季游知识管家，想找什么尽管说'}),
         h('div',{class:'kb-index-search'}, input, micBtn,
           h('button',{class:'btn primary',type:'button',onclick:()=>run()},'查找')),
-        heroHint)));
+        h('p',{class:'kb-index-hint',text:'支持模糊搜索与拼音首字母；左侧按官网业务书架翻，右侧按类型、区域线路、时效、密级、来源交叉筛选。'}))));
 
-    /* 红线原则折叠区：仅标题醒目，展开看铁律摘要 */
     const red = h('details',{class:'kb-redline'},
       h('summary',{}, h('span',{class:'kb-redline-dot'}), '红线原则 · 知识引用与对外输出铁律（点开看）'),
       h('ul',{class:'kb-redline-list'},
@@ -1059,90 +1072,142 @@
     box.append(red);
 
     const treeBox = h('div',{class:'kb-tree'});
+    const facetBox = h('div',{class:'kb-facets'});
     const results = h('div',{class:'kb-index-results'});
     const countLine = h('div',{class:'kb-index-count',text:'正在翻书架…'});
-    const rangeChips = h('div',{class:'kb-filter-row'});
-    const catChips = h('div',{class:'kb-filter-row'});
     const sortSel = h('select',{class:'kb-mini-sel','aria-label':'排序'},
-      h('option',{value:'new',text:'最新在前'}), h('option',{value:'old',text:'最早在前'}));
+      h('option',{value:'new',text:'最新在前'}), h('option',{value:'old',text:'最早在前'}),
+      h('option',{value:'cites',text:'被引用最多'}));
     sortSel.addEventListener('change',()=>{ st.sort=sortSel.value; run(); });
-    [['all','全部时间'],['7d','近7天'],['30d','近30天'],['90d','近90天'],['year','今年']].forEach(([v,label])=>{
-      const c=h('button',{class:'kb-fchip'+(st.range===v?' on':''),type:'button',text:label,onclick:()=>{
-        st.range=v; rangeChips.querySelectorAll('.kb-fchip').forEach(x=>x.classList.toggle('on',x===c)); run(); }});
-      rangeChips.append(c);
-    });
-    const clearBtn = h('button',{class:'btn sm',type:'button',text:'清除筛选',onclick:()=>{
-      st.q=''; input.value=''; st.brand=''; st.category=''; st.range='all'; st.sort='new'; sortSel.value='new';
-      rangeChips.querySelectorAll('.kb-fchip').forEach((x,i)=>x.classList.toggle('on',i===0)); run(); }});
+    const clearBtn = h('button',{class:'btn sm',type:'button',text:'清除全部筛选',onclick:()=>{
+      Object.assign(st,{q:'',brand:'',category:'',typeGroup:'',region:'',sensitivity:'',source:'',range:'all',sort:'new'});
+      input.value=''; sortSel.value='new'; run(); }});
     box.append(h('div',{class:'kb-index-layout'},
-      h('aside',{class:'kb-shelf'}, h('div',{class:'kb-shelf-title',text:'书架目录'}), treeBox),
+      h('aside',{class:'kb-shelf'},
+        h('div',{class:'kb-shelf-title',text:'业务书架'}),
+        h('p',{class:'kb-shelf-note',text:'按官网业务架构固定排列，暂无知识的书架也保留，方便看清缺口。'}),
+        treeBox),
       h('section',{class:'kb-index-main'},
-        h('div',{class:'kb-filter-bar'}, rangeChips, sortSel, clearBtn),
-        catChips, countLine, results)));
+        facetBox,
+        h('div',{class:'kb-filter-bar'}, countLine, sortSel, clearBtn),
+        results)));
+
+    const chip=(label,n,on,onclick,extra)=>h('button',
+      {class:'kb-fchip'+(on?' on':'')+(extra?' '+extra:''),type:'button','aria-pressed':on?'true':'false',onclick},
+      label, h('span',{class:'kb-fchip-n',text:String(n)}));
+    const facetRow=(title,chips)=>chips.length?
+      h('div',{class:'kb-facet-row'},h('span',{class:'kb-facet-label',text:title}),
+        h('div',{class:'kb-filter-row'},chips)):null;
 
     function renderTree(){
       treeBox.innerHTML='';
-      const allBtn=h('button',{class:'kb-tree-brand'+(!st.brand?' on':''),type:'button',
-        onclick:()=>{ st.brand=''; st.category=''; run(); }},
-        h('span',{text:'全部知识'}), h('span',{class:'kb-tree-n',text:String(st.total)}));
-      treeBox.append(allBtn);
-      st.brands.forEach(b=>{
-        const open = st.brand===b.id;
-        treeBox.append(h('button',{class:'kb-tree-brand'+(open?' on':''),type:'button',
-          onclick:()=>{ st.brand=open?'':b.id; st.category=''; run(); }},
-          h('span',{text:(open?'▾ ':'▸ ')+b.label}), h('span',{class:'kb-tree-n',text:String(b.total)})));
-        if(open) b.cats.forEach(c=>{
-          treeBox.append(h('button',{class:'kb-tree-cat'+(st.category===c.name?' on':''),type:'button',
-            onclick:()=>{ st.category=st.category===c.name?'':c.name; run(); }},
-            h('span',{text:c.name}), h('span',{class:'kb-tree-n',text:String(c.n)})));
+      const f=st.facets; if(!f) return;
+      treeBox.append(h('button',{class:'kb-tree-brand kb-tree-all'+(!st.brand?' on':''),type:'button',
+        'aria-pressed':!st.brand?'true':'false',
+        onclick:()=>{ st.brand=''; run(); }},
+        h('span',{class:'kb-tree-main'},h('span',{class:'kb-tree-label',text:'全部知识'}),
+          h('span',{class:'kb-tree-sub',text:'全公司已入库'})),
+        h('span',{class:'kb-tree-n',text:String(st.total)})));
+      f.shelf.forEach(g=>{
+        treeBox.append(h('div',{class:'kb-shelf-group'},
+          h('span',{text:g.label}), h('span',{class:'kb-tree-n',text:String(g.total)})));
+        g.brands.forEach(b=>{
+          treeBox.append(h('button',{class:'kb-tree-brand'+(st.brand===b.id?' on':'')+(b.total?'':' kb-tree-empty'),
+            type:'button','aria-pressed':st.brand===b.id?'true':'false',
+            onclick:()=>{ st.brand=st.brand===b.id?'':b.id; run(); }},
+            h('span',{class:'kb-tree-main'},h('span',{class:'kb-tree-label',text:b.label}),
+              h('span',{class:'kb-tree-sub',text:b.sub})),
+            h('span',{class:'kb-tree-n',text:String(b.total)})));
         });
       });
-      /* 类型快捷 chips（全库类型汇总） */
-      catChips.innerHTML='';
-      const catTotals={};
-      st.brands.forEach(b=>b.cats.forEach(c=>{ catTotals[c.name]=(catTotals[c.name]||0)+c.n; }));
-      Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).forEach(([name,n])=>{
-        catChips.append(h('button',{class:'kb-fchip'+(st.category===name?' on':''),type:'button',
-          text:name+' '+n, onclick:()=>{ st.category=st.category===name?'':name; run(); }}));
-      });
+    }
+    function renderFacets(){
+      facetBox.innerHTML='';
+      const f=st.facets; if(!f) return;
+      /* 知识类型：大类 + 细类（细类跟随大类，未选大类时全显示） */
+      const typeChips=[chip('全部类型',f.types.reduce((n,t)=>n+t.total,0),!st.typeGroup&&!st.category,
+        ()=>{st.typeGroup='';st.category='';run();})];
+      f.types.forEach(t=>typeChips.push(chip(t.label,t.total,st.typeGroup===t.id,
+        ()=>{ st.typeGroup=st.typeGroup===t.id?'':t.id;
+          if(st.category && !(t.cats||[]).includes(st.category)) st.category=''; run(); })));
+      const cats=f.categories.filter(c=>!st.typeGroup||c.typeGroup===st.typeGroup);
+      const catChips=cats.map(c=>chip(c.name,c.total,st.category===c.name,
+        ()=>{ st.category=st.category===c.name?'':c.name;
+          if(st.category) st.typeGroup=c.typeGroup; run(); },'kb-fchip-sub'));
+      /* 区域/线路：只显示有知识的区域（未标注单列），计数可重叠 */
+      const regionChips=[chip('全部区域',st.total,!st.region,()=>{st.region='';run();})];
+      f.regions.filter(r=>r.total>0||st.region===r.name).forEach(r=>
+        regionChips.push(chip(r.name,r.total,st.region===r.name,
+          ()=>{st.region=st.region===r.name?'':r.name;run();})));
+      const rangeDefs=[['all','全部时间'],['7d','近7天'],['30d','近30天'],['90d','近90天'],['year','今年'],['stale','超90天未更新']];
+      const rangeChips=rangeDefs.map(([v,label])=>chip(label,(f.ranges||{})[v]||0,st.range===v,
+        ()=>{st.range=v;run();},v==='stale'?'kb-fchip-warn':''));
+      const sensChips=[chip('全部密级',st.total,!st.sensitivity,()=>{st.sensitivity='';run();})];
+      f.sensitivities.forEach(x=>sensChips.push(chip(x.label,x.total,st.sensitivity===x.id,
+        ()=>{st.sensitivity=st.sensitivity===x.id?'':x.id;run();})));
+      const sourceChips=[chip('全部来源',st.total,!st.source,()=>{st.source='';run();})];
+      f.sources.forEach(x=>sourceChips.push(chip(x.label,x.total,st.source===x.id,
+        ()=>{st.source=st.source===x.id?'':x.id;run();})));
+      facetBox.append(
+        facetRow('知识类型',typeChips),
+        facetRow('细类',catChips),
+        facetRow('区域 / 线路',regionChips),
+        facetRow('时效',rangeChips),
+        facetRow('密级',sensChips),
+        facetRow('来源',sourceChips));
     }
     function indexCard(e){
       const d=new Date(e.updatedAt);
-      const meta=`${e.brandLabel||kbBrandLabel(e.brand)} · ${e.category} · 作者 ${e.author} · ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const badges=[e.shelfGroupLabel,e.brandLabel,e.typeGroupLabel,e.category,
+        ...(e.regions||[]),e.sensitivityLabel,e.sourceLabel,e.freshness].filter(Boolean);
       return h('article',{class:'kb-book'},
         h('div',{class:'kb-book-spine kb-spine-'+(e.brand||'all')}),
         h('div',{class:'kb-book-main'},
           h('div',{class:'kb-book-title'}, e.title, e.mine?h('span',{class:'kb-mine-badge',text:'我投喂的'}):null),
+          h('p',{class:'kb-tags'},badges.map(t=>h('span',{class:'kb-chip',text:t}))),
           h('p',{class:'kb-book-sum',text:e.summary||e.excerpt||''}),
-          (e.tags&&e.tags.length)?h('p',{class:'kb-tags'},e.tags.map(t=>h('span',{class:'kb-chip',text:t}))):null,
-          h('p',{class:'hint kb-book-meta',text:'出处：'+meta+(e.fileName?' · 附件 '+e.fileName+'（原件归档，不下载）':'')})));
+          (e.tags&&e.tags.length)?h('p',{class:'kb-tags'},e.tags.map(t=>h('span',{class:'kb-chip kb-chip-tag',text:'#'+t}))):null,
+          h('p',{class:'hint kb-book-meta',text:`出处：${e.brandLabel||kbBrandLabel(e.brand)} · ${e.category} · 作者 ${e.author} · ${date} · 被引用 ${e.citeCount||0} 次`+(e.fileName?' · 附件 '+e.fileName+'（原件归档，不下载）':'')})));
+    }
+    function activeSummary(){
+      const f=st.facets; const parts=[];
+      if(st.q) parts.push('「'+st.q+'」');
+      if(st.brand&&f){ const b=f.shelf.flatMap(g=>g.brands).find(x=>x.id===st.brand); if(b) parts.push(b.label); }
+      if(st.typeGroup&&f){ const t=f.types.find(x=>x.id===st.typeGroup); if(t) parts.push(t.label); }
+      if(st.category) parts.push(st.category);
+      if(st.region) parts.push(st.region);
+      if(st.range!=='all') parts.push({ '7d':'近7天','30d':'近30天','90d':'近90天',year:'今年',stale:'超90天未更新'}[st.range]||st.range);
+      if(st.sensitivity&&f){ const x=f.sensitivities.find(y=>y.id===st.sensitivity); if(x) parts.push(x.label); }
+      if(st.source&&f){ const x=f.sources.find(y=>y.id===st.source); if(x) parts.push(x.label); }
+      return parts;
     }
     let timer=null;
     async function run(){
       st.q=input.value.trim();
-      const qs=new URLSearchParams({q:st.q,brand:st.brand,category:st.category,sort:st.sort,range:st.range});
+      const qs=new URLSearchParams({q:st.q,brand:st.brand,category:st.category,typeGroup:st.typeGroup,
+        region:st.region,sensitivity:st.sensitivity,source:st.source,sort:st.sort,range:st.range});
       countLine.textContent='正在翻书架…';
       try{
         const r=await api('/api/kb/index?'+qs.toString());
-        st.brands=r.brands||[]; st.total=r.total||0; renderTree();
-        const parts=[];
-        if(st.q) parts.push('「'+st.q+'」');
-        if(st.brand) parts.push(kbBrandLabel(st.brand));
-        if(st.category) parts.push(st.category);
-        countLine.textContent=(parts.length?parts.join(' · ')+'：':'')+`共 ${r.hits} 条已入库知识`+(st.total?`（全库 ${st.total} 条）`:'');
+        st.facets=r.facets||null; st.total=r.total||0; st.hits=r.hits||0;
+        renderTree(); renderFacets();
+        const parts=activeSummary();
+        countLine.textContent=(parts.length?parts.join(' · ')+'：':'')+`共 ${r.hits} 条已入库知识（全库 ${st.total} 条）`;
         results.innerHTML='';
         if(!r.entries.length) results.append(h('div',{class:'kb-index-empty'},
-          h('p',{text: st.total? '这一格书架是空的，换个关键词或清掉筛选再看看。'
+          h('p',{text: st.total? '这一格书架是空的——是知识缺口。换个筛选，或投喂一条补上。'
                                 : '书架还空着——第一条知识等你投喂，审核入库后就会出现在这里。'}),
-          h('button',{class:'btn primary',type:'button',text:'＋ 去投喂一条',
-            onclick:()=>{ state.cur='__kb_feed'; renderSide(); renderEditor(); }})));
+          h('div',{style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'},
+            h('button',{class:'btn',type:'button',text:'清除筛选',onclick:()=>clearBtn.click()}),
+            h('button',{class:'btn primary',type:'button',text:'＋ 去投喂一条',
+              onclick:()=>{ state.cur='__kb_feed'; renderSide(); renderEditor(); }}))));
         r.entries.forEach(e=>results.append(indexCard(e)));
       }catch(err){ countLine.textContent='查找失败：'+err.message; }
     }
     input.addEventListener('input',()=>{ clearTimeout(timer); timer=setTimeout(run,280); });
     input.addEventListener('keydown',e=>{ if(e.key==='Enter') run(); });
 
-    /* 语音查找：浏览器语音识别，降级文字输入 */
     micBtn.addEventListener('click',()=>{
       const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
       if(!SR){ toast('这个浏览器不支持语音查找，请打字查找（推荐 Chrome）',true); input.focus(); return; }
