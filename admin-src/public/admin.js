@@ -1140,7 +1140,7 @@
         h('div',{class:'kb-index-hello',text:'你好，我是四季游知识管家，想找什么尽管说'}),
         h('div',{class:'kb-index-search'}, input, micBtn,
           h('button',{class:'btn primary',type:'button',onclick:()=>run()},'查找')),
-        h('p',{class:'kb-index-hint',text:'支持模糊搜索与拼音首字母；左侧按官网业务书架翻，右侧按类型、区域线路、时效、密级、来源交叉筛选。'}))));
+        h('p',{class:'kb-index-hint',text:'AI模糊匹配：口语/别名/错别字都能找，如「带娃去贵州」「黔集合」「退钱」；拼音首字母也行。左侧业务书架，右侧多维筛选。'}))));
 
     const red = h('details',{class:'kb-redline'},
       h('summary',{}, h('span',{class:'kb-redline-dot'}), '红线原则 · 知识引用与对外输出铁律（点开看）'),
