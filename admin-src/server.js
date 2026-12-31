@@ -34,23 +34,11 @@ const SECTIONS=['xinan','chuanyu','beifang','huanan','qinglv','qita'];
  * 无账号管理/备份恢复权）；品牌一级=品牌 scope；品牌二级=tongye:分区；kb=通用管理（知识库投喂/查）。
  * 首批同业中心 15 人：王滨品牌一级（tongye+kb）；计调 10 人分区二级+kb；销售 4 人仅 kb。
  * 初始口令复用种子 01 的 salt/hash（与现统一初始口令相同），mustChange=true，首登强制改密；明文不入代码。 */
-const STAFF_SEED=[
-  {username:'wangchenglin',name:'王成琳',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','kb']},
-  {username:'ouyangliping',name:'欧阳莉平',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','kb']},
-  {username:'huliqing',name:'胡丽清',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','tongye:beifang','kb']},
-  {username:'zhuliping',name:'朱丽萍',dept:'同业中心',role:'计调',scopes:['tongye:xinan','tongye:beifang','kb']},
-  {username:'hubeifen',name:'胡蓓芬',dept:'同业中心',role:'计调',scopes:['tongye:xinan','kb']},
-  {username:'fangpeifeng',name:'方佩峰',dept:'同业中心',role:'计调',scopes:['tongye:xinan','kb']},
-  {username:'fangkailing1',name:'方凯玲',dept:'同业中心',role:'计调',scopes:['tongye:huanan','tongye:beifang','kb']},
-  {username:'chenqi',name:'陈琦',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','tongye:beifang','kb']},
-  {username:'caiyongbo',name:'蔡永波',dept:'同业中心',role:'计调',scopes:['tongye:xinan','tongye:beifang','kb']},
-  {username:'zhangyunshu',name:'张运树',dept:'同业中心',role:'计调',scopes:['tongye:chuanyu','kb']},
-  {username:'wangbin',name:'王滨',dept:'同业中心',role:'同业主管',scopes:['tongye','kb']},
-  {username:'xiaolisong',name:'肖利松',dept:'同业中心',role:'销售',scopes:['kb']},
-  {username:'sunhuaxing',name:'孙华兴',dept:'同业中心',role:'销售',scopes:['kb']},
-  {username:'zhangyunteng',name:'张运藤',dept:'同业中心',role:'销售',scopes:['kb']},
-  {username:'zhengyong',name:'郑勇',dept:'同业中心',role:'销售',scopes:['kb']},
-].map(s=>({...s,email:s.username+'@4strip.com'}));
+/* 33人名单服务端定版（Eric 20261231 胡佳雯 unknown_user 修复）：名单页不能只在前端有名字、
+ * 服务端却没账号。启动/读账号时幂等补齐缺失的普通员工账号（首登强制改密），已有账号不覆盖口令/停用/已勾权限；
+ * 周祥/孙华强由旧管理员迁移建号，不在此用普通初始哈希补种。 */
+const KB_ROSTER_33=[["王成琳","wangchenglin","同业中心","计调-四川","tongye:chuanyu,kb","tongye","四川,川渝","read,submit,poster"],["欧阳莉平","ouyangliping","同业中心","计调-四川/西昌","tongye:chuanyu,kb","tongye","四川,西昌,川渝","read,submit,poster"],["胡丽清","huliqing","同业中心","计调-重庆/东北/北京","tongye:chuanyu,tongye:beifang,kb","tongye","重庆,东北,北京","read,submit,poster"],["陈琦","chenqi","同业中心","计调-重庆/东北/北京","tongye:chuanyu,tongye:beifang,kb","tongye","重庆,东北,北京","read,submit,poster"],["胡蓓芬","hubeifen","同业中心","计调-云南/贵州","tongye:xinan,kb","tongye","云南,贵州,西南","read,submit,poster"],["朱丽萍","zhuliping","同业中心","计调-新疆/贵州","tongye:xinan,tongye:beifang,kb","tongye","新疆,贵州","read,submit,poster"],["蔡永波","caiyongbo","同业中心","计调-新疆/贵州","tongye:xinan,tongye:beifang,kb","tongye","新疆,贵州","read,submit,poster"],["方佩峰","fangpeifeng","同业中心","计调-贵州散客","tongye:xinan,kb","tongye","贵州,西南","read,submit,poster"],["张运婷","zhangyunshu","同业中心","计调-四川/西昌","tongye:chuanyu,kb","tongye","四川,西昌,川渝","read,submit,poster"],["方凯玲","fangkailing1","同业中心","计调-广东/西北","tongye:huanan,tongye:beifang,kb","tongye","广东,西北,华南","read,submit,poster"],["王滨","wangbin","同业中心","同业主管","tongye,kb","tongye","同业","read,submit,poster,review"],["孙华兴","sunhuaxing","同业中心","销售","kb","tongye","销售","read,submit"],["张运藤","zhangyunteng","同业中心","销售","kb","tongye","销售","read,submit"],["肖利松","xiaolisong","同业中心","销售","kb","tongye","销售","read,submit"],["郑勇","zhengyong","同业中心","销售","kb","tongye","销售","read,submit"],["吴迪","wudi","新质文旅","博物馆","museum,kb","museum","博物馆","read,submit,poster"],["施磊杰","shileijie","新质文旅","目的地地接","mudidi,kb","mudidi","目的地","read,submit,poster"],["王燕萍","wangyanping","新质文旅","新质文旅主管","mudidi,museum,leling,qinzi,kb","all","新质文旅","read,submit,poster,review"],["戴思乐","daisile","品宣部","品宣","site,kb","all","品宣","read,submit,poster,site"],["胡佳雯","hujiawen","品宣部","品宣","site,kb","all","品宣","read,submit,poster,site"],["赵洁遥","zhaojieyao","财务部","财务","kb","all","财务","read,submit"],["俞意君","yuyijun","财务部","财务","kb","all","财务","read,submit"],["周涛","zhoutao","人事行政部","人事行政","kb","all","人事行政","read,submit"],["张倩倩","zhangqianqian","新质文旅","老友记","leling,kb","leling","老友记,乐龄","read,submit,poster"],["苏玟嘉","suwenjia","新质文旅","老友记","leling,kb","leling","老友记,乐龄","read,submit,poster"],["周祥","zhouxiang","总经办","超级管理员","*","all","管理","read,submit,poster,review,site"],["孙华强","sunhuaqiang","总经办","超级管理员","*","all","管理","read,submit,poster,review,site"],["汪露晨","wangluchen","新质文旅","启程亲子","qinzi,kb","qinzi","亲子","read,submit,poster"],["张玲玲","zhanglingling","新质文旅","启程亲子","qinzi,kb","qinzi","亲子","read,submit,poster"],["赵周燕","zhaozhouyan","春夏秋冬","春夏秋冬","kb","all","春夏秋冬","read,submit,poster"],["高鹰飞","gaoyingfei","春夏秋冬","春夏秋冬","kb","all","春夏秋冬","read,submit,poster"],["朱伶臻","zhulingzhen","春夏秋冬","春夏秋冬","kb","all","春夏秋冬","read,submit,poster"],["陈律翼","chenlyuyi","投资与运作","投运","touyun,kb","touyun","投运","read,submit,poster"]];
+const STAFF_SEED=KB_ROSTER_33.filter(r=>r[4]!=='*').map(r=>({username:r[1],name:r[0],dept:r[2],role:r[3],scopes:r[4].split(',').filter(Boolean),permissions:r[7].split(',').filter(Boolean),email:r[1]+'@4strip.com'}));
 /* 账号改名迁移（Eric 20261225：全部两位数 01-08/09-10预留/11-16分区，eric 不变）。
  * 幂等：旧名存在且新名不存在时改名，保留哈希/范围/首登状态/ver；旧会话 cookie 含旧名，改名后自然失效。 */
 const RENAME_USERS={'001':'01','002':'02','003':'03','004':'04','005':'05','006':'06','007':'07','008':'08','009':'09','010':'10','01A':'11','01B':'12','01C':'13','01D':'14','01E':'15','01F':'16'};
@@ -67,11 +55,12 @@ function ensureStaffUsers(users){
     if(!rec){
       users[s.username]={ salt:SEED_USERS['01'].salt, hash:SEED_USERS['01'].hash,
         scopes:[...s.scopes], mustChange:true, disabled:false, ver:1,
-        name:s.name, dept:s.dept, role:s.role, email:s.email };
+        name:s.name, dept:s.dept, role:s.role, email:s.email, permissions:[...s.permissions] };
       changed=true;
     } else {
       for(const k of ['name','dept','role','email']){ if(!rec[k]){ rec[k]=s[k]; changed=true; } }
       if(rec.role==='同业总管'){ rec.role='同业主管'; changed=true; }
+      if(!Array.isArray(rec.permissions)){ rec.permissions=[...s.permissions]; changed=true; }
     }
   }
   if(changed){ try{saveUsers(users);}catch(_){} }
@@ -2127,6 +2116,17 @@ const server = http.createServer(async (req, res) => {
         /* 名单导入+批量令牌（Eric 20261228 确认33人）：管理员一键导入权限/岗位映射，
          * 缺失账号自动建（初始哈希复用种子、首登强制改密）；已有账号只更新范围/权限/元数据，不动口令。
          * 批量令牌一人一枚、明文仅响应一次，管理员导出分发清单逐人私发，不经聊天。 */
+        if (p === '/api/kb/roster/status' && req.method === 'GET') {
+          if(!me.admin) return json(res,403,{error:'forbidden',message:'名单核对仅管理员。'});
+          const users=loadUsers(); const store=loadKbTokens(); const now=Date.now();
+          const people=KB_ROSTER_33.map(r=>{ const rec=users[r[1]];
+            const activeTokens=store.tokens.filter(t=>!t.disabled&&(!t.expiresAt||t.expiresAt>now)&&(t.users||[]).includes(r[1])).length;
+            return {name:r[0],username:r[1],dept:r[2],role:r[3],exists:!!rec,disabled:!!(rec&&rec.disabled),
+              mustChange:!!(rec&&rec.mustChange),permissions:rec?permissionsOf(rec):[],activeTokens}; });
+          return json(res,200,{ok:true,total:people.length,exists:people.filter(x=>x.exists&&!x.disabled).length,
+            missing:people.filter(x=>!x.exists||x.disabled).map(x=>x.username),
+            withToken:people.filter(x=>x.activeTokens>0).length,people});
+        }
         if (p === '/api/kb/roster/import' && req.method === 'POST') {
           if(!me.admin) return json(res,403,{error:'forbidden',message:'名单导入仅管理员。'});
           const b=await bodyJson(); if(!b||!Array.isArray(b.rows)||!b.rows.length) return json(res,400,{error:'no_rows'});
@@ -2180,7 +2180,7 @@ const server = http.createServer(async (req, res) => {
             const username=String(person.username||'').trim().toLowerCase();
             const name=String(person.name||username).trim().slice(0,40);
             const rec=users[username];
-            if(!rec){ out.push({username,name,ok:false,error:'unknown_user'}); continue; }
+            if(!rec||rec.disabled){ out.push({username,name,ok:false,error:'unknown_user',message:'账号 '+username+' 尚未建号或已停用，未生成令牌。请先点上方「① 导入权限与岗位」补齐账号，再生成。'}); continue; }
             /* 全体双向 read+submit；poster 仅名单内 26 人（+eric），服务端按账号勾选判定，不靠前端。 */
             const scopes=tokenScopesForUsers([username],users,true);
             const tokenName='WorkBuddy-'+name;

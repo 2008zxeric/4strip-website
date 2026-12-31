@@ -1544,6 +1544,8 @@
     /* 单人生成/重新生成令牌（Eric 20261228）：每人行内两按钮；重新生成先吊销旧的再发新，
      * 旧令牌立即失效，员工需用新令牌重跑安装。明文只显示一次。 */
     const oneOut=h('div',{});
+    const rosterStatus=h('p',{class:'hint',text:'正在逐个核对33人账号与令牌状态…'});
+    const rowStatus={};
     const oneList=h('div',{});
     KB_ROSTER_33.forEach(r=>{
       const makeBtn=(regen,label)=>{
@@ -1572,13 +1574,17 @@
         return btn;
       };
       oneList.append(h('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #efe6d2;flex-wrap:wrap'},
-        h('span',{text:r[0]+'（'+r[1]+'）· '+r[2]+' · '+r[3]+' · read+submit'+(r[7].split(',').includes('poster')?'+poster':'')}),
+        h('span',{},r[0]+'（'+r[1]+'）· '+r[2]+' · '+r[3]+' · read+submit'+(r[7].split(',').includes('poster')?'+poster':'')+' ',rowStatus[r[1]]=h('span',{class:'hint',text:'核对中…'})),
         h('span',{style:'display:flex;gap:8px'},makeBtn(false,'生成令牌'),makeBtn(true,'重新生成'))));
     });
     box.append(h('div',{class:'group'},
       h('div',{class:'gtitle',text:'单人生成 / 重新生成令牌'}),
-      h('p',{class:'hint',text:'每人默认 read+submit 双向，行内标注 poster 者另含海报（共26人）。「生成令牌」没有时发第一枚，已有会跳过且存量已自动补 submit、不用换；「重新生成」才吊销旧令牌换新。明文只显示一次，复制后私发本人。先导入①再生成。'}),
-      oneOut,oneList));
+      h('p',{class:'hint',text:'每人默认 read+submit 双向，行内标注 poster 者另含海报（共26人）。「生成令牌」没有时发第一枚，已有会跳过且存量已自动补 submit、不用换；「重新生成」才吊销旧令牌换新。明文只显示一次，复制后私发本人。账号已按33人名单自动补齐，可直接生成；改权限/岗位后再点①导入。'}),
+      rosterStatus,oneOut,oneList));
+    api('/api/kb/roster/status').then(r=>{
+      rosterStatus.textContent='33人核对：账号可用 '+r.exists+'/'+r.total+'，已有有效令牌 '+r.withToken+' 人'+(r.missing.length?'；缺失/停用：'+r.missing.join('、'):'；无缺失账号')+'。';
+      r.people.forEach(x=>{ if(rowStatus[x.username]) rowStatus[x.username].textContent=x.exists&&!x.disabled?('✓账号已建'+(x.mustChange?'·待首登改密':'·已激活')+'·'+(x.activeTokens?'已有令牌':'未发令牌')):'✗账号缺失/停用'; });
+    }).catch(e=>{rosterStatus.textContent='33人状态核对失败：'+(e.data&&e.data.message||e.message);});
     box.append(h('div',{class:'group'},
       h('div',{class:'gtitle',text:'预填名单（姓名|账号|部门|岗位|范围|品牌|标签|权限，可改）'}),
       ta,
