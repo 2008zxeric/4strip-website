@@ -314,7 +314,7 @@
       h('div', { class: 'n', text: n }), h('div', { class: 't', text: t }))));
   }
   function renderEditor() {
-    const box = $('#editor'); box.innerHTML = '';
+    const box = $('#editor'); box.innerHTML = ''; box.classList.toggle('kb-index-wide', state.cur==='__kb_search');
     document.body.classList.toggle('posters-only', postersOnly());
     document.body.classList.toggle('in-posters', String(state.cur || '').startsWith('__posters:'));
     const _ov=$('#overview'); if(_ov) _ov.style.display=(state.me&&(state.me.admin||state.me.site)&&state.cur&&!String(state.cur).startsWith('__'))?'':'none';
@@ -1120,7 +1120,57 @@
     .kb-dash .kb-facet-row{display:block}
     .kb-dash .kb-fold-head{white-space:nowrap}
     .kb-dash .kb-facets{padding:6px 14px}
-    @media(max-width:760px){.kb-dash .kb-index-hero{padding:18px}.kb-dash .kb-index-hello{font-size:18px}.kb-dash .kb-index-layout{display:block}}`;
+
+    /* Gemini 全宽看板 20261231：解除 editor 940px 限制，宽屏不再右侧留白；搜索/任务并排，筛选与卡片智能分列 */
+    #editor.kb-index-wide{width:100%;max-width:none!important;margin:0;box-sizing:border-box}
+    .kb-dash>*{box-sizing:border-box;min-width:0}
+    .kb-dash .kb-index-hero,.kb-dash .kb-redline,.kb-dash .kb-task-box,.kb-dash .kb-index-layout{width:100%}
+    .kb-dash .kb-index-hero{padding:22px 26px}
+    .kb-dash .kb-index-search{flex-wrap:nowrap;align-items:stretch}
+    .kb-dash .kb-index-input{min-width:0}
+    .kb-dash .kb-redline{margin:12px 0 0}
+    .kb-dash .kb-task-box{margin:12px 0!important}
+    .kb-dash .kb-index-layout{display:grid;grid-template-columns:clamp(248px,17vw,320px) minmax(0,1fr);gap:16px;align-items:start;margin-top:12px}
+    .kb-dash .kb-shelf{position:sticky;top:92px;max-height:calc(100vh - 112px);overflow:auto;padding:14px 12px}
+    .kb-dash .kb-index-main{min-width:0}
+    .kb-dash .kb-facets{display:grid;grid-template-columns:minmax(0,1fr);column-gap:18px;padding:8px 16px 4px}
+    .kb-dash .kb-facet-row{min-width:0;border-bottom:1px dashed rgba(20,48,77,.10)}
+    .kb-dash .kb-facet-row:last-child{border-bottom:none}
+    .kb-dash .kb-fold-head{padding:8px 2px;font-size:14px}
+    .kb-dash .kb-fchip{padding:5px 11px;min-height:34px;font-size:13px}
+    .kb-dash .kb-filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+    .kb-dash .kb-index-count{flex:1;min-width:220px}
+    .kb-dash .kb-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,372px),1fr));gap:12px;align-items:start}
+    .kb-dash .kb-book{margin:0;height:100%}
+    .kb-dash .kb-book-main{padding:14px 16px!important;min-width:0}
+    .kb-dash .kb-book-title{font-size:16px;line-height:1.45}
+    .kb-dash .kb-keyline{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px}
+    .kb-dash .kb-book-sum{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+    .kb-dash .kb-group-head{margin:16px 0 10px}
+    @media(min-width:1500px){
+      #editor.kb-index-wide{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(430px,.82fr);column-gap:16px;align-items:start}
+      #editor.kb-index-wide>.ed-top{grid-column:1/-1}
+      #editor.kb-index-wide>.kb-index-hero{grid-column:1}
+      #editor.kb-index-wide>.kb-redline{grid-column:1}
+      #editor.kb-index-wide>.kb-task-box{grid-column:2;grid-row:2/span 2;height:calc(100% - 12px)}
+      #editor.kb-index-wide>.kb-index-layout{grid-column:1/-1}
+      .kb-dash .kb-facets{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media(min-width:2200px){.kb-dash .kb-facets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:1180px){.kb-dash .kb-index-layout{grid-template-columns:238px minmax(0,1fr)}}
+    @media(max-width:900px){
+      .kb-dash .kb-index-layout{grid-template-columns:minmax(0,1fr)}
+      .kb-dash .kb-shelf{position:static;max-height:none;overflow:visible}
+      .kb-dash .kb-card-grid{grid-template-columns:minmax(0,1fr)}
+    }
+    @media(max-width:760px){
+      .kb-dash .kb-index-hero{padding:18px 16px}
+      .kb-dash .kb-index-search{flex-wrap:wrap}
+      .kb-dash .kb-index-input{flex:1 1 100%;min-width:0}
+      .kb-dash .kb-facets{padding:6px 12px 2px}
+      .kb-dash .kb-book-main{padding:13px 14px!important}
+    }
+    `;
     document.head.append(st);
   }
   function renderKbIndex(box){
@@ -1153,7 +1203,7 @@
         h('li',{text:'集团标准件库：命名含「标准件」提交，管理员审核时决定是否同步；标准件调用权重最高、冲突以标准件为准，机密级不进标准件库，同名新版替代旧版。'})));
     box.append(red);
     /* 任务一键成品：选任务类型/说一句，自动查标准件/规则/模板/素材/事实并出检查清单与缺口 */
-    const taskBox=h('div',{class:'group',style:'margin:12px 0'});
+    const taskBox=h('div',{class:'group kb-task-box',style:'margin:12px 0'});
     const taskInput=h('input',{type:'text',class:'kb-index-input',placeholder:'一键成品：如 做一张贵州同业海报 / 写确认单 / 做报价单',style:'flex:1;min-width:220px'});
     const taskOut=h('div',{});
     const runTask=async()=>{
@@ -1374,14 +1424,14 @@
           if(!groups[g]){groups[g]=[];order.push(g);} groups[g].push(e); });
         order.sort((a,b)=>(b.startsWith('⭐')-a.startsWith('⭐')));
         order.forEach(g=>{
-          const body=h('div',{});
+          const body=h('div',{class:'kb-card-grid'});
           groups[g].forEach(e=>body.append(indexCard(e)));
           const head=h('div',{class:'kb-group-head',role:'button',tabindex:'0','aria-expanded':'true'},
             h('span',{text:g}),h('span',{text:groups[g].length+' 条 ▾'}));
           const toggle=()=>{ const open=body.style.display!=='none';
             body.style.display=open?'none':'block';
             head.setAttribute('aria-expanded',open?'false':'true');
-            head.lastChild.textContent=groups[g].length+' 条 '+(open?'▸':'▾'); };
+            head.lastChild.textContent=groups[g].length+' 条 '+(open?'▸':'▾'); body.style.display=open?'none':'grid'; };
           head.addEventListener('click',toggle);
           head.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();} });
           results.append(head,body);
