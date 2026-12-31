@@ -1680,19 +1680,20 @@ const server = http.createServer(async (req, res) => {
           return json(res, 200, { ok: true, created: true, username, nameDuplicate,
             message: nameDuplicate ? '已创建。注意：已有同名员工，中文姓名登录将不可用，请用邮箱前缀登录。' : '已创建，初始口令与统一初始口令相同，首登强制改密。' });
         }
-        /* 批量重置非管理员统一初始口令（Eric 20261228 后台自设）：管理员在后台输入新统一初始口令，
-         * 服务端只存每账号独立盐 scrypt 哈希，明文不落盘不进审计；只硬排除 eric（旧编号已退役/已停用跳过），其余33人含管理员与网站管理；
-         * 重置后 mustChange=true 首登强制改密，ver+1 使旧会话失效，清登录失败锁定；KB 令牌不变。 */
+        /* 批量重置未改密员工统一初始口令（Eric 20261231 后台自设）：管理员在后台输入指定初始口令，
+         * 服务端只存每账号独立盐 scrypt 哈希，明文不落盘不进审计；仅 mustChange=true 的未改密员工，
+         * 已改密员工、eric、旧编号、已停用账号全部硬排除不动；重置后首登强制改密，ver+1 使旧会话失效，清登录锁定；KB 令牌不变。 */
         if (body.action === 'batchResetInitialPassword') {
           const pw = String(body.password || '');
           if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw))
             return json(res, 400, { error: 'weak_password', message: '统一初始口令至少 8 位，且要同时含字母和数字。' });
           if (body.confirmPassword !== undefined && String(body.confirmPassword) !== pw)
             return json(res, 400, { error: 'password_mismatch', message: '两次输入的统一初始口令不一致。' });
-          const reset = [], skippedAdmin = [], skippedDisabled = [];
+          const reset = [], skippedAdmin = [], skippedDisabled = [], skippedActivated = [];
           for (const [username, r] of Object.entries(users)) {
-            if (/^\d{2}$/.test(username) || username === 'eric') { skippedAdmin.push(username); continue; } /* 范围更正：只硬排除 eric，其余33人含管理员/网站管理全重置 */
+            if (/^\d{2}$/.test(username) || username === 'eric') { skippedAdmin.push(username); continue; }
             if (r.disabled) { skippedDisabled.push(username); continue; }
+            if (!r.mustChange) { skippedActivated.push(username); continue; } /* 已改密激活员工不动 */
             r.salt = crypto.randomBytes(16).toString('hex');
             r.hash = hashPass(pw, r.salt);
             r.mustChange = true;
@@ -1701,9 +1702,9 @@ const server = http.createServer(async (req, res) => {
             reset.push(username);
           }
           saveUsers(users);
-          audit(`users batch-reset-initial-password count=${reset.length} users=${reset.join(',')} skippedAdmin=${skippedAdmin.join(',')} skippedDisabled=${skippedDisabled.join(',')} by ${me.username} ${ip}`);
-          return json(res, 200, { ok: true, reset, resetCount: reset.length, skippedAdmin, skippedDisabled,
-            message: `已批量重置 ${reset.length} 个账号（仅排除 eric）为新统一初始口令，首登强制改密，旧会话已失效，知识库令牌不变。` });
+          audit(`users batch-reset-initial-password count=${reset.length} users=${reset.join(',')} skippedActivated=${skippedActivated.join(',')} skippedAdmin=${skippedAdmin.join(',')} skippedDisabled=${skippedDisabled.join(',')} by ${me.username} ${ip}`);
+          return json(res, 200, { ok: true, reset, resetCount: reset.length, skippedActivated, skippedAdmin, skippedDisabled,
+            message: `已批量重置 ${reset.length} 个未改密账号为指定初始口令；已改密 ${skippedActivated.length} 人与 eric 未动。首登强制改密，登录锁定已清，知识库令牌不变。` });
         }
         const rec = users[String(body.username || '')];
         if (!rec) return json(res, 404, { error: 'no_user' });
