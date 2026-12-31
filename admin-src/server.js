@@ -717,6 +717,47 @@ const kbTokenHash = (tok)=>crypto.createHash('sha256').update(String(tok)).diges
 const kbApiRate = new Map();
 function kbApiRateOk(key, limit){ const now=Date.now(); const arr=(kbApiRate.get(key)||[]).filter(t=>now-t<60000);
   if(arr.length>=limit) return false; arr.push(now); kbApiRate.set(key,arr); return true; }
+/* 令牌无感自动续期（Eric 20261231）：单人绑定、账号已激活且未停用时，
+ * 到期前30天内正常使用即同令牌延90天，员工不用换配置；最长自签发365天，到期须管理员重新生成轮换。
+ * 已吊销/已过期/多人共用/未激活/停用不续；离职停用账号时立即吊销其单人令牌。 */
+const KB_TOKEN_RENEW_WINDOW=30*864e5, KB_TOKEN_EXTEND=90*864e5, KB_TOKEN_MAX_AGE=365*864e5;
+function kbTokenMaxExpiresAt(t){ return t.createdAt ? t.createdAt+KB_TOKEN_MAX_AGE : null; }
+function kbTokenAutoRenewEligible(t){
+  return !!(t && !t.disabled && t.autoRenew!==false && Array.isArray(t.users) && t.users.length===1 && t.expiresAt && t.expiresAt>Date.now());
+}
+function kbTokenMaybeAutoRenew(rec, username){
+  const now=Date.now();
+  if(!kbTokenAutoRenewEligible(rec) || rec.users[0]!==username) return rec;
+  const maxAt=kbTokenMaxExpiresAt(rec);
+  const shouldRenew=rec.expiresAt-now<=KB_TOKEN_RENEW_WINDOW;
+  const staleUse=!rec.lastUsedAt || now-rec.lastUsedAt>864e5;
+  if(!shouldRenew && !staleUse) return rec;
+  try{
+    const store=loadKbTokens(); const t=store.tokens.find(x=>x.id===rec.id);
+    if(!t || t.disabled) return rec;
+    let renewed=false;
+    if(maxAt && t.expiresAt>maxAt){ t.expiresAt=maxAt; renewed=true; }
+    if(shouldRenew && (!maxAt || maxAt>t.expiresAt)){
+      const next=Math.min(now+KB_TOKEN_EXTEND, maxAt||Infinity);
+      if(next>t.expiresAt+864e5){ t.expiresAt=next; t.lastRenewedAt=now; t.renewCount=(t.renewCount||0)+1; renewed=true; }
+    }
+    if(staleUse || renewed) t.lastUsedAt=now;
+    if(staleUse || renewed) saveKbTokens(store);
+    Object.assign(rec,t); rec.autoRenewed=renewed;
+    if(renewed) audit(`kb token auto-renew user=${username} id=${t.id} expiresAt=${new Date(t.expiresAt).toISOString()} renewCount=${t.renewCount}`);
+  }catch(_){ /* 续期失败不阻断本次鉴权，下次使用重试 */ }
+  return rec;
+}
+function kbRevokeTokensForUser(username, reason){
+  const store=loadKbTokens(); let revoked=0, removed=0;
+  for(const t of store.tokens||[]){
+    if(t.disabled || !(t.users||[]).includes(username)) continue;
+    if((t.users||[]).length===1){ t.disabled=true; t.revokedAt=Date.now(); t.revokedReason=reason; revoked++; }
+    else { t.users=t.users.filter(u=>u!==username); removed++; if(!t.users.length){ t.disabled=true; t.revokedAt=Date.now(); t.revokedReason=reason; revoked++; } }
+  }
+  if(revoked||removed){ saveKbTokens(store); audit(`kb token revoke-for-user user=${username} revoked=${revoked} removedFromShared=${removed} reason=${reason}`); }
+  return {revoked,removed};
+}
 function kbApiAuth(req){
   const m=/^Bearer\s+(.+)$/.exec(req.headers.authorization||''); if(!m) return null;
   const hash=kbTokenHash(m[1].trim());
@@ -728,6 +769,7 @@ function kbApiAuth(req){
   if(!u) return { error:'user_inactive', message:'账号还没开通：令牌先保留、不用重新生成。请管理员确认账号已导入，再用姓名拼音账号登录 admin.4strip.com 首次改密，改完回 WorkBuddy 说「刷新知识库」。' };
   if(u.disabled) return { error:'user_inactive', message:'账号已停用：令牌先保留、不用重新生成。请找管理员恢复账号，恢复后回 WorkBuddy 说「刷新知识库」即可。' };
   if(u.mustChange) return { error:'user_inactive', message:'账号还没激活：令牌已保留、不用重新生成。请先用姓名拼音账号登录 admin.4strip.com，用管理员私发的初始口令登录并改成自己的密码；改完回 WorkBuddy 说「刷新知识库」即可投喂，也可直接提问调取。' };
+  kbTokenMaybeAutoRenew(rec,user);
   return { token:rec, me:{ username:user, scopes:u.scopes||[], permissions:permissionsOf(u), admin:isAdmin(u), mustChange:false } };
 }
 function kbApiVisible(e, me){
@@ -747,9 +789,13 @@ function kbApiEntry(e){
 /* 员工体验五条（Eric 20261228）：令牌过期人话提示 + 引用计数 + 我的状态 */
 function kbTokenWarn(token){
   if(!token || !token.expiresAt) return null;
-  const days=Math.ceil((token.expiresAt-Date.now())/864e5);
-  if(days<=14) return `提醒：你的知识库令牌还有 ${days} 天到期，请提前找管理员续签，过期后刷新/调取会暂时用不了。`;
-  return null;
+  const now=Date.now(); const days=Math.ceil((token.expiresAt-now)/864e5);
+  const maxAt=kbTokenMaxExpiresAt(token);
+  if(maxAt && maxAt-now<=30*864e5 && token.expiresAt>=maxAt-864e5)
+    return `提醒：你的知识库令牌已接近最长1年有效期（${days} 天后到期），请找管理员重新生成一枚并更新配置；这是年度轮换，平时自动续期不用管。`;
+  if(days<=14 && !kbTokenAutoRenewEligible(token))
+    return `提醒：你的知识库令牌还有 ${days} 天到期，请提前找管理员续签，过期后刷新/调取会暂时用不了。`;
+  return null; /* 单人令牌到期前30天使用时自动延90天，员工无感，不提醒 */
 }
 const KB_ERR_HUMAN={bad_token:'令牌不对或已过期：请检查 WorkBuddy 配置里的令牌有没有粘全，或找管理员重新签发。',
   user_not_mapped:'账号对不上：配置里的员工账号与令牌绑定不一致，请管理员核对后重发。',
@@ -1728,6 +1774,7 @@ const server = http.createServer(async (req, res) => {
           if (!validPermissions(body.permissions)) return json(res, 400, { error: 'bad_permissions' });
           rec.permissions = normalizePermissions(body.permissions);
         }
+        const wasDisabled=!!rec.disabled;
         if (body.disabled !== undefined) rec.disabled = !!body.disabled;
         if (body.resetPassword) {
           const tp = String(body.resetPassword);
@@ -1735,8 +1782,9 @@ const server = http.createServer(async (req, res) => {
           rec.salt = crypto.randomBytes(16).toString('hex'); rec.hash = hashPass(tp, rec.salt); rec.mustChange = true;
         }
         rec.ver = (rec.ver || 1) + 1; saveUsers(users);
+        const tokenRevoke=(!wasDisabled&&rec.disabled)?kbRevokeTokensForUser(String(body.username),'account-disabled'):null;
         audit(`users update ${body.username} scopes=${JSON.stringify(rec.scopes)} permissions=${JSON.stringify(permissionsOf(rec))} by ${me.username} ${ip}`);
-        return json(res, 200, { ok: true });
+        return json(res, 200, { ok: true, tokenRevoke });
       }
 
 
@@ -2199,7 +2247,7 @@ const server = http.createServer(async (req, res) => {
             } else if(dup&&!b.force){ out.push({username,name,ok:false,error:'already_issued',message:'已有有效令牌，未重复生成（如需换新，点该行「重新生成」，旧令牌将立即失效）'}); continue; }
             const plain='kbk_'+crypto.randomBytes(24).toString('base64url');
             const trec={id:crypto.randomBytes(6).toString('hex'),name:tokenName,users:[username],scopes,
-              hash:kbTokenHash(plain),disabled:false,createdAt:Date.now(),expiresAt:Date.now()+days*864e5,createdBy:me.username};
+              hash:kbTokenHash(plain),disabled:false,createdAt:Date.now(),expiresAt:Date.now()+days*864e5,createdBy:me.username,autoRenew:true,renewCount:0,lastUsedAt:null,lastRenewedAt:null};
             store.tokens.push(trec);
             out.push({username,name,ok:true,token:plain,scopes,expiresAt:trec.expiresAt,revoked,regenerated:!!b.regenerate});
           }
@@ -2211,7 +2259,7 @@ const server = http.createServer(async (req, res) => {
         }
         if (p === '/api/kb/tokens' && req.method === 'GET') {
           if(!me.admin) return json(res,403,{error:'forbidden'});
-          const store=loadKbTokens(); return json(res,200,{ok:true,audit:kbTokenScopeAudit(store),tokens:store.tokens.map(t=>({id:t.id,name:t.name,users:t.users,scopes:t.scopes||['read','submit'],disabled:!!t.disabled,createdAt:t.createdAt,expiresAt:t.expiresAt||null}))});
+          const store=loadKbTokens(); return json(res,200,{ok:true,audit:kbTokenScopeAudit(store),tokens:store.tokens.map(t=>({id:t.id,name:t.name,users:t.users,scopes:t.scopes||['read','submit'],disabled:!!t.disabled,createdAt:t.createdAt,expiresAt:t.expiresAt||null,autoRenew:kbTokenAutoRenewEligible(t),maxExpiresAt:kbTokenMaxExpiresAt(t),lastUsedAt:t.lastUsedAt||null,lastRenewedAt:t.lastRenewedAt||null,renewCount:t.renewCount||0,revokedReason:t.revokedReason||null}))});
         }
         if (p === '/api/kb/tokens' && req.method === 'POST') {
           if(!me.admin) return json(res,403,{error:'forbidden',message:'令牌签发仅管理员。'});
@@ -2227,7 +2275,7 @@ const server = http.createServer(async (req, res) => {
           const plain='kbk_'+crypto.randomBytes(24).toString('base64url');
           const rec={id:crypto.randomBytes(6).toString('hex'),name:String(b.name||'未命名工具').slice(0,60),
             users,scopes,hash:kbTokenHash(plain),disabled:false,createdAt:Date.now(),
-            expiresAt:b.days?Date.now()+Math.min(365,Number(b.days)||90)*864e5:null,createdBy:me.username};
+            expiresAt:b.days?Date.now()+Math.min(365,Number(b.days)||90)*864e5:null,createdBy:me.username,autoRenew:users.length===1,renewCount:0,lastUsedAt:null,lastRenewedAt:null};
           const store=loadKbTokens(); store.tokens.push(rec); saveKbTokens(store);
           audit(`kb token create ${rec.id} users=${users.join(',')} scopes=${scopes.join(',')} by ${me.username}`);
           return json(res,200,{ok:true,id:rec.id,token:plain,scopes,posterDenied,note:(posterDenied.length?'已签发调取+投喂双向令牌；'+posterDenied.join('、')+' 不在海报名单（26人）内，未给 poster。':'已签发调取+投喂双向令牌'+(scopes.includes('poster')?'，含海报发布（名单内）':'')+'。')+'明文仅此一次显示，请经安全方式交付，不要发聊天/群。'});

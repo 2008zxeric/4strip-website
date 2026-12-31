@@ -1407,7 +1407,7 @@
   /* 令牌签发（Eric 20261228 本机 WorkBuddy 试点）：管理员可见；明文只显示一次可复制，不经聊天 */
   async function renderKbTokens(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'令牌签发（WorkBuddy 等 AI 工具）'}),
-      h('span',{class:'hint',text:'令牌绑定员工账号、90天有效；明文只显示一次，复制后粘贴到本机 WorkBuddy 配置，不要发聊天/群。'})));
+      h('span',{class:'hint',text:'令牌绑定员工账号、首期90天；单人令牌到期前30天正常使用会自动延90天，员工无感不用换配置，最长1年须重新生成轮换。明文只显示一次，不要发聊天/群。'})));
     const nameIn=h('input',{type:'text',value:'WorkBuddy试点-'+(state.me?state.me.username:''),style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
     const usersIn=h('input',{type:'text',value:state.me?state.me.username:'',style:'width:100%;padding:10px;border:1px solid #d8c9a8;border-radius:10px'});
     const submitIn=h('input',{type:'checkbox',checked:true,disabled:true,style:'width:20px;height:20px;vertical-align:middle'});
@@ -1473,9 +1473,9 @@
       }
       if(!r.tokens.length) listBox.append(h('p',{class:'hint',text:'还没有签发过令牌。'}));
       r.tokens.slice().reverse().forEach(t=>{
-        const exp=t.expiresAt?new Date(t.expiresAt).toLocaleDateString('zh-CN'):'长期';
+        const exp=t.expiresAt?new Date(t.expiresAt).toLocaleDateString('zh-CN'):'长期'; const maxExp=t.maxExpiresAt?new Date(t.maxExpiresAt).toLocaleDateString('zh-CN'):''; const lastUse=t.lastUsedAt?new Date(t.lastUsedAt).toLocaleDateString('zh-CN'):'未使用';
         listBox.append(h('div',{class:'group'},
-          h('div',{text:(t.disabled?'⛔ 已吊销 · ':'✅ 有效 · ')+t.name+'（'+((t.scopes||['read']).join('+'))+'，绑定 '+(t.users||[]).join('、')+'，到期 '+exp+'）'}),
+          h('div',{text:(t.disabled?'⛔ 已吊销 · ':'✅ 有效 · ')+t.name+'（'+((t.scopes||['read']).join('+'))+'，绑定 '+(t.users||[]).join('、')+'，到期 '+exp+(t.autoRenew?'，自动续期开':'，不自动续期')+(maxExp?'，最长至 '+maxExp:'')+'，已续 '+(t.renewCount||0)+' 次，最近使用 '+lastUse+'）'}),
           t.disabled?null:h('button',{class:'btn sm',type:'button',onclick:async()=>{
             if(!confirm('吊销这枚令牌？用它的工具会立即断开。'))return;
             try{await api('/api/kb/tokens/'+t.id+'/revoke',{});toast('已吊销');loadList();}
