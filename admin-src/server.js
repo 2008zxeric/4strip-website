@@ -164,22 +164,59 @@ function kbStandardCandidate(e){
   return /标准件/.test(hay);
 }
 function kbIsStandard(e){ return !!(e && e.standardLib && e.status==='approved' && !e.deleted && !kbDeletePending(e)); }
-function kbStandardSync(kb,e,me,on){
+/* 标准件治理（Eric 20261231 比想更全面）：版本/责任人/有效期/冲突。
+ * 有效期默认按类：价格/同业政策90天、退改/集合180天、其余365天（logo/模板类长效）；
+ * 过期标准件自动失去最高权重并标「已过期勿用」，临期30天提醒责任人更新；
+ * 版本：同名新版同步自动 +1；责任人默认作者，管理员同步时可指定。 */
+function kbStandardDefaultDays(e){
+  if(['价格政策','同业政策'].includes(e.category)) return 90;
+  if(['退改规则','集合交通'].includes(e.category)) return 180;
+  return 365;
+}
+function kbStandardMeta(e){
+  if(!e || !e.standardLib) return null;
+  const now=Date.now(); const exp=e.standardExpiresAt||0;
+  return { version:e.standardVersion||1, owner:e.standardOwner||e.author||'', syncedBy:e.standardSyncedBy||'',
+    syncedAt:e.standardSyncedAt||0, expiresAt:exp, expired:!!(exp&&exp<now),
+    expiringSoon:!!(exp&&exp>=now&&exp-now<=30*864e5), daysLeft:exp?Math.ceil((exp-now)/864e5):null };
+}
+function kbStandardEffective(e){ const m=kbStandardMeta(e); return kbIsStandard(e) && !(m&&m.expired); }
+function kbStandardConflicts(kb,e){
+  if(!kbIsStandard(e)) return [];
+  const myBg=kbBigrams(String(e.title||'').replace(/标准件/g,''));
+  const out=[];
+  for(const o of kb.entries){
+    if(o.id===e.id||!kbStandardEffective(o)) continue;
+    if(o.brand!==e.brand && o.brand!=='all' && e.brand!=='all') continue;
+    if(o.category!==e.category) continue;
+    const ob=kbBigrams(String(o.title||'').replace(/标准件/g,''));
+    let inter=0; myBg.forEach(x=>{if(ob.has(x))inter++;});
+    const j=(myBg.size&&ob.size)?inter/(myBg.size+ob.size-inter):0;
+    if(j>=0.35) out.push({id:o.id,title:o.title,version:o.standardVersion||1,owner:o.standardOwner||o.author,similarity:Math.round(j*100)});
+  }
+  return out.slice(0,5);
+}
+function kbStandardSync(kb,e,me,on,opts={}){
   if(on){
     if(e.status!=='approved'||e.deleted||kbDeletePending(e)) return {ok:false,error:'not_approved',message:'只有已审核入库条目才能同步到集团标准件库。'};
     if(e.sensitivity==='secret') return {ok:false,error:'secret_not_allowed',message:'机密级不进集团标准件库（红线）：标准件要全员快速调用，机密内容请留在机密级单独管理。'};
     const key=kbNormTitle(String(e.title||'').replace(/标准件/g,''));
-    let superseded=0;
+    let superseded=0, prevVersion=0;
     for(const o of kb.entries){ if(o.id!==e.id && o.standardLib && key && kbNormTitle(String(o.title||'').replace(/标准件/g,''))===key){
+      prevVersion=Math.max(prevVersion,o.standardVersion||1);
       o.standardLib=false; o.standardSupersededBy=e.id; o.standardSupersededAt=Date.now(); superseded++;
       o.reviewHistory=Array.isArray(o.reviewHistory)?o.reviewHistory:[];
       o.reviewHistory.push({action:'standard-superseded',by:me.username,mode:'manual',note:'同名新版标准件已同步，本条退出标准件库',at:Date.now()}); } }
     e.standardLib=true; e.standardCandidate=true; e.standardSyncedBy=me.username; e.standardSyncedAt=Date.now();
+    e.standardVersion=prevVersion?prevVersion+1:(e.standardVersion||1);
+    e.standardOwner=String(opts.owner||e.standardOwner||e.author||me.username).slice(0,40);
+    const days=Number(opts.expiresDays)>0?Math.min(1095,Number(opts.expiresDays)):kbStandardDefaultDays(e);
+    e.standardExpiresAt=Date.now()+days*864e5;
     e.standardSupersededBy=''; e.standardSupersededAt=0;
     e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
     e.reviewHistory.push({action:'standard-sync',by:me.username,mode:'manual',note:superseded?('同步进集团标准件库，替代旧版 '+superseded+' 条'):'同步进集团标准件库',at:Date.now()});
     try{audit(`kb standard-sync ${e.id} by ${me.username} superseded=${superseded}`);}catch(_){}
-    return {ok:true,superseded};
+    return {ok:true,superseded,version:e.standardVersion,owner:e.standardOwner,expiresAt:e.standardExpiresAt,conflicts:kbStandardConflicts(kb,e)};
   }
   if(e.standardLib){ e.standardLib=false; e.standardRemovedBy=me.username; e.standardRemovedAt=Date.now();
     e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
@@ -194,7 +231,7 @@ function kbPublic(e, me){
     status:e.status, author:e.author, createdAt:e.createdAt, updatedAt:e.updatedAt, reviewNote:e.reviewNote||'',
     fileName:e.fileName||'', fileSize:e.fileSize||0, hasFile:!!e.fileName, mine, summary:e.summary||kbExcerpt(e.body), auto:!!e.auto, source:e.source||'admin', qaQuery:e.qaQuery||'', coreInfo:kbCoreInfo(e),
     reviewedBy:e.reviewedBy||'', reviewedAt:e.reviewedAt||0, reviewMode:e.reviewMode||'', autoApproved:!!e.autoApproved, autoGate:e.autoGate||null,
-    standardCandidate:kbStandardCandidate(e), standardLib:kbIsStandard(e), standardSyncedBy:e.standardSyncedBy||'', standardSyncedAt:e.standardSyncedAt||0,
+    standardCandidate:kbStandardCandidate(e), standardLib:kbIsStandard(e), standardMeta:kbStandardMeta(e), standardSyncedBy:e.standardSyncedBy||'', standardSyncedAt:e.standardSyncedAt||0,
     deleteRequest:e.deleteRequest||null, deletePending:!!(e.deleteRequest&&e.deleteRequest.status==='pending'),
     body: full ? e.body : undefined, excerpt: kbExcerpt(e.body),
     risk: (me.admin||(me.permissions||[]).includes('review')) ? kbRiskAssess(e) : undefined };
@@ -498,7 +535,12 @@ function kbContributorStats(kb, me, opts={}){
     .sort((a,b)=>b.approved-a.approved||b.cites-a.cites||b.submitted-a.submitted);
   const standardLib={total:(kb.entries||[]).filter(e=>kbIsStandard(e)).length,
     pendingCandidates:(kb.entries||[]).filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='pending'&&kbStandardCandidate(e)).length,
-    cites:(kb.entries||[]).filter(e=>kbIsStandard(e)).reduce((n,e)=>n+(e.citeCount||0),0)};
+    cites:(kb.entries||[]).filter(e=>kbIsStandard(e)).reduce((n,e)=>n+(e.citeCount||0),0),
+    expired:(kb.entries||[]).filter(e=>{const m=kbStandardMeta(e);return kbIsStandard(e)&&m&&m.expired;}).length,
+    expiringSoon:(kb.entries||[]).filter(e=>{const m=kbStandardMeta(e);return kbIsStandard(e)&&m&&m.expiringSoon;}).length,
+    conflicts:(kb.entries||[]).filter(e=>kbStandardEffective(e)&&kbStandardConflicts(kb,e).length).length,
+    expiringList:(kb.entries||[]).filter(e=>{const m=kbStandardMeta(e);return kbIsStandard(e)&&m&&(m.expired||m.expiringSoon);})
+      .map(e=>({id:e.id,title:e.title,owner:(kbStandardMeta(e)||{}).owner,version:(kbStandardMeta(e)||{}).version,daysLeft:(kbStandardMeta(e)||{}).daysLeft}))};
   return {range,since,scope:me.admin?'all':'self',rows:list,totals,standardLib,
     departments:me.admin?group(r=>r.dept,k=>k):[],brands,
     inactive:me.admin?list.filter(r=>!r.submitted).map(r=>({username:r.username,name:r.name,dept:r.dept})):[],
@@ -877,7 +919,7 @@ function kbSearchEntries(kb,me,q,limit){
       }
       const ok=raw.length<=1?hitTokens>=1:(hitTokens>=2||strong);
       /* 标准件权重最高：命中即置顶，普通知识分数再高也不越过标准件 */
-      return {e,score:ok?score+(kbIsStandard(e)?100000:0):0};
+      return {e,score:ok?score+(kbStandardEffective(e)?100000:0):0};
     })
     .filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.e.updatedAt-a.e.updatedAt).slice(0,limit||10);
 }
@@ -886,11 +928,77 @@ function kbApiEntry(e,tokens){
     category:e.category, tags:e.tags||[], sensitivity:e.sensitivity, author:e.author,
     updatedAt:e.updatedAt, summary:e.summary||kbExcerpt(e.body), snippet:kbSnippet(e,tokens), asset:kbAssetInfo(e),
     source:`${kbIsStandard(e)?'集团标准件库':'四季游知识库'}《${e.title}》（${KB_BRAND_CN[e.brand]||e.brand}/${e.category}，${e.author}）`, citeCount:e.citeCount||0, format:'markdown', coreInfo:kbCoreInfo(e),
-    standardLib:kbIsStandard(e), priority:kbIsStandard(e)?'highest':'normal',
-    standardNote:kbIsStandard(e)?'集团标准件：最高权重，优先采用；与普通知识冲突时以标准件为准。':undefined };
+    standardLib:kbIsStandard(e), standardMeta:kbStandardMeta(e),
+    priority:kbStandardEffective(e)?'highest':'normal',
+    standardNote:kbStandardEffective(e)?'集团标准件：最高权重，优先采用；与普通知识冲突时以标准件为准。'
+      :(kbIsStandard(e)?'⚠ 该标准件已过期，已失去最高权重，不要直接采用，请责任人更新后再用。':undefined) };
 }
 
 
+/* 任务一键成品（Eric 20261231 懒人式高效产出）：员工只说任务，系统按配方一次拿齐
+ * 标准件/规则/模板/素材/事实，自动生成检查清单（已具备/缺口），缺口自动记知识缺口待派单补齐。
+ * 配方是红线清单：缺已批准模板/标准件时明确标缺，不许 AI 自创版式承诺价格。 */
+const KB_TASK_RECIPES=[
+ {id:'poster',label:'海报',keys:['海报','宣传图','poster','易拉宝','展架'],
+  checklist:['用集团标准件/已批准模板版式，不自创','logo/二维码取原素材，不重绘改色','价格/团期/集合点引用已审核口径','禁用表达与极限词自查','出处标注，成品进 output 待确认'],
+  required:['standard','templates','assets','facts']},
+ {id:'video',label:'视频脚本',keys:['视频','短视频','分镜','脚本','口播'],
+  checklist:['脚本结构按标准件/模板','品牌口径与禁用表达自查','价格承诺不夸大','字幕与配音稿齐全','出处标注'],
+  required:['standard','rules','templates','facts']},
+ {id:'itinerary',label:'行程单',keys:['行程单','行程','线路单'],
+  checklist:['行程天数/景点/住宿引用已审核线路','集合点与交通准确','费用包含/不含写清','退改口径引用原文','未确认项标待确认'],
+  required:['standard','templates','facts','rules']},
+ {id:'contract',label:'合同',keys:['合同','协议'],
+  checklist:['只能用已批准合同标准件/模板','主体/金额/团期逐项核对','退改与违约条款引用原文','未注明条款标待确认，不自行拟定','法务/管理员确认后才对外'],
+  required:['standard','templates','rules']},
+ {id:'confirm',label:'确认单',keys:['确认单','确认书','订单确认','出团通知'],
+  checklist:['用确认单标准件/模板','客人/团期/集合点核对','联系人电话准确','费用与退改口径一致','未确认项标待确认'],
+  required:['standard','templates','facts']},
+ {id:'quote',label:'报价单',keys:['报价单','报价','价格单'],
+  checklist:['价格引用已审核口径并注有效期','费用包含/不含分开写','结算/成本类机密不对外','优惠条件写清适用范围','过期价不用'],
+  required:['standard','templates','facts','rules']},
+ {id:'ppt',label:'PPT',keys:['ppt','演示','汇报','课件'],
+  checklist:['版式用标准件/品牌模板','数据引用已审核出处','logo 取原素材','敏感数字不进对外版','页脚出处'],
+  required:['standard','templates','assets','facts']},
+ {id:'copy',label:'文案/通知',keys:['文案','通知','推文','朋友圈','话术'],
+  checklist:['品牌口径与禁用表达自查','价格/日期引用已审核','不承诺疗效/包过','联系方式准确','出处标注'],
+  required:['standard','rules','facts']},
+];
+function kbTaskRecipe(task){
+  const t=String(task||'').toLowerCase();
+  return KB_TASK_RECIPES.find(r=>r.keys.some(k=>t.includes(k)))||null;
+}
+const KB_GROUP_CN={standard:'集团标准件',rules:'规则铁律',templates:'已批准模板',assets:'品牌素材',facts:'事实口径'};
+function kbTaskContext(kb,me,task){
+  const recipe=kbTaskRecipe(task);
+  const groups={
+    standard: kbSearchEntries(kb,me,task,8).filter(x=>kbStandardEffective(x.e)),
+    rules: kbSearchEntries(kb,me,task+' 铁律 规则 禁用 红线',5),
+    templates: kbSearchEntries(kb,me,task+' 模板 样张 版式',5),
+    assets: kbSearchEntries(kb,me,task+' logo 标志 二维码 素材 底图',8).filter(x=>kbAssetInfo(x.e)),
+    facts: kbSearchEntries(kb,me,task,8)
+  };
+  const rawCounts={}; for(const [g,list] of Object.entries(groups)) rawCounts[g]=list.length;
+  const seen=new Set(); const out={};
+  for(const [g,list] of Object.entries(groups)){
+    out[g]=[];
+    for(const x of list){ if(seen.has(x.e.id)) continue; seen.add(x.e.id);
+      x.e.citeCount=(x.e.citeCount||0)+1;
+      out[g].push(kbApiEntry(x.e,kbExpandTokens(String(task).toLowerCase().split(/\s+/).filter(Boolean)))); }
+  }
+  const total=Object.values(out).reduce((n,a)=>n+a.length,0);
+  const required=recipe?recipe.required:['standard','rules','templates','facts'];
+  const missing=required.filter(g=>!rawCounts[g]).map(g=>({group:g,label:KB_GROUP_CN[g],
+    fix:g==='standard'?'请对应岗位把统一版命名「标准件-…」投喂，管理员审核同步进标准件库'
+      :g==='templates'?'请管理员提供并批准模板样张，无模板不自创版式'
+      :g==='assets'?'请投喂 logo/二维码原素材并审核通过'
+      :g==='rules'?'请补铁律/禁用表达条目并审核'
+      :'请对应岗位投喂产品/价格/退改口径并审核'}));
+  const checklist=(recipe?recipe.checklist:['先查标准件与规则','引用已审核口径','查不到标待确认不编造','注明出处']).map(item=>({item,done:false}));
+  const readiness=required.length?Math.round((required.length-missing.length)/required.length*100):100;
+  return {recipe:recipe?{id:recipe.id,label:recipe.label}:null,groups:out,total,missing,checklist,readiness,
+    ready:missing.length===0};
+}
 /* 员工体验五条（Eric 20261228）：令牌过期人话提示 + 引用计数 + 我的状态 */
 function kbTokenWarn(token){
   if(!token || !token.expiresAt) return null;
@@ -1749,26 +1857,15 @@ const server = http.createServer(async (req, res) => {
         if (!kbApiRateOk(auth.token.id+'|'+me.username+'|context', 60)) return json(res,429,{ok:false,error:'rate_limited'});
         const task=String(u.searchParams.get('q')||'').trim();
         if(!task) return json(res,400,{ok:false,error:'empty_task',message:'请描述任务，如：做一张贵州同业海报。'});
-        const groups={
-          standard: kbSearchEntries(kb,me,task,8).filter(x=>kbIsStandard(x.e)),
-          rules: kbSearchEntries(kb,me,task+' 铁律 规则 禁用 红线',5),
-          templates: kbSearchEntries(kb,me,task+' 模板 样张 版式',5),
-          assets: kbSearchEntries(kb,me,task+' logo 标志 二维码 素材 底图',8).filter(x=>kbAssetInfo(x.e)),
-          facts: kbSearchEntries(kb,me,task,8)
-        };
-        const seen=new Set(); const out={};
-        for(const [g,list] of Object.entries(groups)){
-          out[g]=[];
-          for(const x of list){ if(seen.has(x.e.id)) continue; seen.add(x.e.id);
-            x.e.citeCount=(x.e.citeCount||0)+1;
-            out[g].push(kbApiEntry(x.e,kbExpandTokens(task.toLowerCase().split(/\s+/).filter(Boolean)))); }
-        }
-        const total=Object.values(out).reduce((n,a)=>n+a.length,0);
-        if(!total) kbRecordGap(kb,task,me,'not_found');
+        const ctx=kbTaskContext(kb,me,task);
+        let gap=null;
+        if(ctx.missing.length) gap=kbRecordGap(kb,task+'（缺：'+ctx.missing.map(m=>m.label).join('、')+'）',me,'task_missing');
         saveKb(kb);
-        audit(`kb-api context q="${task.slice(0,40)}" hits=${total} user=${me.username} ${ip}`);
-        return json(res,200,{ok:true,task,groups:out,total,warning:kbTokenWarn(auth.token),
-          note:total?'集团标准件（groups.standard）权重最高、优先采用，冲突以标准件为准。已一次拿齐规则/模板/素材/口径。素材条目用 kb_asset 取原文件；无已批准模板时不要自创版式/承诺/价格，先说明缺口。引用注明出处。':'知识库中未检索到已审核的相关条目，已记知识缺口。不要编造，先说明缺什么。'});
+        audit(`kb-api context q="${task.slice(0,40)}" hits=${ctx.total} ready=${ctx.readiness}% user=${me.username} ${ip}`);
+        return json(res,200,{ok:true,task,...ctx,warning:kbTokenWarn(auth.token),gapRecorded:!!gap,
+          note:(ctx.ready?'一键成品材料齐备（就绪度100%）：按检查清单产出，标准件优先，引用注明出处。'
+            :'就绪度 '+ctx.readiness+'%，缺 '+ctx.missing.map(m=>m.label).join('、')+'，已记知识缺口待派单补齐；缺模板/标准件时不要自创版式/承诺/价格，先说明缺口。')
+            +'集团标准件权重最高，冲突以标准件为准；过期标准件勿用。'});
       }
       if (p === '/api/kb/v1/asset' && req.method === 'GET') {
         if(!hasPerm(me,'read')) return json(res,403,{ok:false,error:'read_not_allowed',message:'调取权限未开通，请管理员确认。'});
@@ -2060,6 +2157,18 @@ const server = http.createServer(async (req, res) => {
       if (p.startsWith('/api/kb/')) {
         const kb = loadKb();
         const bodyJson = async () => { try { return JSON.parse(await readBody(req)); } catch (_) { return null; } };
+        if (p === '/api/kb/task-recipe' && req.method === 'GET') {
+          if(!hasPerm(me,'read')) return json(res,403,{error:'read_not_allowed',message:'未开通知识调取权限。'});
+          const task=String(u.searchParams.get('q')||'').trim();
+          if(!task) return json(res,200,{ok:true,recipes:KB_TASK_RECIPES.map(r=>({id:r.id,label:r.label,checklist:r.checklist}))});
+          const ctx=kbTaskContext(kb,me,task);
+          let gap=null;
+          if(ctx.missing.length) gap=kbRecordGap(kb,task+'（缺：'+ctx.missing.map(m=>m.label).join('、')+'）',me,'task_missing');
+          saveKb(kb);
+          audit(`kb task-recipe q="${task.slice(0,40)}" ready=${ctx.readiness}% by ${me.username}`);
+          return json(res,200,{ok:true,task,...ctx,gapRecorded:!!gap,
+            note:ctx.ready?'材料齐备，按检查清单产出。':'缺 '+ctx.missing.map(m=>m.label).join('、')+'，已记缺口，可在问答沉淀派单补齐。'});
+        }
         if (p === '/api/kb/contributors' && req.method === 'GET') {
           const stats=kbContributorStats(kb,me,{range:String(u.searchParams.get('range')||'30d'),
             brand:String(u.searchParams.get('brand')||''),dept:me.admin?String(u.searchParams.get('dept')||''):''});
@@ -2152,9 +2261,10 @@ const server = http.createServer(async (req, res) => {
             libraries: KB_LIBRARIES.map(x=>({...x,total:libraryCounts[x.id]||0})),
             ranges: rangeCounts, standardTotal:standardCount,
             standardPendingCandidates:kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='pending'&&kbStandardCandidate(e)).length,
+            standardExpiring:kb.entries.filter(e=>{const m=kbStandardMeta(e);return kbIsStandard(e)&&m&&(m.expired||m.expiringSoon);}).length,
           };
           const scored = scoredAll.filter(({e})=>matchDim(e,''))
-            .sort((a,b)=> (kbIsStandard(b.e)-kbIsStandard(a.e)) || (sort==='cites' ? ((b.e.citeCount||0)-(a.e.citeCount||0) || b.e.updatedAt-a.e.updatedAt)
+            .sort((a,b)=> (kbStandardEffective(b.e)-kbStandardEffective(a.e)) || (sort==='cites' ? ((b.e.citeCount||0)-(a.e.citeCount||0) || b.e.updatedAt-a.e.updatedAt)
               : tokens.length ? (b.score-a.score || b.e.updatedAt-a.e.updatedAt)
               : (sort==='old' ? a.e.updatedAt-b.e.updatedAt : b.e.updatedAt-a.e.updatedAt)));
           const hits = scored.slice(0,200).map(x=>kbIndexEntry(x.e,me));
@@ -2270,11 +2380,14 @@ const server = http.createServer(async (req, res) => {
           const e=kb.entries.find(x=>x.id===String(b.id||'')&&!x.deleted);
           if(!e) return json(res,404,{error:'not_found',message:'未找到该条目。'});
           if(e.author===me.username && me.username!=='eric' && b.on) return json(res,403,{error:'self_review',message:'不能把自己提交的条目同步进标准件库，请其他审核人处理。'});
-          const r=kbStandardSync(kb,e,me,!!b.on);
+          const r=kbStandardSync(kb,e,me,!!b.on,{owner:b.owner,expiresDays:b.expiresDays});
           if(!r.ok) return json(res,409,{error:r.error,message:r.message});
           saveKb(kb);
-          return json(res,200,{ok:true,entry:kbPublic(e,me),superseded:r.superseded||0,
-            message:b.on?('已同步进集团标准件库，调用权重最高'+(r.superseded?('，同名旧版 '+r.superseded+' 条已退出标准件库'):'')+'。'):'已移出集团标准件库，条目本身保留。'});
+          return json(res,200,{ok:true,entry:kbPublic(e,me),superseded:r.superseded||0,conflicts:r.conflicts||[],
+            message:b.on?('已同步进集团标准件库 v'+(r.version||1)+'，责任人 '+(r.owner||'')+'，有效期至 '+new Date(r.expiresAt).toLocaleDateString()+'，调用权重最高'
+              +(r.superseded?('，同名旧版 '+r.superseded+' 条已退出'):'')
+              +((r.conflicts||[]).length?('。⚠ 与现有标准件疑似冲突：'+r.conflicts.map(c=>'《'+c.title+'》').join('、')+'，请确认保留哪版'):'')+'。')
+              :'已移出集团标准件库，条目本身保留。'});
         }
         if (p === '/api/kb/review' && req.method === 'POST') {
           if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden',message:'审核需管理员勾选「审核」权限。'});

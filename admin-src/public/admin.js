@@ -860,7 +860,7 @@
       if(isAdmin&&deptSel.options.length<=1){ (r.departmentsAvailable||[]).forEach(d=>deptSel.append(h('option',{value:d,text:d}))); }
       const t=r.totals||{}; out.innerHTML='';
       out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:isAdmin?'汇总':'我的成绩'}),
-        h('p',{style:'font-size:16px;line-height:1.9',text:`${isAdmin?`参与 ${t.active||0}/${t.people||0} 人 · `:''}提交 ${t.submitted||0} · 入库 ${t.approved||0}（自动 ${t.autoApproved||0}/人工 ${t.manualApproved||0}）· 待审 ${t.pending||0} · 退回 ${t.rejected||0} · 被引用 ${t.cites||0} 次 · 问答入库 ${t.qaApproved||0}/${t.qaSubmitted||0} · output入库 ${t.outputApproved||0}/${t.outputSubmitted||0} · ⭐标准件入库 ${t.standardApproved||0}（标准件库共 ${(r.standardLib||{}).total||0} 条 · 候选待审 ${(r.standardLib||{}).pendingCandidates||0} · 标准件被引用 ${(r.standardLib||{}).cites||0} 次）`}),
+        h('p',{style:'font-size:16px;line-height:1.9',text:`${isAdmin?`参与 ${t.active||0}/${t.people||0} 人 · `:''}提交 ${t.submitted||0} · 入库 ${t.approved||0}（自动 ${t.autoApproved||0}/人工 ${t.manualApproved||0}）· 待审 ${t.pending||0} · 退回 ${t.rejected||0} · 被引用 ${t.cites||0} 次 · 问答入库 ${t.qaApproved||0}/${t.qaSubmitted||0} · output入库 ${t.outputApproved||0}/${t.outputSubmitted||0} · ⭐标准件入库 ${t.standardApproved||0}（标准件库共 ${(r.standardLib||{}).total||0} 条 · 候选待审 ${(r.standardLib||{}).pendingCandidates||0} · 标准件被引用 ${(r.standardLib||{}).cites||0} 次 · 过期 ${(r.standardLib||{}).expired||0} · 临期 ${(r.standardLib||{}).expiringSoon||0} · 疑似冲突 ${(r.standardLib||{}).conflicts||0}）`}),
         h('p',{class:'hint',text:(r.note||'')+' 贡献分=入库×10+引用×2+问答/output入库×5+待审×2，仅用于鼓励排行；考核看下方90天271表。'})));
       const rows=(r.rows||[]).map(x=>h('tr',{},
         td(x.rank<=3?['🥇','🥈','🥉'][x.rank-1]+' '+x.rank:x.rank,true),
@@ -1115,6 +1115,38 @@
         h('li',{text:'引用知识生成出品时注明出处；铁律与普通知识冲突时，以铁律为准。铁律增删改需管理员批准留痕。'}),
         h('li',{text:'集团标准件库：命名含「标准件」提交，管理员审核时决定是否同步；标准件调用权重最高、冲突以标准件为准，机密级不进标准件库，同名新版替代旧版。'})));
     box.append(red);
+    /* 任务一键成品：选任务类型/说一句，自动查标准件/规则/模板/素材/事实并出检查清单与缺口 */
+    const taskBox=h('div',{class:'group',style:'margin:12px 0'});
+    const taskInput=h('input',{type:'text',class:'kb-index-input',placeholder:'一键成品：如 做一张贵州同业海报 / 写确认单 / 做报价单',style:'flex:1;min-width:220px'});
+    const taskOut=h('div',{});
+    const runTask=async()=>{
+      const q=taskInput.value.trim(); if(!q){ toast('先写任务，如：做一张贵州海报',true); return; }
+      taskOut.innerHTML=''; taskOut.append(h('p',{class:'hint',text:'正在按配方查标准件/规则/模板/素材/口径…'}));
+      try{
+        const r=await api('/api/kb/task-recipe?q='+encodeURIComponent(q));
+        taskOut.innerHTML='';
+        taskOut.append(h('p',{style:'font-size:16px;line-height:1.8',
+          text:`${r.recipe?('【'+r.recipe.label+'】'):''}就绪度 ${r.readiness}% · ${r.note||''}`}));
+        const gn={standard:'⭐ 集团标准件',rules:'规则铁律',templates:'已批准模板',assets:'品牌素材',facts:'事实口径'};
+        Object.entries(r.groups||{}).forEach(([g,list])=>{
+          taskOut.append(h('p',{class:'hint',text:gn[g]+'：'+(list.length?list.map(x=>'《'+x.title+'》').join('、'):'（缺）')}));
+        });
+        if((r.missing||[]).length) taskOut.append(h('div',{style:'padding:10px;border:1px solid #e5a09a;border-radius:10px;background:#fff5f5'},
+          h('b',{text:'缺口补齐（已记知识缺口，可到问答沉淀派单）：'}),
+          r.missing.map(m=>h('p',{class:'hint',text:'· 缺'+m.label+'：'+m.fix}))));
+        taskOut.append(h('div',{style:'margin-top:8px'},h('b',{text:'成品检查清单：'}),
+          (r.checklist||[]).map(c=>h('label',{style:'display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer'},
+            h('input',{type:'checkbox',style:'width:20px;height:20px;flex:none'}),h('span',{text:c.item})))));
+      }catch(e){ taskOut.innerHTML=''; taskOut.append(h('p',{text:'查询失败：'+e.message})); }
+    };
+    const taskChips=['做一张贵州海报','写视频脚本','做行程单','拟合同','写确认单','做报价单','做PPT','写通知文案'].map(t=>
+      h('button',{class:'btn sm',type:'button',onclick:()=>{taskInput.value=t;runTask();}},t));
+    taskBox.append(h('div',{class:'gtitle',text:'⚡ 任务一键成品 · 检查清单与缺口补齐'}),
+      h('p',{class:'hint',text:'员工只说任务：自动先查集团标准件（最高权重）、规则、模板、素材、口径，给就绪度、检查清单；缺什么自动记缺口派单补齐，不自创版式承诺价格。'}),
+      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'},taskInput,
+        h('button',{class:'btn primary',type:'button',onclick:runTask},'一键查齐')),
+      h('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'},taskChips),taskOut);
+    box.append(taskBox);
 
     const treeBox = h('div',{class:'kb-tree'});
     const facetBox = h('div',{class:'kb-facets'});
@@ -1211,7 +1243,7 @@
     function indexCard(e){
       const d=new Date(e.updatedAt);
       const date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-      const badges=[e.standardLib?'⭐ 集团标准件 · 最高权重':null,e.libraryLabel,e.shelfGroupLabel,e.brandLabel,e.typeGroupLabel,e.category,
+      const badges=[e.standardLib?('⭐ 集团标准件 v'+((e.standardMeta||{}).version||1)+' · 责任人 '+((e.standardMeta||{}).owner||e.author)+((e.standardMeta||{}).expired?' · ⚠已过期勿用':(e.standardMeta||{}).expiringSoon?' · 临期'+(e.standardMeta||{}).daysLeft+'天':' · 最高权重')):null,e.libraryLabel,e.shelfGroupLabel,e.brandLabel,e.typeGroupLabel,e.category,
         ...(e.regions||[]),e.sensitivityLabel,e.sourceLabel,e.freshness].filter(Boolean);
       return h('article',{class:'kb-book'},
         h('div',{class:'kb-book-spine kb-spine-'+(e.brand||'all')}),
@@ -1224,7 +1256,9 @@
           h('div',{style:'margin-top:8px;display:flex;gap:8px;flex-wrap:wrap'},
             (state.me&&(state.me.admin||(state.me.permissions||[]).includes('review')))?h('button',{class:'btn sm'+(e.standardLib?'':' primary'),type:'button',onclick:async()=>{
               if(e.standardLib&&!confirm('把《'+e.title+'》移出集团标准件库？条目本身保留，只是不再最高权重。'))return;
-              try{ const r=await api('/api/kb/standard',{id:e.id,on:!e.standardLib}); toast(r.message); run(); }
+              let days=null;
+              if(!e.standardLib){ const v=prompt('同步到集团标准件库：有效期天数（价格类建议90、退改180、模板logo 365）','365'); if(v===null)return; days=Number(v)||365; }
+              try{ const r=await api('/api/kb/standard',{id:e.id,on:!e.standardLib,expiresDays:days}); toast(r.message); run(); }
               catch(err){ toast('标准件操作失败：'+((err.data&&err.data.message)||err.message),true); } }},
               e.standardLib?'移出标准件库':'⭐ 同步到标准件库'):null,
             isSuperAdmin()?directDeleteBtn(e,()=>run()):null)));
