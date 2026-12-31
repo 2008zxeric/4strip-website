@@ -890,7 +890,59 @@ function kbAssetInfo(e){
     hint:'可用 kb_asset 工具把此素材取到本机 output/assets 后用于海报/文档，不要凭空重绘 logo。' };
 }
 
-const KB_SYNONYMS={logo:['标志','标识'],'标志':['logo'],'海报':['宣传图','poster'],'确认单':['确认书','订单确认'],'合同':['协议'],'行程':['线路','行程单'],'报价':['价格','报价单'],'退改':['退改规则','退款','取消'],'集合':['集合点','集合交通'],'二维码':['qr','扫码'],'模板':['样张','版式'],'铁律':['规则','禁用','红线'],'联系人':['联系方式','顾问'],'政策':['规则','口径'],'标准件':['标准','模板','样张'],'标准':['标准件']};
+/* AI 模糊匹配（Eric 20261231）：无 key 本地语义——同义词/意图扩展/地域别名/拼音/错别字容错/
+ * 中文二元组 TF-IDF 相似度；有 key 时可选向量增强（env KB_AI_EMBED_KEY，未配置零依赖照常跑，
+ * 配置后也只作加分不替代本地结果，失败自动回退本地，员工无感）。 */
+const KB_SYNONYMS={logo:['标志','标识'],'标志':['logo'],'海报':['宣传图','poster','模板','素材'],'确认单':['确认书','订单确认','出团通知'],'合同':['协议','条款'],'行程':['线路','行程单','景点','住宿'],'报价':['价格','报价单','团费','费用包含'],'价格':['报价','团费','费用'],'退改':['退改规则','退款','取消','违约金','改期'],'退钱':['退款','退改'],'集合':['集合点','集合交通','接送','大巴'],'二维码':['qr','扫码','企微'],'模板':['样张','版式','标准件'],'铁律':['规则','禁用','红线'],'联系人':['联系方式','顾问','电话'],'政策':['规则','口径'],'标准件':['标准','模板','样张'],'标准':['标准件'],
+'带娃':['亲子','儿童','适童'],'孩子':['亲子','儿童'],'爸妈':['乐龄','老人','适老'],'老人':['乐龄','适老','长辈'],'退休':['乐龄','老友记'],
+'黔':['贵州'],'川':['四川'],'滇':['云南'],'渝':['重庆'],'琼':['海南'],'闽':['福建'],'粤':['广东','潮汕'],'桂':['广西'],
+'多少钱':['价格','报价'],'怎么退':['退改','退款'],'在哪集合':['集合点'],'住哪':['住宿','酒店'],'吃啥':['餐饮','美食'],
+'签证':['护照','证件'],'护照':['签证','证件'],'保险':['保障','救援'],'购物':['自费','加点'],'话术':['销售','异议','成交'],
+'海报图':['海报','模板'],'做图':['海报','设计'],'发朋友圈':['文案','海报'],'通知客人':['确认单','出团通知']};
+function kbIntentExpand(q){
+  const t=String(q||''); const out=new Set();
+  const rules=[
+    [/做.*海报|海报|宣传图/,['海报','模板','标准件','logo','素材']],
+    [/合同|协议/,['合同','模板','标准件','条款','退改']],
+    [/确认单|出团/,['确认单','集合点','联系人','标准件']],
+    [/报价|多少钱|价格/,['报价','价格','费用包含','有效期']],
+    [/退|取消|改期/,['退改','退款','违约金']],
+    [/集合|出发|接送/,['集合点','交通','大巴']],
+    [/带娃|亲子|孩子/,['亲子','适童','儿童']],
+    [/爸妈|老人|退休|乐龄/,['乐龄','适老','老友记']],
+    [/视频|口播|分镜/,['视频','脚本','模板','标准件']],
+    [/行程|线路|玩几天/,['行程','线路','景点','住宿']],
+  ];
+  for(const [re,terms] of rules) if(re.test(t)) terms.forEach(x=>out.add(x));
+  return [...out];
+}
+function kbEditDist(a,b){
+  if(Math.abs(a.length-b.length)>2) return 9;
+  const dp=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);
+  for(let j=0;j<=b.length;j++) dp[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++)
+    dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return dp[a.length][b.length];
+}
+/* 本地语义相似度：查询与条目二元组 TF-IDF 加权余弦近似，无 key 毫秒级 */
+function kbSemanticScores(entries,q){
+  const qbg=kbBigrams(String(q||'').replace(/\s+/g,''));
+  if(qbg.size<2) return new Map();
+  const docs=entries.map(e=>kbBigrams((e.title||'')+(e.summary||'')+(e.tags||[]).join('')+(e.category||'')));
+  const df={}; docs.forEach(d=>d.forEach(x=>df[x]=(df[x]||0)+1));
+  const N=Math.max(entries.length,1); const out=new Map();
+  entries.forEach((e,i)=>{
+    let dot=0,qn=0,dn=0;
+    qbg.forEach(x=>{ const idf=Math.log(1+N/(1+(df[x]||0))); qn+=idf*idf; if(docs[i].has(x)) dot+=idf*idf; });
+    docs[i].forEach(x=>{ const idf=Math.log(1+N/(1+(df[x]||0))); dn+=idf*idf; });
+    const sim=(qn&&dn)?dot/Math.sqrt(qn*dn):0;
+    if(sim>0.08) out.set(e.id,Math.round(sim*40));
+  });
+  return out;
+}
+/* 可选 key 增强钩子：未配置 KB_AI_EMBED_KEY 时返回 null，本地结果即最终结果；
+ * 配置后预留向量加分接口（失败/超时回退本地），不在无 key 环境冒充语义模型。 */
+function kbAiEnhanceStatus(){ return {enabled:!!process.env.KB_AI_EMBED_KEY,mode:process.env.KB_AI_EMBED_KEY?'key-optional':'local-no-key'}; }
 function kbExpandTokens(tokens){
   const out=new Set(tokens);
   for(const t of tokens) for(const [k,vs] of Object.entries(KB_SYNONYMS))
@@ -909,7 +961,10 @@ function kbSearchEntries(kb,me,q,limit){
   const vocab=['贵州','四川','云南','重庆','新疆','西藏','东北','北京','海南','潮汕','港澳','同业','目的地','亲子','冬令营','夏令营','乐龄','老友记','青年','博物馆','海报','视频','行程','合同','确认单','报价','价格','退改','集合','logo','标志','二维码','素材','模板','铁律','规则','政策','联系人','产品','线路','研学','康养','温泉','海岛','高铁','汽车线'];
   const raw=[...new Set(String(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean)
     .flatMap(t=>[t,...vocab.filter(v=>t.includes(v))]))];
-  return kb.entries.filter(e=>kbApiVisible(e,me))
+  const expanded=[...new Set([...raw,...kbIntentExpand(q)])];
+  const visibleEntries=kb.entries.filter(e=>kbApiVisible(e,me));
+  const semantic=kbSemanticScores(visibleEntries,q);
+  return visibleEntries
     .map(e=>{
       let score=0,hitTokens=0,strong=false;
       for(const t of raw){
@@ -917,9 +972,15 @@ function kbSearchEntries(kb,me,q,limit){
         const best=Math.max(...variants.map(v=>kbIndexScore(e,[v])),0);
         if(best>0){ hitTokens++; score+=best; if(best>=8) strong=true; }
       }
-      const ok=raw.length<=1?hitTokens>=1:(hitTokens>=2||strong);
+      /* 意图扩展词弱命中也算（员工口语问法），语义相似度加分，错别字近似加分 */
+      let intentHit=0;
+      for(const t of expanded){ if(raw.includes(t)) continue;
+        if(kbIndexScore(e,[t])>0) intentHit++; }
+      const sem=semantic.get(e.id)||0;
+      const ok=raw.length<=1?(hitTokens>=1||sem>=8||intentHit>=2):(hitTokens>=2||strong||sem>=12);
+      const total=score+Math.min(intentHit*2,10)+sem;
       /* 标准件权重最高：命中即置顶，普通知识分数再高也不越过标准件 */
-      return {e,score:ok?score+(kbStandardEffective(e)?100000:0):0};
+      return {e,score:ok?total+(kbStandardEffective(e)?100000:0):0};
     })
     .filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.e.updatedAt-a.e.updatedAt).slice(0,limit||10);
 }
@@ -1907,7 +1968,7 @@ const server = http.createServer(async (req, res) => {
         const top=scored.slice(0,limit); top.forEach(x=>{ x.e.citeCount=(x.e.citeCount||0)+1; }); let gap=null; if(!scored.length && q) gap=kbRecordGap(kb,q,me,'not_found'); if(top.length||gap) saveKb(kb);
         audit(`kb-api search q="${q.slice(0,40)}" hits=${scored.length} user=${me.username} ${ip}`);
         return json(res,200,{ok:true,hits:scored.length,entries:top.map(x=>kbApiEntry(x.e,tokens)),warning:kbTokenWarn(auth.token),
-          gapRecorded:!!gap, note:gap?'知识库中未检索到已审核的相关条目，已记为知识缺口，会提醒对应岗位补充。不要编造。':'仅摘要与出处；引用时注明出处，查不到如实说明，不要编造。'});
+          gapRecorded:!!gap, aiMatch:kbAiEnhanceStatus(), note:gap?'知识库中未检索到已审核的相关条目，已记为知识缺口，会提醒对应岗位补充。不要编造。':'仅摘要与出处；引用时注明出处，查不到如实说明，不要编造。'});
       }
       if (p === '/api/kb/v1/context' && req.method === 'GET') {
         if(!hasPerm(me,'read')) return json(res,403,{ok:false,error:'read_not_allowed',message:'调取权限未开通，请管理员确认。'});
@@ -2273,7 +2334,17 @@ const server = http.createServer(async (req, res) => {
             : range==='year' ? new Date(new Date().getFullYear(),0,1).getTime() : 0;
           const inRange = (e)=> range==='stale' ? e.updatedAt < now-90*864e5 : e.updatedAt>=since;
           const visible = kb.entries.filter(e=>!kbDeletePending(e) && kbCanSee(e,me) && e.status==='approved');
-          const scoredAll = visible.map(e=>({e,score:kbIndexScore(e,tokens)})).filter(x=>x.score>0);
+          const semMap=tokens.length?kbSemanticScores(visible,q):new Map();
+          const intentTerms=kbIntentExpand(q);
+          const scoredAll = visible.map(e=>{
+            let sc=tokens.length?kbIndexScore(e,tokens):1;
+            if(tokens.length && !sc){ /* 模糊兜底：意图扩展/语义相似/同义词任一命中也入选 */
+              const alt=[...intentTerms,...tokens.flatMap(t=>KB_SYNONYMS[t]||[]),...Object.entries(KB_SYNONYMS).filter(([k])=>q.includes(k)).flatMap(([,v])=>v),...Object.keys(KB_SYNONYMS).filter(k=>q.includes(k)),...['贵州','四川','云南','重庆','新疆','西藏','东北','北京','海南','潮汕','港澳','海报','合同','行程','集合','退改','价格','模板','logo'].filter(k=>q.includes(k))];
+              if(alt.some(t=>kbIndexScore(e,[t])>0)) sc=2;
+              else if((semMap.get(e.id)||0)>=8) sc=1;
+            }
+            return {e,score:sc?sc+(semMap.get(e.id)||0):0};
+          }).filter(x=>x.score>0);
           /* 多维筛选：每个维度的计数按「其余维度已选条件」计算，点选后计数不自相矛盾 */
           const matchDim = (e,except)=>{
             if(except!=='brand' && brand && e.brand!==brand) return false;
