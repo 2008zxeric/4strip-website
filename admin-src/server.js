@@ -1604,7 +1604,7 @@ const server = http.createServer(async (req, res) => {
           const dup=kb.entries.find(e=>e.contentHash===hash); /* 删除阀门：本地缺失不删；已删/待删同内容不靠同步复活 */
           if(dup){ skipped.push({fileName:fn,duplicate:true,entryId:dup.id,status:dup.status});
             audit(`kb-api submit duplicate ${dup.id} user=${me.username} token=${auth.token.id} ${ip}`); continue; }
-          const auto=kbAuto((it.title||'')+'\n'+(it.body||''), fn, me);
+          const auto=kbAuto(String(it.relativePath||'')+'\n'+(it.title||'')+'\n'+(it.body||''), fn, me); /* 相对路径参与分类：子文件夹名即分类线索 */
           const job=kbJobProfile(me.username);
           /* 机密自动标记不可降级；文件夹材料最低内部级，不自动公开。 */
           const sensitivity = auto.sensitivity==='secret' || it.sensitivity==='secret' ? 'secret' : 'internal';
@@ -1613,7 +1613,7 @@ const server = http.createServer(async (req, res) => {
             /* 岗位映射优先于 AI 与客户端建议；无映射才用 AI。员工待审核确认时可改。 */
             brand: job&&KB_BRANDS.includes(job.brand)?job.brand:auto.brand,
             category: job&&KB_CATS.includes(job.category)?job.category:auto.category,
-            tags: [...new Set([...(isOutput?['成果产出']:[]),...(job&&Array.isArray(job.tags)?job.tags:[]), ...auto.tags])].slice(0,10),
+            tags: [...new Set([...(isOutput?['成果产出']:[]),...String(it.relativePath||'').split(/[\\/]/).slice(0,-1).filter(x=>x&&x.length<=20),...(job&&Array.isArray(job.tags)?job.tags:[]), ...auto.tags])].slice(0,10),
             jobTitle: job?String(job.jobTitle||''):'', classifiedBy: job?'job-profile':'ai',
             sourceKey:String(it.relativePath||fn).slice(0,200), clientMtime:Number(it.clientMtime)||0}, me);
           if(r.error){ failed.push({fileName:fn,error:r.error,message:r.message||''}); continue; }
