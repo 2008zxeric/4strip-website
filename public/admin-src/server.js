@@ -584,6 +584,23 @@ const KB_TYPE_GROUPS = [
   {id:'ops', label:'运营与规范', cats:['内部流程']},
 ];
 const kbTypeGroupOf = (cat)=> (KB_TYPE_GROUPS.find(g=>g.cats.includes(cat))||{id:'other',label:'其他知识'}).id;
+/* 同业批发中心 5 库（Eric 20261231 拍板版目录索引）：同业知识按用途分库，不按文件格式分。
+ * 1公司资料库=公司/品牌/资质/合作政策；2产品线路库=产品/行程/目的地；3价格报价库=价格/报价/退改(机密优先)；
+ * 4销售成交库=话术/异议/成交；5运营规范库=流程/集合/执行规范。派生自类目+标题/标签/摘要，不改存量数据。 */
+const KB_LIBRARIES=[
+  {id:'company',label:'1 · 公司资料库',sub:'公司 · 品牌 · 资质 · 合作政策'},
+  {id:'product',label:'2 · 产品线路库',sub:'产品 · 行程 · 目的地'},
+  {id:'price',label:'3 · 价格报价库',sub:'价格 · 报价 · 退改'},
+  {id:'sales',label:'4 · 销售成交库',sub:'话术 · 异议 · 成交'},
+  {id:'ops',label:'5 · 运营规范库',sub:'流程 · 集合 · 执行规范'}];
+function kbLibraryOf(e){
+  const hay=[e.title,(e.tags||[]).join(' '),e.summary||'',e.category||''].join(' ');
+  if(/报价|价格|结算|底价|返佣|退改|退款|团费|优惠政策/.test(hay)||['价格政策','退改规则'].includes(e.category)) return 'price';
+  if(/话术|异议|成交|逼单|跟进|客户沟通/.test(hay)||e.category==='销售话术') return 'sales';
+  if(/公司资料|资质|营业执照|品牌介绍|合作政策|同业政策|签约|授信/.test(hay)||e.category==='同业政策') return 'company';
+  if(/流程|规范|集合|接送|执行|操作|审批|报销|排团/.test(hay)||['内部流程','集合交通'].includes(e.category)) return 'ops';
+  return 'product';
+}
 const KB_REGIONS = [
   ['贵州',['贵州','黄果树','西江','荔波','遵义','贵阳']],
   ['四川·成都',['四川','成都','九寨','峨眉','乐山','都江堰']],
@@ -634,7 +651,7 @@ function kbIndexScore(e, tokens){
         brand=(KB_BRAND_CN[e.brand]||e.brand||'').toLowerCase();
   const facetText=[(KB_SHELF_BRAND[e.brand]||{}).label||'',(KB_SHELF_BRAND[e.brand]||{}).sub||'',
     (KB_TYPE_GROUPS.find(g=>g.id===kbTypeGroupOf(e.category))||{}).label||'',...kbEntryRegions(e),
-    KB_SENS_CN[e.sensitivity]||'',KB_SOURCE_CN[kbSourceGroup(e)]||''].join(' ').toLowerCase();
+    KB_SENS_CN[e.sensitivity]||'',KB_SOURCE_CN[kbSourceGroup(e)]||'',(KB_LIBRARIES.find(x=>x.id===kbLibraryOf(e))||{}).label||''].join(' ').toLowerCase();
   const pySegs=[kbPyInitials(e.title),kbPyInitials(e.category),kbPyInitials(KB_BRAND_CN[e.brand]||''),
     kbPyInitials((KB_SHELF_BRAND[e.brand]||{}).label||''),...kbEntryRegions(e).map(t=>kbPyInitials(t)),
     ...(e.tags||[]).map(t=>kbPyInitials(t))];
@@ -658,7 +675,7 @@ function kbIndexEntry(e, me){
   pub.brandLabel=shelf.label; pub.brandSub=shelf.sub; pub.shelfGroup=shelf.group; pub.shelfGroupLabel=shelf.groupLabel;
   pub.typeGroup=kbTypeGroupOf(e.category);
   pub.typeGroupLabel=(KB_TYPE_GROUPS.find(g=>g.id===pub.typeGroup)||{label:'其他知识'}).label;
-  pub.regions=kbEntryRegions(e);
+  pub.regions=kbEntryRegions(e); pub.library=kbLibraryOf(e); pub.libraryLabel=(KB_LIBRARIES.find(x=>x.id===pub.library)||{}).label||'';
   pub.sensitivityLabel=KB_SENS_CN[e.sensitivity]||e.sensitivity||'内部级';
   pub.sourceGroup=kbSourceGroup(e); pub.sourceLabel=KB_SOURCE_CN[pub.sourceGroup];
   pub.freshness=kbFreshness(e,Date.now()); pub.citeCount=e.citeCount||0;
@@ -1775,6 +1792,7 @@ const server = http.createServer(async (req, res) => {
           const region = String(u.searchParams.get('region')||'');
           const sensitivity = String(u.searchParams.get('sensitivity')||'');
           const source = String(u.searchParams.get('source')||'');
+          const library = String(u.searchParams.get('library')||'');
           const sort = ['old','cites'].includes(u.searchParams.get('sort')) ? u.searchParams.get('sort') : 'new';
           const range = String(u.searchParams.get('range')||'all');
           const now = Date.now();
@@ -1791,6 +1809,7 @@ const server = http.createServer(async (req, res) => {
             if(except!=='region' && region && !kbEntryRegions(e).includes(region)) return false;
             if(except!=='sensitivity' && sensitivity && e.sensitivity!==sensitivity) return false;
             if(except!=='source' && source && kbSourceGroup(e)!==source) return false;
+            if(except!=='library' && library && kbLibraryOf(e)!==library) return false;
             if(except!=='range' && !inRange(e)) return false;
             return true;
           };
@@ -1804,6 +1823,7 @@ const server = http.createServer(async (req, res) => {
           const regionCounts=countFor('region',e=>kbEntryRegions(e));
           const sensCounts=countFor('sensitivity',e=>e.sensitivity||'internal');
           const sourceCounts=countFor('source',e=>kbSourceGroup(e));
+          const libraryCounts=countFor('library',e=>kbLibraryOf(e));
           const rangeCounts={}; ['all','7d','30d','90d','year','stale'].forEach(r=>{
             const sv=r==='7d'?now-7*864e5:r==='30d'?now-30*864e5:r==='90d'?now-90*864e5
               :r==='year'?new Date(new Date().getFullYear(),0,1).getTime():0;
@@ -1820,6 +1840,7 @@ const server = http.createServer(async (req, res) => {
               {name:'未标注区域',total:regionCounts['未标注区域']||0}],
             sensitivities: Object.entries(KB_SENS_CN).map(([id,label])=>({id,label,total:sensCounts[id]||0})),
             sources: Object.entries(KB_SOURCE_CN).map(([id,label])=>({id,label,total:sourceCounts[id]||0})),
+            libraries: KB_LIBRARIES.map(x=>({...x,total:libraryCounts[x.id]||0})),
             ranges: rangeCounts,
           };
           const scored = scoredAll.filter(({e})=>matchDim(e,''))

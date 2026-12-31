@@ -783,7 +783,11 @@
     if(opts.review){
       row.append(h('button',{class:'btn primary sm',type:'button',onclick:async()=>{
         if(e.risk&&e.risk.level==='high'&&!confirm('AI 预判断为「重要需关注」：'+(e.risk.reasons||[]).map(r=>r.tag).join('、')+'。确认已核对并通过入库？')) return;
-        try{ await api('/api/kb/review',{id:e.id,action:'approve'}); toast('已入库，AI 可调用'); renderEditor(); }catch(err){ toast('审核失败：'+err.message,true); }
+        const high=e.risk&&e.risk.level==='high';
+        try{ await api('/api/kb/review',{id:e.id,action:'approve',confirmHigh:!!high}); toast('已入库，AI 可调用'); renderEditor(); }
+        catch(err){ if(err.data&&err.data.error==='high_risk_confirm'&&confirm('含重要需关注条目，确认已核对并通过入库？')){
+            try{ await api('/api/kb/review',{id:e.id,action:'approve',confirmHigh:true}); toast('已入库，AI 可调用'); renderEditor(); return; }catch(e2){ toast('审核失败：'+e2.message,true); return; } }
+          toast('审核失败：'+err.message,true); }
       }},'通过入库'));
       row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
         const note=prompt('退回意见（作者会看到）','请补充细节后重提'); if(note===null) return;
@@ -1065,7 +1069,7 @@
    * 左=业务线/品牌（核心业务/品牌矩阵/集团支撑，空书架也显示）；右=类型/区域线路/时效/密级/来源。
    * 只看全公司已审核目录与摘要出处，无导出无下载；红线原则折叠置顶。 */
   function renderKbIndex(box){
-    const st = { q:'', brand:'', category:'', typeGroup:'', region:'', sensitivity:'', source:'',
+    const st = { q:'', brand:'', category:'', typeGroup:'', region:'', sensitivity:'', source:'', library:'',
       sort:'new', range:'all', facets:null, total:0, hits:0 };
     box.append(h('div',{class:'ed-top'},h('h2',{text:'知识索引'}),
       h('span',{class:'hint',text:'按业务书架翻，或用类型、区域、时效多维筛选；看摘要与出处。'})));
@@ -1101,7 +1105,7 @@
       h('option',{value:'cites',text:'被引用最多'}));
     sortSel.addEventListener('change',()=>{ st.sort=sortSel.value; run(); });
     const clearBtn = h('button',{class:'btn sm',type:'button',text:'清除全部筛选',onclick:()=>{
-      Object.assign(st,{q:'',brand:'',category:'',typeGroup:'',region:'',sensitivity:'',source:'',range:'all',sort:'new'});
+      Object.assign(st,{q:'',brand:'',category:'',typeGroup:'',region:'',sensitivity:'',source:'',library:'',range:'all',sort:'new'});
       input.value=''; sortSel.value='new'; run(); }});
     box.append(h('div',{class:'kb-index-layout'},
       h('aside',{class:'kb-shelf'},
@@ -1166,10 +1170,14 @@
       const sensChips=[chip('全部密级',st.total,!st.sensitivity,()=>{st.sensitivity='';run();})];
       f.sensitivities.forEach(x=>sensChips.push(chip(x.label,x.total,st.sensitivity===x.id,
         ()=>{st.sensitivity=st.sensitivity===x.id?'':x.id;run();})));
+      const libChips=[chip('全部5库',st.total,!st.library,()=>{st.library='';run();})];
+      (f.libraries||[]).forEach(x=>libChips.push(chip(x.label,x.total,st.library===x.id,
+        ()=>{st.library=st.library===x.id?'':x.id;run();})));
       const sourceChips=[chip('全部来源',st.total,!st.source,()=>{st.source='';run();})];
       f.sources.forEach(x=>sourceChips.push(chip(x.label,x.total,st.source===x.id,
         ()=>{st.source=st.source===x.id?'':x.id;run();})));
       facetBox.append(
+        facetRow('同业5库',libChips),
         facetRow('知识类型',typeChips),
         facetRow('细类',catChips),
         facetRow('区域 / 线路',regionChips),
@@ -1180,7 +1188,7 @@
     function indexCard(e){
       const d=new Date(e.updatedAt);
       const date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-      const badges=[e.shelfGroupLabel,e.brandLabel,e.typeGroupLabel,e.category,
+      const badges=[e.libraryLabel,e.shelfGroupLabel,e.brandLabel,e.typeGroupLabel,e.category,
         ...(e.regions||[]),e.sensitivityLabel,e.sourceLabel,e.freshness].filter(Boolean);
       return h('article',{class:'kb-book'},
         h('div',{class:'kb-book-spine kb-spine-'+(e.brand||'all')}),
@@ -1202,13 +1210,14 @@
       if(st.range!=='all') parts.push({ '7d':'近7天','30d':'近30天','90d':'近90天',year:'今年',stale:'超90天未更新'}[st.range]||st.range);
       if(st.sensitivity&&f){ const x=f.sensitivities.find(y=>y.id===st.sensitivity); if(x) parts.push(x.label); }
       if(st.source&&f){ const x=f.sources.find(y=>y.id===st.source); if(x) parts.push(x.label); }
+      if(st.library&&f){ const x=(f.libraries||[]).find(y=>y.id===st.library); if(x) parts.push(x.label); }
       return parts;
     }
     let timer=null;
     async function run(){
       st.q=input.value.trim();
       const qs=new URLSearchParams({q:st.q,brand:st.brand,category:st.category,typeGroup:st.typeGroup,
-        region:st.region,sensitivity:st.sensitivity,source:st.source,sort:st.sort,range:st.range});
+        region:st.region,sensitivity:st.sensitivity,source:st.source,library:st.library,sort:st.sort,range:st.range});
       countLine.textContent='正在翻书架…';
       try{
         const r=await api('/api/kb/index?'+qs.toString());
