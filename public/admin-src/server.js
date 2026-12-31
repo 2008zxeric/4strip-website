@@ -876,6 +876,32 @@ function kbCoreInfo(e){
     core:e.summary||kbExcerpt(body,180)};
 }
 
+
+/* 文件类型（Eric 20261231 扩大）：常用文档/表格/演示/图片含SVG/文本代码/压缩包清单/音频/字体/设计稿；
+ * 危险可执行/脚本/安装包/带宏一律拒绝。SVG 入库前安全清洗，防脚本与外链。 */
+const KB_ALLOW_EXT=/\.(txt|md|markdown|csv|tsv|json|jsonl|xml|yaml|yml|toml|ini|cfg|log|html|htm|css|js|ts|jsx|tsx|mjs|cjs|py|java|c|h|cpp|hpp|cs|go|rs|php|rb|swift|kt|sql|vue|svelte|docx|xlsx|pptx|pdf|rtf|odt|ods|odp|epub|vsdx|drawio|png|jpe?g|webp|gif|svg|bmp|ico|avif|tiff?|heic|heif|zip|rar|7z|tar|gz|tgz|bz2|xz|mp3|wav|m4a|ogg|flac|aac|ttf|otf|woff2?|psd|ai|sketch|fig|xd)$/i;
+const KB_DANGER_EXT=/\.(exe|msi|bat|cmd|ps1|vbs|vbe|jse|wsf|wsh|scr|com|pif|jar|war|apk|ipa|dmg|pkg|deb|rpm|dll|sys|drv|ocx|cpl|inf|reg|lnk|url|msc|gadget|appimage|run|sh|bash|zsh|fish|docm|xlsm|pptm|xlam|dotm|potm|ppam|sldm)$/i;
+function kbFileTypeError(fn){
+  const name=String(fn||'');
+  if(/\.(mp4|mov|avi|mkv|webm|wmv|flv|m4v)$/i.test(name)) return '视频不收，请截取关键画面成图片，或把要点写成文字。';
+  if(KB_DANGER_EXT.test(name)) return '安全拒绝：可执行/脚本/安装包/带宏文件不收，请截图或把要点写成文字。';
+  if(/\.(doc|xls|ppt)$/i.test(name)) return '旧版Office格式不支持，请另存为docx/xlsx/pptx再投喂。';
+  if(name && !KB_ALLOW_EXT.test(name)) return '类型不支持（支持文档/表格/演示/图片含SVG/文本代码/压缩包清单/音频）。';
+  return '';
+}
+function kbSanitizeSvg(buf){
+  let t=buf.toString('utf8');
+  t=t.replace(/<!DOCTYPE[\s\S]*?>/gi,'').replace(/<!ENTITY[\s\S]*?>/gi,'')
+     .replace(/<script[\s\S]*?<\/script\s*>/gi,'').replace(/<script[^>]*\/>/gi,'')
+     .replace(/<foreignObject[\s\S]*?<\/foreignObject\s*>/gi,'')
+     .replace(/<(iframe|object|embed|link|meta|base|form|input|button|audio|video)[\s\S]*?(?:<\/\1\s*>|\/>)/gi,'')
+     .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,'')
+     .replace(/\s(?:xlink:href|href|src)\s*=\s*("([^"]*)"|'([^']*)')/gi,(m,q,dq,sq)=>{const v=String(dq||sq||'').trim();return (v.startsWith('#')||/^data:image\/(png|jpe?g|gif|webp);/i.test(v))?m:'';})
+     .replace(/url\(\s*(?!#)[^)]*\)/gi,'none')
+     .replace(/expression\s*\([^)]*\)/gi,'').replace(/javascript\s*:/gi,'');
+  return Buffer.from(t,'utf8');
+}
+
 function kbCreateEntry(kb, b, me){
   const auto=kbAuto((b.title||'')+'\n'+(b.body||''), b.fileName, me);
   const title=String(b.title||'').trim()||auto.title;
@@ -888,7 +914,9 @@ function kbCreateEntry(kb, b, me){
   if(b.fileData && b.fileName){
     const m=/^data:[^;]+;base64,([A-Za-z0-9+/=]+)$/.exec(b.fileData);
     if(!m) return {error:'bad_file'};
-    const buf=Buffer.from(m[1],'base64'); fileBuf=buf;
+    let buf=Buffer.from(m[1],'base64'); const typeErr=kbFileTypeError(b.fileName); if(typeErr) return {error:'type_not_allowed',message:typeErr};
+    if(/\.svg$/i.test(String(b.fileName))) buf=kbSanitizeSvg(buf);
+    fileBuf=buf;
     if(buf.length>10*1024*1024) return {error:'file_too_big',message:'单个文件上限 10MB，图片请压缩后再传。'};
     fs.mkdirSync(KB_FILES,{recursive:true});
     const hash=crypto.createHash('sha1').update(buf).digest('hex'); fileHash=hash;
@@ -1551,14 +1579,11 @@ const server = http.createServer(async (req, res) => {
         const items=Array.isArray(body.items)?body.items:[];
         if(!items.length) return json(res,400,{ok:false,error:'empty_batch',message:'没有要提交的文件。'});
         if(items.length>10) return json(res,400,{ok:false,error:'too_many',message:'单次最多提交 10 个文件，请分批。'});
-        const KB_ALLOW_EXT=/\.(txt|md|csv|json|docx|xlsx|pptx|pdf|png|jpe?g|webp|gif)$/i;
         let totalBytes=0;
         for(const it of items){
           const fn=String(it.fileName||'');
-          if(/\.(mp4|mov|avi|mkv|webm|wmv|flv|m4v)$/i.test(fn) || /^video\//i.test(String(it.mime||'')))
-            return json(res,400,{ok:false,error:'video_not_allowed',message:'视频不收，请截取关键画面成图片，或把要点写成文字。',fileName:fn});
-          if(fn && !KB_ALLOW_EXT.test(fn))
-            return json(res,400,{ok:false,error:'type_not_allowed',message:'只收文档/表格/图片/文本（txt/md/csv/json/docx/xlsx/pptx/pdf/png/jpg/webp/gif）。',fileName:fn});
+          const typeErr=/^video\//i.test(String(it.mime||''))?'视频不收，请截取关键画面成图片，或把要点写成文字。':kbFileTypeError(fn);
+          if(typeErr) return json(res,400,{ok:false,error:'type_not_allowed',message:typeErr,fileName:fn});
           if(it.fileData){
             const m=/^data:[^;]+;base64,([A-Za-z0-9+/=]+)$/.exec(String(it.fileData));
             if(!m) return json(res,400,{ok:false,error:'bad_file',fileName:fn});
@@ -1958,7 +1983,7 @@ const server = http.createServer(async (req, res) => {
           }
           if(!fp || !fs.existsSync(fp)) return json(res,404,{error:'file_missing',message:'原件归档未找到，请让作者重新投喂。'});
           const ext=(e.fileName.split('.').pop()||'').toLowerCase();
-          const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',pdf:'application/pdf',txt:'text/plain; charset=utf-8',md:'text/plain; charset=utf-8',csv:'text/csv; charset=utf-8',json:'application/json',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}[ext]||'application/octet-stream';
+          const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',pdf:'application/pdf',txt:'text/plain; charset=utf-8',md:'text/plain; charset=utf-8',csv:'text/csv; charset=utf-8',json:'application/json',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',svg:'image/svg+xml',bmp:'image/bmp',ico:'image/x-icon',avif:'image/avif',tif:'image/tiff',tiff:'image/tiff',heic:'image/heic',heif:'image/heif',tsv:'text/plain; charset=utf-8',xml:'text/plain; charset=utf-8',yaml:'text/plain; charset=utf-8',yml:'text/plain; charset=utf-8',html:'text/plain; charset=utf-8',htm:'text/plain; charset=utf-8',css:'text/plain; charset=utf-8',js:'text/plain; charset=utf-8',ts:'text/plain; charset=utf-8',py:'text/plain; charset=utf-8',log:'text/plain; charset=utf-8',rtf:'application/rtf',odt:'application/vnd.oasis.opendocument.text',ods:'application/vnd.oasis.opendocument.spreadsheet',odp:'application/vnd.oasis.opendocument.presentation',epub:'application/epub+zip',zip:'application/zip',mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',ogg:'audio/ogg',flac:'audio/flac',aac:'audio/aac'}[ext]||'application/octet-stream';
           audit(`kb preview-file ${e.id} by ${me.username}`);
           res.writeHead(200,{'Content-Type':mime,'Content-Disposition':'inline','X-Content-Type-Options':'nosniff','Content-Security-Policy':"sandbox",'Cache-Control':'no-store'});
           return res.end(fs.readFileSync(fp));

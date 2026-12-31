@@ -904,8 +904,17 @@
   async function kbExtractText(f){
     const name=f.name||'';
     try{
-      if(/\.(txt|md|csv|json|log)$/i.test(name)||(f.type||'').startsWith('text/')) return (await f.text()).slice(0,120000);
-      if(/\.(docx|xlsx|pptx)$/i.test(name)){
+      if(/\.svg$/i.test(name)){ const t=await f.text(); const words=[...t.matchAll(/<(?:title|desc|text)[^>]*>([^<]+)</gi)].map(m=>m[1].trim()).filter(Boolean);
+        return ('SVG图片（原件安全清洗后归档预览）'+(words.length?'\n图内文字：'+words.join(' / '):'')).slice(0,120000); }
+      if(/\.(html|htm)$/i.test(name)) return (await f.text()).replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,120000);
+      if(/\.(txt|md|markdown|csv|tsv|json|jsonl|xml|yaml|yml|toml|ini|cfg|log|css|js|ts|jsx|tsx|py|java|c|h|cpp|cs|go|rs|php|rb|sql|vue|drawio)$/i.test(name)||(f.type||'').startsWith('text/')) return (await f.text()).slice(0,120000);
+      if(/\.zip$/i.test(name)){ const buf=new Uint8Array(await f.arrayBuffer()); const dv=new DataView(buf.buffer); let eocd=-1;
+        for(let i=buf.length-22;i>=0;i--){ if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;} }
+        if(eocd>=0){ let off=dv.getUint32(eocd+16,true); const count=Math.min(dv.getUint16(eocd+10,true),500); const names=[];
+          for(let n=0;n<count;n++){ if(dv.getUint32(off,true)!==0x02014b50) break; const nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true);
+            names.push('- '+new TextDecoder().decode(buf.slice(off+46,off+46+nlen))); off+=46+nlen+elen+clen; }
+          return ('压缩包清单（只索引清单，不解压、不执行）：\n'+names.join('\n')).slice(0,120000); } }
+      if(/\.(docx|xlsx|pptx|odt|ods|odp|epub)$/i.test(name)){
         const buf=new Uint8Array(await f.arrayBuffer());
         const dv=new DataView(buf.buffer); let eocd=-1;
         for(let i=buf.length-22;i>=0;i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
@@ -917,7 +926,7 @@
           const nlen=dv.getUint16(off+28,true), elen=dv.getUint16(off+30,true), clen=dv.getUint16(off+32,true);
           const lho=dv.getUint32(off+42,true);
           const fname=new TextDecoder().decode(buf.slice(off+46,off+46+nlen));
-          if(/(document|sharedStrings|sheet\d+|slide\d+)\.xml$/.test(fname)&&csize<8*1024*1024){
+          if(/(document|sharedStrings|sheet\d+|slide\d+|content)\.xml$|\.(xhtml|html)$/.test(fname)&&csize<8*1024*1024){
             const lnlen=dv.getUint16(lho+26,true), lelen=dv.getUint16(lho+28,true);
             const data=buf.slice(lho+30+lnlen+lelen,lho+30+lnlen+lelen+csize);
             let xml='';
@@ -1006,7 +1015,7 @@
       if(list.length>room){ toast(`单次最多 10 个，只收前 ${room} 个，其余分下一批`,true); list=list.slice(0,room); }
       let total=items.reduce((a,it)=>a+(it.size||0),0);
       for(let f of list){
-        if(/^image\//.test(f.type)) f=await kbCompressImage(f);
+        if(/^image\//.test(f.type)&&!/\.svg$/i.test(f.name)) f=await kbCompressImage(f);
         if(f.size>10*1024*1024){ toast(f.name+' 超过单个 10MB 上限，已跳过',true); continue; }
         if(total+f.size>50*1024*1024){ toast('单次总容量上限 50MB，'+f.name+' 已跳过，请分批',true); continue; }
         total+=f.size;
@@ -1019,9 +1028,9 @@
     const drop=h('div',{class:'kb-drop kb-drop-big',tabindex:'0'},
       h('div',{class:'kb-drop-icon',text:'⬇'}),
       h('div',{class:'kb-drop-main',text:'把文件拖到这里，或点这里选择'}),
-      h('div',{class:'kb-drop-sub',text:'Excel / Word / PDF / PPT / 图片 / 文本 · 一次最多 10 个、总计 ≤50MB · 视频不收，图片自动压缩'}));
+      h('div',{class:'kb-drop-sub',text:'文档 / 表格 / 演示 / 图片含SVG / 文本代码 / 压缩包 / 音频 · 一次最多 10 个、总计 ≤50MB · 视频与可执行文件不收'}));
     const fileInput=h('input',{type:'file',hidden:true,multiple:true,
-      accept:'.xlsx,.xls,.csv,.docx,.doc,.pdf,.pptx,.ppt,.txt,.md,.png,.jpg,.jpeg,.webp,.gif'});
+      accept:'.docx,.xlsx,.pptx,.pdf,.rtf,.odt,.ods,.odp,.epub,.csv,.tsv,.txt,.md,.json,.xml,.yaml,.yml,.html,.css,.js,.ts,.py,.log,.png,.jpg,.jpeg,.webp,.gif,.svg,.bmp,.ico,.avif,.tif,.tiff,.heic,.zip,.rar,.7z,.tar,.gz,.mp3,.wav,.m4a,.ogg,.flac'});
     drop.addEventListener('click',()=>fileInput.click());
     drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
     drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
