@@ -158,7 +158,7 @@ function kbPublic(e, me){
   return { id:e.id, title:e.title, brand:e.brand, category:e.category, tags:e.tags||[], sensitivity:e.sensitivity,
     status:e.status, author:e.author, createdAt:e.createdAt, updatedAt:e.updatedAt, reviewNote:e.reviewNote||'',
     fileName:e.fileName||'', fileSize:e.fileSize||0, hasFile:!!e.fileName, mine, summary:e.summary||kbExcerpt(e.body), auto:!!e.auto, source:e.source||'admin', qaQuery:e.qaQuery||'', coreInfo:kbCoreInfo(e),
-    reviewedBy:e.reviewedBy||'', reviewedAt:e.reviewedAt||0, reviewMode:e.reviewMode||'', autoApproved:!!e.autoApproved,
+    reviewedBy:e.reviewedBy||'', reviewedAt:e.reviewedAt||0, reviewMode:e.reviewMode||'', autoApproved:!!e.autoApproved, autoGate:e.autoGate||null,
     deleteRequest:e.deleteRequest||null, deletePending:!!(e.deleteRequest&&e.deleteRequest.status==='pending'),
     body: full ? e.body : undefined, excerpt: kbExcerpt(e.body),
     risk: (me.admin||(me.permissions||[]).includes('review')) ? kbRiskAssess(e) : undefined };
@@ -192,6 +192,12 @@ function kbRiskAssess(e){
   for(const [lv,tag,re,tip] of KB_RISK_RULES){
     if(re.test(hay)){ reasons.push({level:lv,tag,tip});
       if(lv==='high') level='high'; else if(level==='none') level='low'; }
+  }
+  if(typeof kbQaSecret==='function' && kbQaSecret(hay) && !reasons.some(r=>r.tag==='机密价格')){
+    reasons.unshift({level:'high',tag:'机密词',tip:'含成本/结算/返佣等机密词，须人工确认密级与可见范围'}); level='high';
+  }
+  if(typeof kbQaHasPii==='function' && kbQaHasPii(hay) && !reasons.some(r=>r.tag==='个人信息')){
+    reasons.unshift({level:'high',tag:'个人信息',tip:'疑似含个人信息或令牌，入库前应脱敏'}); level='high';
   }
   if(e.sensitivity==='secret' && !reasons.some(r=>r.tag==='机密价格')){
     reasons.unshift({level:'high',tag:'机密级',tip:'条目标记为机密级，仅管理员可见，确认确需入库'});
@@ -235,22 +241,28 @@ function kbDupHints(e, kb){
  * 仍须审核人批量确认，🔴逐条审。自动门槛全部满足才放行：非机密、无个人信息/机密词、
  * 非问答候选、非 output 成果（AI 生成物须人工核事实）、正文足够、无重复/相似提示。
  * 自动通过记 reviewedBy=system-auto + reviewHistory，审核人可一键回滚待审，全程审计。 */
+const KB_AUTO_GATE_LABELS={not_pending:'非待审核状态',secret:'机密级须人工审',qa_candidate_manual:'问答沉淀候选须人工审',output_manual:'output 成果须人工核事实',pii:'含个人信息/令牌须人工审',secret_terms:'含机密词须人工审',risk_not_none:'风险等级非无风险',body_too_short:'正文太短，信息不足须人工审',duplicate_hint:'与已有条目重复/同标题更新须人工审',rolled_back_manual:'管理员已回滚自动通过，须人工审',restored_manual:'管理员恢复条目，须人工审',none_risk_all_gates_passed:'无风险且全部自动门通过'};
+function kbAutoGateResult(ok,reason){ return {ok,reason,label:KB_AUTO_GATE_LABELS[reason]||reason}; }
 function kbAutoApproveEligible(kb,e){
-  if(!e || e.deleted || kbDeletePending(e) || e.status!=='pending') return {ok:false,reason:'not_pending'};
-  if(e.sensitivity==='secret') return {ok:false,reason:'secret'};
+  if(!e || e.deleted || kbDeletePending(e) || e.status!=='pending') return kbAutoGateResult(false,'not_pending');
+  if(e.reviewMode==='rolled-back') return kbAutoGateResult(false,'rolled_back_manual');
+  if(e.reviewMode==='restored-manual') return kbAutoGateResult(false,'restored_manual');
+  if(e.sensitivity==='secret') return kbAutoGateResult(false,'secret');
   const src=String(e.source||'');
-  if(src.startsWith('qa-')) return {ok:false,reason:'qa_candidate_manual'};
-  if(src==='output') return {ok:false,reason:'output_manual'};
+  if(src.startsWith('qa-')) return kbAutoGateResult(false,'qa_candidate_manual');
+  if(src==='output') return kbAutoGateResult(false,'output_manual');
   const hay=[e.title,e.summary,e.body].join('\n');
-  if(kbQaHasPii(hay)) return {ok:false,reason:'pii'};
-  if(kbQaSecret(hay)) return {ok:false,reason:'secret_terms'};
-  if(kbRiskAssess(e).level!=='none') return {ok:false,reason:'risk_not_none'};
-  if(String(e.body||'').replace(/\s+/g,'').length<80) return {ok:false,reason:'body_too_short'};
-  if(kbDupHints(e,kb).length) return {ok:false,reason:'duplicate_hint'};
-  return {ok:true,reason:'none_risk_all_gates_passed'};
+  if(kbQaHasPii(hay)) return kbAutoGateResult(false,'pii');
+  if(kbQaSecret(hay)) return kbAutoGateResult(false,'secret_terms');
+  if(kbRiskAssess(e).level!=='none') return kbAutoGateResult(false,'risk_not_none');
+  const effective=String(e.body||'').replace(/^#.*$/m,'').replace(/\s+/g,'').length;
+  if(effective<40 && !(e.fileName&&effective>=20)) return kbAutoGateResult(false,'body_too_short');
+  const hardDup=kbDupHints(e,kb).some(d=>/内容完全相同|同一文件更新版|同标题/.test(d.relation));
+  if(hardDup) return kbAutoGateResult(false,'duplicate_hint');
+  return kbAutoGateResult(true,'none_risk_all_gates_passed');
 }
 function kbApplyAutoApprove(kb,e,trigger){
-  const chk=kbAutoApproveEligible(kb,e); if(!chk.ok) return chk;
+  const chk=kbAutoApproveEligible(kb,e); e.autoGate={ok:chk.ok,reason:chk.reason,label:chk.label,trigger:String(trigger||'create').slice(0,40),checkedAt:Date.now()}; if(!chk.ok) return chk;
   const now=Date.now();
   e.status='approved'; e.reviewNote=''; e.reviewedBy='system-auto'; e.reviewedAt=now;
   e.reviewMode='auto-none-risk'; e.autoApproved=true; e.selfReview=false; e.updatedAt=now;
@@ -1986,8 +1998,9 @@ const server = http.createServer(async (req, res) => {
           if(b.category!==undefined && KB_CATS.includes(b.category)) e.category=b.category;
           if(b.sensitivity!==undefined && ['public','internal','secret'].includes(b.sensitivity)) e.sensitivity=b.sensitivity;
           if(!e.title||!e.body) return json(res,400,{error:'missing_fields'});
-          e.status='pending'; e.reviewNote=''; e.updatedAt=Date.now(); saveKb(kb);
-          audit(`kb update ${e.id} by ${me.username}`);
+          e.status='pending'; e.reviewNote=''; e.autoApproved=false; e.reviewMode=''; e.updatedAt=Date.now();
+          const auto=kbApplyAutoApprove(kb,e,'update:'+me.username); saveKb(kb);
+          audit(`kb update ${e.id} by ${me.username} auto=${auto.ok?'approved':auto.reason}`);
           return json(res,200,{ ok:true, entry:kbPublic(e,me) });
         }
         if (p === '/api/kb/review' && req.method === 'POST') {
@@ -2074,7 +2087,7 @@ const server = http.createServer(async (req, res) => {
           const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
           const e=kb.entries.find(x=>x.id===String(b.id||'')&&x.deleted);
           if(!e) return json(res,404,{error:'not_found',message:'未找到已删除条目。'});
-          e.deleted=false; e.status='pending'; e.reviewNote='管理员已恢复，待重新审核。'; e.updatedAt=Date.now();
+          e.deleted=false; e.status='pending'; e.reviewMode='restored-manual'; e.autoApproved=false; e.reviewNote='管理员已恢复，待重新审核。'; e.updatedAt=Date.now(); e.autoGate={ok:false,reason:'restored_manual',label:KB_AUTO_GATE_LABELS.restored_manual,trigger:'restore:'+me.username,checkedAt:Date.now()};
           if(e.deleteRequest) e.deleteRequest={...e.deleteRequest,status:'restored',restoredBy:me.username,restoredAt:Date.now()};
           e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
           e.reviewHistory.push({action:'restore',by:me.username,mode:'manual',at:Date.now()});
@@ -2101,13 +2114,20 @@ const server = http.createServer(async (req, res) => {
         }
         if (p === '/api/kb/queue' && req.method === 'GET') {
           if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden'});
-          const pend=kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='pending').map(e=>{ const p=kbPublic(e,me); p.dupHints=kbDupHints(e,kb); return p; });
+          let autoSwept=0;
+          for(const e of kb.entries.filter(x=>!x.deleted&&!kbDeletePending(x)&&x.status==='pending')){
+            const gate=kbAutoApproveEligible(kb,e);
+            if(gate.ok){ const r=kbApplyAutoApprove(kb,e,'queue-sweep'); if(r.ok)autoSwept++; }
+            else e.autoGate={ok:false,reason:gate.reason,label:gate.label,trigger:'queue-check',checkedAt:Date.now()};
+          }
+          if(autoSwept){ saveKb(kb); audit(`kb auto-approve queue-sweep done=${autoSwept} by ${me.username}`); }
+          const pend=kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='pending').map(e=>{ const p=kbPublic(e,me); p.dupHints=kbDupHints(e,kb); p.autoGate=e.autoGate||kbAutoApproveEligible(kb,e); return p; });
           const rank={high:0,low:1,none:2};
           pend.sort((a,b)=>(rank[a.risk.level]-rank[b.risk.level])||(a.createdAt-b.createdAt));
           const riskCounts={high:0,low:0,none:0}; pend.forEach(e=>riskCounts[e.risk.level]++);
           const autoEligible=kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='pending'&&kbAutoApproveEligible(kb,e).ok).length;
           const autoApproved=kb.entries.filter(e=>!e.deleted&&!kbDeletePending(e)&&e.status==='approved'&&e.autoApproved).length;
-          return json(res,200,{ ok:true, entries:pend, riskCounts, autoEligible, autoApproved });
+          return json(res,200,{ ok:true, entries:pend, riskCounts, autoEligible, autoApproved, autoSwept });
         }
 
         if (p === '/api/kb/qa' && req.method === 'GET') {
