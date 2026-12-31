@@ -762,6 +762,9 @@
         h('b',{text:'AI 预判断：'+e.risk.label}),
         e.risk.reasons&&e.risk.reasons.length?h('span',{text:'　'+e.risk.reasons.map(r=>'【'+r.tag+'】'+r.tip).join('；')}):h('span',{text:'　未命中常规风险规则。'}),
         h('span',{class:'hint',text:e.autoGate?(e.autoGate.ok?'（自动门已通过）':'（未自动入库：'+(e.autoGate.label||e.autoGate.reason)+'）'):'（无风险且过自动门将自动入库）'})):null,
+      (opts.review&&e.standardCandidate)?h('p',{style:'margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.6;background:#fff8e6;border:1px solid #e3c878'},
+        h('b',{text:'⭐ 标准件命名候选：'}),
+        h('span',{text:e.sensitivity==='secret'?'机密级不进集团标准件库（红线），通过后只普通入库。':'通过时可同步进集团标准件库，调用权重最高；同名旧版将自动退出。'})):null,
       (opts.review&&e.dupHints&&e.dupHints.length)?h('p',{style:'margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.6;background:#eef2fb;border:1px solid #b9c6e8'},
         h('b',{text:'♻ 重复/更新提示：'}),
         h('span',{text:e.dupHints.map(d=>`《${d.title}》（${KB_STATUS[d.status]||d.status}，${d.author}，${kbFmtTime(d.createdAt)}）— ${d.relation}`).join('；')})):null,
@@ -771,6 +774,13 @@
       e.reviewNote?h('p',{class:'kb-note',text:'退回意见：'+e.reviewNote}):null,
       e.deletePending?h('p',{class:'kb-note',text:'🛑 删除申请待超级管理员审批：申请人 '+(e.deleteRequest.requestedBy||'')+'；批准前条目冻结，驳回恢复。桌面文件夹删除不会减少后台知识。'}):null);
     const row = h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'});
+    let stdCb=null;
+    if(opts.review && e.sensitivity!=='secret'){
+      stdCb=h('input',{type:'checkbox',style:'width:20px;height:20px;cursor:pointer'});
+      stdCb.checked=!!e.standardCandidate;
+      row.append(h('label',{style:'display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid #e3c878;border-radius:10px;background:#fffaf0;cursor:pointer;font-size:13px'},
+        stdCb,'通过时同步到集团标准件库'));
+    }
     if(opts.mine){
       row.append(h('button',{class:'btn sm',type:'button',onclick:()=>{ kbState.editing=e; state.cur='__kb_feed'; renderSide(); renderEditor(); }},'修改'));
       if(!e.deletePending) row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
@@ -784,9 +794,9 @@
       row.append(h('button',{class:'btn primary sm',type:'button',onclick:async()=>{
         if(e.risk&&e.risk.level==='high'&&!confirm('AI 预判断为「重要需关注」：'+(e.risk.reasons||[]).map(r=>r.tag).join('、')+'。确认已核对并通过入库？')) return;
         const high=e.risk&&e.risk.level==='high';
-        try{ await api('/api/kb/review',{id:e.id,action:'approve',confirmHigh:!!high}); toast('已入库，AI 可调用'); renderEditor(); }
+        try{ const r=await api('/api/kb/review',{id:e.id,action:'approve',confirmHigh:!!high,syncStandard:!!(stdCb&&stdCb.checked)}); toast(r.standardSynced?'已入库并同步集团标准件库，最高权重调用':'已入库，AI 可调用'); renderEditor(); }
         catch(err){ if(err.data&&err.data.error==='high_risk_confirm'&&confirm('含重要需关注条目，确认已核对并通过入库？')){
-            try{ await api('/api/kb/review',{id:e.id,action:'approve',confirmHigh:true}); toast('已入库，AI 可调用'); renderEditor(); return; }catch(e2){ toast('审核失败：'+e2.message,true); return; } }
+            try{ const r=await api('/api/kb/review',{id:e.id,action:'approve',confirmHigh:true,syncStandard:!!(stdCb&&stdCb.checked)}); toast(r.standardSynced?'已入库并同步集团标准件库':'已入库，AI 可调用'); renderEditor(); return; }catch(e2){ toast('审核失败：'+e2.message,true); return; } }
           toast('审核失败：'+err.message,true); }
       }},'通过入库'));
       row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{
@@ -850,7 +860,7 @@
       if(isAdmin&&deptSel.options.length<=1){ (r.departmentsAvailable||[]).forEach(d=>deptSel.append(h('option',{value:d,text:d}))); }
       const t=r.totals||{}; out.innerHTML='';
       out.append(h('div',{class:'group'},h('div',{class:'gtitle',text:isAdmin?'汇总':'我的成绩'}),
-        h('p',{style:'font-size:16px;line-height:1.9',text:`${isAdmin?`参与 ${t.active||0}/${t.people||0} 人 · `:''}提交 ${t.submitted||0} · 入库 ${t.approved||0}（自动 ${t.autoApproved||0}/人工 ${t.manualApproved||0}）· 待审 ${t.pending||0} · 退回 ${t.rejected||0} · 被引用 ${t.cites||0} 次 · 问答入库 ${t.qaApproved||0}/${t.qaSubmitted||0} · output入库 ${t.outputApproved||0}/${t.outputSubmitted||0}`}),
+        h('p',{style:'font-size:16px;line-height:1.9',text:`${isAdmin?`参与 ${t.active||0}/${t.people||0} 人 · `:''}提交 ${t.submitted||0} · 入库 ${t.approved||0}（自动 ${t.autoApproved||0}/人工 ${t.manualApproved||0}）· 待审 ${t.pending||0} · 退回 ${t.rejected||0} · 被引用 ${t.cites||0} 次 · 问答入库 ${t.qaApproved||0}/${t.qaSubmitted||0} · output入库 ${t.outputApproved||0}/${t.outputSubmitted||0} · ⭐标准件入库 ${t.standardApproved||0}（标准件库共 ${(r.standardLib||{}).total||0} 条 · 候选待审 ${(r.standardLib||{}).pendingCandidates||0} · 标准件被引用 ${(r.standardLib||{}).cites||0} 次）`}),
         h('p',{class:'hint',text:(r.note||'')+' 贡献分=入库×10+引用×2+问答/output入库×5+待审×2，仅用于鼓励排行；考核看下方90天271表。'})));
       const rows=(r.rows||[]).map(x=>h('tr',{},
         td(x.rank<=3?['🥇','🥈','🥉'][x.rank-1]+' '+x.rank:x.rank,true),
@@ -1078,7 +1088,7 @@
    * 左=业务线/品牌（核心业务/品牌矩阵/集团支撑，空书架也显示）；右=类型/区域线路/时效/密级/来源。
    * 只看全公司已审核目录与摘要出处，无导出无下载；红线原则折叠置顶。 */
   function renderKbIndex(box){
-    const st = { q:'', brand:'', category:'', typeGroup:'', region:'', sensitivity:'', source:'', library:'',
+    const st = { q:'', brand:'', category:'', typeGroup:'', region:'', sensitivity:'', source:'', library:'', standard:false,
       sort:'new', range:'all', facets:null, total:0, hits:0 };
     box.append(h('div',{class:'ed-top'},h('h2',{text:'知识索引'}),
       h('span',{class:'hint',text:'按业务书架翻，或用类型、区域、时效多维筛选；看摘要与出处。'})));
@@ -1102,7 +1112,8 @@
         h('li',{text:'价格、集合点、退改等事实只能引用已审核入库条目；查不到留空待确认，绝不编造。'}),
         h('li',{text:'索引只看目录、摘要与出处；知识原文与附件不导出、不下载（拍照不管，批量带走不行）。'}),
         h('li',{text:'机密级（成本/底价类）不进对外引用；内部级只供员工与同行按权限调用，公开级才可答客户。'}),
-        h('li',{text:'引用知识生成出品时注明出处；铁律与普通知识冲突时，以铁律为准。铁律增删改需管理员批准留痕。'})));
+        h('li',{text:'引用知识生成出品时注明出处；铁律与普通知识冲突时，以铁律为准。铁律增删改需管理员批准留痕。'}),
+        h('li',{text:'集团标准件库：命名含「标准件」提交，管理员审核时决定是否同步；标准件调用权重最高、冲突以标准件为准，机密级不进标准件库，同名新版替代旧版。'})));
     box.append(red);
 
     const treeBox = h('div',{class:'kb-tree'});
@@ -1114,7 +1125,7 @@
       h('option',{value:'cites',text:'被引用最多'}));
     sortSel.addEventListener('change',()=>{ st.sort=sortSel.value; run(); });
     const clearBtn = h('button',{class:'btn sm',type:'button',text:'清除全部筛选',onclick:()=>{
-      Object.assign(st,{q:'',brand:'',category:'',typeGroup:'',region:'',sensitivity:'',source:'',library:'',range:'all',sort:'new'});
+      Object.assign(st,{q:'',brand:'',category:'',typeGroup:'',region:'',sensitivity:'',source:'',library:'',standard:false,range:'all',sort:'new'});
       input.value=''; sortSel.value='new'; run(); }});
     box.append(h('div',{class:'kb-index-layout'},
       h('aside',{class:'kb-shelf'},
@@ -1185,7 +1196,10 @@
       const sourceChips=[chip('全部来源',st.total,!st.source,()=>{st.source='';run();})];
       f.sources.forEach(x=>sourceChips.push(chip(x.label,x.total,st.source===x.id,
         ()=>{st.source=st.source===x.id?'':x.id;run();})));
+      const stdChips=[chip('全部知识',st.total,!st.standard,()=>{st.standard=false;run();}),
+        chip('⭐ 集团标准件',f.standardTotal||0,st.standard,()=>{st.standard=!st.standard;run();})];
       facetBox.append(
+        facetRow('集团标准件库',stdChips),
         facetRow('同业5库',libChips),
         facetRow('知识类型',typeChips),
         facetRow('细类',catChips),
@@ -1197,7 +1211,7 @@
     function indexCard(e){
       const d=new Date(e.updatedAt);
       const date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-      const badges=[e.libraryLabel,e.shelfGroupLabel,e.brandLabel,e.typeGroupLabel,e.category,
+      const badges=[e.standardLib?'⭐ 集团标准件 · 最高权重':null,e.libraryLabel,e.shelfGroupLabel,e.brandLabel,e.typeGroupLabel,e.category,
         ...(e.regions||[]),e.sensitivityLabel,e.sourceLabel,e.freshness].filter(Boolean);
       return h('article',{class:'kb-book'},
         h('div',{class:'kb-book-spine kb-spine-'+(e.brand||'all')}),
@@ -1207,7 +1221,13 @@
           h('p',{class:'kb-book-sum',text:e.summary||e.excerpt||''}),
           (e.tags&&e.tags.length)?h('p',{class:'kb-tags'},e.tags.map(t=>h('span',{class:'kb-chip kb-chip-tag',text:'#'+t}))):null,
           h('p',{class:'hint kb-book-meta',text:`出处：${e.brandLabel||kbBrandLabel(e.brand)} · ${e.category} · 作者 ${e.author} · ${date} · 被引用 ${e.citeCount||0} 次`+(e.fileName?' · 附件 '+e.fileName+'（原件归档，不下载）':'')}),
-          isSuperAdmin()?h('div',{style:'margin-top:8px'},directDeleteBtn(e,()=>run())):null));
+          h('div',{style:'margin-top:8px;display:flex;gap:8px;flex-wrap:wrap'},
+            (state.me&&(state.me.admin||(state.me.permissions||[]).includes('review')))?h('button',{class:'btn sm'+(e.standardLib?'':' primary'),type:'button',onclick:async()=>{
+              if(e.standardLib&&!confirm('把《'+e.title+'》移出集团标准件库？条目本身保留，只是不再最高权重。'))return;
+              try{ const r=await api('/api/kb/standard',{id:e.id,on:!e.standardLib}); toast(r.message); run(); }
+              catch(err){ toast('标准件操作失败：'+((err.data&&err.data.message)||err.message),true); } }},
+              e.standardLib?'移出标准件库':'⭐ 同步到标准件库'):null,
+            isSuperAdmin()?directDeleteBtn(e,()=>run()):null)));
     }
     function activeSummary(){
       const f=st.facets; const parts=[];
@@ -1220,13 +1240,14 @@
       if(st.sensitivity&&f){ const x=f.sensitivities.find(y=>y.id===st.sensitivity); if(x) parts.push(x.label); }
       if(st.source&&f){ const x=f.sources.find(y=>y.id===st.source); if(x) parts.push(x.label); }
       if(st.library&&f){ const x=(f.libraries||[]).find(y=>y.id===st.library); if(x) parts.push(x.label); }
+      if(st.standard) parts.push('⭐ 集团标准件库');
       return parts;
     }
     let timer=null;
     async function run(){
       st.q=input.value.trim();
       const qs=new URLSearchParams({q:st.q,brand:st.brand,category:st.category,typeGroup:st.typeGroup,
-        region:st.region,sensitivity:st.sensitivity,source:st.source,library:st.library,sort:st.sort,range:st.range});
+        region:st.region,sensitivity:st.sensitivity,source:st.source,library:st.library,standard:st.standard?'1':'',sort:st.sort,range:st.range});
       countLine.textContent='正在翻书架…';
       try{
         const r=await api('/api/kb/index?'+qs.toString());
@@ -1267,7 +1288,7 @@
       h('span',{class:'hint',text:'🟢无风险过安全门槛自动通过；🟡风险较小批量人工确认；🔴重要逐条审。退回=改后重提；普通管理员删除只提交申请、超级管理员批准后才彻底删除；超级管理员可直接删除（软删可恢复）。桌面文件夹清理不会减少后台知识。'})));
     let r; try{ r=await api('/api/kb/queue'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
     const autoBar=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;padding:10px;border:1px solid #b9d8b9;border-radius:12px;background:#f4fbf4'},
-      h('span',{class:'hint',text:`存量待审可自动通过 ${r.autoEligible||0} 条 · 已自动入库 ${r.autoApproved||0} 条（可回滚）`}),
+      h('span',{class:'hint',text:`存量待审可自动通过 ${r.autoEligible||0} 条 · 已自动入库 ${r.autoApproved||0} 条（可回滚） · ⭐标准件候选待审 ${r.standardCandidates||0} 条 · 标准件库现有 ${r.standardTotal||0} 条`}),
       h('button',{class:'btn sm primary',type:'button',onclick:async()=>{ if(!confirm('一键通过全部🟢无风险且过安全门槛的存量条目？机密/重复/output/问答候选不会自动通过。'))return;
         try{ const res=await api('/api/kb/review/auto-approve',{}); toast(res.message); renderEditor(); }catch(e){ toast('自动通过失败：'+e.message,true); } }},'一键通过无风险存量'),
       h('button',{class:'btn sm',type:'button',onclick:async()=>{ if(!confirm('把全部已自动入库条目回滚到待审核？'))return;
@@ -1316,7 +1337,7 @@
       let note='';
       if(action==='reject'){ note=prompt('退回意见（作者会看到，批量共用）','请补充细节后重提'); if(note===null) return; }
       if(action==='delete'&&!confirm(`不通过并申请删除勾选的 ${ids.length} 条？须超级管理员批准后才彻底删除。`)) return;
-      const doCall=async(confirmHigh)=>api('/api/kb/review',{ids,action,note,confirmHigh});
+      const doCall=async(confirmHigh)=>api('/api/kb/review',{ids,action,note,confirmHigh,syncStandardCandidates:!!(batchStdCb&&batchStdCb.checked)});
       try{ const res=await doCall(false); toast(`完成 ${res.done} 条`+(res.failed?`，失败 ${res.failed} 条（多为自审限制）`:'')); renderEditor(); }
       catch(err){
         if(err.data&&err.data.error==='high_risk_confirm'){
@@ -1327,7 +1348,9 @@
         } else toast('批量失败：'+err.message,true);
       }
     };
+    const batchStdCb=h('input',{type:'checkbox',style:'width:20px;height:20px;cursor:pointer'}); batchStdCb.checked=true;
     batchBar.append(selInfo,
+      h('label',{style:'display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer'},batchStdCb,'批量通过时同步标准件命名条目到集团标准件库'),
       h('button',{class:'btn primary sm',type:'button',onclick:()=>batch('approve')},'批量通过入库'),
       h('button',{class:'btn sm',type:'button',onclick:()=>batch('reject')},'批量退回修改'),
       h('button',{class:'btn sm danger',type:'button',onclick:()=>batch('delete')},'批量申请删除'),
