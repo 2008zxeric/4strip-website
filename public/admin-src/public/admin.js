@@ -1087,7 +1087,44 @@
   /* 知识索引（Eric 20261229 重构）：按官网业务架构固定书架 + 多维筛选。
    * 左=业务线/品牌（核心业务/品牌矩阵/集团支撑，空书架也显示）；右=类型/区域线路/时效/密级/来源。
    * 只看全公司已审核目录与摘要出处，无导出无下载；红线原则折叠置顶。 */
+  function kbIndexGlassCss(){
+    if(document.getElementById('kb-glass-css')) return;
+    const st=document.createElement('style'); st.id='kb-glass-css';
+    st.textContent=`
+    .kb-dash{--kb-navy:#0b132b;--kb-navy2:#1c2541;--kb-gold:#c9a24b;--kb-cyan:#0e7c86}
+    .kb-dash .kb-index-hero{background:linear-gradient(135deg,#0b132b 0%,#14304d 55%,#0e4a56 100%);border-radius:22px;padding:26px 28px;color:#fff;box-shadow:0 18px 44px rgba(11,19,43,.35);position:relative;overflow:hidden}
+    .kb-dash .kb-index-hero:before{content:'';position:absolute;inset:0;background:radial-gradient(600px 220px at 85% -40%,rgba(212,175,55,.35),transparent 60%),radial-gradient(500px 200px at 0% 120%,rgba(0,232,252,.18),transparent 60%);pointer-events:none}
+    .kb-dash .kb-index-hello{color:#fff;font-size:22px;font-weight:800;letter-spacing:.5px;position:relative}
+    .kb-dash .kb-index-hint{color:rgba(255,255,255,.78);position:relative}
+    .kb-dash .kb-index-search{position:relative;display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .kb-dash .kb-index-input{flex:1;min-width:220px;padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);backdrop-filter:blur(14px);color:#fff;font-size:16px;outline:none}
+    .kb-dash .kb-index-input::placeholder{color:rgba(255,255,255,.65)}
+    .kb-dash .kb-index-input:focus{border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.35)}
+    .kb-dash .kb-redline,.kb-dash .group,.kb-dash .kb-shelf,.kb-dash .kb-facets{background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(201,162,75,.35);border-radius:18px;box-shadow:0 10px 30px rgba(11,19,43,.10)}
+    .kb-dash .kb-fchip{border-radius:999px;border:1px solid rgba(20,48,77,.18);background:rgba(255,255,255,.8);padding:6px 12px;cursor:pointer;transition:all .18s}
+    .kb-dash .kb-fchip:hover{transform:translateY(-1px);border-color:#c9a24b}
+    .kb-dash .kb-fchip.on{background:linear-gradient(135deg,#14304d,#0e4a56);color:#fff;border-color:#d4af37}
+    .kb-dash .kb-fchip-n{opacity:.75;margin-left:5px;font-size:12px}
+    .kb-dash .kb-book{background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border:1px solid rgba(20,48,77,.12);border-radius:16px;margin:10px 0;overflow:hidden;transition:all .2s}
+    .kb-dash .kb-book:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(11,19,43,.16)}
+    .kb-dash .kb-book.kb-standard{border:1.5px solid #d4af37;background:linear-gradient(135deg,rgba(255,248,230,.95),rgba(255,255,255,.85));box-shadow:0 12px 30px rgba(201,162,75,.25)}
+    .kb-dash .kb-book-title{font-size:17px;font-weight:800;color:#10233f}
+    .kb-dash .kb-keyline{color:#0e4a56;font-weight:700;margin:6px 0;line-height:1.6}
+    .kb-dash .kb-keyline mark{background:rgba(212,175,55,.45);border-radius:4px;padding:0 2px}
+    .kb-dash .kb-more-btn{margin-top:8px}
+    .kb-dash .kb-fold-head{width:100%;text-align:left;background:none;border:none;cursor:pointer;font-weight:800;color:#14304d;padding:10px 4px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+    .kb-dash .kb-group-head{margin:18px 0 4px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(20,48,77,.92),rgba(14,74,86,.85));color:#fff;cursor:pointer;display:flex;justify-content:space-between;font-weight:800}
+    .kb-dash .kb-ai-badge{display:inline-block;background:linear-gradient(135deg,#c9a24b,#d4af37);color:#1c2541;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;margin-left:8px}
+    .kb-dash .group .kb-index-input{background:#fff;color:#10233f;border:1px solid rgba(20,48,77,.25)}
+    .kb-dash .group .kb-index-input::placeholder{color:#8a94a6}
+    .kb-dash .kb-facet-row{display:block}
+    .kb-dash .kb-fold-head{white-space:nowrap}
+    .kb-dash .kb-facets{padding:6px 14px}
+    @media(max-width:760px){.kb-dash .kb-index-hero{padding:18px}.kb-dash .kb-index-hello{font-size:18px}.kb-dash .kb-index-layout{display:block}}`;
+    document.head.append(st);
+  }
   function renderKbIndex(box){
+    kbIndexGlassCss(); box.classList.add('kb-dash');
     const st = { q:'', brand:'', category:'', typeGroup:'', region:'', sensitivity:'', source:'', library:'', standard:false,
       sort:'new', range:'all', facets:null, total:0, hits:0 };
     box.append(h('div',{class:'ed-top'},h('h2',{text:'知识索引'}),
@@ -1179,9 +1216,19 @@
     const chip=(label,n,on,onclick,extra)=>h('button',
       {class:'kb-fchip'+(on?' on':'')+(extra?' '+extra:''),type:'button','aria-pressed':on?'true':'false',onclick},
       label, h('span',{class:'kb-fchip-n',text:String(n)}));
-    const facetRow=(title,chips)=>chips.length?
-      h('div',{class:'kb-facet-row'},h('span',{class:'kb-facet-label',text:title}),
-        h('div',{class:'kb-filter-row'},chips)):null;
+    const facetOpen={'集团标准件库':true,'同业5库':true,'知识类型':true};
+    const facetRow=(title,chips)=>{
+      if(!chips.length) return null;
+      const body=h('div',{class:'kb-filter-row',style:'display:flex;gap:6px;flex-wrap:wrap;padding:2px 4px 10px'},chips);
+      const head=h('button',{class:'kb-fold-head',type:'button','aria-expanded':facetOpen[title]?'true':'false'},
+        h('span',{text:title}),h('span',{text:facetOpen[title]?'▾ 收起':'▸ 展开'}));
+      body.style.display=facetOpen[title]?'flex':'none';
+      head.addEventListener('click',()=>{ facetOpen[title]=!facetOpen[title];
+        body.style.display=facetOpen[title]?'flex':'none';
+        head.setAttribute('aria-expanded',facetOpen[title]?'true':'false');
+        head.lastChild.textContent=facetOpen[title]?'▾ 收起':'▸ 展开'; });
+      return h('div',{class:'kb-facet-row'},head,body);
+    };
 
     function renderTree(){
       treeBox.innerHTML='';
@@ -1193,8 +1240,11 @@
           h('span',{class:'kb-tree-sub',text:'全公司已入库'})),
         h('span',{class:'kb-tree-n',text:String(st.total)})));
       f.shelf.forEach(g=>{
-        treeBox.append(h('div',{class:'kb-shelf-group'},
-          h('span',{text:g.label}), h('span',{class:'kb-tree-n',text:String(g.total)})));
+        const gHead=h('button',{class:'kb-fold-head',type:'button'},h('span',{text:g.label+'（'+g.total+'）'}),h('span',{text:'▾'}));
+        const gBody=h('div',{});
+        gHead.addEventListener('click',()=>{ const open=gBody.style.display!=='none';
+          gBody.style.display=open?'none':'block'; gHead.lastChild.textContent=open?'▸':'▾'; });
+        treeBox.append(gHead,gBody);
         g.brands.forEach(b=>{
           treeBox.append(h('button',{class:'kb-tree-brand'+(st.brand===b.id?' on':'')+(b.total?'':' kb-tree-empty'),
             type:'button','aria-pressed':st.brand===b.id?'true':'false',
@@ -1203,6 +1253,7 @@
               h('span',{class:'kb-tree-sub',text:b.sub})),
             h('span',{class:'kb-tree-n',text:String(b.total)})));
         });
+        [...treeBox.querySelectorAll(':scope > .kb-tree-brand')].forEach(el=>gBody.append(el));
       });
     }
     function renderFacets(){
@@ -1252,14 +1303,27 @@
       const date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       const badges=[e.standardLib?('⭐ 集团标准件 v'+((e.standardMeta||{}).version||1)+' · 责任人 '+((e.standardMeta||{}).owner||e.author)+((e.standardMeta||{}).expired?' · ⚠已过期勿用':(e.standardMeta||{}).expiringSoon?' · 临期'+(e.standardMeta||{}).daysLeft+'天':' · 最高权重')):null,e.libraryLabel,e.shelfGroupLabel,e.brandLabel,e.typeGroupLabel,e.category,
         ...(e.regions||[]),e.sensitivityLabel,e.sourceLabel,e.freshness].filter(Boolean);
-      return h('article',{class:'kb-book'},
-        h('div',{class:'kb-book-spine kb-spine-'+(e.brand||'all')}),
-        h('div',{class:'kb-book-main'},
-          h('div',{class:'kb-book-title'}, e.title, e.mine?h('span',{class:'kb-mine-badge',text:'我投喂的'}):null),
+      /* 关键字句：一句话说清这条知识干什么用 + 关键词，员工扫一眼决定点不点 */
+      const kw=[...(e.regions||[]).filter(r=>r!=='未标注区域'),e.category,...(e.tags||[]).slice(0,3)].filter(Boolean);
+      const sentence=String(e.summary||e.excerpt||'').replace(/\s+/g,' ').slice(0,90);
+      const keyline=h('p',{class:'kb-keyline',text:(kw.length?kw.join(' · ')+'｜':'')+sentence+(sentence.length>=90?'…':'')});
+      const more=h('div',{style:'display:none'},
           h('p',{class:'kb-tags'},badges.map(t=>h('span',{class:'kb-chip',text:t}))),
           h('p',{class:'kb-book-sum',text:e.summary||e.excerpt||''}),
           (e.tags&&e.tags.length)?h('p',{class:'kb-tags'},e.tags.map(t=>h('span',{class:'kb-chip kb-chip-tag',text:'#'+t}))):null,
-          h('p',{class:'hint kb-book-meta',text:`出处：${e.brandLabel||kbBrandLabel(e.brand)} · ${e.category} · 作者 ${e.author} · ${date} · 被引用 ${e.citeCount||0} 次`+(e.fileName?' · 附件 '+e.fileName+'（原件归档，不下载）':'')}),
+          h('p',{class:'hint kb-book-meta',text:`出处：${e.brandLabel||kbBrandLabel(e.brand)} · ${e.category} · 作者 ${e.author} · ${date} · AI被引用 ${e.citeCount||0} 次`+(e.fileName?' · 附件 '+e.fileName+'（原件归档，不下载）':'')}));
+      const moreBtn=h('button',{class:'btn sm kb-more-btn',type:'button','aria-expanded':'false',text:'点开更多 ▸'});
+      moreBtn.addEventListener('click',()=>{ const open=more.style.display!=='none';
+        more.style.display=open?'none':'block'; moreBtn.textContent=open?'点开更多 ▸':'收起 ▾';
+        moreBtn.setAttribute('aria-expanded',open?'false':'true'); });
+      if(e.standardLib){ more.style.display='block'; moreBtn.textContent='收起 ▾'; }
+      return h('article',{class:'kb-book'+(e.standardLib?' kb-standard':'')},
+        h('div',{class:'kb-book-spine kb-spine-'+(e.brand||'all')}),
+        h('div',{class:'kb-book-main',style:'padding:16px 18px'},
+          h('div',{class:'kb-book-title'}, e.title,
+            e.standardLib?h('span',{class:'kb-ai-badge',text:'AI 优先调用'}):null,
+            e.mine?h('span',{class:'kb-mine-badge',text:'我投喂的'}):null),
+          keyline, more, moreBtn,
           h('div',{style:'margin-top:8px;display:flex;gap:8px;flex-wrap:wrap'},
             (state.me&&(state.me.admin||(state.me.permissions||[]).includes('review')))?h('button',{class:'btn sm'+(e.standardLib?'':' primary'),type:'button',onclick:async()=>{
               if(e.standardLib&&!confirm('把《'+e.title+'》移出集团标准件库？条目本身保留，只是不再最高权重。'))return;
@@ -1304,7 +1368,24 @@
             h('button',{class:'btn',type:'button',text:'清除筛选',onclick:()=>clearBtn.click()}),
             h('button',{class:'btn primary',type:'button',text:'＋ 去投喂一条',
               onclick:()=>{ state.cur='__kb_feed'; renderSide(); renderEditor(); }}))));
-        r.entries.forEach(e=>results.append(indexCard(e)));
+        /* 结果按类型分组折叠，标准件组置顶，员工先看 AI 优先调用的那组 */
+        const groups={}; const order=[];
+        r.entries.forEach(e=>{ const g=e.standardLib?'⭐ 集团标准件 · AI优先调用':(e.typeGroupLabel||e.category||'其他知识');
+          if(!groups[g]){groups[g]=[];order.push(g);} groups[g].push(e); });
+        order.sort((a,b)=>(b.startsWith('⭐')-a.startsWith('⭐')));
+        order.forEach(g=>{
+          const body=h('div',{});
+          groups[g].forEach(e=>body.append(indexCard(e)));
+          const head=h('div',{class:'kb-group-head',role:'button',tabindex:'0','aria-expanded':'true'},
+            h('span',{text:g}),h('span',{text:groups[g].length+' 条 ▾'}));
+          const toggle=()=>{ const open=body.style.display!=='none';
+            body.style.display=open?'none':'block';
+            head.setAttribute('aria-expanded',open?'false':'true');
+            head.lastChild.textContent=groups[g].length+' 条 '+(open?'▸':'▾'); };
+          head.addEventListener('click',toggle);
+          head.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();} });
+          results.append(head,body);
+        });
       }catch(err){ countLine.textContent='查找失败：'+err.message; }
     }
     input.addEventListener('input',()=>{ clearTimeout(timer); timer=setTimeout(run,280); });
