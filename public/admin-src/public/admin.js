@@ -1557,14 +1557,14 @@
             const p=res.people[0]; oneOut.innerHTML='';
             if(p.ok){
               const ta2=h('textarea',{style:'width:100%;padding:10px;border:2px solid #d9a441;border-radius:10px;font-family:monospace;font-size:13px;word-break:break-all'}); ta2.value=p.token; ta2.readOnly=true;
-              oneOut.append(h('div',{class:'group'},
+              oneOut.append(h('div',{class:'group',style:'border:3px solid #d9a441;background:#fff8e8'},
                 h('div',{class:'gtitle',text:'⚠ '+p.name+'（'+p.username+'）'+(regen?'新令牌已生成，旧令牌已吊销失效':'令牌已生成')+'，只显示这一次 ['+p.scopes.join('+')+'] 到期 '+new Date(p.expiresAt).toLocaleDateString('zh-CN')}),
                 ta2,
                 h('p',{class:'hint',text:regen?'请私发本人用新令牌重跑安装；旧配置已不能用。':'复制后私发本人，勿群发。'}),
                 h('button',{class:'btn',type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(p.token);toast('已复制，私发 '+p.name+' 本人，勿群发');}catch(_){ta2.select();document.execCommand('copy');toast('已复制');}}},'📋 复制令牌（私发本人）')));
-              toast(r[0]+(regen?' 新令牌已生成，旧的已失效':' 令牌已生成')+'，请立即复制');
+              toast(r[0]+(regen?' 新令牌已生成，旧的已失效':' 令牌已生成')+'，请立即复制'); oneOut.scrollIntoView({behavior:'smooth',block:'center'}); ta2.focus(); ta2.select();
             } else {
-              oneOut.append(h('div',{class:'group'},h('p',{class:'hint',text:r[0]+'：'+(p.message||p.error||'生成失败')})));
+              oneOut.append(h('div',{class:'group',style:'border:2px solid #c0392b;background:#fdf0ee'},h('p',{class:'hint',text:r[0]+'：'+(p.message||p.error||'生成失败')}))); oneOut.scrollIntoView({behavior:'smooth',block:'center'});
             }
           }catch(e){toast('生成失败：'+(e.data&&e.data.message||e.message),true);}
           btn.disabled=false; btn.textContent=label;
@@ -1578,8 +1578,7 @@
     box.append(h('div',{class:'group'},
       h('div',{class:'gtitle',text:'单人生成 / 重新生成令牌'}),
       h('p',{class:'hint',text:'每人默认 read+submit 双向，行内标注 poster 者另含海报（共26人）。「生成令牌」没有时发第一枚，已有会跳过且存量已自动补 submit、不用换；「重新生成」才吊销旧令牌换新。明文只显示一次，复制后私发本人。先导入①再生成。'}),
-      oneList));
-    box.append(oneOut);
+      oneOut,oneList));
     box.append(h('div',{class:'group'},
       h('div',{class:'gtitle',text:'预填名单（姓名|账号|部门|岗位|范围|品牌|标签|权限，可改）'}),
       ta,
