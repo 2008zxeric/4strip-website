@@ -969,8 +969,63 @@ function kbTaskRecipe(task){
   return KB_TASK_RECIPES.find(r=>r.keys.some(k=>t.includes(k)))||null;
 }
 const KB_GROUP_CN={standard:'集团标准件',rules:'规则铁律',templates:'已批准模板',assets:'品牌素材',facts:'事实口径'};
+/* 常见指令预规划（Eric 20261231）：员工一句话先分析意图/主题/风格/渠道/尺寸/本机工具路径，
+ * 再匹配知识；非关键信息用默认假设直接出方案+成品，少问；只有价格/团期/联系人/合同主体等
+ * 关键事实缺失才问，且一次问清。效率：一次调用拿齐，返回耗时与就绪度可验证。 */
+const KB_CHANNELS=[
+ ['小红书','小红书图文 1242×1660（3:4）'],['视频号','视频号竖屏 1080×1920（9:16）'],
+ ['抖音','抖音竖屏 1080×1920（9:16）'],['公众号','公众号头图 900×383，正文图 1080×720'],
+ ['朋友圈','朋友圈 1080×1350（4:5）'],['同行群','同行群竖版海报 1080×1440（3:4）'],
+ ['微信群','微信群竖版海报 1080×1440（3:4）'],['易拉宝','易拉宝 80×200cm（300dpi 出血3mm）'],
+ ['门店','门店海报 A3 297×420mm'],['A4','A4 2480×3508'],['展会','展会海报 1080×1440 + 易拉宝版'],
+];
+const KB_TOOL_PLAN={
+ poster:['先盘点本机生图工具：有则出底图/氛围图，无则用标准件底图纯排版，不等工具','排版套集团标准件版式（HTML/Canva/PPT 任一本机顺手工具）','kb_asset 取 logo/二维码原素材贴入，不重绘','导出渠道尺寸成品图 + 一版可编辑源文件进 output'],
+ video:['先盘点本机剪辑/生视频工具与配音','脚本按标准件结构，口播稿+分镜+字幕三件套','素材只用已审核图/视频，logo 原素材','导出 9:16 成品 + 脚本进 output'],
+ itinerary:['Word/HTML 套行程单标准件','行程表逐日排版，集合点/住宿/费用分区','导出 PDF 成品 + 可编辑版进 output'],
+ contract:['只套已批准合同标准件，不自拟条款','主体/金额/团期逐项填，缺项标待确认','导出 PDF 待法务/管理员确认，不直接对外发'],
+ confirm:['套确认单标准件','客人/团期/集合/联系人核对填入','导出图片/PDF 成品进 output'],
+ quote:['Excel/HTML 套报价单标准件','价格注有效期，包含/不含分栏','导出 PDF/图片，机密价不进对外版'],
+ ppt:['PPT 套品牌标准件母版','数据页标出处，logo 原素材','导出 PPTX + PDF 进 output'],
+ copy:['按品牌口径直接成稿','标题+正文+行动句三段','附一版短文案备选进 output'],
+};
+function kbIntentAnalyze(task,recipe){
+  const t=String(task||'');
+  const channelHit=KB_CHANNELS.find(([k])=>t.includes(k));
+  const isTongye=/同业|同行|批发|计调/.test(t);
+  const channel=channelHit?channelHit[0]:(recipe&&recipe.id==='poster'?(isTongye?'同行群（默认）':'朋友圈（默认）'):'默认渠道');
+  const size=channelHit?channelHit[1]:(recipe&&recipe.id==='poster'?(isTongye?'同行群竖版海报 1080×1440（3:4）':'朋友圈 1080×1350（4:5）')
+    :recipe&&recipe.id==='video'?'竖屏 1080×1920（9:16）':recipe&&recipe.id==='ppt'?'16:9':'A4/屏幕阅读版');
+  const regions=['贵州','四川','云南','重庆','新疆','西藏','东北','北京','海南','潮汕','港澳','宁波','浙江'].filter(r=>t.includes(r));
+  const style=/高级|高端|质感/.test(t)?'高级质感':/简约|极简|干净/.test(t)?'简约干净'
+    :/热闹|促销|抢购|特价/.test(t)?'热闹促销':/亲子|可爱|萌/.test(t)?'亲子活泼'
+    :/乐龄|老人|爸妈/.test(t)?'乐龄大字清晰':/国风|东方|中式/.test(t)?'东方国风':'按集团标准件品牌风格（默认）';
+  const audience=isTongye?'同行渠道':/亲子|孩子|家庭/.test(t)?'亲子家庭':/乐龄|老人|爸妈|退休/.test(t)?'乐龄客群'
+    :/青年|年轻人/.test(t)?'青年客群':'终端客户（默认）';
+  const intent=/促销|特价|抢购|报名|成交|卖/.test(t)?'促销成交':/通知|提醒|集合/.test(t)?'通知提醒'
+    :/招募|招人|代理/.test(t)?'招募合作':'产品推广（默认）';
+  const assumptions=[];
+  if(!channelHit) assumptions.push('渠道未说：默认 '+channel+'，尺寸 '+size);
+  if(style.includes('默认')) assumptions.push('风格未说：用集团标准件品牌风格，不另创');
+  if(audience.includes('默认')) assumptions.push('受众未说：按终端客户写');
+  if(intent.includes('默认')) assumptions.push('意图未说：按产品推广，行动句放咨询/报名');
+  const askOnly=[];
+  if(recipe&&['contract'].includes(recipe.id)) askOnly.push('合同主体/金额/团期（缺任一才问，一次问清）');
+  if(/价格|报价|团费/.test(t)) askOnly.push('具体价格与有效期（知识库查不到才问）');
+  if(/集合|出发|团期/.test(t)) askOnly.push('团期与集合点（知识库查不到才问）');
+  return { taskType:recipe?recipe.label:'通用产出', theme:regions.length?regions.join('、')+'主题':'按任务原文主题',
+    style, channel, size, audience, intent, assumptions, askOnly,
+    toolPlan:(recipe&&KB_TOOL_PLAN[recipe.id])||['盘点本机顺手工具直接产出','套标准件/模板','成品进 output'],
+    executionPlan:['1. 意图分析（主题/风格/渠道/尺寸/受众）','2. 一次匹配标准件+规则+模板+素材+口径',
+      '3. 选本机最快工具路径（不等、不问选哪个工具）','4. 先出方案要点（默认假设明示）',
+      '5. 直接出成品文件进 output','6. 按检查清单自检，缺口标待确认'],
+    deliverables:['方案要点（含默认假设）','成品文件（渠道尺寸）','可编辑源文件','检查清单自检结果'],
+    askPolicy:'少问：非关键信息用默认假设直接做并明示；只有 askOnly 关键事实且知识库查不到时才问，一次问清。' };
+}
 function kbTaskContext(kb,me,task){
+  const t0=Date.now();
   const recipe=kbTaskRecipe(task);
+  const intent=kbIntentAnalyze(task,recipe);
   const groups={
     standard: kbSearchEntries(kb,me,task,8).filter(x=>kbStandardEffective(x.e)),
     rules: kbSearchEntries(kb,me,task+' 铁律 规则 禁用 红线',5),
@@ -996,8 +1051,10 @@ function kbTaskContext(kb,me,task){
       :'请对应岗位投喂产品/价格/退改口径并审核'}));
   const checklist=(recipe?recipe.checklist:['先查标准件与规则','引用已审核口径','查不到标待确认不编造','注明出处']).map(item=>({item,done:false}));
   const readiness=required.length?Math.round((required.length-missing.length)/required.length*100):100;
-  return {recipe:recipe?{id:recipe.id,label:recipe.label}:null,groups:out,total,missing,checklist,readiness,
-    ready:missing.length===0};
+  return {recipe:recipe?{id:recipe.id,label:recipe.label}:null,intent,groups:out,total,missing,checklist,readiness,
+    ready:missing.length===0,
+    efficiency:{contextMs:Date.now()-t0,oneCall:true,groupsHit:Object.values(rawCounts).filter(n=>n>0).length,
+      note:'一次调用拿齐标准件/规则/模板/素材/口径+意图预规划，替代员工逐项找文件逐项问。'}};
 }
 /* 员工体验五条（Eric 20261228）：令牌过期人话提示 + 引用计数 + 我的状态 */
 function kbTokenWarn(token){
