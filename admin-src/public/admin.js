@@ -1127,6 +1127,13 @@
         taskOut.innerHTML='';
         taskOut.append(h('p',{style:'font-size:16px;line-height:1.8',
           text:`${r.recipe?('【'+r.recipe.label+'】'):''}就绪度 ${r.readiness}% · ${r.note||''}`}));
+        if(r.intent) taskOut.append(h('div',{style:'padding:10px;border:1px solid #d8c9a8;border-radius:10px;background:#fffaf0;margin:8px 0'},
+          h('b',{text:'意图预规划（少问直接出）：'}),
+          h('p',{class:'hint',text:`主题 ${r.intent.theme} · 风格 ${r.intent.style} · 渠道 ${r.intent.channel} · 尺寸 ${r.intent.size} · 受众 ${r.intent.audience} · 意图 ${r.intent.intent}`}),
+          (r.intent.assumptions||[]).length?h('p',{class:'hint',text:'默认假设：'+r.intent.assumptions.join('；')}):null,
+          (r.intent.askOnly||[]).length?h('p',{class:'hint',text:'仅关键缺失才问：'+r.intent.askOnly.join('；')}):null,
+          h('p',{class:'hint',text:'本机工具路径：'+(r.intent.toolPlan||[]).join(' → ')}),
+          h('p',{class:'hint',text:'交付：'+(r.intent.deliverables||[]).join(' + ')+(r.efficiency?` · 一次查齐耗时 ${r.efficiency.contextMs}ms`:'' )})));
         const gn={standard:'⭐ 集团标准件',rules:'规则铁律',templates:'已批准模板',assets:'品牌素材',facts:'事实口径'};
         Object.entries(r.groups||{}).forEach(([g,list])=>{
           taskOut.append(h('p',{class:'hint',text:gn[g]+'：'+(list.length?list.map(x=>'《'+x.title+'》').join('、'):'（缺）')}));
