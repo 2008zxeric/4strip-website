@@ -764,7 +764,7 @@
         h('span',{class:'hint',text:e.autoGate?(e.autoGate.ok?'（自动门已通过）':'（未自动入库：'+(e.autoGate.label||e.autoGate.reason)+'）'):'（无风险且过自动门将自动入库）'})):null,
       (opts.review&&e.standardCandidate)?h('p',{style:'margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.6;background:#fff8e6;border:1px solid #e3c878'},
         h('b',{text:'⭐ 标准件命名候选：'}),
-        h('span',{text:e.sensitivity==='secret'?'机密级不进集团标准件库（红线），通过后只普通入库。':'通过时可同步进集团标准件库，调用权重最高；同名旧版将自动退出。'})):null,
+        h('span',{text:e.sensitivity==='secret'?'机密级不进集团标准件库（红线），通过后只普通入库。':(state.me&&state.me.admin?'管理员通过时可同步进集团标准件库，调用权重最高；同名旧版将自动退出。':'同步到集团标准件库仅管理员可以；审核员通过后只普通入库，请管理员再同步。')})):null,
       (opts.review&&e.dupHints&&e.dupHints.length)?h('p',{style:'margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.6;background:#eef2fb;border:1px solid #b9c6e8'},
         h('b',{text:'♻ 重复/更新提示：'}),
         h('span',{text:e.dupHints.map(d=>`《${d.title}》（${KB_STATUS[d.status]||d.status}，${d.author}，${kbFmtTime(d.createdAt)}）— ${d.relation}`).join('；')})):null,
@@ -775,7 +775,7 @@
       e.deletePending?h('p',{class:'kb-note',text:'🛑 删除申请待超级管理员审批：申请人 '+(e.deleteRequest.requestedBy||'')+'；批准前条目冻结，驳回恢复。桌面文件夹删除不会减少后台知识。'}):null);
     const row = h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'});
     let stdCb=null;
-    if(opts.review && e.sensitivity!=='secret'){
+    if(opts.review && state.me&&state.me.admin && e.sensitivity!=='secret'){
       stdCb=h('input',{type:'checkbox',style:'width:20px;height:20px;cursor:pointer'});
       stdCb.checked=!!e.standardCandidate;
       row.append(h('label',{style:'display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid #e3c878;border-radius:10px;background:#fffaf0;cursor:pointer;font-size:13px'},
@@ -1325,7 +1325,7 @@
             e.mine?h('span',{class:'kb-mine-badge',text:'我投喂的'}):null),
           keyline, more, moreBtn,
           h('div',{style:'margin-top:8px;display:flex;gap:8px;flex-wrap:wrap'},
-            (state.me&&(state.me.admin||(state.me.permissions||[]).includes('review')))?h('button',{class:'btn sm'+(e.standardLib?'':' primary'),type:'button',onclick:async()=>{
+            (state.me&&state.me.admin)?h('button',{class:'btn sm'+(e.standardLib?'':' primary'),type:'button',onclick:async()=>{
               if(e.standardLib&&!confirm('把《'+e.title+'》移出集团标准件库？条目本身保留，只是不再最高权重。'))return;
               let days=null;
               if(!e.standardLib){ const v=prompt('同步到集团标准件库：有效期天数（价格类建议90、退改180、模板logo 365）','365'); if(v===null)return; days=Number(v)||365; }
@@ -1470,9 +1470,10 @@
         } else toast('批量失败：'+err.message,true);
       }
     };
-    const batchStdCb=h('input',{type:'checkbox',style:'width:20px;height:20px;cursor:pointer'}); batchStdCb.checked=true;
+    let batchStdCb=null;
+    if(state.me&&state.me.admin){ batchStdCb=h('input',{type:'checkbox',style:'width:20px;height:20px;cursor:pointer'}); batchStdCb.checked=true; }
     batchBar.append(selInfo,
-      h('label',{style:'display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer'},batchStdCb,'批量通过时同步标准件命名条目到集团标准件库'),
+      batchStdCb?h('label',{style:'display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer'},batchStdCb,'批量通过时同步标准件命名条目到集团标准件库（仅管理员）'):h('span',{class:'hint',text:'标准件同步仅管理员可以，审核员批量通过只普通入库'}),
       h('button',{class:'btn primary sm',type:'button',onclick:()=>batch('approve')},'批量通过入库'),
       h('button',{class:'btn sm',type:'button',onclick:()=>batch('reject')},'批量退回修改'),
       h('button',{class:'btn sm danger',type:'button',onclick:()=>batch('delete')},'批量申请删除'),

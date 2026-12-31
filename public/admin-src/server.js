@@ -154,7 +154,7 @@ function loadKb(){ try{ const j=JSON.parse(fs.readFileSync(KB_FILE,'utf8')); if(
 function saveKb(kb){ writeJsonAtomic(KB_FILE, kb); }
 const kbExcerpt = (t,n=140)=>String(t||'').replace(/\s+/g,' ').slice(0,n);
 /* 集团标准件库（Eric 20261231）：员工提交时命名含「标准件」（标题/文件名/标签/路径）自动标候选；
- * 管理员审核时可选同步进标准件库。红线：标准件候选不自动入库、必须人工审；机密级不进标准件库；
+ * 仅管理员（scopes 含 *）审核/操作时可同步或移出标准件库，审核员与普通员工不可；红线：标准件候选不自动入库、必须人工审；机密级不进标准件库；
  * 标准件调用权重最高、与普通知识冲突以标准件为准；同名新版同步时旧版自动退出标准件库（防双版本并存）；
  * 条目被编辑重提/退回/删除/回滚时自动退出标准件库，重新审核同步后才恢复。库小而精，检索置顶快速命中。 */
 function kbStandardCandidate(e){
@@ -197,6 +197,7 @@ function kbStandardConflicts(kb,e){
   return out.slice(0,5);
 }
 function kbStandardSync(kb,e,me,on,opts={}){
+  if(!me||!me.admin) return {ok:false,error:'admin_only',message:'集团标准件库同步/移出仅管理员可以，审核员和普通员工不可操作。'};
   if(on){
     if(e.status!=='approved'||e.deleted||kbDeletePending(e)) return {ok:false,error:'not_approved',message:'只有已审核入库条目才能同步到集团标准件库。'};
     if(e.sensitivity==='secret') return {ok:false,error:'secret_not_allowed',message:'机密级不进集团标准件库（红线）：标准件要全员快速调用，机密内容请留在机密级单独管理。'};
@@ -2503,7 +2504,7 @@ const server = http.createServer(async (req, res) => {
           return json(res,200,{ ok:true, entry:kbPublic(e,me) });
         }
         if (p === '/api/kb/standard' && req.method === 'POST') {
-          if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden',message:'集团标准件库同步/移出需审核权限。'});
+          if(!me.admin) return json(res,403,{error:'admin_only',message:'集团标准件库同步/移出仅管理员可以，审核员和普通员工不可操作。'});
           const b=await bodyJson(); if(!b) return json(res,400,{error:'bad_json'});
           const e=kb.entries.find(x=>x.id===String(b.id||'')&&!x.deleted);
           if(!e) return json(res,404,{error:'not_found',message:'未找到该条目。'});
@@ -2549,7 +2550,7 @@ const server = http.createServer(async (req, res) => {
             e.reviewHistory=Array.isArray(e.reviewHistory)?e.reviewHistory:[];
             e.reviewHistory.push({action:b.action,by:me.username,mode:'manual',note:e.reviewNote||'',at:e.reviewedAt});
             audit(`kb review ${e.id} ${b.action} by ${me.username}${selfReview?' [self-review eric]':''}`);
-            /* 管理员审核时可选同步集团标准件库：单条 syncStandard / 批量 syncStandardCandidates（仅命名候选） */
+            /* 仅管理员审核时可选同步集团标准件库：单条 syncStandard / 批量 syncStandardCandidates（仅命名候选）；审核员即使传参也只普通入库，kbStandardSync 中央门禁拒绝同步。 */
             if(b.action==='approve' && (b.syncStandard===true || (b.syncStandardCandidates===true && kbStandardCandidate(e))))
               standardResult=kbStandardSync(kb,e,me,true);
             if(b.action==='delete') e.standardLib=false;
