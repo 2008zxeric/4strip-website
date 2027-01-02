@@ -837,27 +837,20 @@
   /* 投喂人汇总（Eric 20261228）：员工看自己，管理员看全员/部门/品牌，鼓励投喂。 */
   function renderKbGuide(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'使用教程'}),
-      h('span',{class:'hint',text:'四季游 AI 知识库员工工具包：下载、安装、使用，一页找齐。先在第 ④ 步生成你的专属令牌，再安装。'})));
+      h('span',{class:'hint',text:'装好只要三步。其它说明都折叠在最下面，装不上再点开细看。'})));
     const cardStyle='border:1px solid #e3d9c2;border-radius:14px;padding:16px 18px;margin:0 0 12px;background:#fffdf7';
-    const card=(title,desc,btns)=>{ const d=h('div',{style:cardStyle},
-      h('div',{style:'font-weight:700;font-size:16px;margin-bottom:6px',text:title}),
-      h('div',{class:'hint',style:'margin-bottom:10px',text:desc}));
-      const row=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'});
-      btns.forEach(b=>row.append(h('a',{class:b[2]?'btn primary':'btn',href:b[1],target:'_blank',rel:'noopener',text:b[0]})));
-      d.append(row); return d; };
-    box.append(card('① 下载员工工具包（分 Windows / Mac）',
-      '按你自己的电脑下对应的包，包里含本平台安装程序和两册教程。解压后：Windows 双击「安装知识库.bat」，Mac 双击「Mac双击安装.command」。装过旧版的会自动静默更新，不用重填账号令牌。',
-      [['⬇ Windows 版','/api/kb-guide/package-win',true],['⬇ Mac 版','/api/kb-guide/package-mac',true]]));
-    box.append(card('② 安装流程与常见问题',
-      '三步装好：填姓名拼音账号 → 粘贴第 ④ 步生成的令牌 → 把全局指令粘到 WorkBuddy 设置里。装不上先看这里的排查表。',
-      [['打开安装教程','/api/kb-guide/install',false]]));
-    box.append(card('③ 使用说明',
-      '日常怎么用：问知识库状态、查产品价格和集合点、刷新知识库投喂新资料、做海报和报价单前先查齐标准件。',
-      [['打开使用说明','/api/kb-guide/usage',false]]));
+    const step=(num,title,desc)=>h('div',{style:cardStyle},
+      h('div',{style:'font-weight:700;font-size:16px;margin-bottom:6px',text:'第 '+num+' 步 · '+title}),
+      h('div',{class:'hint',style:'line-height:1.7',text:desc}));
+    box.append(step('1','登录后台，改好密码','你已经登录进来了，这一步就已经完成了 ✓。第一次登录时系统会要求你先改密码，按提示改好即可。你的账号就是姓名拼音（如 zhangsan），后面安装时也要填它。'));
+    const s2=step('2','下载安装包，装好','先在下面生成你的专属令牌（只绑你本人，生成后立刻复制好）；再按你的电脑下载对应的包，解压后双击安装：Windows 双击「安装知识库.bat」，Mac 双击「Mac双击安装.command」。安装窗口里填姓名拼音、粘贴令牌、点确定；最后黑窗口出现「配置回读验证 OK」「MCP 握手验证 OK」两句，就是装好了。装过旧版的会自动更新，不用重填。');
     const tokBody=h('div',{class:'hint',text:'令牌状态加载中…'});
-    const tokBox=h('div',{style:cardStyle},
-      h('div',{style:'font-weight:700;font-size:16px;margin-bottom:6px',text:'④ 我的令牌（安装时填，只绑你本人）'}), tokBody);
-    box.append(tokBox);
+    s2.append(h('div',{style:'margin:12px 0 4px;font-weight:700',text:'我的令牌（安装时粘贴，只绑你本人）'}), tokBody);
+    const dlRow=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:12px'});
+    dlRow.append(h('a',{class:'btn primary',href:'/api/kb-guide/package-win',target:'_blank',rel:'noopener',text:'⬇ Windows 版安装包'}));
+    dlRow.append(h('a',{class:'btn primary',href:'/api/kb-guide/package-mac',target:'_blank',rel:'noopener',text:'⬇ Mac 版安装包'}));
+    s2.append(dlRow);
+    box.append(s2);
     const showToken=(plain)=>{
       tokBody.textContent='';
       const inp=h('input',{readonly:'',value:plain,style:'width:100%;max-width:520px;padding:9px 11px;border:1px solid #d8c9a8;border-radius:10px;font-family:monospace'});
@@ -868,17 +861,26 @@
     const loadTok=async()=>{
       let r; try{ r=await api('/api/kb-guide/my-token'); }catch(e){ tokBody.textContent='令牌状态载入失败：'+e.message; return; }
       tokBody.textContent='';
-      const st=!r.has?'尚未生成':(r.status==='bound'?('已绑定（最近使用：'+new Date(r.lastUsedAt).toLocaleString('zh-CN')+'）'):('未使用（已生成，等装好 WorkBuddy 连上后会变「已绑定」）'));
+      const st=!r.has?'尚未生成':(r.status==='bound'?('已绑定（最近使用：'+new Date(r.lastUsedAt).toLocaleString('zh-CN')+'）'):('未使用（已生成，等装好并在 WorkBuddy 里启用后会变「已绑定」）'));
       const btn=h('button',{class:'btn sm primary',type:'button',onclick:async()=>{
         if(r.has&&!confirm('重新生成会让旧令牌立即失效：已经装好的电脑要重新填新令牌。确定重新生成？'))return;
         btn.disabled=true;
         try{ const g=await api('/api/kb-guide/my-token',{}); showToken(g.token); toast('新令牌已生成，旧的已失效'); }
         catch(e){ toast('生成失败：'+e.message,true); btn.disabled=false; }
       }}, r.has?'重新生成令牌':'生成我的令牌');
-      tokBody.append(h('div',{style:'margin-bottom:10px',text:'当前状态：'+st+(r.has?'。令牌明文只在生成时显示一次；安装时还没填过，就点「重新生成」拿一枚新的。':'。点按钮生成，安装时把令牌粘进去，只绑你本人，不用等管理员分发。')}), btn);
+      tokBody.append(h('div',{style:'margin-bottom:10px',text:'当前状态：'+st+(r.has?'。令牌明文只在生成时显示一次；安装时还没填过，就点「重新生成」拿一枚新的。':'。点按钮生成，再复制到安装程序里粘贴，不用等管理员分发。')}), btn);
     };
     loadTok();
-    box.append(h('div',{class:'hint',text:'提示：下载与教程仅登录后台后可用，链接请勿外发。工具包版本 v0.7.0（2027-01-02）。'}));
+    box.append(step('3','去 WorkBuddy 里启用','还没装 WorkBuddy 的先装上它（细看版教程里有说明），再回到这一步。完全退出 WorkBuddy 再重新打开 → 打开「连接器 / MCP 服务管理」→ 找到「4strip-kb」→ 点「信任 / 启用」，看到绿点就完成了。再把全局指令粘到 WorkBuddy 的设置里（详细安装教程里有全文，复制粘贴一次即可），新开一个对话问一句「知识库状态」，能答上来就全通了。'));
+    const det=h('details',{style:'border:1px dashed #d8c9a8;border-radius:14px;padding:12px 18px;background:#fffef9'});
+    det.append(h('summary',{style:'cursor:pointer;font-weight:700',text:'细看：详细教程（装不上、或想了解更多时再点开）'}));
+    const links=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'});
+    links.append(h('a',{class:'btn',href:'/api/kb-guide/install',target:'_blank',rel:'noopener',text:'打开安装教程（图文版）'}));
+    links.append(h('a',{class:'btn',href:'/api/kb-guide/usage',target:'_blank',rel:'noopener',text:'打开使用说明'}));
+    det.append(links);
+    det.append(h('div',{class:'hint',style:'margin-top:8px',text:'安装教程里有每一步的截图和常见坑对照表；使用说明讲装好之后日常怎么用：放文件、问问题、做交付前先查齐标准件。'}));
+    box.append(det);
+    box.append(h('div',{class:'hint',style:'margin-top:10px',text:'提示：下载与教程仅登录后台后可用，链接请勿外发。工具包版本 v0.7.0（2027-01-02）。'}));
   }
   async function renderKbContributors(box){
     const isAdmin=!!(state.me&&state.me.admin);
