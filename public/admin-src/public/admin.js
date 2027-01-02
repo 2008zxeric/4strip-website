@@ -1196,9 +1196,254 @@
       .kb-dash .kb-facet-row{grid-template-columns:84px minmax(0,1fr);column-gap:8px}
       .kb-dash .kb-book-main{padding:13px 14px!important}
     }
+
+    /* 科技感升级 20270102：英雄区网格光点/光晕、实时状态行、搜索联想下拉、标签行、骨架屏与淡入、卡片描边光 */
+    .kb-dash .kb-index-hero:after{content:'';position:absolute;inset:0;pointer-events:none;
+      background:
+        radial-gradient(rgba(127,212,224,.20) 1px,transparent 1.6px),
+        linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+      background-size:26px 26px,44px 44px,44px 44px;background-position:0 0,0 0,0 0}
+    .kb-dash .kb-index-hero-main{position:relative;z-index:1}
+    .kb-dash .kb-orb{z-index:1}
+    .kb-dash .kb-orb:after{content:'';position:absolute;inset:-16px;border-radius:50%;pointer-events:none;
+      background:radial-gradient(circle,rgba(228,200,138,.34) 0%,rgba(127,212,224,.12) 45%,transparent 70%);
+      animation:kbHalo 3.6s ease-in-out infinite alternate}
+    @keyframes kbHalo{from{opacity:.45}to{opacity:1}}
+    .kb-dash .kb-orb-core{box-shadow:0 0 26px rgba(228,200,138,.65),0 0 54px rgba(127,212,224,.30);font-size:11.5px;letter-spacing:.08em;white-space:nowrap}
+    .kb-dash .kb-index-input{transition:border-color .18s,box-shadow .18s,background .18s}
+    .kb-dash .kb-index-input:focus{box-shadow:0 0 0 3px rgba(212,175,55,.35),0 0 22px rgba(127,212,224,.35)}
+    .kb-dash .kb-hero-stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;min-height:24px;position:relative}
+    .kb-dash .kb-hstat{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.88);
+      background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:999px;padding:3px 11px;backdrop-filter:blur(8px)}
+    .kb-dash .kb-hstat b{color:#f3d98b;font-variant-numeric:tabular-nums;font-size:13.5px}
+    .kb-dash .kb-hstat .kb-live-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.9);animation:kbHalo 1.8s ease-in-out infinite alternate}
+    .kb-dash .kb-tagrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;position:relative}
+    .kb-dash .kb-tagrow-label{font-size:12px;color:rgba(255,255,255,.62);font-weight:700;letter-spacing:.04em}
+    .kb-dash .kb-tagchip{border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.10);color:rgba(255,255,255,.92);
+      border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer;backdrop-filter:blur(8px);
+      transition:transform .16s,border-color .16s,background .16s}
+    .kb-dash .kb-tagchip:hover{transform:translateY(-1px);border-color:#d4af37;background:rgba(212,175,55,.16)}
+    .kb-dash .kb-tagchip.kb-tag-gap{border-color:rgba(243,217,139,.45);color:#f7e3ac}
+    .kb-dash .kb-tagchip .kb-tag-n{opacity:.75;font-size:11.5px;margin-left:4px;font-variant-numeric:tabular-nums}
+    .kb-dash .kb-suggest{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;overflow:hidden;
+      background:rgba(13,26,48,.92);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(212,175,55,.45);border-radius:14px;
+      box-shadow:0 22px 48px rgba(4,10,24,.5);animation:kbFadeUp .18s ease both}
+    .kb-dash .kb-suggest-item{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;padding:10px 14px;background:none;border:none;
+      border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;font:inherit;color:#fff}
+    .kb-dash .kb-suggest-item:last-child{border-bottom:none}
+    .kb-dash .kb-suggest-item:hover,.kb-dash .kb-suggest-item.on{background:rgba(212,175,55,.16)}
+    .kb-dash .kb-suggest-title{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .kb-dash .kb-suggest-meta{margin-left:auto;flex:none;font-size:12px;color:rgba(255,255,255,.62)}
+    .kb-dash .kb-suggest-std{flex:none;font-size:11px;font-weight:800;color:#1c2541;background:linear-gradient(135deg,#c9a24b,#f3d98b);border-radius:999px;padding:1px 8px}
+    @keyframes kbFadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    .kb-dash .kb-book{animation:kbFadeUp .34s ease both}
+    .kb-dash .kb-book:hover{border-color:rgba(201,162,75,.70);box-shadow:0 14px 34px rgba(11,19,43,.16),0 0 0 1px rgba(201,162,75,.35),0 0 18px rgba(201,162,75,.18)}
+    .kb-dash .kb-book.kb-standard:hover{box-shadow:0 16px 36px rgba(201,162,75,.35),0 0 0 1px rgba(212,175,55,.5),0 0 22px rgba(212,175,55,.28)}
+    .kb-dash .kb-group-head{animation:kbFadeUp .3s ease both}
+    .kb-dash .kb-fchip.on{box-shadow:0 5px 16px rgba(14,74,86,.35)}
+    .kb-dash .kb-index-results{transition:opacity .18s}
+    .kb-dash .kb-index-results.kb-loading{opacity:.45}
+    .kb-dash .kb-skel{border-radius:14px;border:1px solid rgba(20,48,77,.10);background:rgba(255,255,255,.65);padding:16px 18px;min-height:118px}
+    .kb-dash .kb-skel-line{height:13px;border-radius:6px;background:linear-gradient(90deg,rgba(20,48,77,.10),rgba(20,48,77,.20),rgba(20,48,77,.10));margin:9px 0;animation:kbHalo 1.1s ease-in-out infinite alternate}
+    .kb-dash .kb-skel-line.w40{width:40%}.kb-dash .kb-skel-line.w70{width:70%}.kb-dash .kb-skel-line.w90{width:90%}
+    .kb-dash .kb-task-chip{display:inline-flex;align-items:center;gap:5px}
+    .kb-dash .kb-task-ico{font-size:14px;line-height:1}
+    .kb-dash .kb-task-out-loading{opacity:.55;transition:opacity .18s}
+    .kb-dash .kb-task-box .btn.primary:disabled{opacity:.65;cursor:wait}
+    @media(prefers-reduced-motion:reduce){
+      .kb-dash .kb-book,.kb-dash .kb-group-head,.kb-dash .kb-suggest{animation:none}
+      .kb-dash .kb-orb:after,.kb-dash .kb-hstat .kb-live-dot,.kb-dash .kb-skel-line{animation:none}
+    }
+
+    /* 简洁重构 20270102：浅色瘦身英雄区 + 统一折叠面板 + 三步引导 + 任务步骤引导
+       （覆盖以上深色玻璃风样式，功能与数据逻辑不变；品牌色保留但克制：深绿 #173B33 点缀、金色强调、米白底） */
+    #editor.kb-index-wide{display:block}
+    .kb-dash .kb-index-hero{display:flex;gap:16px;align-items:flex-start;background:#FBFAF5;border:1px solid #E4DFD2;border-radius:20px;box-shadow:0 8px 24px rgba(23,59,51,.06);color:#1B2733;padding:20px 24px}
+    .kb-dash .kb-index-hero:before,.kb-dash .kb-index-hero:after{display:none}
+    .kb-dash .kb-orb{width:52px;height:52px;flex:none;animation:none;margin-top:2px}
+    .kb-dash .kb-orb-ring{display:none}
+    .kb-dash .kb-orb:after{display:none}
+    .kb-dash .kb-orb-core{inset:0;font-size:10.5px;letter-spacing:.04em;box-shadow:0 4px 14px rgba(201,162,75,.35)}
+    .kb-dash .kb-orb.listening .kb-orb-core{animation:kbPulse .9s ease-in-out infinite}
+    .kb-dash .kb-index-hello{color:#173B33;font-size:19px}
+    .kb-dash .kb-index-hint{color:#68788A;margin-top:10px}
+    .kb-dash .kb-index-search{margin-top:12px}
+    .kb-dash .kb-index-input{background:#fff;color:#1B2733;border:1.5px solid #DAD3BF;backdrop-filter:none}
+    .kb-dash .kb-index-input::placeholder{color:#9AA5B1}
+    .kb-dash .kb-index-input:focus{border-color:#C8A45C;box-shadow:0 0 0 4px rgba(200,164,92,.18)}
+    .kb-dash .kb-mic{background:#fff;color:#173B33;border:1.5px solid #DAD3BF;min-height:46px}
+    .kb-dash .kb-mic.listening{background:#c0392b;border-color:#c0392b;color:#fff}
+    .kb-dash .kb-hero-stats{margin-top:12px}
+    .kb-dash .kb-hstat{background:#fff;border-color:#E4DFD2;color:#43536b;backdrop-filter:none}
+    .kb-dash .kb-hstat b{color:#173B33}
+    .kb-dash .kb-hstat .kb-live-dot{box-shadow:none}
+    .kb-dash .kb-tagrow-label{color:#8a94a6}
+    .kb-dash .kb-tagchip{background:#fff;border-color:#E0D9C6;color:#43536b;backdrop-filter:none}
+    .kb-dash .kb-tagchip:hover{border-color:#C8A45C;background:#FBF6E9}
+    .kb-dash .kb-tagchip.kb-tag-gap{border-color:rgba(200,164,92,.55);color:#8a6d2f;background:#FFFBF0}
+    .kb-dash .kb-suggest{background:#fff;border-color:rgba(200,164,92,.6);box-shadow:0 18px 40px rgba(23,59,51,.16);backdrop-filter:none}
+    .kb-dash .kb-suggest-item{color:#1B2733;border-bottom-color:rgba(20,48,77,.07)}
+    .kb-dash .kb-suggest-item:hover,.kb-dash .kb-suggest-item.on{background:rgba(200,164,92,.14)}
+    .kb-dash .kb-suggest-meta{color:#8a94a6}
+    /* 首屏三步引导 */
+    .kb-dash .kb-guide{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+    .kb-dash .kb-guide-step{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#43536b;background:#fff;border:1px dashed rgba(23,59,51,.28);border-radius:999px;padding:4px 13px 4px 5px}
+    .kb-dash .kb-guide-n{width:19px;height:19px;flex:none;border-radius:50%;background:#173B33;color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+    .kb-dash .kb-guide-arrow{color:#b39b58;font-size:12px}
+    .kb-dash .kb-guide-link{color:#173B33;font-weight:800;cursor:pointer;border-bottom:1.5px solid #C8A45C}
+    .kb-dash .kb-guide-link:hover{color:#8a6d2f}
+    /* 统一折叠面板：标题行 + 计数徽标 + 展开箭头，内容默认收起 */
+    .kb-dash .kb-panel{background:#fff;border:1px solid #E4DFD2;border-radius:16px;margin-top:12px;overflow:hidden;box-shadow:0 6px 18px rgba(23,59,51,.05)}
+    .kb-dash .kb-panel-head{width:100%;display:flex;align-items:center;gap:10px;padding:13px 18px;background:none;border:none;cursor:pointer;font:inherit;text-align:left;min-height:50px}
+    .kb-dash .kb-panel-head:hover{background:#FBFAF5}
+    .kb-dash .kb-panel-head:focus-visible{outline:2px solid #C8A45C;outline-offset:-2px}
+    .kb-dash .kb-panel-title{font-size:15px;font-weight:800;color:#173B33;letter-spacing:.02em;white-space:nowrap}
+    .kb-dash .kb-panel-badge{font-size:12px;font-weight:800;color:#8a6d2f;background:rgba(200,164,92,.18);border-radius:999px;padding:1px 9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .kb-dash .kb-panel-hint{font-size:12.5px;color:#8a94a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .kb-dash .kb-panel-arrow{margin-left:auto;flex:none;color:#a07c2c;font-size:12px;transition:transform .2s}
+    .kb-dash .kb-panel.open .kb-panel-arrow{transform:rotate(180deg)}
+    .kb-dash .kb-panel-body{display:none;border-top:1px solid rgba(20,48,77,.07)}
+    .kb-dash .kb-panel.open .kb-panel-body{display:block;animation:kbFadeUp .25s ease both}
+    .kb-dash .kb-panel .kb-redline-list{margin:0;padding:14px 20px 16px 40px}
+    .kb-dash .kb-panel .kb-task-box{background:transparent;border:none;box-shadow:none;backdrop-filter:none;border-radius:0;margin:0!important;padding:16px 18px}
+    .kb-dash .kb-panel .kb-index-layout{margin-top:0;padding:14px 18px 18px}
+    .kb-dash .kb-panel .kb-shelf{position:static;max-height:none;overflow:visible;background:transparent;border:none;box-shadow:none;backdrop-filter:none;border-radius:0;padding:2px 4px}
+    .kb-dash .kb-panel .kb-facets{background:transparent;border:none;box-shadow:none;backdrop-filter:none;border-radius:0;padding:0}
+    /* 一键成品步骤引导 */
+    .kb-dash .kb-steps{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+    .kb-dash .kb-step{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#8a94a6;transition:color .2s}
+    .kb-dash .kb-step-n{width:20px;height:20px;flex:none;border-radius:50%;border:1.5px solid #D8CFB4;color:#a07c2c;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;background:#fff;transition:background .2s,border-color .2s,color .2s}
+    .kb-dash .kb-step.on{color:#173B33}
+    .kb-dash .kb-step.on .kb-step-n{background:#173B33;border-color:#173B33;color:#fff}
+    .kb-dash .kb-step-line{width:22px;height:1.5px;background:#E0D9C6;flex:none}
+    @media(max-width:760px){.kb-dash .kb-index-hero{padding:16px}.kb-dash .kb-panel-hint{display:none}}
+    @media(prefers-reduced-motion:reduce){.kb-dash .kb-panel.open .kb-panel-body{animation:none}.kb-dash .kb-panel-arrow,.kb-dash .kb-step,.kb-dash .kb-step-n{transition:none}}
+
+    /* 液态玻璃正式版 20270102：令牌化落地 + 阅读优先收敛（覆盖以上展示版玻璃）
+       原则：极光只在英雄区顶部局部、低饱和低对比；正文区近白底、深绿近黑字（WCAG AA 自觉）；
+       玻璃靠 --rim 高光内环 + 静态渐变 + 双层柔影模拟，列表卡片禁用实时模糊（性能红线）；
+       backdrop-filter 仅保留给顶栏（admin.css 既有）等悬浮层，本页元素一律清零。 */
+    .kb-dash .kb-redline,.kb-dash .group,.kb-dash .kb-shelf,.kb-dash .kb-facets,.kb-dash .kb-book,
+    .kb-dash .kb-hstat,.kb-dash .kb-tagchip,.kb-dash .kb-index-input,.kb-dash .kb-suggest{
+      backdrop-filter:none;-webkit-backdrop-filter:none}
+    /* 英雄区：近白玻璃面 + 顶部局部淡极光（金/青 10~16% 透明，不压文字对比） */
+    .kb-dash .kb-index-hero{
+      background:
+        radial-gradient(560px 190px at 88% -30%,rgba(200,164,92,.16),transparent 60%),
+        radial-gradient(480px 190px at -5% 135%,rgba(14,107,87,.10),transparent 60%),
+        linear-gradient(180deg,#FFFFFF,#FBFAF5);
+      box-shadow:var(--rim),var(--glass-shadow-lg)}
+    /* 搜索胶囊（本页唯一主角）：强高光内环 + 悬浮柔影；聚焦叠加 Illumination 金色内发光 */
+    .kb-dash .kb-index-input{box-shadow:var(--rim-strong),0 10px 26px -12px rgba(23,59,51,.28);
+      transition:border-color .18s var(--ease-fluid),box-shadow .25s var(--ease-fluid)}
+    .kb-dash .kb-index-input:focus{box-shadow:var(--rim-strong),0 0 0 4px rgba(200,164,92,.20),0 0 24px rgba(200,164,92,.22),0 12px 28px -12px rgba(23,59,51,.30)}
+    .kb-dash .kb-mic{box-shadow:var(--rim),0 6px 16px -8px rgba(23,59,51,.25)}
+    /* 玻璃球标识：静态球面高光（顶部亮点 + 底部暗影内衬），不用动画滤镜 */
+    .kb-dash .kb-orb-core{box-shadow:inset 0 1px 1px rgba(255,255,255,.85),inset 0 -3px 5px rgba(122,90,20,.35),0 4px 14px rgba(201,162,75,.35)}
+    /* 折叠面板：令牌玻璃面（近白不透明渐变保文字清晰） */
+    .kb-dash .kb-panel{background:var(--glass-bg);box-shadow:var(--rim),var(--glass-shadow)}
+    .kb-dash .kb-panel-head{transition:background .2s var(--ease-fluid)}
+    .kb-dash .kb-panel-arrow{transition:transform .25s var(--ease-fluid)}
+    /* 状态筹码与标签：细内环点缀，数字加粗承载关键信息（不靠细字重） */
+    .kb-dash .kb-hstat{box-shadow:var(--rim)}
+    .kb-dash .kb-hstat b{font-weight:800}
+    .kb-dash .kb-tagchip{box-shadow:var(--rim)}
+    .kb-dash .kb-fchip{box-shadow:var(--rim)}
+    .kb-dash .kb-fchip.on{box-shadow:var(--rim-dark),0 5px 16px rgba(14,74,86,.35)}
+    /* 结果卡片（大批量元素）：静态玻璃渐变 + rim + 双层柔影，零实时模糊；悬停仅加深阴影与描边光 */
+    .kb-dash .kb-book{background:linear-gradient(165deg,rgba(255,255,255,.97),rgba(251,250,245,.93));
+      box-shadow:var(--rim),var(--glass-shadow);transition:border-color .2s var(--ease-fluid),box-shadow .25s var(--ease-fluid),transform .25s var(--ease-fluid)}
+    .kb-dash .kb-book:hover{box-shadow:var(--rim),var(--glass-shadow-lg),0 0 0 1px rgba(201,162,75,.35)}
+    .kb-dash .kb-book.kb-standard{background:linear-gradient(150deg,rgba(255,248,230,.97),rgba(255,255,255,.94));
+      box-shadow:var(--rim-strong),0 12px 30px -10px rgba(201,162,75,.35)}
+    .kb-dash .kb-book.kb-standard:hover{box-shadow:var(--rim-strong),var(--glass-shadow-lg),0 0 0 1px rgba(212,175,55,.5)}
+    /* 联想下拉（悬浮层）：纯白不透明保可读性，rim-strong + 大柔影收尾，不用模糊 */
+    .kb-dash .kb-suggest{box-shadow:var(--rim-strong),var(--glass-shadow-lg)}
+    /* 书架/筛选在面板内保持透明（面板已供玻璃面），仅补 rim 细节给筛选胶囊已选态 */
+    .kb-dash .kb-tree-brand.on{box-shadow:var(--rim-dark)}
+    .kb-dash .kb-skel{box-shadow:var(--rim),var(--glass-shadow)}
+    @media(prefers-reduced-motion:reduce){.kb-dash .kb-book,.kb-dash .kb-index-input,.kb-dash .kb-panel-arrow{transition:none}}
+
+    /* 美化版 20270102（以此为准）：结构回到线上骨架——英雄区 → 红线 details → 一键成品 .group → 双栏（左书架/右筛选+结果）；
+       上一轮的纵向折叠面板阵列（.kb-panel 系列）随 DOM 撤销而闲置，不再命中。
+       皮肤只取液态玻璃的质感语法：边缘高光内环（--rim 系列）+ 双层柔影 + 同心圆角 + 金/深绿克制点缀；
+       近白干净底，无极光铺底、无折射滤镜、无实时模糊；英雄区深绿做薄做精；全局紧凑一档；正文对比与正式版一致。 */
+    /* —— 英雄区：深绿薄底 + 细高光描边 + 紧凑排布 —— */
+    .kb-dash .kb-index-hero{gap:14px;padding:14px 18px;border-radius:16px;color:#F6F1E6;
+      background:radial-gradient(560px 200px at 92% -40%,rgba(200,164,92,.22),transparent 60%),linear-gradient(150deg,#173B33,#0E2A22);
+      border:1px solid rgba(200,164,92,.38);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.05),0 14px 32px -14px rgba(8,30,25,.45)}
+    .kb-dash .kb-orb{width:46px;height:46px;margin-top:1px}
+    .kb-dash .kb-orb-core{inset:0;font-size:10px;letter-spacing:.05em;color:#FFF8E8;
+      background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.80),rgba(255,255,255,.10) 36%,transparent 54%),radial-gradient(circle at 50% 120%,rgba(232,205,138,.50),transparent 55%),linear-gradient(150deg,#D9B96A,#B08D45 60%,#8A6A2E);
+      box-shadow:var(--rim-hero-strong),inset 0 -6px 10px rgba(90,64,14,.35),0 8px 18px -6px rgba(0,0,0,.5);
+      text-shadow:0 1px 4px rgba(0,0,0,.35)}
+    .kb-dash .kb-index-hello{font-size:17px;line-height:1.3;color:#FFFDF6}
+    .kb-dash .kb-index-search{margin-top:9px}
+    .kb-dash .kb-index-hero .kb-index-input{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.30);color:#FFFDF6;
+      box-shadow:var(--rim-hero);border-radius:11px;padding:10px 14px;font-size:14.5px;min-height:42px;backdrop-filter:none;-webkit-backdrop-filter:none}
+    .kb-dash .kb-index-hero .kb-index-input::placeholder{color:rgba(246,241,230,.55)}
+    .kb-dash .kb-index-hero .kb-index-input:focus{border-color:#E4C88A;box-shadow:var(--rim-hero),0 0 0 3px rgba(200,164,92,.28)}
+    .kb-dash .kb-index-search .btn{min-height:42px}
+    .kb-dash .kb-mic{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.30);color:#F6F1E6;box-shadow:var(--rim-hero)}
+    .kb-dash .kb-mic.listening{background:#c0392b;border-color:#c0392b;color:#fff}
+    .kb-dash .kb-index-hint{color:rgba(246,241,230,.66);font-size:12.5px;line-height:1.5;margin-top:8px}
+    /* 英雄区内引导/状态/标签：深底透色小片 + rim-hero 细内环（零实时模糊） */
+    .kb-dash .kb-guide{margin-top:9px;gap:6px}
+    .kb-dash .kb-guide-step{background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.32);color:rgba(246,241,230,.88);
+      box-shadow:var(--rim-hero);font-size:12px;padding:3px 11px 3px 4px}
+    .kb-dash .kb-guide-n{background:linear-gradient(160deg,#F0DCA0,#C9A45C);color:#2A1F08;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+    .kb-dash .kb-guide-arrow{color:rgba(232,205,138,.85)}
+    .kb-dash .kb-guide-link{color:#F3D98B;border-bottom-color:#C9A45C}
+    .kb-dash .kb-guide-link:hover{color:#E8CD8A}
+    .kb-dash .kb-hero-stats{margin-top:9px}
+    .kb-dash .kb-hstat{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.20);color:rgba(255,255,255,.88);
+      box-shadow:var(--rim-hero);backdrop-filter:none;-webkit-backdrop-filter:none}
+    .kb-dash .kb-hstat b{color:#F3D98B}
+    .kb-dash .kb-hstat .kb-live-dot{box-shadow:0 0 8px rgba(74,222,128,.9)}
+    .kb-dash .kb-tagrow{margin-top:8px}
+    .kb-dash .kb-tagrow-label{color:rgba(255,255,255,.60)}
+    .kb-dash .kb-tagchip{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.24);color:rgba(255,255,255,.92);
+      box-shadow:var(--rim-hero);backdrop-filter:none;-webkit-backdrop-filter:none}
+    .kb-dash .kb-tagchip:hover{border-color:#E4C88A;background:rgba(201,164,92,.18)}
+    .kb-dash .kb-tagchip.kb-tag-gap{border-color:rgba(243,217,139,.45);color:#F7E3AC;background:rgba(255,255,255,.07)}
+    /* —— 红线 details：令牌皮肤 —— */
+    .kb-dash .kb-redline{background:var(--glass-bg);border:1px solid #E4DFD2;border-radius:14px;
+      box-shadow:var(--rim),var(--glass-shadow);margin-top:10px;padding:8px 14px;backdrop-filter:none;-webkit-backdrop-filter:none}
+    .kb-dash .kb-redline summary{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#7A3E1D;cursor:pointer;list-style:none}
+    .kb-dash .kb-redline summary::-webkit-details-marker{display:none}
+    .kb-dash .kb-redline-list{margin:6px 0 4px;padding-left:22px;color:#5b3a26;line-height:1.75;font-size:13.5px}
+    /* —— 一键成品：.group 通用皮肤 + 折叠标题行 —— */
+    .kb-dash .kb-task-box{margin-top:10px!important;padding:13px 16px;border-radius:16px}
+    .kb-dash .kb-task-head{width:100%;display:flex;align-items:center;gap:10px;background:none;border:none;cursor:pointer;
+      font:inherit;text-align:left;padding:2px 0 8px;min-height:34px}
+    .kb-dash .kb-task-head:focus-visible{outline:2px solid #C8A45C;outline-offset:2px}
+    .kb-dash .kb-task-head-title{font-size:15px;font-weight:800;color:#173B33;white-space:nowrap}
+    .kb-dash .kb-task-badge{font-size:12px;font-weight:800;color:#8a6d2f;background:rgba(200,164,92,.18);border-radius:999px;padding:1px 9px;white-space:nowrap}
+    .kb-dash .kb-task-arrow{margin-left:auto;flex:none;color:#a07c2c;font-size:12px;transition:transform .25s var(--ease-fluid)}
+    .kb-dash .kb-task-body{animation:kbFadeUp .25s ease both}
+    .kb-dash .kb-steps{margin:2px 0 10px}
+    /* —— 双栏：书架/筛选令牌皮肤 + 全局紧凑一档 —— */
+    .kb-dash .kb-index-layout{gap:12px;margin-top:10px}
+    .kb-dash .kb-shelf{background:var(--glass-bg);border:1px solid #E4DFD2;border-radius:14px;
+      box-shadow:var(--rim),var(--glass-shadow);padding:12px 10px;backdrop-filter:none;-webkit-backdrop-filter:none}
+    .kb-dash .kb-facets{background:var(--glass-bg);border:1px solid #E4DFD2;border-radius:14px;
+      box-shadow:var(--rim),var(--glass-shadow);padding:4px 14px;backdrop-filter:none;-webkit-backdrop-filter:none}
+    .kb-dash .kb-facet-row{padding:6px 0}
+    .kb-dash .kb-fchip{min-height:28px;padding:3px 10px;font-size:12.5px}
+    .kb-dash .kb-group-head{margin:10px 0 6px;padding:8px 12px}
+    .kb-dash .kb-card-grid{gap:10px}
+    .kb-dash .kb-book-main{padding:12px 14px!important}
+    .kb-dash .kb-tree-brand{padding:6px 9px}
+    .kb-dash .ed-top{margin-bottom:8px}
+    @media(max-width:760px){.kb-dash .kb-index-hero{padding:12px 14px}.kb-dash .kb-orb{width:40px;height:40px}}
+    @media(prefers-reduced-motion:reduce){.kb-dash .kb-task-body{animation:none}.kb-dash .kb-task-arrow{transition:none}}
     `;
     document.head.append(st);
   }
+  /* 美化版 20270102：折叠状态（模块级变量，页面内记忆，跨重渲染保留）——一键成品区 + 书架分组 */
+  const kbIndexFoldState={task:true,shelf:{}};
   function renderKbIndex(box){
     kbIndexGlassCss(); box.classList.add('kb-dash');
     const st = { q:'', brand:'', category:'', typeGroup:'', region:'', sensitivity:'', source:'', library:'', standard:false,
@@ -1208,16 +1453,34 @@
 
     const orb = h('div',{class:'kb-orb','aria-hidden':'true'},
       h('span',{class:'kb-orb-ring r1'}),h('span',{class:'kb-orb-ring r2'}),h('span',{class:'kb-orb-ring r3'}),
-      h('span',{class:'kb-orb-core',text:'四季'}));
+      h('span',{class:'kb-orb-core',text:'四季游'}));
     const input = h('input',{type:'search',class:'kb-index-input',placeholder:'想找什么？如：贵州集合点 / gz / 退改 / 老友记 价格'});
     const micBtn = h('button',{class:'btn kb-mic',type:'button','aria-label':'语音查找'},'🎙 说一句');
+    /* 科技感升级：实时状态行 / 联想下拉 / 缺口与热门标签行（数据到位才显示） */
+    const statsEl = h('div',{class:'kb-hero-stats','aria-live':'polite'});
+    const tagRow = h('div',{class:'kb-tagrow',style:'display:none'});
+    const suggest = h('div',{class:'kb-suggest',style:'display:none',role:'listbox','aria-label':'搜索联想'});
+    let wantScroll=false;
+    const goFeed=()=>{ state.cur='__kb_feed'; renderSide(); renderEditor(); };
+    const guide=h('div',{class:'kb-guide','aria-label':'使用引导'},
+      h('span',{class:'kb-guide-step'},h('span',{class:'kb-guide-n',text:'1'}),'先搜问题'),
+      h('span',{class:'kb-guide-arrow','aria-hidden':'true',text:'→'}),
+      h('span',{class:'kb-guide-step'},h('span',{class:'kb-guide-n',text:'2'}),'看出处，确认再引用'),
+      h('span',{class:'kb-guide-arrow','aria-hidden':'true',text:'→'}),
+      h('span',{class:'kb-guide-step'},h('span',{class:'kb-guide-n',text:'3'}),'没找到？',
+        h('span',{class:'kb-guide-link',role:'button',tabindex:'0',text:'去投喂补上',
+          onclick:goFeed,
+          onkeydown:e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); goFeed(); } }})));
     box.append(h('div',{class:'kb-index-hero'}, orb,
       h('div',{class:'kb-index-hero-main'},
         h('div',{class:'kb-index-hello',text:'你好，我是四季游知识管家，想找什么尽管说'}),
         h('div',{class:'kb-index-search'}, input, micBtn,
-          h('button',{class:'btn primary',type:'button',onclick:()=>run()},'查找')),
-        h('p',{class:'kb-index-hint',text:'AI模糊匹配：口语/别名/错别字都能找，如「带娃去贵州」「黔集合」「退钱」；拼音首字母也行。左侧业务书架，右侧多维筛选。'}))));
+          h('button',{class:'btn primary',type:'button',onclick:()=>{ wantScroll=true; run(); }},'查找'), suggest),
+        guide,
+        h('p',{class:'kb-index-hint',text:'AI模糊匹配：口语/别名/错别字都能找，如「带娃去贵州」「黔集合」「退钱」；拼音首字母也行。左侧业务书架，右侧多维筛选。'}),
+        statsEl, tagRow)));
 
+    /* 美化版：红线恢复线上 details 折叠结构（与已提交版本一致），铁律条文一字未动 */
     const red = h('details',{class:'kb-redline'},
       h('summary',{}, h('span',{class:'kb-redline-dot'}), '红线原则 · 知识引用与对外输出铁律（点开看）'),
       h('ul',{class:'kb-redline-list'},
@@ -1229,11 +1492,22 @@
         h('li',{text:'集团标准件库：命名含「标准件」提交，管理员审核时决定是否同步；标准件调用权重最高、冲突以标准件为准，机密级不进标准件库，同名新版替代旧版。'})));
     box.append(red);
     /* 任务一键成品：选任务类型/说一句，自动查标准件/规则/模板/素材/事实并出检查清单与缺口 */
-    const taskBox=h('div',{class:'group kb-task-box',style:'margin:12px 0'});
+    const taskBox=h('div',{class:'group kb-task-box'});
     const taskInput=h('input',{type:'text',class:'kb-index-input',placeholder:'一键成品：如 做一张贵州同业海报 / 写确认单 / 做报价单',style:'flex:1;min-width:220px'});
     const taskOut=h('div',{});
+    /* 美化版保留：一键成品三步小提示（1选任务 → 2看清单 → 3开工，轻量不改结构），随查齐进度点亮 */
+    const taskSteps=h('div',{class:'kb-steps','aria-label':'一键成品步骤'},
+      h('span',{class:'kb-step on'},h('span',{class:'kb-step-n',text:'1'}),'选任务'),
+      h('span',{class:'kb-step-line','aria-hidden':'true'}),
+      h('span',{class:'kb-step'},h('span',{class:'kb-step-n',text:'2'}),'看就绪清单'),
+      h('span',{class:'kb-step-line','aria-hidden':'true'}),
+      h('span',{class:'kb-step'},h('span',{class:'kb-step-n',text:'3'}),'确认开工'));
+    const setTaskStep=n=>{ [...taskSteps.querySelectorAll('.kb-step')].forEach((el,i)=>el.classList.toggle('on',i<n)); };
+    const taskBtn=h('button',{class:'btn primary',type:'button',onclick:()=>runTask()},'一键查齐');
     const runTask=async()=>{
       const q=taskInput.value.trim(); if(!q){ toast('先写任务，如：做一张贵州海报',true); return; }
+      setTaskStep(2);
+      taskBtn.disabled=true; taskBtn.textContent='查齐中…'; taskOut.classList.add('kb-task-out-loading');
       taskOut.innerHTML=''; taskOut.append(h('p',{class:'hint',text:'正在按配方查标准件/规则/模板/素材/口径…'}));
       try{
         const r=await api('/api/kb/task-recipe?q='+encodeURIComponent(q));
@@ -1257,15 +1531,31 @@
         taskOut.append(h('div',{style:'margin-top:8px'},h('b',{text:'成品检查清单：'}),
           (r.checklist||[]).map(c=>h('label',{style:'display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer'},
             h('input',{type:'checkbox',style:'width:20px;height:20px;flex:none'}),h('span',{text:c.item})))));
-      }catch(e){ taskOut.innerHTML=''; taskOut.append(h('p',{text:'查询失败：'+e.message})); }
+        setTaskStep(3);
+      }catch(e){ setTaskStep(1); taskOut.innerHTML=''; taskOut.append(h('p',{text:'查询失败：'+e.message})); }
+      finally{ taskBtn.disabled=false; taskBtn.textContent='一键查齐'; taskOut.classList.remove('kb-task-out-loading'); }
     };
-    const taskChips=['做一张贵州海报','写视频脚本','做行程单','拟合同','写确认单','做报价单','做PPT','写通知文案'].map(t=>
-      h('button',{class:'btn sm',type:'button',onclick:()=>{taskInput.value=t;runTask();}},t));
-    taskBox.append(h('div',{class:'gtitle',text:'⚡ 任务一键成品 · 检查清单与缺口补齐'}),
+    const taskIcons={'做一张贵州海报':'🖼️','写视频脚本':'🎬','做行程单':'🗺️','拟合同':'📄','写确认单':'✅','做报价单':'💰','做PPT':'📊','写通知文案':'✍️'};
+    const taskChips=Object.keys(taskIcons).map(t=>
+      h('button',{class:'btn sm kb-task-chip',type:'button',onclick:()=>{taskInput.value=t;runTask();}},
+        h('span',{class:'kb-task-ico','aria-hidden':'true',text:taskIcons[t]}),t));
+    /* 美化版：一键成品恢复线上 .group 直挂结构，标题行兼作折叠开关（默认展开，状态记 kbIndexFoldState.task） */
+    const taskBody=h('div',{class:'kb-task-body'});
+    const taskArrow=h('span',{class:'kb-task-arrow','aria-hidden':'true',text:kbIndexFoldState.task?'▾':'▸'});
+    const taskHead=h('button',{class:'kb-task-head',type:'button','aria-expanded':kbIndexFoldState.task?'true':'false'},
+      h('span',{class:'kb-task-head-title',text:'⚡ 任务一键成品 · 检查清单与缺口补齐'}),
+      h('span',{class:'kb-task-badge',text:'8 个配方'}),
+      taskArrow);
+    taskBody.style.display=kbIndexFoldState.task?'block':'none';
+    taskHead.addEventListener('click',()=>{ kbIndexFoldState.task=!kbIndexFoldState.task;
+      taskBody.style.display=kbIndexFoldState.task?'block':'none';
+      taskHead.setAttribute('aria-expanded',kbIndexFoldState.task?'true':'false');
+      taskArrow.textContent=kbIndexFoldState.task?'▾':'▸'; });
+    taskBody.append(taskSteps,
       h('p',{class:'hint',text:'员工只说任务：自动先查集团标准件（最高权重）、规则、模板、素材、口径，给就绪度、检查清单；缺什么自动记缺口派单补齐，不自创版式承诺价格。'}),
-      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'},taskInput,
-        h('button',{class:'btn primary',type:'button',onclick:runTask},'一键查齐')),
+      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'},taskInput, taskBtn),
       h('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'},taskChips),taskOut);
+    taskBox.append(taskHead,taskBody);
     box.append(taskBox);
 
     const treeBox = h('div',{class:'kb-tree'});
@@ -1279,6 +1569,7 @@
     const clearBtn = h('button',{class:'btn sm',type:'button',text:'清除全部筛选',onclick:()=>{
       Object.assign(st,{q:'',brand:'',category:'',typeGroup:'',region:'',sensitivity:'',source:'',library:'',standard:false,range:'all',sort:'new'});
       input.value=''; sortSel.value='new'; run(); }});
+    /* 美化版：双栏布局恢复线上骨架（左业务书架 / 右筛选+结果），直接挂到页面，不再套折叠面板 */
     box.append(h('div',{class:'kb-index-layout'},
       h('aside',{class:'kb-shelf'},
         h('div',{class:'kb-shelf-title',text:'业务书架'}),
@@ -1292,7 +1583,7 @@
     const chip=(label,n,on,onclick,extra)=>h('button',
       {class:'kb-fchip'+(on?' on':'')+(extra?' '+extra:''),type:'button','aria-pressed':on?'true':'false',onclick},
       label, h('span',{class:'kb-fchip-n',text:String(n)}));
-    const facetOpen={'集团标准件库':true,'同业5库':true,'知识类型':true};
+    const facetOpen={'集团标准件库':true,'同业5库':true,'知识类型':true,'区域 / 线路':true};
     const facetRow=(title,chips)=>{
       if(!chips.length) return null;
       const body=h('div',{class:'kb-filter-row'},chips);
@@ -1315,11 +1606,17 @@
         h('span',{class:'kb-tree-main'},h('span',{class:'kb-tree-label',text:'全部知识'}),
           h('span',{class:'kb-tree-sub',text:'全公司已入库'})),
         h('span',{class:'kb-tree-n',text:String(st.total)})));
-      f.shelf.forEach(g=>{
-        const gHead=h('button',{class:'kb-fold-head',type:'button'},h('span',{text:g.label+'（'+g.total+'）'}),h('span',{text:'▾'}));
+      f.shelf.forEach((g,gi)=>{
+        /* 美化版：书架分组可折叠，默认只展开第一组，展开状态页面内记忆（kbIndexFoldState.shelf） */
+        if(kbIndexFoldState.shelf[g.label]===undefined) kbIndexFoldState.shelf[g.label]=(gi===0);
+        const gOpen=kbIndexFoldState.shelf[g.label];
+        const gHead=h('button',{class:'kb-fold-head',type:'button','aria-expanded':gOpen?'true':'false'},h('span',{text:g.label+'（'+g.total+'）'}),h('span',{text:gOpen?'▾':'▸'}));
         const gBody=h('div',{});
+        gBody.style.display=gOpen?'block':'none';
         gHead.addEventListener('click',()=>{ const open=gBody.style.display!=='none';
-          gBody.style.display=open?'none':'block'; gHead.lastChild.textContent=open?'▸':'▾'; });
+          kbIndexFoldState.shelf[g.label]=!open;
+          gBody.style.display=open?'none':'block'; gHead.lastChild.textContent=open?'▸':'▾';
+          gHead.setAttribute('aria-expanded',open?'false':'true'); });
         treeBox.append(gHead,gBody);
         g.brands.forEach(b=>{
           treeBox.append(h('button',{class:'kb-tree-brand'+(st.brand===b.id?' on':'')+(b.total?'':' kb-tree-empty'),
@@ -1367,21 +1664,22 @@
       facetBox.append(
         facetRow('集团标准件库',stdChips),
         facetRow('同业5库',libChips),
-        facetRow('知识类型',typeChips));
-      /* 次要筛选收进「更多筛选」，默认收起保持看板紧凑；已选时自动展开并计数 */
-      const moreActive=[st.category,st.region,st.range!=='all'?st.range:'',st.sensitivity,st.source].filter(Boolean).length;
+        facetRow('知识类型',typeChips),
+        facetRow('区域 / 线路',regionChips));
+      /* 美化版：次级筛选（细类/时效/密级/来源）收进「更多筛选」折叠区，常用类型/区域留在外面；
+         默认收起保持紧凑，已选时自动展开并计数 */
+      const moreActive=[st.category,st.range!=='all'?st.range:'',st.sensitivity,st.source].filter(Boolean).length;
       if(facetOpen.__more===undefined) facetOpen.__more=false;
       const moreOpen=facetOpen.__more||moreActive>0;
       const moreBody=h('div',{class:'kb-facet-more-body'},
         facetRow('细类',catChips),
-        facetRow('区域 / 线路',regionChips),
         facetRow('时效',rangeChips),
         facetRow('密级',sensChips),
         facetRow('来源',sourceChips));
       moreBody.style.display=moreOpen?'block':'none';
       const moreHead=h('button',{class:'kb-facet-more-head',type:'button','aria-expanded':moreOpen?'true':'false'},
         h('span',{text:'更多筛选'}),
-        h('span',{class:'hint',text:'细类 · 区域 · 时效 · 密级 · 来源'}),
+        h('span',{class:'hint',text:'细类 · 时效 · 密级 · 来源'}),
         moreActive?h('span',{class:'kb-facet-more-n',text:'已选 '+moreActive}):null,
         h('span',{class:'kb-fold-toggle',text:moreOpen?'▾':'▸'}));
       moreHead.addEventListener('click',()=>{ facetOpen.__more=!moreOpen;
@@ -1440,21 +1738,82 @@
       if(st.standard) parts.push('⭐ 集团标准件库');
       return parts;
     }
+    /* 科技感升级：状态行 / 标签行 / 搜索联想（全部复用现有接口，不新增请求通道） */
+    let pendingReview=null, gapList=null, tagsRendered=false;
+    function updateStats(){
+      statsEl.innerHTML='';
+      if(!st.total&&!st.facets&&pendingReview===null) return;
+      statsEl.append(h('span',{class:'kb-hstat'},h('span',{class:'kb-live-dot'}),'知识总量 ',h('b',{text:String(st.total||0)})));
+      if(st.facets) statsEl.append(h('span',{class:'kb-hstat'},'⭐ 标准件 ',h('b',{text:String(st.facets.standardTotal||0)})));
+      if(pendingReview) statsEl.append(h('span',{class:'kb-hstat'},'🕐 待审核 ',h('b',{text:String(pendingReview)})));
+    }
+    function renderTags(){
+      if(gapList&&gapList.length){
+        tagRow.innerHTML=''; tagRow.style.display='flex';
+        tagRow.append(h('span',{class:'kb-tagrow-label',text:'最近缺口'}));
+        gapList.slice(0,6).forEach(g=>{
+          const c=h('button',{class:'kb-tagchip kb-tag-gap',type:'button'}, g.topic||'',
+            h('span',{class:'kb-tag-n',text:'被问'+(g.count||0)+'次'}));
+          c.addEventListener('click',()=>{ input.value=g.topic||''; input.focus(); run(); });
+          tagRow.append(c); });
+        tagsRendered=true; return;
+      }
+      if(tagsRendered||!st.facets) return;
+      const brands=st.facets.shelf.flatMap(g=>g.brands).filter(b=>b.total>0)
+        .sort((a,b)=>b.total-a.total).slice(0,5);
+      if(!brands.length) return;
+      tagRow.innerHTML=''; tagRow.style.display='flex';
+      tagRow.append(h('span',{class:'kb-tagrow-label',text:'热门书架'}));
+      brands.forEach(b=>{
+        const c=h('button',{class:'kb-tagchip',type:'button'}, b.label,
+          h('span',{class:'kb-tag-n',text:String(b.total)}));
+        c.addEventListener('click',()=>{ st.brand=b.id; run(); });
+        tagRow.append(c); });
+      tagsRendered=true;
+    }
+    let sugEntries=[], sugActive=-1;
+    function closeSuggest(){ suggest.style.display='none'; suggest.innerHTML=''; sugEntries=[]; sugActive=-1; }
+    function markSuggest(){ [...suggest.children].forEach((el,i)=>el.classList.toggle('on',i===sugActive)); }
+    function pickSuggest(e){ input.value=e.title; closeSuggest(); input.focus(); wantScroll=true; run(); }
+    function renderSuggest(entries){
+      if(document.activeElement!==input||!st.q){ closeSuggest(); return; }
+      sugEntries=(entries||[]).slice(0,8); sugActive=-1; suggest.innerHTML='';
+      if(!sugEntries.length){ suggest.style.display='none'; return; }
+      sugEntries.forEach((e,i)=>{
+        const meta=[e.typeGroupLabel||e.category,e.brandLabel,
+          (e.regions||[]).filter(r=>r!=='未标注区域').join('/')].filter(Boolean).join(' · ');
+        const item=h('button',{class:'kb-suggest-item',type:'button',role:'option'},
+          e.standardLib?h('span',{class:'kb-suggest-std',text:'⭐ 标准件'}):null,
+          h('span',{class:'kb-suggest-title',text:e.title}),
+          h('span',{class:'kb-suggest-meta',text:meta}));
+        item.addEventListener('mousedown',ev=>{ ev.preventDefault(); pickSuggest(e); });
+        item.addEventListener('mouseenter',()=>{ sugActive=i; markSuggest(); });
+        suggest.append(item);
+      });
+      suggest.style.display='block';
+    }
     let timer=null;
     async function run(){
       st.q=input.value.trim();
       const qs=new URLSearchParams({q:st.q,brand:st.brand,category:st.category,typeGroup:st.typeGroup,
         region:st.region,sensitivity:st.sensitivity,source:st.source,library:st.library,standard:st.standard?'1':'',sort:st.sort,range:st.range});
       countLine.textContent='正在翻书架…';
+      results.classList.add('kb-loading');
+      if(!st.facets){ results.innerHTML=''; const sk=h('div',{class:'kb-card-grid'});
+        for(let i=0;i<6;i++) sk.append(h('div',{class:'kb-skel'},
+          h('div',{class:'kb-skel-line w40'}),h('div',{class:'kb-skel-line w90'}),h('div',{class:'kb-skel-line w70'})));
+        results.append(sk); }
       try{
         const r=await api('/api/kb/index?'+qs.toString());
         st.facets=r.facets||null; st.total=r.total||0; st.hits=r.hits||0;
-        renderTree(); renderFacets();
+        renderTree(); renderFacets(); updateStats(); renderTags();
         const parts=activeSummary();
         countLine.textContent=(parts.length?parts.join(' · ')+'：':'')+`共 ${r.hits} 条已入库知识（全库 ${st.total} 条）`;
         results.innerHTML='';
         if(!r.entries.length) results.append(h('div',{class:'kb-index-empty'},
-          h('p',{text: st.total? '这一格书架是空的——是知识缺口。换个筛选，或投喂一条补上。'
+          st.q
+            ? h('p',{text:'没找到「'+st.q+'」相关的已入库知识——这多半是一条知识缺口。换个说法再试（简称、拼音首字母、错别字都能找），或者把相关材料投喂进来，审核入库后大家就能搜到了。'})
+            : h('p',{text: st.total? '这一格书架是空的——是知识缺口。换个筛选，或投喂一条补上。'
                                 : '书架还空着——第一条知识等你投喂，审核入库后就会出现在这里。'}),
           h('div',{style:'display:flex;gap:8px;justify-content:center;flex-wrap:wrap'},
             h('button',{class:'btn',type:'button',text:'清除筛选',onclick:()=>clearBtn.click()}),
@@ -1467,7 +1826,8 @@
         order.sort((a,b)=>(b.startsWith('⭐')-a.startsWith('⭐')));
         order.forEach(g=>{
           const body=h('div',{class:'kb-card-grid'});
-          groups[g].forEach(e=>body.append(indexCard(e)));
+          groups[g].forEach((e,i)=>{ const card=indexCard(e);
+            card.style.animationDelay=Math.min(i*45,360)+'ms'; body.append(card); });
           const head=h('div',{class:'kb-group-head',role:'button',tabindex:'0','aria-expanded':'true'},
             h('span',{text:g}),h('span',{text:groups[g].length+' 条 ▾'}));
           const toggle=()=>{ const open=body.style.display!=='none';
@@ -1478,10 +1838,29 @@
           head.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();} });
           results.append(head,body);
         });
-      }catch(err){ countLine.textContent='查找失败：'+err.message; }
+        results.classList.remove('kb-loading');
+        /* 简洁重构：浏览面板徽标同步总量；带关键词搜索时自动展开面板，显式查找（按钮/回车/点联想）再滚动定位 */
+        browsePanel.badge.textContent='共 '+st.total+' 条'; browsePanel.badge.style.display='';
+        if(st.q&&!browsePanel.isOpen()) browsePanel.setOpen(true);
+        if(wantScroll){ wantScroll=false;
+          setTimeout(()=>{ try{ results.scrollIntoView({behavior:'smooth',block:'start'}); }
+            catch(_){ results.scrollIntoView(); } },80); }
+        renderSuggest(r.entries);
+      }catch(err){ results.classList.remove('kb-loading');
+        if(results.querySelector('.kb-skel')) results.innerHTML='';
+        countLine.textContent='查找失败：'+err.message; }
     }
     input.addEventListener('input',()=>{ clearTimeout(timer); timer=setTimeout(run,280); });
-    input.addEventListener('keydown',e=>{ if(e.key==='Enter') run(); });
+    input.addEventListener('keydown',e=>{
+      if(suggest.style.display!=='none'&&sugEntries.length){
+        if(e.key==='ArrowDown'){ e.preventDefault(); sugActive=Math.min(sugActive+1,sugEntries.length-1); markSuggest(); return; }
+        if(e.key==='ArrowUp'){ e.preventDefault(); sugActive=Math.max(sugActive-1,-1); markSuggest(); return; }
+        if(e.key==='Escape'){ closeSuggest(); return; }
+        if(e.key==='Enter'&&sugActive>=0){ e.preventDefault(); pickSuggest(sugEntries[sugActive]); return; }
+      }
+      if(e.key==='Enter'){ wantScroll=true; run(); }
+    });
+    input.addEventListener('blur',()=>setTimeout(closeSuggest,160));
 
     micBtn.addEventListener('click',()=>{
       const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1496,6 +1875,10 @@
       try{ rec.start(); }catch(_){ toast('语音启动失败，请打字查找',true); }
     });
     run();
+    /* 状态行待审核数（dashboard.todo.reviewQueue，仅审核权限>0时才有值）与最近缺口（qa 接口限审核/管理员，失败静默） */
+    api('/api/kb/dashboard').then(d=>{ const n=(d&&d.todo&&d.todo.reviewQueue)||0;
+      if(n>0){ pendingReview=n; updateStats(); } }).catch(()=>{});
+    api('/api/kb/qa').then(r=>{ if(r&&r.gaps&&r.gaps.length){ gapList=r.gaps; renderTags(); } }).catch(()=>{});
   }
   async function renderKbReview(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'审核队列'}),
