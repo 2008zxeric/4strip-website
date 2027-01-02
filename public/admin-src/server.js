@@ -735,15 +735,10 @@ const kbPyInitials = (t)=>String(t||'').split('').map(c=>KB_PY[c]||(/[a-z0-9]/i.
 const kbSubseq = (q, hay)=>{ let i=0; for(const c of hay){ if(c===q[i]) i++; if(i>=q.length) return true; } return i>=q.length; };
 function kbIndexScore(e, tokens){
   if(!tokens.length) return 1;
-  const title=(e.title||'').toLowerCase(), tags=(e.tags||[]).join(' ').toLowerCase(),
-        sum=(e.summary||'').toLowerCase(), cat=(e.category||'').toLowerCase(),
-        brand=(KB_BRAND_CN[e.brand]||e.brand||'').toLowerCase(), body=(e.body||'').toLowerCase();
-  const facetText=[(KB_SHELF_BRAND[e.brand]||{}).label||'',(KB_SHELF_BRAND[e.brand]||{}).sub||'',
-    (KB_TYPE_GROUPS.find(g=>g.id===kbTypeGroupOf(e.category))||{}).label||'',...kbEntryRegions(e),
-    KB_SENS_CN[e.sensitivity]||'',KB_SOURCE_CN[kbSourceGroup(e)]||'',(KB_LIBRARIES.find(x=>x.id===kbLibraryOf(e))||{}).label||'',kbIsStandard(e)?'集团标准件库 标准件 标准':''].join(' ').toLowerCase();
-  const pySegs=[kbPyInitials(e.title),kbPyInitials(e.category),kbPyInitials(KB_BRAND_CN[e.brand]||''),
-    kbPyInitials((KB_SHELF_BRAND[e.brand]||{}).label||''),...kbEntryRegions(e).map(t=>kbPyInitials(t)),
-    ...(e.tags||[]).map(t=>kbPyInitials(t))];
+  /* 20270102 切片A：小写文本/分面文本/拼音首字母改走 kbDerived 缓存，下方算式与原实现逐字一致 */
+  const __d=kbDerived(e);
+  const title=__d.title, tags=__d.tags, sum=__d.sum, cat=__d.cat, brand=__d.brand, body=__d.body,
+        facetText=__d.facetText, pySegs=__d.pySegs;
   let score=0;
   for(const t of tokens){
     let s=0;
@@ -758,8 +753,7 @@ function kbIndexScore(e, tokens){
     /* 20270102 一期升级：接上 kbEditDist 错别字容错（此前已实现但从未被调用）——2~6 字 token
      * 无子串命中时，与标题分词/标签逐个比编辑距离 ≤1，命中给 5 分；只查标题与标签、不查正文，防误召回 */
     if(!s && t.length>=2 && t.length<=6){
-      const words=[...(e.title||'').toLowerCase().split(/[\s\-—_·.。,:：;；()（）\[\]【】、/]+/),...(e.tags||[]).map(x=>String(x).toLowerCase())]
-        .filter(w=>w.length>=2&&w.length<=8);
+      const words=__d.titleWords; /* 20270102 切片A：标题词表走缓存（kbDerived.titleWords 与此处原算式一致） */
       if(words.some(w=>Math.abs(w.length-t.length)<=1 && kbEditDist(t,w)<=1)) s=5;
     }
     if(!s) return 0;
@@ -943,11 +937,45 @@ function kbEditDist(a,b){
   return dp[a.length][b.length];
 }
 /* 本地语义相似度：查询与条目二元组 TF-IDF 加权余弦近似，无 key 毫秒级 */
+/* 20270102 切片A（2000 条规模预案）：条目派生数据缓存——kbIndexScore 与 kbSemanticScores 原本在每次
+ * 查询时对每条条目重算小写文本/分面文本/拼音首字母/标题词表/语义二元组，条目越多越慢。这里按条目
+ * 指纹（id+updatedAt+contentHash+关键字段+正文首尾）缓存这些中间结果，指纹变化自动重算；纯提速，
+ * 算式与结果不变（发布前已用新旧实现同批查询逐条比对，结果一致才上线）。上限 8000 条防内存无限涨。 */
+const KB_DERIVED_CACHE=new Map();
+function kbDerivedKey(e){
+  const body=String(e.body||'');
+  return [e.id,e.updatedAt||0,e.contentHash||'',e.title||'',e.summary||'',e.category||'',e.brand||'',
+    e.sensitivity||'',e.source||'',e.status||'',e.deleted?1:0,(e.deleteRequest&&e.deleteRequest.status)||'',
+    e.standardLib?JSON.stringify(e.standardLib):'',(e.tags||[]).join(','),body.length,
+    body.slice(0,48),body.slice(-48)].join('|');
+}
+function kbDerived(e){
+  const key=kbDerivedKey(e);
+  const hit=KB_DERIVED_CACHE.get(e.id);
+  if(hit&&hit.key===key) return hit.d;
+  const title=(e.title||'').toLowerCase(), tags=(e.tags||[]).join(' ').toLowerCase(),
+        sum=(e.summary||'').toLowerCase(), cat=(e.category||'').toLowerCase(),
+        brand=(KB_BRAND_CN[e.brand]||e.brand||'').toLowerCase(), body=(e.body||'').toLowerCase();
+  const facetText=[(KB_SHELF_BRAND[e.brand]||{}).label||'',(KB_SHELF_BRAND[e.brand]||{}).sub||'',
+    (KB_TYPE_GROUPS.find(g=>g.id===kbTypeGroupOf(e.category))||{}).label||'',...kbEntryRegions(e),
+    KB_SENS_CN[e.sensitivity]||'',KB_SOURCE_CN[kbSourceGroup(e)]||'',(KB_LIBRARIES.find(x=>x.id===kbLibraryOf(e))||{}).label||'',kbIsStandard(e)?'集团标准件库 标准件 标准':''].join(' ').toLowerCase();
+  const pySegs=[kbPyInitials(e.title),kbPyInitials(e.category),kbPyInitials(KB_BRAND_CN[e.brand]||''),
+    kbPyInitials((KB_SHELF_BRAND[e.brand]||{}).label||''),...kbEntryRegions(e).map(t=>kbPyInitials(t)),
+    ...(e.tags||[]).map(t=>kbPyInitials(t))];
+  const titleWords=[...(e.title||'').toLowerCase().split(/[\s\-—_·.。,:：;；()（）\[\]【】、/]+/),...(e.tags||[]).map(x=>String(x).toLowerCase())]
+    .filter(w=>w.length>=2&&w.length<=8);
+  const bigrams=kbBigrams((e.title||'')+(e.summary||'')+(e.tags||[]).join('')+(e.category||'')+String(e.body||'').slice(0,2000));
+  const d={title,tags,sum,cat,brand,body,facetText,pySegs,titleWords,bigrams};
+  if(KB_DERIVED_CACHE.size>=8000) KB_DERIVED_CACHE.clear();
+  KB_DERIVED_CACHE.set(e.id,{key,d});
+  return d;
+}
 function kbSemanticScores(entries,q){
   const qbg=kbBigrams(String(q||'').replace(/\s+/g,''));
   if(qbg.size<2) return new Map();
   /* 20270102 一期升级：语义评分纳入正文前 2000 字（原先只算标题+摘要+标签+分类，正文后半段的关键事实不可见） */
-  const docs=entries.map(e=>kbBigrams((e.title||'')+(e.summary||'')+(e.tags||[]).join('')+(e.category||'')+String(e.body||'').slice(0,2000)));
+  /* 20270102 切片A：二元组集合改走 kbDerived 缓存（同一条目只算一次），DF/余弦算式不变 */
+  const docs=entries.map(e=>kbDerived(e).bigrams);
   const df={}; docs.forEach(d=>d.forEach(x=>df[x]=(df[x]||0)+1));
   const N=Math.max(entries.length,1); const out=new Map();
   entries.forEach((e,i)=>{
