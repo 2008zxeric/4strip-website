@@ -411,3 +411,30 @@ body.in-posters .overview{display:none}
   .kb-facet-label{padding-top:2px}
   .kb-fchip{min-height:40px}
 }
+
+/* ---------- 磨砂玻璃 + 水滴加强 20270102（Zhou 直接要求，覆盖正式版「零实时模糊」收敛） ----------
+   磨砂：卡片底改半透明白（约 .74–.84）+ backdrop-filter blur(8px) saturate(140%)，只挂卡片本体一层，
+   子元素一律不叠加 backdrop-filter；页面底先铺极淡品牌纹理（深绿/金/青，低对比不影响阅读），磨砂才有可透之物，
+   半透底透出的是浅纹理，正文深字对比不降。
+   水滴：纯 CSS 背景层——右上角一颗主水滴（高光点 + 滴体 + 折射环 + 滴下微影），仅作装饰层，不遮文字；
+   功能卡（审核队列等）只此一颗，克制。.feat-card 是图片卡，水滴会被照片盖住，只给磨砂不给水滴。 */
+body{background-image:radial-gradient(920px 500px at 88% -6%,rgba(200,164,92,.10),transparent 60%),radial-gradient(780px 540px at -12% 28%,rgba(23,59,51,.07),transparent 62%),radial-gradient(720px 520px at 52% 112%,rgba(47,126,140,.055),transparent 62%);background-attachment:fixed}
+.group,.item-card,.kb-confirm-card,.poster-row,.owner-row,.backups,.login-card,.cpw-card{
+  background-image:
+    radial-gradient(circle at 35% 30%,rgba(255,255,255,.95) 0 2.5px,rgba(255,255,255,0) 5.5px),
+    radial-gradient(circle at 50% 45%,rgba(255,255,255,.40) 0 9px,rgba(255,255,255,.12) 12.5px,rgba(23,59,51,.07) 15px,rgba(255,255,255,.32) 16.5px,rgba(255,255,255,0) 20px),
+    radial-gradient(ellipse 62% 42% at 50% 90%,rgba(8,30,51,.10),rgba(8,30,51,0) 70%),
+    linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),
+    linear-gradient(165deg,rgba(255,255,255,.84),rgba(251,250,245,.74));
+  background-size:46px 46px,46px 46px,46px 46px,100% 100%,100% 100%;
+  background-position:right 14px top 10px,right 14px top 10px,right 14px top 10px,0 0,0 0;
+  background-repeat:no-repeat;
+  -webkit-backdrop-filter:blur(8px) saturate(140%);
+  backdrop-filter:blur(8px) saturate(140%);
+}
+.feat-card{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),linear-gradient(165deg,rgba(255,255,255,.84),rgba(251,250,245,.74));
+  -webkit-backdrop-filter:blur(8px) saturate(140%);
+  backdrop-filter:blur(8px) saturate(140%);
+}
+.group .group{-webkit-backdrop-filter:none;backdrop-filter:none}
