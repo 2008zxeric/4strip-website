@@ -543,3 +543,29 @@ body{background-image:radial-gradient(920px 500px at 88% -6%,rgba(200,164,92,.10
 .side-user .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,var(--gold),#9a7a34);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .side-user .un{font-weight:700;font-size:14px;color:#fff;line-height:1.3}
 .side-user .ur{font-size:11.5px;color:rgba(255,255,255,.6);letter-spacing:.12em}
+
+/* ---------- v8 导航·Apple 式克制 20270102：安静的组头、统一线性图标、只有选中态有淡淡高亮 ---------- */
+.side{background:linear-gradient(180deg,#0E3157 0%,#081E33 90%);padding:24px 14px 18px}
+.side-brand{border-bottom:1px solid rgba(255,255,255,.09);padding:2px 12px 20px;margin-bottom:8px}
+.side-brand .sb-sub{color:rgba(255,255,255,.55)}
+.side-item{min-height:40px;padding:8px 12px;border-radius:10px;font-size:14px;gap:10px;margin-bottom:1px;box-shadow:none!important;background:transparent;color:rgba(255,255,255,.78)}
+.side-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.side-item.active{background:rgba(255,255,255,.13);color:#fff;font-weight:600;box-shadow:none!important}
+.side-item .no{font-family:inherit;color:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;width:20px;min-width:20px;flex:0 0 20px}
+.side-item .no svg{width:17px;height:17px;display:block}
+.side-item.active .no{color:#fff}
+.side-item span.c{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);font-weight:500}
+.side-item.active span.c{background:rgba(255,255,255,.2);color:#fff;font-weight:600}
+.side-group-head{margin-top:22px;padding:6px 12px 5px;min-height:0;background:transparent!important;box-shadow:none!important;border-radius:0;cursor:pointer}
+.side-group-head:first-of-type{margin-top:6px}
+.side-group-head .nm{font-size:11px;letter-spacing:.22em;color:rgba(255,255,255,.42);font-weight:600}
+.side-group-head .fold-arrow{color:rgba(255,255,255,.32);font-size:10px}
+.side-group-head:hover{background:transparent;color:#fff}
+.side-sub{margin-left:10px}
+.side-sub::before{display:none!important}
+.side-sub2{margin-left:20px}
+.side-item.side-poster{border:none;background:transparent;margin-bottom:1px}
+.side-item.side-poster.active{background:rgba(255,255,255,.13)}
+.side-user{border-top:1px solid rgba(255,255,255,.09)}
+.side-user .av{background:rgba(255,255,255,.14);box-shadow:none;font-size:15px}
+@media(max-width:860px){.side-group-head{margin-top:0}.side-sub,.side-sub2{margin-left:0}}
