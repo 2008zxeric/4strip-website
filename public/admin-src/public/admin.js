@@ -2170,7 +2170,7 @@
       h('button',{class:'btn sm primary',type:'button',onclick:async()=>{ if(!confirm('一键通过全部🟢无风险且过安全门槛的存量条目？机密/重复/output/问答候选不会自动通过。'))return;
         try{ const res=await api('/api/kb/review/auto-approve',{}); toast(res.message); renderEditor(); }catch(e){ toast('自动通过失败：'+e.message,true); } }},'一键通过无风险存量'),
       h('button',{class:'btn sm',type:'button',onclick:async()=>{ if(!confirm('把全部已自动入库条目回滚到待审核？'))return;
-        try{ const res=await api('/api/kb/review/rollback-auto',{}); toast(res.message); renderEditor(); }catch(e){ toast('回滚失败：'+e.message,true); } }},'回滚自动通过')));
+        try{ const res=await api('/api/kb/review/rollback-auto',{}); toast(res.message); renderEditor(); }catch(e){ toast('回滚失败：'+e.message,true); } }},'回滚自动通过'),(state.me&&state.me.admin)?h('button',{class:'btn sm',type:'button',onclick:async()=>{ if(!confirm('把官网各频道已发布的海报登记为「标准件-海报样稿」候选？登记后仍需在审核队列通过并同步标准件库才生效。'))return; try{ const r=await api('/api/kb/sync-site-posters',{}); toast('官网海报同步：新增候选 '+(r.created||0)+' 条，跳过 '+(r.skipped||0)+' 条'); renderEditor(); }catch(e){ toast('同步失败：'+e.message,true); } }},'同步官网海报为样稿候选'):null));
     box.append(autoBar);
     if(state.me&&state.me.admin){ box.append(h('div',{class:'tool-bar'},h('span',{class:'hint',text:'删除审批、已删除恢复与审计日志已独立成页：'}),h('div',{class:'tb-actions'},h('button',{class:'btn sm',type:'button',onclick:()=>{ state.cur='__kb_diag'; renderSide(); renderEditor(); }},'前往诊断与恢复 →')))); }
     if(!r.entries.length){ box.append(h('div',{class:'empty-state',text:'队列为空，没有待审核条目。'})); return; }

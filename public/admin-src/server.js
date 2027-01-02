@@ -1430,6 +1430,43 @@ function kbSiteSync(reason){
   return {ok:true,created,updated,skipped,stale,total:items.length};
 }
 
+/* 官网海报→标准件样稿候选（Zhou 20270102 拍板）：官网已发布的海报本身就是现成样稿，
+ * 自动登记为标准件候选（standardCandidate 强制人工审核、绝不自动通过），管理员在审核队列
+ * 通过并同步标准件库后，海报门禁的「版式标准件」一项即有据可查。
+ * logo/二维码仍须原素材投喂，本同步不替代素材。去重：sourceKey=site-poster:品牌:图片路径。 */
+function kbSyncSitePosters(me, reason){
+  let c; try{ c=contentFromJs(); }catch(e){ audit('kb poster-sync fail '+(e.message||e)); return {ok:false,error:String(e.message||e)}; }
+  const kb=loadKb(); const now=Date.now(); let created=0, skipped=0, total=0;
+  for(const b of (c.business||[])){
+    const posters=Array.isArray(b.posters)?b.posters:[];
+    posters.forEach((p,idx)=>{
+      if(!p || (!p.img && !p.title)) return; total++;
+      const key='site-poster:'+b.id+':'+(p.img||p.title||idx);
+      if(kb.entries.some(e=>e.source==='site-poster' && e.sourceKey===key && !e.deleted)){ skipped++; return; }
+      const title='标准件-海报样稿·'+(b.name||b.id)+'《'+(p.title||'海报')+'》';
+      const imgUrl=p.img?('https://www.4strip.com/'+String(p.img).replace(/^\//,'')):'';
+      const body=['# '+title,'',
+        '来源：官网'+(b.name||b.id)+'频道已发布海报（自动同步登记为标准件候选）。',
+        p.title?('海报标题：'+p.title):'', p.section?('所属栏目：'+p.section):'', imgUrl?('海报图：'+imgUrl):'',
+        '','用途：作为新海报的版式/风格样稿参考——排版结构、信息层级、配色与字体气质照此对齐；',
+        '注意：样稿里的产品名、价格、团期、电话等具体信息不可直接沿用，必须按新任务的已审核口径替换；logo 与二维码必须用素材库原图，不许临摹重绘。'
+      ].filter(Boolean).join('\n');
+      const e={id:crypto.randomBytes(8).toString('hex'),title:title.slice(0,200),body:kbNormalizeMarkdown(body,title),
+        brand:KB_BRANDS.includes(b.id)?b.id:'all',category:'产品知识',tags:['标准件','海报样稿','样张','版式','官网同步'],
+        summary:kbExcerpt(body,180),auto:true,sensitivity:'public',status:'pending',author:(me&&me.username)||'poster-sync',
+        createdAt:now,updatedAt:now,fileName:'',fileSize:0,fileHash:'',reviewNote:'官网海报自动登记为样稿候选，请审核后同步进标准件库',
+        deleted:false,contentHash:crypto.createHash('sha256').update(title+'\n'+body).digest('hex'),
+        source:'site-poster',sourceKey:key,clientMtime:0,jobTitle:'',classifiedBy:'site-poster',format:'markdown',storageVersion:1,
+        standardCandidate:true,standardLib:false};
+      kb.entries.push(e); created++;
+      audit('kb poster-sync create '+e.id+' '+key+' by '+((me&&me.username)||reason||''));
+    });
+  }
+  if(created) saveKb(kb);
+  audit('kb poster-sync done created='+created+' skipped='+skipped+' total='+total);
+  return {ok:true,created,skipped,total};
+}
+
 /* ---------- 工具 ---------- */
 const json = (res, code, obj, extra = {}) => {
   const body = JSON.stringify(obj);
@@ -2765,6 +2802,10 @@ const server = http.createServer(async (req, res) => {
           if(!done) return json(res,409,{error:'all_failed',results,message:'没有可审批的删除申请。'});
           return json(res,200,{ok:true,done,failed:results.length-done,results,
             message:b.action==='approve'?`已批准删除 ${done} 条（软删留审计，可恢复）。`:`已驳回删除申请 ${done} 条，条目已恢复原状态。`});
+        }
+        if (p === '/api/kb/sync-site-posters' && req.method === 'POST') {
+          if(!me.admin) return json(res,403,{error:'forbidden'});
+          return json(res,200,kbSyncSitePosters(me,'manual'));
         }
         if (p === '/api/kb/queue' && req.method === 'GET') {
           if(!hasPerm(me,'review')) return json(res,403,{error:'forbidden'});
