@@ -219,7 +219,7 @@
     const groupOfCur=(cur)=>{
       if(cur==='__kb_dashboard') return ['daily'];
       if(String(cur||'').startsWith('__posters:')) return ['daily','posters'];
-      if(['__kb_search','__kb_feed','__kb_review','__kb_qa','__kb_contributors'].includes(cur)) return ['kb'];
+      if(['__kb_search','__kb_feed','__kb_review','__kb_qa','__kb_contributors','__kb_guide'].includes(cur)) return ['kb'];
       if(['__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(cur)) return ['mgmt'];
       return ['site'];
     };
@@ -270,7 +270,7 @@
         });
       }
     }
-    const inKb=['__kb_search','__kb_feed','__kb_review','__kb_qa','__kb_contributors'].includes(state.cur);
+    const inKb=['__kb_search','__kb_feed','__kb_review','__kb_qa','__kb_contributors','__kb_guide'].includes(state.cur);
     if(groupHead('kb','📚','知识','',inKb,true)){
       subItem('__kb_search','⌕','知识索引');
       subItem('__kb_feed','＋','投喂');
@@ -279,6 +279,7 @@
         subItem('__kb_qa','✦','问答沉淀');
       }
       subItem('__kb_contributors','🏆','投喂统计');
+      subItem('__kb_guide','📖','使用教程');
     }
     if(state.me&&state.me.admin){
       const inMgmt=['__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(state.cur);
@@ -326,6 +327,7 @@
     if (state.cur === '__kb_feed') { renderKbFeed(box); return; }
     if (state.cur === '__kb_search') { renderKbIndex(box); return; }
     if (state.cur === '__kb_contributors') { renderKbContributors(box); return; }
+    if (state.cur === '__kb_guide') { renderKbGuide(box); return; }
     if (state.cur === '__kb_review') { renderKbReview(box); return; }
     if (state.cur === '__kb_qa') { renderKbQa(box); return; }
     if (state.cur === '__users') { renderUsersPanel(box); return; }
@@ -833,6 +835,20 @@
   }
 
   /* 投喂人汇总（Eric 20261228）：员工看自己，管理员看全员/部门/品牌，鼓励投喂。 */
+  function renderKbGuide(box){
+    box.append(h('div',{class:'ed-top'},h('h2',{text:'使用教程'}),
+      h('span',{class:'hint',text:'四季游 AI 知识库员工工具包：下载、安装、使用，一页找齐。账号和令牌由管理员私发，不在包里。'})));
+    const card=(title,desc,btnText,href,primary)=>h('div',{style:'border:1px solid #e3d9c2;border-radius:14px;padding:16px 18px;margin:0 0 12px;background:#fffdf7'},
+      h('div',{style:'font-weight:700;font-size:16px;margin-bottom:6px',text:title}),
+      h('div',{class:'hint',style:'margin-bottom:10px',text:desc}),
+      h('a',{class:primary?'btn primary':'btn',href:href,target:'_blank',rel:'noopener',text:btnText}));
+    box.append(
+      card('① 下载员工工具包','最新版安装包（约 0.6 MB）：解压后，Windows 双击「安装知识库.bat」，Mac 双击「Mac双击安装.command」。装过旧版的会自动静默更新，不用重填账号令牌。','⬇ 下载工具包（zip）','/api/kb-guide/package',true),
+      card('② 安装流程与常见问题','三步装好：填姓名拼音账号 → 粘贴管理员私发的令牌 → 把全局指令粘到 WorkBuddy 设置里。装不上先看这里的排查表。','打开安装教程','/api/kb-guide/install',false),
+      card('③ 使用说明','日常怎么用：问知识库状态、查产品价格和集合点、刷新知识库投喂新资料、做海报和报价单前先查齐标准件。','打开使用说明','/api/kb-guide/usage',false),
+      h('div',{class:'hint',text:'提示：下载与教程仅登录后台后可用，链接请勿外发。工具包版本 v0.7.0（2027-01-02）。'})
+    );
+  }
   async function renderKbContributors(box){
     const isAdmin=!!(state.me&&state.me.admin);
     box.append(h('div',{class:'ed-top'},h('h2',{text:'投喂统计'}),
