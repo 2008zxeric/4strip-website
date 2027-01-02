@@ -225,13 +225,29 @@
     };
     const goCur=(cur)=>{ groupOfCur(cur).forEach(k=>{fold[k]=true}); saveFold();
       state.cur=cur; renderSide(); renderEditor(); };
-    const navItem = (cur, icon, label, count) => h('div',
+    const NAV_ICONS={
+      dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>',
+      search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16 L20.5 20.5"/></svg>',
+      feed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5 V15.5 M8.5 12 H15.5"/></svg>',
+      review:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5 L11 15 L15.5 9.5"/></svg>',
+      qa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-3.5-6.6 L20 5 Z"/><path d="M20 5 L20 12 L13 12"/></svg>',
+      stats:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20 V10"/><path d="M10 20 V4"/><path d="M16 20 V13"/><path d="M21 20 H3"/></svg>',
+      guide:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.5-4-2-7.5-2 v14 c3.5 0 5.7.5 7.5 2 c1.8-1.5 4-2 7.5-2 V4 c-3.5 0-5.7.5-7.5 2 Z"/><path d="M12 6 V20"/></svg>',
+      users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.2 3.6-5 7-5 s6.2 1.8 7 5"/></svg>',
+      key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="14" r="4.5"/><path d="M11.5 10.5 L20 2"/><path d="M16 6 L19.5 9.5"/><path d="M13.5 8.5 L16.5 11.5"/></svg>',
+      compass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5 L13.5 13.5 L8.5 15.5 L10.5 10.5 Z"/></svg>',
+      people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-2.9 2.8-4.5 5.5-4.5 s4.9 1.6 5.5 4.5"/><path d="M15.5 5.6a3.2 3.2 0 1 1 0 5.9"/><path d="M17.5 15.3c1.7.6 2.8 2 3.1 4.2"/></svg>',
+      diag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 H7 L9.5 5.5 L14 18.5 L16.5 12 H21"/></svg>'
+    };
+    const navItem = (cur, icon, label, count) => { const el=h('div',
+
       { class: 'side-item' + (state.cur === cur ? ' active' : ''), role: 'button', tabindex: '0',
         'aria-current': state.cur===cur ? 'page' : null,
         onclick: () => goCur(cur),
         onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goCur(cur); } } },
-      h('span', { class: 'no', text: icon }), h('span', { class: 'nm', text: label }),
+      h('span', { class: 'no' }), h('span', { class: 'nm', text: label }),
       count ? h('span', { class: 'c', text: count }) : null);
+      const _ic=el.querySelector('.no'); if(_ic){ if(NAV_ICONS[icon]) _ic.innerHTML=NAV_ICONS[icon]; else _ic.textContent=icon; } return el; };
     const groupHead=(key,icon,label,count,active,defOpen)=>{
       const open=(key in fold)?!!fold[key]:(!!active||!!defOpen);
       const toggle=()=>{fold[key]=!open;saveFold();renderSide()};
@@ -251,7 +267,7 @@
     const inPosters=String(state.cur||'').startsWith('__posters:');
     const inDaily=state.cur==='__kb_dashboard'||inPosters;
     if(groupHead('daily','☰','员工日常','',inDaily,true)){
-      subItem('__kb_dashboard','▦','工作台');
+      subItem('__kb_dashboard','dash','工作台');
       if(groupHead('posters','★','我的海报',totalPosters+'张',inPosters,false)){
         brands.forEach((bid)=>{
           const n=posterCount(bid); const cur='__posters:'+bid;
@@ -272,23 +288,23 @@
     }
     const inKb=['__kb_search','__kb_feed','__kb_review','__kb_qa','__kb_contributors','__kb_guide'].includes(state.cur);
     if(groupHead('kb','📚','知识库','',inKb,true)){
-      subItem('__kb_search','⌕','知识索引');
-      subItem('__kb_feed','＋','投喂');
+      subItem('__kb_search','search','知识索引');
+      subItem('__kb_feed','feed','投喂');
       if(canReview){
-        subItem('__kb_review','✓','审核队列');
-        subItem('__kb_qa','✦','问答沉淀');
+        subItem('__kb_review','review','审核队列');
+        subItem('__kb_qa','qa','问答沉淀');
       }
-      subItem('__kb_contributors','🏆','投喂统计');
-      subItem('__kb_guide','📖','使用教程');
+      subItem('__kb_contributors','stats','投喂统计');
+      subItem('__kb_guide','guide','使用教程');
     }
     if(state.me&&state.me.admin){
       const inMgmt=['__users','__kb_tokens','__kb_jobs','__kb_roster','__kb_diag'].includes(state.cur);
       if(groupHead('mgmt','⚙','系统管理','',inMgmt,false)){
-        subItem('__users','⚿','账号与管理范围');
-        subItem('__kb_tokens','🔑','令牌签发（WorkBuddy）');
-        subItem('__kb_jobs','🧭','岗位映射（自动归类）');
-        subItem('__kb_roster','👥','员工名单导入·批量令牌');
-        subItem('__kb_diag','🩺','诊断与恢复');
+        subItem('__users','users','账号与管理范围');
+        subItem('__kb_tokens','key','令牌签发（WorkBuddy）');
+        subItem('__kb_jobs','compass','岗位映射（自动归类）');
+        subItem('__kb_roster','people','员工名单导入·批量令牌');
+        subItem('__kb_diag','diag','诊断与恢复');
       }
     }
     if(state.me&&(state.me.admin||state.me.site)){
