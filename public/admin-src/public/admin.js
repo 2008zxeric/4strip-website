@@ -202,6 +202,51 @@
 
   /* ---------- 侧栏 & 主编辑区 ---------- */
   const listKeys = () => Object.keys(state.content);
+  /* ---------- v9 导航 URL 状态 20270102：#/ <cur> 与 state.cur 双向同步 ---------- */
+  const NAV_KNOWN_CUR = ['__kb_dashboard', '__kb_search', '__kb_feed', '__kb_review', '__kb_qa', '__kb_contributors', '__kb_guide', '__users', '__kb_tokens', '__kb_jobs', '__kb_roster', '__kb_diag'];
+  const NAV_MGMT_CUR = ['__users', '__kb_tokens', '__kb_jobs', '__kb_roster', '__kb_diag'];
+  const NAV_REVIEW_CUR = ['__kb_review', '__kb_qa'];
+  const curFromHash = () => {
+    const m = String(location.hash || '').match(/^#\/(.+)$/);
+    if (!m) return null;
+    try { return decodeURIComponent(m[1]); } catch (e) { return null; }
+  };
+  const isKnownCur = (cur) => {
+    if (!cur || typeof cur !== 'string') return false;
+    if (NAV_MGMT_CUR.includes(cur)) return !!(state.me && state.me.admin);
+    if (NAV_REVIEW_CUR.includes(cur)) return !!(state.me && (state.me.admin || (state.me.permissions || []).includes('review')));
+    if (NAV_KNOWN_CUR.includes(cur)) return true;
+    if (cur.startsWith('__posters:')) return cur.length > '__posters:'.length;
+    return !!(state.content && cur in state.content);
+  };
+  const syncHashToCur = (cur) => {
+    const t = '#/' + encodeURIComponent(cur);
+    if (location.hash === t) return;
+    try { history.pushState(null, '', t); } catch (e) { location.hash = t; }
+  };
+  const expandGroupsForCur = (cur) => {
+    let groups;
+    if (cur === '__kb_dashboard') groups = ['daily'];
+    else if (String(cur || '').startsWith('__posters:')) groups = ['daily', 'posters'];
+    else if (['__kb_search', '__kb_feed', '__kb_review', '__kb_qa', '__kb_contributors', '__kb_guide'].includes(cur)) groups = ['kb'];
+    else if (NAV_MGMT_CUR.includes(cur)) groups = ['mgmt'];
+    else groups = ['site'];
+    try {
+      const fold = JSON.parse(localStorage.getItem('kbSideFold') || '{}');
+      groups.forEach(k => { fold[k] = true; });
+      localStorage.setItem('kbSideFold', JSON.stringify(fold));
+    } catch (e) {}
+  };
+  const applyHashNav = () => {
+    if (!state.content) return;
+    const cur = curFromHash();
+    if (!cur || cur === state.cur || !isKnownCur(cur)) return;
+    expandGroupsForCur(cur);
+    if (cur.startsWith('__posters:')) { const bid = cur.slice('__posters:'.length); if (typeof myBrands === 'function' && myBrands().includes(bid)) posterState.brand = bid; }
+    state.cur = cur; renderSide(); renderEditor();
+  };
+  window.addEventListener('hashchange', applyHashNav);
+  window.addEventListener('popstate', applyHashNav);
   function renderSide() {
     const side = $('#side'); side.innerHTML = '';
     side.append(h('div', { class: 'side-brand' },
@@ -224,7 +269,7 @@
       return ['site'];
     };
     const goCur=(cur)=>{ groupOfCur(cur).forEach(k=>{fold[k]=true}); saveFold();
-      state.cur=cur; renderSide(); renderEditor(); };
+      state.cur=cur; syncHashToCur(cur); renderSide(); renderEditor(); };
     const NAV_ICONS={
       dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>',
       search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16 L20.5 20.5"/></svg>',
@@ -237,26 +282,27 @@
       key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="14" r="4.5"/><path d="M11.5 10.5 L20 2"/><path d="M16 6 L19.5 9.5"/><path d="M13.5 8.5 L16.5 11.5"/></svg>',
       compass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5 L13.5 13.5 L8.5 15.5 L10.5 10.5 Z"/></svg>',
       people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-2.9 2.8-4.5 5.5-4.5 s4.9 1.6 5.5 4.5"/><path d="M15.5 5.6a3.2 3.2 0 1 1 0 5.9"/><path d="M17.5 15.3c1.7.6 2.8 2 3.1 4.2"/></svg>',
-      diag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 H7 L9.5 5.5 L14 18.5 L16.5 12 H21"/></svg>'
+      diag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 H7 L9.5 5.5 L14 18.5 L16.5 12 H21"/></svg>',
+      poster:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18 L10 12.5 L13.5 15.5 L16.5 12.5 L20 16"/></svg>',
+      page:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 H14.5 L19 8 V20.5 H6 Z"/><path d="M14.5 3.5 V8 H19"/><path d="M9 12.5 H16"/><path d="M9 16 H16"/></svg>'
     };
-    const navItem = (cur, icon, label, count) => { const el=h('div',
-
-      { class: 'side-item' + (state.cur === cur ? ' active' : ''), role: 'button', tabindex: '0',
+    const FOLD_CHEVRON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9 L12 15 L18 9"/></svg>';
+    const navItem = (cur, icon, label, count) => { const el=h('a',
+      { class: 'side-item' + (state.cur === cur ? ' active' : ''), href: '#/' + encodeURIComponent(cur),
         'aria-current': state.cur===cur ? 'page' : null,
-        onclick: () => goCur(cur),
-        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goCur(cur); } } },
+        onclick: (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; e.preventDefault(); goCur(cur); } },
       h('span', { class: 'no' }), h('span', { class: 'nm', text: label }),
       count ? h('span', { class: 'c', text: count }) : null);
-      const _ic=el.querySelector('.no'); if(_ic){ if(NAV_ICONS[icon]) _ic.innerHTML=NAV_ICONS[icon]; else _ic.textContent=icon; } return el; };
-    const groupHead=(key,icon,label,count,active,defOpen)=>{
+      const _ic=el.querySelector('.no'); if(_ic && NAV_ICONS[icon]) _ic.innerHTML=NAV_ICONS[icon]; return el; };
+    const groupHead=(key,label,count,active,defOpen)=>{
       const open=(key in fold)?!!fold[key]:(!!active||!!defOpen);
       const toggle=()=>{fold[key]=!open;saveFold();renderSide()};
-      const el=h('div',{class:'side-item side-fold side-group-head'+(active?' active':''),role:'button',tabindex:'0',
+      const el=h('button',{type:'button',class:'side-item side-fold side-group-head'+(active?' active':''),
         'aria-expanded':open?'true':'false','aria-label':label+(open?'，点击折叠':'，点击展开'),
-        onclick:toggle,
-        onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}},
-        h('span',{class:'no',text:icon}),h('span',{class:'nm',text:label}),
-        count?h('span',{class:'c',text:count}):null,h('span',{class:'fold-arrow',text:open?'▾':'▸'}));
+        onclick:toggle},
+        h('span',{class:'nm',text:label}),
+        count?h('span',{class:'c',text:count}):null,h('span',{class:'fold-arrow'}));
+      const _ar=el.querySelector('.fold-arrow'); if(_ar) _ar.innerHTML=FOLD_CHEVRON;
       side.append(el); return open;
     };
     const subItem=(cur,icon,label,count)=>{const el=navItem(cur,icon,label,count);el.classList.add('side-sub');side.append(el);return el};
@@ -266,9 +312,9 @@
     const totalPosters=brands.reduce((a,b)=>a+posterCount(b),0);
     const inPosters=String(state.cur||'').startsWith('__posters:');
     const inDaily=state.cur==='__kb_dashboard'||inPosters;
-    if(groupHead('daily','☰','员工日常','',inDaily,true)){
+    if(groupHead('daily','员工日常','',inDaily,true)){
       subItem('__kb_dashboard','dash','工作台');
-      if(groupHead('posters','★','我的海报',totalPosters+'张',inPosters,false)){
+      if(groupHead('posters','我的海报',totalPosters+'张',inPosters,false)){
         brands.forEach((bid)=>{
           const n=posterCount(bid); const cur='__posters:'+bid;
           const go=()=>{
@@ -276,18 +322,21 @@
               if(state.dirty&&!confirm('当前品牌有未发布的海报修改，切换品牌将放弃这些修改，确定？'))return;
               posterState.brand=bid;posterState.list=null;posterState.editing=-1;posterState.form=null;markDirty(false);
             }
-            fold.daily=true;fold.posters=true;saveFold();state.cur=cur;renderSide();renderEditor();
+            fold.daily=true;fold.posters=true;saveFold();state.cur=cur;syncHashToCur(cur);renderSide();renderEditor();
           };
-          side.append(h('div',{class:'side-item side-poster side-sub side-sub2'+(state.cur===cur?' active':''),role:'button',tabindex:'0',
-              onclick:go,onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},
-            h('span',{class:'no',text:'·'}),
+          const _pel=h('a',{class:'side-item side-poster side-sub side-sub2'+(state.cur===cur?' active':''),href:'#/'+encodeURIComponent(cur),
+              'aria-current':state.cur===cur?'page':null,
+              onclick:(e)=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1)return;e.preventDefault();go();}},
+            h('span',{class:'no'}),
             h('span',{class:'nm',text:bid==='tongye'?'当季重点产品（同业主管）':(BRAND_LABEL[bid]||bid)+'海报'}),
-            h('span',{class:'c',text:bid==='tongye'?n+'张':n+'/'+POSTER_LIMIT})));
+            h('span',{class:'c',text:bid==='tongye'?n+'张':n+'/'+POSTER_LIMIT}));
+          const _pic=_pel.querySelector('.no'); if(_pic) _pic.innerHTML=NAV_ICONS.poster;
+          side.append(_pel);
         });
       }
     }
     const inKb=['__kb_search','__kb_feed','__kb_review','__kb_qa','__kb_contributors','__kb_guide'].includes(state.cur);
-    if(groupHead('kb','📚','知识库','',inKb,true)){
+    if(groupHead('kb','知识库','',inKb,true)){
       subItem('__kb_search','search','知识索引');
       subItem('__kb_feed','feed','投喂');
       if(canReview){
@@ -299,7 +348,7 @@
     }
     if(state.me&&state.me.admin){
       const inMgmt=['__users','__kb_tokens','__kb_jobs','__kb_roster','__kb_diag'].includes(state.cur);
-      if(groupHead('mgmt','⚙','系统管理','',inMgmt,false)){
+      if(groupHead('mgmt','系统管理','',inMgmt,false)){
         subItem('__users','users','账号与管理范围');
         subItem('__kb_tokens','key','令牌签发（WorkBuddy）');
         subItem('__kb_jobs','compass','岗位映射（自动归类）');
@@ -309,11 +358,11 @@
     }
     if(state.me&&(state.me.admin||state.me.site)){
       const keys=listKeys(); const inSite=keys.includes(state.cur);
-      if(groupHead('site','▤','网站内容',keys.length+'项',inSite,false)){
-        keys.forEach((k,i)=>{
+      if(groupHead('site','网站内容',keys.length+'项',inSite,false)){
+        keys.forEach((k)=>{
           const v=state.content[k];
           const c=Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:'');
-          subItem(k,String(i+1).padStart(2,'0'),TOP_LABEL[k]||k,c);
+          subItem(k,'page',TOP_LABEL[k]||k,c);
         });
       }
     }
@@ -3047,7 +3096,11 @@
     $('#app').hidden = false;
     const pl = $('#previewLink'); pl.href = state.preview;
     if (postersOnly() && myBrands().length) { state.cur = '__posters:' + myBrands()[0]; posterState.brand = myBrands()[0]; }
-    else if (!state.cur || !(state.cur in state.content)) state.cur = '__kb_dashboard'; // 登录直达我的看板（Eric 20261225）
+    else {
+      const hc = curFromHash();
+      if (hc && isKnownCur(hc)) { state.cur = hc; expandGroupsForCur(hc); if (hc.startsWith('__posters:')) { const bid = hc.slice('__posters:'.length); if (myBrands().includes(bid)) posterState.brand = bid; } }
+      else if (!state.cur || !(state.cur in state.content)) state.cur = '__kb_dashboard'; // 登录直达我的看板（Eric 20261225）
+    }
     renderSide(); renderOverview(); renderEditor(); renderBackups();
     loadPosters().then(() => renderSide());
   }
