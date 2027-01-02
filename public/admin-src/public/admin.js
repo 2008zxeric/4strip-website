@@ -1439,6 +1439,51 @@
     .kb-dash .ed-top{margin-bottom:8px}
     @media(max-width:760px){.kb-dash .kb-index-hero{padding:12px 14px}.kb-dash .kb-orb{width:40px;height:40px}}
     @media(prefers-reduced-motion:reduce){.kb-dash .kb-task-body{animation:none}.kb-dash .kb-task-arrow{transition:none}}
+
+    /* 磨砂玻璃 + 水滴加强 20270102（Zhou 直接要求，覆盖上方正式版/美化版的零模糊收敛）：
+       本页结果卡与面板改半透磨砂——blur(8px) saturate(140%) 只挂卡片本体一层，子元素不叠加；
+       页面底纹由 admin.css body 极淡品牌纹理供透射，正文深字对比不降。
+       水滴为纯背景装饰层：结果卡右上角一颗主水滴（高光点+滴体+折射环+滴下微影）；
+       英雄区保持深底，圆球 2 颗、搜索胶囊 2 颗小水滴高光，不遮文字。 */
+    .kb-dash .kb-book{
+      background-image:
+        radial-gradient(circle at 35% 30%,rgba(255,255,255,.95) 0 2.5px,rgba(255,255,255,0) 5.5px),
+        radial-gradient(circle at 50% 45%,rgba(255,255,255,.40) 0 9px,rgba(255,255,255,.12) 12.5px,rgba(23,59,51,.07) 15px,rgba(255,255,255,.32) 16.5px,rgba(255,255,255,0) 20px),
+        radial-gradient(ellipse 62% 42% at 50% 90%,rgba(8,30,51,.10),rgba(8,30,51,0) 70%),
+        linear-gradient(165deg,rgba(255,255,255,.82),rgba(251,250,245,.74));
+      background-size:46px 46px,46px 46px,46px 46px,100% 100%;
+      background-position:right 14px top 10px,right 14px top 10px,right 14px top 10px,0 0;
+      background-repeat:no-repeat;
+      -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+    .kb-dash .kb-book.kb-standard{
+      background-image:
+        radial-gradient(circle at 35% 30%,rgba(255,255,255,.95) 0 2.5px,rgba(255,255,255,0) 5.5px),
+        radial-gradient(circle at 50% 45%,rgba(255,255,255,.40) 0 9px,rgba(255,255,255,.12) 12.5px,rgba(23,59,51,.07) 15px,rgba(255,255,255,.32) 16.5px,rgba(255,255,255,0) 20px),
+        radial-gradient(ellipse 62% 42% at 50% 90%,rgba(8,30,51,.10),rgba(8,30,51,0) 70%),
+        linear-gradient(150deg,rgba(255,248,230,.85),rgba(255,255,255,.76));
+      background-size:46px 46px,46px 46px,46px 46px,100% 100%;
+      background-position:right 14px top 10px,right 14px top 10px,right 14px top 10px,0 0;
+      background-repeat:no-repeat;
+      -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+    .kb-dash .group,.kb-dash .kb-shelf,.kb-dash .kb-facets,.kb-dash .kb-redline{
+      background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 46%),linear-gradient(165deg,rgba(255,255,255,.82),rgba(251,250,245,.74));
+      -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+    /* 英雄区小水滴：圆球 2 颗（叠在原球面高光栈之上） */
+    .kb-dash .kb-orb-core{
+      background:
+        radial-gradient(circle at 70% 22%,rgba(255,255,255,.95) 0 1.6px,rgba(255,255,255,.25) 3px,rgba(255,255,255,0) 4.6px),
+        radial-gradient(circle at 83% 40%,rgba(255,255,255,.85) 0 1.1px,rgba(255,255,255,.20) 2.2px,rgba(255,255,255,0) 3.4px),
+        radial-gradient(circle at 32% 26%,rgba(255,255,255,.80),rgba(255,255,255,.10) 36%,transparent 54%),
+        radial-gradient(circle at 50% 120%,rgba(232,205,138,.50),transparent 55%),
+        linear-gradient(150deg,#D9B96A,#B08D45 60%,#8A6A2E)}
+    /* 搜索胶囊 2 颗小水滴（右端背景层，文字自左输入不冲突） */
+    .kb-dash .kb-index-hero .kb-index-input{
+      background-image:
+        radial-gradient(circle at 50% 42%,rgba(255,255,255,.55) 0 3px,rgba(255,255,255,.14) 5px,rgba(255,255,255,.30) 6.5px,rgba(255,255,255,0) 8.5px),
+        radial-gradient(circle at 50% 42%,rgba(255,255,255,.45) 0 2px,rgba(255,255,255,.12) 3.6px,rgba(255,255,255,.26) 4.8px,rgba(255,255,255,0) 6.6px);
+      background-size:26px 26px,18px 18px;
+      background-position:right 14px top 5px,right 42px top 13px;
+      background-repeat:no-repeat}
     `;
     document.head.append(st);
   }
