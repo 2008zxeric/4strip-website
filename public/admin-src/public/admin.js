@@ -220,7 +220,7 @@
       if(cur==='__kb_dashboard') return ['daily'];
       if(String(cur||'').startsWith('__posters:')) return ['daily','posters'];
       if(['__kb_search','__kb_feed','__kb_review','__kb_qa','__kb_contributors','__kb_guide'].includes(cur)) return ['kb'];
-      if(['__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(cur)) return ['mgmt'];
+      if(['__users','__kb_tokens','__kb_jobs','__kb_roster','__kb_diag'].includes(cur)) return ['mgmt'];
       return ['site'];
     };
     const goCur=(cur)=>{ groupOfCur(cur).forEach(k=>{fold[k]=true}); saveFold();
@@ -251,7 +251,7 @@
     const inPosters=String(state.cur||'').startsWith('__posters:');
     const inDaily=state.cur==='__kb_dashboard'||inPosters;
     if(groupHead('daily','☰','员工日常','',inDaily,true)){
-      subItem('__kb_dashboard','▦','看板');
+      subItem('__kb_dashboard','▦','工作台');
       if(groupHead('posters','★','我的海报',totalPosters+'张',inPosters,false)){
         brands.forEach((bid)=>{
           const n=posterCount(bid); const cur='__posters:'+bid;
@@ -271,7 +271,7 @@
       }
     }
     const inKb=['__kb_search','__kb_feed','__kb_review','__kb_qa','__kb_contributors','__kb_guide'].includes(state.cur);
-    if(groupHead('kb','📚','知识','',inKb,true)){
+    if(groupHead('kb','📚','知识库','',inKb,true)){
       subItem('__kb_search','⌕','知识索引');
       subItem('__kb_feed','＋','投喂');
       if(canReview){
@@ -282,12 +282,13 @@
       subItem('__kb_guide','📖','使用教程');
     }
     if(state.me&&state.me.admin){
-      const inMgmt=['__users','__kb_tokens','__kb_jobs','__kb_roster'].includes(state.cur);
-      if(groupHead('mgmt','⚙','管理员管理','',inMgmt,false)){
+      const inMgmt=['__users','__kb_tokens','__kb_jobs','__kb_roster','__kb_diag'].includes(state.cur);
+      if(groupHead('mgmt','⚙','系统管理','',inMgmt,false)){
         subItem('__users','⚿','账号与管理范围');
         subItem('__kb_tokens','🔑','令牌签发（WorkBuddy）');
         subItem('__kb_jobs','🧭','岗位映射（自动归类）');
         subItem('__kb_roster','👥','员工名单导入·批量令牌');
+        subItem('__kb_diag','🩺','诊断与恢复');
       }
     }
     if(state.me&&(state.me.admin||state.me.site)){
@@ -300,6 +301,8 @@
         });
       }
     }
+    if(state.me){ const nm=state.me.name||state.me.username||''; const role=state.me.admin?'超级管理员':((state.me.permissions||[]).includes('review')?'审核员':'员工');
+      side.append(h('div',{class:'side-user'},h('div',{class:'av',text:(nm||'?').slice(0,1).toUpperCase()}),h('div',{},h('div',{class:'un',text:nm}),h('div',{class:'ur',text:role})))); }
   }
   function renderOverview() {
     const box = $('#overview'); if (!box || !state.content) return;
@@ -316,6 +319,7 @@
   }
   function renderEditor() {
     const box = $('#editor'); box.innerHTML = ''; box.classList.toggle('kb-index-wide', state.cur==='__kb_search');
+    box.classList.toggle('kb-wide', state.cur==='__kb_dashboard');
     document.body.classList.toggle('posters-only', postersOnly());
     document.body.classList.toggle('in-posters', String(state.cur || '').startsWith('__posters:'));
     const _ov=$('#overview'); if(_ov) _ov.style.display=(state.me&&(state.me.admin||state.me.site)&&state.cur&&!String(state.cur).startsWith('__'))?'':'none';
@@ -329,6 +333,7 @@
     if (state.cur === '__kb_contributors') { renderKbContributors(box); return; }
     if (state.cur === '__kb_guide') { renderKbGuide(box); return; }
     if (state.cur === '__kb_review') { renderKbReview(box); return; }
+    if (state.cur === '__kb_diag') { renderKbDiag(box); return; }
     if (state.cur === '__kb_qa') { renderKbQa(box); return; }
     if (state.cur === '__users') { renderUsersPanel(box); return; }
     if (state.cur === '__kb_tokens') { renderKbTokens(box); return; }
@@ -814,22 +819,62 @@
     return card;
   }
   async function renderKbDashboard(box){
-    box.append(h('div',{class:'ed-top'},h('h2',{text:'看板'}),
-      h('span',{class:'hint',text:'有经验就拖进来投喂，其余交给 AI 整理。'})));
-    let d; try{ d=await api('/api/kb/dashboard'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
+    const hr=new Date().getHours();
+    const greet=hr<6?'夜深了':hr<12?'上午好':hr<14?'中午好':hr<18?'下午好':'晚上好';
+    const myName=(state.me&&(state.me.name||state.me.username))||'';
+    const canReview=!!(state.me&&(state.me.admin||(state.me.permissions||[]).includes('review')));
     const go=(cur)=>()=>{ state.cur=cur; renderSide(); renderEditor(); };
+    let d; try{ d=await api('/api/kb/dashboard'); }catch(e){ box.append(h('p',{text:'载入失败：'+e.message})); return; }
     const todo=[];
-    if(d.todo.rejected) todo.push(`退回待改 ${d.todo.rejected} 条`);
-    if((state.me.admin||(state.me.permissions||[]).includes('review'))&&d.todo.reviewQueue) todo.push(`待审核 ${d.todo.reviewQueue} 条`);
-    box.append(h('div',{class:'group kb-dash-cta'},
-      h('div',{class:'kb-dash-big',text:todo.length?('需要你处理：'+todo.join(' · ')):'今天没什么待办'}),
-      h('p',{class:'hint',text:`我的贡献：已入库 ${d.mine.approved} 条 · 被引用 ${d.mine.citeTotal||0} 次 · 待审核 ${d.mine.pending} 条`+(d.ranking.length?`　｜　贡献榜：${d.ranking.slice(0,3).map((r,i)=>`${i+1}.${r.author} ${r.n}条/引用${r.cites||0}`).join(' ')}`:'')}),
-      h('p',{class:'hint',text:'零学习用法：文件丢桌面「四季游AI知识库」文件夹，在 WorkBuddy 说「刷新知识库」；要查直接问，自动带出处。'}),
-      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},
-        h('button',{class:'btn primary kb-cta',type:'button',onclick:go('__kb_feed')},'＋ 投喂知识（拖文件就行）'),
-        (state.me.admin||(state.me.permissions||[]).includes('review'))?h('button',{class:'btn',type:'button',onclick:go('__kb_review')},'审核队列'):null,
+    if(d.todo.rejected) todo.push('退回待改 <b>'+d.todo.rejected+' 条</b>');
+    if(canReview&&d.todo.reviewQueue) todo.push('待审核 <b>'+d.todo.reviewQueue+' 条</b>');
+    const todoEl=h('div',{class:'todo'});
+    todoEl.innerHTML=todo.length?('需要你处理：'+todo.join(' · ')):'今天没有待办。把经验投喂进来，或者去索引里查点什么。';
+    const hero=h('div',{class:'dash-hero'},
+      h('div',{class:'kick',text:'工作台 · 四季游 AI 知识库'}),
+      h('h2',{text:greet+'，'+myName}),
+      todoEl,
+      h('div',{class:'cta-row'},
+        h('button',{class:'btn primary',type:'button',onclick:go('__kb_feed')},'＋ 投喂知识'),
+        canReview?h('button',{class:'btn',type:'button',onclick:go('__kb_review')},'审核队列'+(d.todo.reviewQueue?'（'+d.todo.reviewQueue+'）':'')):null,
         h('button',{class:'btn',type:'button',onclick:go('__kb_search')},'知识索引'),
-        h('button',{class:'btn',type:'button',onclick:go('__kb_contributors')},'🏆 投喂统计'))));
+        h('button',{class:'btn',type:'button',onclick:go('__kb_guide')},'使用教程')));
+    box.append(hero);
+    const statB=(n,t,gold)=>h('div',{class:'stat'+(gold?' gold':'')},h('div',{class:'n'},String(n)),h('div',{class:'t',text:t}));
+    box.append(h('div',{class:'stat-strip big'},
+      canReview?statB(d.todo.reviewQueue||0,'待审核 · 队列',1):statB(d.mine.pending||0,'我的 · 待审核',1),
+      statB(d.mine.approved||0,'我的 · 已入库'),
+      statB(d.mine.citeTotal||0,'我的知识 · 被引用（次）'),
+      statB(d.todo.rejected||0,'退回待改 · 我的')));
+    const tile=(ic,tt,ds,fn)=>h('button',{class:'qa-tile',type:'button',onclick:fn},
+      h('span',{class:'ic',text:ic}),h('span',{},h('div',{class:'tt',text:tt}),h('div',{class:'ds',text:ds})));
+    box.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'快捷入口'}),
+      h('div',{class:'qa-grid'},
+        tile('＋','投喂知识','文件拖进来就行，AI 帮你整理入库',go('__kb_feed')),
+        tile('⌕','知识索引','查价格、集合点、标准件，先查齐再动手',go('__kb_search')),
+        tile('📖','使用教程','三步装好 WorkBuddy 连接',go('__kb_guide')),
+        tile('🏆','投喂统计','看看谁贡献最多',go('__kb_contributors')))));
+    const cols=h('div',{class:'dash-cols'}); box.append(cols);
+    const rankBox=h('div',{class:'group'},h('div',{class:'gtitle',text:'贡献榜'}));
+    if(d.ranking&&d.ranking.length){ d.ranking.slice(0,5).forEach((r,i)=>rankBox.append(h('div',{class:'rank-row'},
+      h('div',{class:'rk',text:String(i+1)}),
+      h('div',{class:'r-main'},h('div',{class:'r-name',text:r.author}),h('div',{class:'r-meta',text:'入库 '+r.n+' 条 · 被引用 '+(r.cites||0)+' 次'}))))); }
+    else rankBox.append(h('p',{class:'hint',text:'暂无数据。'}));
+    cols.append(rankBox);
+    if(canReview){
+      const gapBox=h('div',{class:'group'},h('div',{class:'gtitle',text:'最近缺口 · 员工在问、库里还没有'}),h('p',{class:'hint',text:'载入中…'}));
+      cols.append(gapBox);
+      api('/api/kb/qa').then(r=>{
+        gapBox.innerHTML=''; gapBox.append(h('div',{class:'gtitle',text:'最近缺口 · 员工在问、库里还没有'}));
+        const gaps=(r&&r.gaps)||[];
+        if(!gaps.length){ gapBox.append(h('p',{class:'hint',text:'暂无缺口。员工问到库里没有的，会自动出现在这里，次数越多越优先补。'})); return; }
+        gaps.slice(0,6).forEach(g=>{ gapBox.append(h('div',{class:'gap-row'},
+          h('div',{class:'g-main'},h('div',{class:'g-title',text:g.topic||''}),
+            h('div',{class:'g-meta',text:(g.brandLabel||g.brand||'')+' · '+(g.category||'')+' · '+(g.userCount||0)+' 人问过 · 最近 '+new Date(g.lastAt).toLocaleDateString()})),
+          h('span',{class:'g-count'},String(g.count||0),h('small',{text:' 次'})))); });
+        gapBox.append(h('p',{class:'hint',text:'补齐对应知识或标准件后，缺口自动消榜。'}));
+      }).catch(()=>{ gapBox.remove(); });
+    }
     if(d.recent.length) box.append(h('div',{class:'group'},h('div',{class:'gtitle',text:'我最近投喂的'}),
       d.recent.slice(0,3).map(e=>kbCard(e,{mine:true}))));
   }
@@ -1133,6 +1178,51 @@
       r.entries.forEach(e=>mineBox.append(kbCard(e,{mine:true,full:true})));
     }).catch(e=>{ mineBox.append(h('p',{text:'载入失败：'+e.message})); });
   }
+
+  function renderKbDiag(box){
+    box.append(h('div',{class:'ed-top'},h('div',{class:'kick',text:'系统管理 · 诊断'}),h('h2',{text:'诊断与恢复'}),
+      h('span',{class:'hint',text:'删除审批、已删除条目恢复与操作审计，只对管理员开放。'})));
+    if(!(state.me&&state.me.admin)){ box.append(h('div',{class:'empty-state',text:'仅管理员可访问。'})); return; }
+    const stat=(n,t,gold)=>h('div',{class:'stat'+(gold?' gold':'')},h('div',{class:'n'},String(n),h('small',{text:'条'})),h('div',{class:'t',text:t}));
+      const diagBox=h('div',{class:'group'},h('div',{class:'gtitle',text:'知识诊断 · 删除与恢复（仅管理员）'}),h('p',{class:'hint',text:'载入中…'}));
+      box.append(diagBox);
+      api('/api/kb/diagnostics').then(d=>{
+        diagBox.innerHTML='';
+        diagBox.append(h('div',{class:'gtitle',text:'知识诊断 · 删除与恢复（仅管理员）'}),
+          h('div',{class:'stat-strip'},stat(d.total,'条目总计'),stat((d.deleteRequests||[]).length,'删除申请 · 待审批'),stat(d.deletedEntries.length,'已删除 · 可恢复'),stat(d.wangbinEntries.length,'王滨条目 · 含已删除',1)));
+        const fmt=e=>`《${e.title}》 作者 ${e.author} · 状态 ${e.status}${e.deleted?' · 已删除':''}${e.deletedBy?' · 删除人 '+e.deletedBy:''}${e.deleteMode?'（'+e.deleteMode+'）':''}${e.reviewedBy?' · 审核人 '+e.reviewedBy:''}`;
+        const stChip=e=>{ const m={approved:['ok','已通过'],rejected:['danger','已退回'],pending:['warn','待审核']}; const c=m[e.status]||['muted',String(e.status||'未知')];
+          return h('span',{class:'chip '+c[0],text:c[1]}); };
+        const rowCard=(e,actions)=>{ const row=h('div',{class:'row-card'},
+          h('div',{class:'rc-main'},
+            h('div',{class:'rc-title'},h('span',{text:'《'+e.title+'》'}),stChip(e),e.deleted?h('span',{class:'chip muted',text:'已删除'}):null),
+            h('div',{class:'rc-meta',text:'作者 '+e.author+(e.reviewedBy?' · 审核人 '+e.reviewedBy:'')+(e.deletedBy?' · 删除人 '+e.deletedBy+(e.deleteMode?'（'+e.deleteMode+'）':''):'' )})));
+          if(actions) row.append(h('div',{class:'rc-actions'},actions)); return row; };
+        if(d.wangbinEntries.length){ diagBox.append(h('div',{class:'rc-label',text:'王滨条目 · 逐条'})); d.wangbinEntries.forEach(e=>diagBox.append(rowCard(e))); }
+        (d.deleteRequests||[]).forEach(e=>{
+          const req=e.deleteRequest||{};
+          const row=h('div',{class:'row-card danger'},
+            h('div',{class:'rc-main'},h('div',{class:'rc-title'},h('span',{text:'🛑 待审批删除'}),h('span',{class:'chip danger',text:'删除审批'})),
+            h('div',{class:'rc-meta',text:fmt(e)+' · 申请人 '+(req.requestedBy||'')+(req.note?' · 原因 '+req.note:'')})));
+          if(d.canApproveDelete){
+            row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{ if(!confirm('批准彻底删除《'+e.title+'》？软删留审计，可恢复到待审核。'))return;
+              try{ const r=await api('/api/kb/delete-requests/decide',{id:e.id,action:'approve'}); toast(r.message); renderEditor(); }catch(err){ toast('审批失败：'+err.message,true); } }},'批准删除'));
+            row.append(h('button',{class:'btn sm primary',type:'button',onclick:async()=>{ const note=prompt('驳回删除申请，条目恢复原状态。驳回说明（可空）',''); if(note===null)return;
+              try{ const r=await api('/api/kb/delete-requests/decide',{id:e.id,action:'reject',note}); toast(r.message); renderEditor(); }catch(err){ toast('审批失败：'+err.message,true); } }},'驳回并恢复'));
+          } else row.append(h('span',{class:'hint',text:'仅超级管理员可审批'}));
+          diagBox.append(row);
+        });
+        if(d.deletedEntries.length) diagBox.append(h('div',{class:'rc-label',text:'已删除 · 可恢复'}));
+        d.deletedEntries.forEach(e=>{
+          diagBox.append(rowCard(e,h('button',{class:'btn sm primary',type:'button',onclick:async()=>{ if(!confirm('恢复《'+e.title+'》到待审核？'))return;
+              try{ const r=await api('/api/kb/diagnostics/restore',{id:e.id}); toast(r.message); renderEditor(); }catch(err){ toast('恢复失败：'+err.message,true); } }},'恢复到待审核')));
+        });
+        const kbAudit=(d.auditLines||[]).filter(x=>/kb (delete|review|update|restore|submit|auto-approve)/.test(x)).slice(-30);
+        if(kbAudit.length) diagBox.append(h('pre',{class:'audit-log',text:kbAudit.join('\n')}));
+      }).catch(e=>{ diagBox.append(h('p',{class:'hint',text:'诊断载入失败：'+e.message})); });
+    
+  }
+
   /* 知识索引（Eric 20261229 重构）：按官网业务架构固定书架 + 多维筛选。
    * 左=业务线/品牌（核心业务/品牌矩阵/集团支撑，空书架也显示）；右=类型/区域线路/时效/密级/来源。
    * 只看全公司已审核目录与摘要出处，无导出无下载；红线原则折叠置顶。 */
@@ -2066,44 +2156,7 @@
       h('button',{class:'btn sm',type:'button',onclick:async()=>{ if(!confirm('把全部已自动入库条目回滚到待审核？'))return;
         try{ const res=await api('/api/kb/review/rollback-auto',{}); toast(res.message); renderEditor(); }catch(e){ toast('回滚失败：'+e.message,true); } }},'回滚自动通过')));
     box.append(autoBar);
-    if(state.me&&state.me.admin){
-      const diagBox=h('div',{class:'group'},h('div',{class:'gtitle',text:'知识诊断 · 删除与恢复（仅管理员）'}),h('p',{class:'hint',text:'载入中…'}));
-      box.append(diagBox);
-      api('/api/kb/diagnostics').then(d=>{
-        diagBox.innerHTML='';
-        diagBox.append(h('div',{class:'gtitle',text:'知识诊断 · 删除与恢复（仅管理员）'}),
-          h('div',{class:'stat-strip'},stat(d.total,'条目总计'),stat((d.deleteRequests||[]).length,'删除申请 · 待审批'),stat(d.deletedEntries.length,'已删除 · 可恢复'),stat(d.wangbinEntries.length,'王滨条目 · 含已删除',1)));
-        const fmt=e=>`《${e.title}》 作者 ${e.author} · 状态 ${e.status}${e.deleted?' · 已删除':''}${e.deletedBy?' · 删除人 '+e.deletedBy:''}${e.deleteMode?'（'+e.deleteMode+'）':''}${e.reviewedBy?' · 审核人 '+e.reviewedBy:''}`;
-        const stChip=e=>{ const m={approved:['ok','已通过'],rejected:['danger','已退回'],pending:['warn','待审核']}; const c=m[e.status]||['muted',String(e.status||'未知')];
-          return h('span',{class:'chip '+c[0],text:c[1]}); };
-        const rowCard=(e,actions)=>{ const row=h('div',{class:'row-card'},
-          h('div',{class:'rc-main'},
-            h('div',{class:'rc-title'},h('span',{text:'《'+e.title+'》'}),stChip(e),e.deleted?h('span',{class:'chip muted',text:'已删除'}):null),
-            h('div',{class:'rc-meta',text:'作者 '+e.author+(e.reviewedBy?' · 审核人 '+e.reviewedBy:'')+(e.deletedBy?' · 删除人 '+e.deletedBy+(e.deleteMode?'（'+e.deleteMode+'）':''):'' )})));
-          if(actions) row.append(h('div',{class:'rc-actions'},actions)); return row; };
-        if(d.wangbinEntries.length){ diagBox.append(h('div',{class:'rc-label',text:'王滨条目 · 逐条'})); d.wangbinEntries.forEach(e=>diagBox.append(rowCard(e))); }
-        (d.deleteRequests||[]).forEach(e=>{
-          const req=e.deleteRequest||{};
-          const row=h('div',{class:'row-card danger'},
-            h('div',{class:'rc-main'},h('div',{class:'rc-title'},h('span',{text:'🛑 待审批删除'}),h('span',{class:'chip danger',text:'删除审批'})),
-            h('div',{class:'rc-meta',text:fmt(e)+' · 申请人 '+(req.requestedBy||'')+(req.note?' · 原因 '+req.note:'')})));
-          if(d.canApproveDelete){
-            row.append(h('button',{class:'btn sm danger',type:'button',onclick:async()=>{ if(!confirm('批准彻底删除《'+e.title+'》？软删留审计，可恢复到待审核。'))return;
-              try{ const r=await api('/api/kb/delete-requests/decide',{id:e.id,action:'approve'}); toast(r.message); renderEditor(); }catch(err){ toast('审批失败：'+err.message,true); } }},'批准删除'));
-            row.append(h('button',{class:'btn sm primary',type:'button',onclick:async()=>{ const note=prompt('驳回删除申请，条目恢复原状态。驳回说明（可空）',''); if(note===null)return;
-              try{ const r=await api('/api/kb/delete-requests/decide',{id:e.id,action:'reject',note}); toast(r.message); renderEditor(); }catch(err){ toast('审批失败：'+err.message,true); } }},'驳回并恢复'));
-          } else row.append(h('span',{class:'hint',text:'仅超级管理员可审批'}));
-          diagBox.append(row);
-        });
-        if(d.deletedEntries.length) diagBox.append(h('div',{class:'rc-label',text:'已删除 · 可恢复'}));
-        d.deletedEntries.forEach(e=>{
-          diagBox.append(rowCard(e,h('button',{class:'btn sm primary',type:'button',onclick:async()=>{ if(!confirm('恢复《'+e.title+'》到待审核？'))return;
-              try{ const r=await api('/api/kb/diagnostics/restore',{id:e.id}); toast(r.message); renderEditor(); }catch(err){ toast('恢复失败：'+err.message,true); } }},'恢复到待审核')));
-        });
-        const kbAudit=(d.auditLines||[]).filter(x=>/kb (delete|review|update|restore|submit|auto-approve)/.test(x)).slice(-30);
-        if(kbAudit.length) diagBox.append(h('pre',{class:'audit-log',text:kbAudit.join('\n')}));
-      }).catch(e=>{ diagBox.append(h('p',{class:'hint',text:'诊断载入失败：'+e.message})); });
-    }
+    if(state.me&&state.me.admin){ box.append(h('div',{class:'tool-bar'},h('span',{class:'hint',text:'删除审批、已删除恢复与审计日志已独立成页：'}),h('div',{class:'tb-actions'},h('button',{class:'btn sm',type:'button',onclick:()=>{ state.cur='__kb_diag'; renderSide(); renderEditor(); }},'前往诊断与恢复 →')))); }
     if(!r.entries.length){ box.append(h('div',{class:'empty-state',text:'队列为空，没有待审核条目。'})); return; }
     const counts=r.riskCounts||{high:0,low:0,none:0};
     const selected=new Set(); let riskF='all', authorF='all', sortBy='risk', sourceF='all';
