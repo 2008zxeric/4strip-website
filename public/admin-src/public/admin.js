@@ -837,17 +837,48 @@
   /* 投喂人汇总（Eric 20261228）：员工看自己，管理员看全员/部门/品牌，鼓励投喂。 */
   function renderKbGuide(box){
     box.append(h('div',{class:'ed-top'},h('h2',{text:'使用教程'}),
-      h('span',{class:'hint',text:'四季游 AI 知识库员工工具包：下载、安装、使用，一页找齐。账号和令牌由管理员私发，不在包里。'})));
-    const card=(title,desc,btnText,href,primary)=>h('div',{style:'border:1px solid #e3d9c2;border-radius:14px;padding:16px 18px;margin:0 0 12px;background:#fffdf7'},
+      h('span',{class:'hint',text:'四季游 AI 知识库员工工具包：下载、安装、使用，一页找齐。先在第 ④ 步生成你的专属令牌，再安装。'})));
+    const cardStyle='border:1px solid #e3d9c2;border-radius:14px;padding:16px 18px;margin:0 0 12px;background:#fffdf7';
+    const card=(title,desc,btns)=>{ const d=h('div',{style:cardStyle},
       h('div',{style:'font-weight:700;font-size:16px;margin-bottom:6px',text:title}),
-      h('div',{class:'hint',style:'margin-bottom:10px',text:desc}),
-      h('a',{class:primary?'btn primary':'btn',href:href,target:'_blank',rel:'noopener',text:btnText}));
-    box.append(
-      card('① 下载员工工具包','最新版安装包（约 0.6 MB）：解压后，Windows 双击「安装知识库.bat」，Mac 双击「Mac双击安装.command」。装过旧版的会自动静默更新，不用重填账号令牌。','⬇ 下载工具包（zip）','/api/kb-guide/package',true),
-      card('② 安装流程与常见问题','三步装好：填姓名拼音账号 → 粘贴管理员私发的令牌 → 把全局指令粘到 WorkBuddy 设置里。装不上先看这里的排查表。','打开安装教程','/api/kb-guide/install',false),
-      card('③ 使用说明','日常怎么用：问知识库状态、查产品价格和集合点、刷新知识库投喂新资料、做海报和报价单前先查齐标准件。','打开使用说明','/api/kb-guide/usage',false),
-      h('div',{class:'hint',text:'提示：下载与教程仅登录后台后可用，链接请勿外发。工具包版本 v0.7.0（2027-01-02）。'})
-    );
+      h('div',{class:'hint',style:'margin-bottom:10px',text:desc}));
+      const row=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'});
+      btns.forEach(b=>row.append(h('a',{class:b[2]?'btn primary':'btn',href:b[1],target:'_blank',rel:'noopener',text:b[0]})));
+      d.append(row); return d; };
+    box.append(card('① 下载员工工具包（分 Windows / Mac）',
+      '按你自己的电脑下对应的包，包里含本平台安装程序和两册教程。解压后：Windows 双击「安装知识库.bat」，Mac 双击「Mac双击安装.command」。装过旧版的会自动静默更新，不用重填账号令牌。',
+      [['⬇ Windows 版','/api/kb-guide/package-win',true],['⬇ Mac 版','/api/kb-guide/package-mac',true]]));
+    box.append(card('② 安装流程与常见问题',
+      '三步装好：填姓名拼音账号 → 粘贴第 ④ 步生成的令牌 → 把全局指令粘到 WorkBuddy 设置里。装不上先看这里的排查表。',
+      [['打开安装教程','/api/kb-guide/install',false]]));
+    box.append(card('③ 使用说明',
+      '日常怎么用：问知识库状态、查产品价格和集合点、刷新知识库投喂新资料、做海报和报价单前先查齐标准件。',
+      [['打开使用说明','/api/kb-guide/usage',false]]));
+    const tokBody=h('div',{class:'hint',text:'令牌状态加载中…'});
+    const tokBox=h('div',{style:cardStyle},
+      h('div',{style:'font-weight:700;font-size:16px;margin-bottom:6px',text:'④ 我的令牌（安装时填，只绑你本人）'}), tokBody);
+    box.append(tokBox);
+    const showToken=(plain)=>{
+      tokBody.textContent='';
+      const inp=h('input',{readonly:'',value:plain,style:'width:100%;max-width:520px;padding:9px 11px;border:1px solid #d8c9a8;border-radius:10px;font-family:monospace'});
+      const cp=h('button',{class:'btn sm primary',type:'button',onclick:async()=>{ try{ await navigator.clipboard.writeText(plain); toast('已复制，去安装程序里粘贴'); }catch(_){ inp.select(); try{document.execCommand('copy');}catch(__){} toast('已复制，去安装程序里粘贴'); } }},'复制令牌');
+      tokBody.append(h('div',{style:'color:#b3261e;font-weight:700;margin-bottom:8px',text:'⚠ 只显示这一次：现在就复制，粘贴到安装程序里。关掉或刷新页面就再也看不到；丢了只能重新生成（旧的立即失效）。'}),
+        h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'},inp,cp));
+    };
+    const loadTok=async()=>{
+      let r; try{ r=await api('/api/kb-guide/my-token'); }catch(e){ tokBody.textContent='令牌状态载入失败：'+e.message; return; }
+      tokBody.textContent='';
+      const st=!r.has?'尚未生成':(r.status==='bound'?('已绑定（最近使用：'+new Date(r.lastUsedAt).toLocaleString('zh-CN')+'）'):('未使用（已生成，等装好 WorkBuddy 连上后会变「已绑定」）'));
+      const btn=h('button',{class:'btn sm primary',type:'button',onclick:async()=>{
+        if(r.has&&!confirm('重新生成会让旧令牌立即失效：已经装好的电脑要重新填新令牌。确定重新生成？'))return;
+        btn.disabled=true;
+        try{ const g=await api('/api/kb-guide/my-token',{}); showToken(g.token); toast('新令牌已生成，旧的已失效'); }
+        catch(e){ toast('生成失败：'+e.message,true); btn.disabled=false; }
+      }}, r.has?'重新生成令牌':'生成我的令牌');
+      tokBody.append(h('div',{style:'margin-bottom:10px',text:'当前状态：'+st+(r.has?'。令牌明文只在生成时显示一次；安装时还没填过，就点「重新生成」拿一枚新的。':'。点按钮生成，安装时把令牌粘进去，只绑你本人，不用等管理员分发。')}), btn);
+    };
+    loadTok();
+    box.append(h('div',{class:'hint',text:'提示：下载与教程仅登录后台后可用，链接请勿外发。工具包版本 v0.7.0（2027-01-02）。'}));
   }
   async function renderKbContributors(box){
     const isAdmin=!!(state.me&&state.me.admin);
@@ -2239,9 +2270,9 @@
       }
       if(!r.tokens.length) listBox.append(h('p',{class:'hint',text:'还没有签发过令牌。'}));
       r.tokens.slice().reverse().forEach(t=>{
-        const exp=t.expiresAt?new Date(t.expiresAt).toLocaleDateString('zh-CN'):'长期'; const maxExp=t.maxExpiresAt?new Date(t.maxExpiresAt).toLocaleDateString('zh-CN'):''; const lastUse=t.lastUsedAt?new Date(t.lastUsedAt).toLocaleDateString('zh-CN'):'未使用';
+        const exp=t.expiresAt?new Date(t.expiresAt).toLocaleDateString('zh-CN'):'长期'; const maxExp=t.maxExpiresAt?new Date(t.maxExpiresAt).toLocaleDateString('zh-CN'):''; const lastUse=t.lastUsedAt?('已绑定 · '+new Date(t.lastUsedAt).toLocaleDateString('zh-CN')):'未使用';
         listBox.append(h('div',{class:'group'},
-          h('div',{text:(t.disabled?'⛔ 已吊销 · ':'✅ 有效 · ')+t.name+'（'+((t.scopes||['read']).join('+'))+'，绑定 '+(t.users||[]).join('、')+'，到期 '+exp+(t.autoRenew?'，自动续期开':'，不自动续期')+(maxExp?'，最长至 '+maxExp:'')+'，已续 '+(t.renewCount||0)+' 次，最近使用 '+lastUse+'）'}),
+          h('div',{text:(t.disabled?'⛔ 已吊销 · ':'✅ 有效 · ')+t.name+'（'+((t.scopes||['read']).join('+'))+'，绑定 '+(t.users||[]).join('、')+'，到期 '+exp+(t.autoRenew?'，自动续期开':'，不自动续期')+(maxExp?'，最长至 '+maxExp:'')+'，已续 '+(t.renewCount||0)+' 次，状态 '+lastUse+'）'}),
           t.disabled?null:h('button',{class:'btn sm',type:'button',onclick:async()=>{
             if(!confirm('吊销这枚令牌？用它的工具会立即断开。'))return;
             try{await api('/api/kb/tokens/'+t.id+'/revoke',{});toast('已吊销');loadList();}
